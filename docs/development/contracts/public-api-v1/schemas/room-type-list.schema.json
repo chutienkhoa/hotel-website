@@ -16,9 +16,6 @@
           "name": {
             "type": "string"
           },
-          "shortDescription": {
-            "type": "string"
-          },
           "capacity": {
             "type": "integer",
             "minimum": 1
@@ -38,7 +35,6 @@
           "roomTypeCode",
           "slug",
           "name",
-          "shortDescription",
           "capacity",
           "coverImage"
         ],

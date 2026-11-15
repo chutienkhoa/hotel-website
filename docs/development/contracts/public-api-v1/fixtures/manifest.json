@@ -10,6 +10,11 @@
     "httpStatus": 200
   },
   {
+    "fixture": "fixtures/site-config.no-cancellation-policy.json",
+    "schema": "schemas/site-config.schema.json",
+    "httpStatus": 200
+  },
+  {
     "fixture": "fixtures/room-types.ok.json",
     "schema": "schemas/room-type-list.schema.json",
     "httpStatus": 200

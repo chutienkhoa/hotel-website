@@ -41,7 +41,14 @@
       "additionalProperties": false
     },
     "cancellationPolicy": {
-      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/cancellationPolicy"
+      "oneOf": [
+        {
+          "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/cancellationPolicy"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": [

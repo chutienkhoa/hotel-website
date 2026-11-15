@@ -91,7 +91,8 @@
           "type": "boolean"
         },
         "displayOrder": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 1
         },
         "contentVersion": {
           "type": "integer",

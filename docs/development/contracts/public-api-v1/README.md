@@ -4,7 +4,7 @@
 
 - `schemas/*.schema.json` — JSON Schema 2020-12, `additionalProperties: false` (allowlist), dùng chung `common.schema.json#/$defs/*`. `$id` dùng miền `.invalid` (không phải URL thật, không tra cứu mạng).
 - `fixtures/*.json` — ví dụ thành công và **một fixture cho mỗi mã lỗi** (24 mã, kèm biến thể `error.reservation-not-cancellable-pending-approval`). `fixtures/manifest.json` ánh xạ từng fixture → schema → HTTP status (và `responseHeaders` cho biến thể replay), để mock server của FE-02 và test hợp đồng của BE-21 dùng chung một nguồn.
-- `negative/negative-controls.json` — 31 payload **phải bị từ chối** (mỗi mục: `id`, `schema`, `reason`, `payload`). Là dữ liệu cho test hợp đồng của FE-02/BE-21; không phải fixture thành công.
+- `negative/negative-controls.json` — 34 payload **phải bị từ chối** (mỗi mục: `id`, `schema`, `reason`, `payload`). Là dữ liệu cho test hợp đồng của FE-02/BE-21; không phải fixture thành công.
 - `corpus/room-type-code.json` — bộ mã Room Type kiểm tương thích V1 (26 mã) với phán quyết của validator V1 thật, ràng buộc DB V1 và schema công khai (F4).
 - Số tiền là **chuỗi** thập phân (`"3300000"`), không phải số. Ngày là calendar date `YYYY-MM-DD`. Không có trường giá trung bình ở đâu cả: giá luôn là danh sách `{date, rate}` theo đêm.
 
@@ -12,7 +12,7 @@
 
 | Operation | Request schema | Response schema | HTTP | Fixture chính |
 | --- | --- | --- | --- | --- |
-| `GET /site-config` | — | `site-config` | 200 | `site-config.ok`, `site-config.booking-disabled` |
+| `GET /site-config` | — | `site-config` | 200 | `site-config.ok`, `site-config.booking-disabled`, `site-config.no-cancellation-policy` |
 | `GET /room-types` | — | `room-type-list` | 200 | `room-types.ok` |
 | `GET /room-types/{slug}` | — | `room-type-detail` | 200 | `room-type-detail.ok` |
 | `GET /room-types/{slug}/images/{imageId}` | — | byte ảnh (không phải JSON; qua proxy Next.js, mục 3.2 của hợp đồng) | 200 | — |
@@ -47,6 +47,20 @@ Replay một thao tác idempotent trả **cùng HTTP status và cùng body JSON 
 ## Kiểm hợp lệ đã chạy (Round 4, 2026-11-11)
 
 Chạy bằng script ngoài repo (thư mục tạm của phiên; `jsonschema` 4.25.1 trong virtualenv tạm, không thêm phụ thuộc vào dự án): generator sinh schema + fixture + negative controls rồi kiểm tất cả; script corpus chạy validator V1 thật (`RoomTypeCreateRequest`, Hibernate Validator 8.0.2.Final, các lớp đã biên dịch của dự án, chỉ đọc) và ràng buộc DB V57 trên PostgreSQL 17 dùng riêng. Kết quả thực: **18 schema hợp lệ về mặt meta-schema, 58/58 mục manifest (55 tệp fixture) hợp lệ, 31/31 negative control bị từ chối, 9/9 kiểm tra tương thích `roomTypeCode`** (30.026 mã gồm 30.000 chuỗi ngẫu nhiên: mọi mã V1 chấp nhận, 7.708 mã, đều được schema chấp nhận). Chi tiết ở `hotel-system/docs/specs/PMS-0034-codex-round4-remediation-2026-11-11.md` §9. Script không nằm trong repo; khi FE-02 dựng test hợp đồng thật, dùng `fixtures/manifest.json`, `negative/negative-controls.json` và `corpus/room-type-code.json` làm đầu vào. **Chưa** kiểm hợp lệ với một PMS thật (chưa có endpoint).
+
+## Thay đổi hợp đồng cho BE-08 (2026-11-15, hotel-system#135, quyết định của PO)
+
+- **Bỏ `shortDescription`** khỏi `room-type-list` (khỏi `properties` và `required` của từng phần tử) và khỏi `fixtures/room-types.ok.json`. PMS không có nguồn cho trường này; không thêm cột và không cắt `description`. Mô tả hiển thị cho khách là `description` của `GET /room-types/{slug}`.
+- **`displayOrder` của ảnh bắt đầu từ 1** (cùng quy ước thư viện ảnh của PMS, BE-07): `fixtures/room-types.ok.json` (`coverImage`) và `fixtures/room-type-detail.ok.json` (`gallery[0]`) đổi từ `0` thành `1`. `common.schema.json` giữ nguyên (`displayOrder` vẫn là số nguyên, chưa có `minimum`).
+- Logo và favicon không thuộc V2A: `site-config` không có và không thêm trường nào cho chúng.
+- Đã kiểm lại bằng cùng cách của Round 4 (script ngoài repo, `jsonschema` 4.25.1 trong virtualenv tạm): 18 schema hợp lệ, 59 fixture của `manifest.json` hợp lệ, 34 negative control bị từ chối (xem mục "Thay đổi sau review Codex" bên dưới); payload còn `shortDescription` bị `room-type-list` từ chối. Hệ quả cho client: không hiển thị và không đọc `shortDescription` (repo này chưa có mã frontend nên không có chỗ dùng nào cần sửa).
+- Bản sao dùng cho test của hotel-system nằm ở `hotel-system/src/test/resources/contracts/public-api-v1/` (có `PROVENANCE.sha256` và commit nguồn của repo này); mỗi lần các tệp ở đây đổi, bản sao phải được làm mới từng byte và `PublicApiContractDriftTest` của hotel-system sẽ báo nếu chúng lệch.
+
+## Thay đổi sau review Codex của BE-08 (2026-11-15, hotel-system#135, quyết định của PO)
+
+- **`site-config.cancellationPolicy` có thể là `null`** (`oneOf` giữa `cancellationPolicy` và `null`; thuộc tính vẫn **bắt buộc**, nên vắng mặt vẫn bị từ chối). `null` nghĩa là **PMS chưa có bản chính sách hủy nào**, không phải "hủy miễn phí" và không phải "chưa xuất bản": `404 NOT_FOUND` chỉ dành cho trường hợp chưa có bản xuất bản nào. Khách phải được hiển thị rằng chưa có điều khoản hủy, không phải một mặc định tự đặt; luật đặt phòng không đổi. Fixture mới: `site-config.no-cancellation-policy`.
+- **`image.displayOrder` có `"minimum": 1`** (`common.schema.json#/$defs/image`). Chỉ `room-type-list` (`coverImage`) và `room-type-detail` (`gallery[]`) tham chiếu định nghĩa này; mọi fixture hiện có dùng `1` nên vẫn hợp lệ. Negative control mới `NC-32` (gallery) và `NC-33` (cover) cho `displayOrder: 0`.
+- Negative control `NC-34`: `cancellationPolicy` bị bỏ khỏi `site-config` (null được phép, vắng mặt thì không).
 
 ## Giới hạn
 

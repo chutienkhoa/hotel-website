@@ -14,7 +14,7 @@
         "imageId": "a1b2c3d4-0000-4000-8000-000000000001",
         "altText": "Phòng Deluxe hướng biển",
         "isCover": true,
-        "displayOrder": 0,
+        "displayOrder": 1,
         "contentVersion": 2,
         "width": 1600,
         "height": 1067
