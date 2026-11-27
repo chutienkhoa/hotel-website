@@ -1,0 +1,181 @@
+import { describe, expect, it } from 'vitest'
+import { CONFIG_VARIABLES, checkOrigin, formatConfigIssues, parseServerConfig } from './schema'
+
+// Khóa tổng hợp cho test, không phải khóa thật của PMS.
+const KEY = 'kqzv7-Wm3Xn9-Rt5Hp2-Ub8Ld4-Fy6Gc1-Sj0'
+
+const valid = {
+  PMS_ORIGIN: 'https://pms.test.invalid',
+  PMS_PUBLIC_SERVICE_KEY: KEY,
+  CANONICAL_ORIGIN: 'https://hotel.test.invalid',
+  ALLOWED_HOSTS: 'hotel.test.invalid',
+}
+
+function issuesOf(input: Record<string, string | undefined>) {
+  const result = parseServerConfig(input)
+  if (result.ok) throw new Error('Mong đợi cấu hình bị từ chối')
+  return result.issues
+}
+
+describe('parseServerConfig: cấu hình hợp lệ', () => {
+  it('trả cấu hình đã chuẩn hóa', () => {
+    const result = parseServerConfig({
+      ...valid,
+      ALLOWED_HOSTS: ' Hotel.Test.Invalid , www.test.invalid ',
+    })
+    expect(result).toEqual({
+      ok: true,
+      config: {
+        pmsOrigin: 'https://pms.test.invalid',
+        pmsServiceKey: KEY,
+        canonicalOrigin: 'https://hotel.test.invalid',
+        allowedHosts: ['hotel.test.invalid', 'www.test.invalid'],
+      },
+    })
+  })
+
+  it('chấp nhận http với localhost, 127.0.0.1 và [::1] (có cổng)', () => {
+    for (const origin of ['http://localhost:3000', 'http://127.0.0.1:3000', 'http://[::1]:3000']) {
+      const host = new URL(origin).host
+      const result = parseServerConfig({
+        ...valid,
+        PMS_ORIGIN: origin,
+        CANONICAL_ORIGIN: origin,
+        ALLOWED_HOSTS: host,
+      })
+      expect(result.ok, origin).toBe(true)
+    }
+  })
+
+  it('chỉ đọc bốn biến đã biết, bỏ qua biến khác', () => {
+    const result = parseServerConfig({ ...valid, UNRELATED: 'x' })
+    expect(result.ok).toBe(true)
+  })
+})
+
+describe('parseServerConfig: biến thiếu hoặc rỗng', () => {
+  it.each(CONFIG_VARIABLES)('thiếu %s thì nêu đúng tên biến đó', (name) => {
+    const input: Record<string, string | undefined> = { ...valid }
+    delete input[name]
+    expect(issuesOf(input).map((i) => i.variable)).toEqual([name])
+  })
+
+  it.each(CONFIG_VARIABLES)('%s chỉ gồm khoảng trắng bị coi là thiếu', (name) => {
+    expect(issuesOf({ ...valid, [name]: '   ' }).map((i) => i.variable)).toEqual([name])
+  })
+
+  it('nhiều lỗi cùng lúc được báo gộp, không dừng ở lỗi đầu', () => {
+    expect(
+      issuesOf({})
+        .map((i) => i.variable)
+        .sort(),
+    ).toEqual([...CONFIG_VARIABLES].sort())
+  })
+})
+
+describe('origin (PMS_ORIGIN và CANONICAL_ORIGIN)', () => {
+  it.each([
+    ['có path', 'https://hotel.test.invalid/vi'],
+    ['có dấu gạch chéo cuối', 'https://hotel.test.invalid/'],
+    ['có query', 'https://hotel.test.invalid?x=1'],
+    ['có hash', 'https://hotel.test.invalid#x'],
+    ['có thông tin đăng nhập', 'https://user:pass@hotel.test.invalid'],
+    ['scheme lạ', 'ftp://hotel.test.invalid'],
+    ['không phải URL', 'hotel.test.invalid'],
+    ['chữ hoa trong host', 'https://Hotel.Test.Invalid'],
+    ['cổng mặc định viết rõ', 'https://hotel.test.invalid:443'],
+  ])('từ chối origin %s', (_label, origin) => {
+    expect(checkOrigin(origin).ok).toBe(false)
+    expect(issuesOf({ ...valid, CANONICAL_ORIGIN: origin }).map((i) => i.variable)).toContain(
+      'CANONICAL_ORIGIN',
+    )
+  })
+
+  it('từ chối http với host công khai, kể cả tên giống localhost', () => {
+    for (const origin of ['http://hotel.test.invalid', 'http://localhost.test.invalid']) {
+      const check = checkOrigin(origin)
+      expect(check.ok, origin).toBe(false)
+    }
+  })
+
+  it('PMS_ORIGIN cũng áp dụng cùng quy tắc', () => {
+    expect(
+      issuesOf({ ...valid, PMS_ORIGIN: 'http://pms.test.invalid' }).map((i) => i.variable),
+    ).toEqual(['PMS_ORIGIN'])
+  })
+})
+
+describe('PMS_PUBLIC_SERVICE_KEY', () => {
+  it('từ chối khóa ngắn hơn 32 ký tự', () => {
+    const issues = issuesOf({ ...valid, PMS_PUBLIC_SERVICE_KEY: 'kqzv7-Wm3Xn9' })
+    expect(issues.every((i) => i.variable === 'PMS_PUBLIC_SERVICE_KEY')).toBe(true)
+    expect(issues.some((i) => i.rule.includes('32'))).toBe(true)
+  })
+
+  it('từ chối khóa dài nhưng ít hơn 8 ký tự khác nhau', () => {
+    const issues = issuesOf({ ...valid, PMS_PUBLIC_SERVICE_KEY: 'ab'.repeat(20) })
+    expect(issues.some((i) => i.rule.includes('8 ký tự khác nhau'))).toBe(true)
+  })
+
+  it.each(['changeme', 'replace', 'placeholder', 'example', 'your-key', 'todo', '<', '>'])(
+    'từ chối khóa chứa mẫu giữ chỗ %s (không phân biệt hoa thường)',
+    (token) => {
+      const key = `${KEY}-${token.toUpperCase()}`
+      const issues = issuesOf({ ...valid, PMS_PUBLIC_SERVICE_KEY: key })
+      expect(issues.some((i) => i.rule.includes('mẫu giữ chỗ'))).toBe(true)
+    },
+  )
+})
+
+describe('ALLOWED_HOSTS', () => {
+  it.each([
+    ['có scheme', 'https://hotel.test.invalid'],
+    ['có path', 'hotel.test.invalid/vi'],
+    ['có mục rỗng', 'hotel.test.invalid,,www.test.invalid'],
+    ['có ký tự lạ', 'hotel_test.invalid'],
+  ])('từ chối danh sách %s', (_label, hosts) => {
+    expect(issuesOf({ ...valid, ALLOWED_HOSTS: hosts }).map((i) => i.variable)).toEqual([
+      'ALLOWED_HOSTS',
+    ])
+  })
+
+  it('từ chối danh sách không chứa host của CANONICAL_ORIGIN', () => {
+    const issues = issuesOf({ ...valid, ALLOWED_HOSTS: 'other.test.invalid' })
+    expect(issues).toEqual([
+      { variable: 'ALLOWED_HOSTS', rule: expect.stringContaining('CANONICAL_ORIGIN') },
+    ])
+  })
+
+  it('so khớp host kèm cổng', () => {
+    const origin = 'https://hotel.test.invalid:8443'
+    expect(
+      parseServerConfig({
+        ...valid,
+        CANONICAL_ORIGIN: origin,
+        ALLOWED_HOSTS: 'hotel.test.invalid:8443',
+      }).ok,
+    ).toBe(true)
+    expect(
+      parseServerConfig({ ...valid, CANONICAL_ORIGIN: origin, ALLOWED_HOSTS: 'hotel.test.invalid' })
+        .ok,
+    ).toBe(false)
+  })
+})
+
+describe('không rò giá trị đầu vào', () => {
+  it('thông điệp và issues không chứa giá trị đã nhập, kể cả bí mật', () => {
+    const secretish = 'SENTINEL-LEAK-5f3a9c'
+    const bad = {
+      PMS_ORIGIN: `https://${secretish}.test.invalid/path-${secretish}?token=${secretish}`,
+      PMS_PUBLIC_SERVICE_KEY: `short-${secretish}`,
+      CANONICAL_ORIGIN: `ftp://${secretish}.test.invalid`,
+      ALLOWED_HOSTS: `https://${secretish}.test.invalid/${secretish}`,
+    }
+    const issues = issuesOf(bad)
+    const text = `${formatConfigIssues(issues)} ${JSON.stringify(issues)}`
+    expect(issues.length).toBeGreaterThanOrEqual(4)
+    expect(text).not.toContain(secretish)
+    expect(text).not.toContain('token=')
+    for (const name of CONFIG_VARIABLES) expect(text).toContain(name)
+  })
+})

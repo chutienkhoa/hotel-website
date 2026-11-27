@@ -14,6 +14,10 @@ Với việc vừa đổi hành vi vừa đổi template, dùng `/implement-feat
 
 Chỉ gọi agent chuyên biệt khi phần thay đổi cần góc nhìn đó. [frontend-architect](.claude/agents/frontend-architect.md) kiểm tra ranh giới module hoặc hợp đồng PMS. [ui-ux-reviewer](.claude/agents/ui-ux-reviewer.md) xem bằng chứng giao diện. [frontend-test-reviewer](.claude/agents/frontend-test-reviewer.md) kiểm tra độ bao phủ test. Claude chính chịu trách nhiệm sửa và chạy các kiểm tra.
 
+## Baseline frontend (bắt buộc cho task frontend)
+
+Mọi task frontend của Issue #30 phải dẫn tới [baseline đã duyệt](docs/specs/frontend/00-approved-baseline.md) và [lộ trình triển khai](docs/specs/frontend/01-implementation-roadmap.md). Baseline phân biệt quyết định đã duyệt với đề xuất và với thứ chưa quyết định (phiên bản, thư viện UI, form, test, i18n). Không chọn công nghệ thay thế hay thêm dependency khi chưa có quyết định của chủ repo.
+
 ## Quy trình Git (bắt buộc)
 
 Nguồn đầy đủ: [docs/development/workflow.md](docs/development/workflow.md). Đọc trước khi sửa file.

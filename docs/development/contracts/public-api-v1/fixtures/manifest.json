@@ -130,6 +130,31 @@
     "httpStatus": 200
   },
   {
+    "fixture": "fixtures/manage-detail.rejected.json",
+    "schema": "schemas/manage-detail-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/manage-detail.deposit-awaiting.json",
+    "schema": "schemas/manage-detail-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/manage-detail.deposit-paid.json",
+    "schema": "schemas/manage-detail-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/manage-detail.cancelled-deposit-timeout.json",
+    "schema": "schemas/manage-detail-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/manage-detail.cancelled.json",
+    "schema": "schemas/manage-detail-response.schema.json",
+    "httpStatus": 200
+  },
+  {
     "fixture": "fixtures/error.reservation-not-cancellable-pending-approval.json",
     "schema": "schemas/error-envelope.schema.json",
     "httpStatus": 409

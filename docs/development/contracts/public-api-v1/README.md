@@ -22,7 +22,7 @@
 | `GET /bookings/reconcile` | — | `reconcile-response` (phân biệt theo `state`, M1) | 200 | `reconcile.succeeded`, `reconcile.succeeded.pending-approval`, `reconcile.rejected`, `reconcile.rejected.price-changed`, `reconcile.processing`, `reconcile.failed-retryable`, `reconcile.not-found` |
 | `POST /manage-booking/lookup` | `manage-lookup-request` | `manage-lookup-response` | 202 | `manage-lookup.request`, `manage-lookup.accepted` |
 | `POST /manage-booking/exchange` | `manage-exchange-request` | `manage-exchange-response` | 200 | `manage-exchange.request`, `manage-exchange.ok` |
-| `GET /manage-booking/detail` | — | `manage-detail-response` | 200 | `manage-detail.cancellable`, `manage-detail.legacy-no-snapshot`, `manage-detail.pending-approval` (không tự hủy, PO-Q8), `manage-detail.expired` (PO-Q9) |
+| `GET /manage-booking/detail` | — (header `X-Manage-Session`) | `manage-detail-response` | 200 | `manage-detail.cancellable`, `manage-detail.legacy-no-snapshot`, `manage-detail.pending-approval` (không tự hủy, PO-Q8), `manage-detail.expired` (PO-Q9), `manage-detail.rejected`, `manage-detail.deposit-awaiting`, `manage-detail.deposit-paid`, `manage-detail.cancelled-deposit-timeout`, `manage-detail.cancelled` (BE-19) |
 | `POST /manage-booking/cancel` | — (header `Idempotency-Key` + `SESSION`) | `manage-cancel-response` | 200 | `manage-cancel.ok` |
 | Mọi phản hồi non-2xx | — | `error-envelope` | theo mã | `error.<code>` cho từng mã |
 
@@ -61,6 +61,18 @@ Chạy bằng script ngoài repo (thư mục tạm của phiên; `jsonschema` 4.
 - **`site-config.cancellationPolicy` có thể là `null`** (`oneOf` giữa `cancellationPolicy` và `null`; thuộc tính vẫn **bắt buộc**, nên vắng mặt vẫn bị từ chối). `null` nghĩa là **PMS chưa có bản chính sách hủy nào**, không phải "hủy miễn phí" và không phải "chưa xuất bản": `404 NOT_FOUND` chỉ dành cho trường hợp chưa có bản xuất bản nào. Khách phải được hiển thị rằng chưa có điều khoản hủy, không phải một mặc định tự đặt; luật đặt phòng không đổi. Fixture mới: `site-config.no-cancellation-policy`.
 - **`image.displayOrder` có `"minimum": 1`** (`common.schema.json#/$defs/image`). Chỉ `room-type-list` (`coverImage`) và `room-type-detail` (`gallery[]`) tham chiếu định nghĩa này; mọi fixture hiện có dùng `1` nên vẫn hợp lệ. Negative control mới `NC-32` (gallery) và `NC-33` (cover) cho `displayOrder: 0`.
 - Negative control `NC-34`: `cancellationPolicy` bị bỏ khỏi `site-config` (null được phép, vắng mặt thì không).
+
+## Thay đổi hợp đồng cho BE-19 (2026-11-26, hotel-system#146, quyết định của PO Q-1 và Q-3)
+
+Chi tiết nghiệp vụ và lý do: `hotel-system/docs/specs/BE-19/` (01 mục 4–8, 03 mục 5). Chỉ `GET /manage-booking/detail` đổi; `lookup` (`202`, luôn `{"status":"ACCEPTED"}`) và `exchange` (`200`) giữ nguyên.
+
+- **Header phiên:** `detail` nhận phiên trong header `X-Manage-Session` (hợp đồng trước chỉ nói "header"). Mọi lỗi token (thiếu, sai, hết hạn, đã dùng, sai loại) là cùng một `410 MANAGE_TOKEN_INVALID`.
+- **`manage-detail-response.booking` có thêm sáu thuộc tính, đều bắt buộc:** `adults`, `children` (số nguyên ≥ 0), `guestName` (chuỗi hoặc `null`; PO Q-1), `request` (`null` hoặc `{expiresAt, decidedAt}`; `decidedAt` là `null` khi còn chờ), `deposit` (`null` hoặc khối cọc của BE-17 mục 9 của hợp đồng). **Không** thêm điện thoại, email, giấy tờ, ghi chú, định danh nội bộ, mã quyết định hay thông tin nhân viên (negative `NC-35`…`NC-38`).
+- **`deposit`:** `state` ∈ `AWAITING_DEPOSIT`, `GRACE`, `CANCEL_PENDING`, `DEPOSIT_PAID`, `CANCELLED_DEPOSIT_TIMEOUT` (các trạng thái khác của PMS không bao giờ ra ngoài: negative `NC-39`); `total`, `required`, `received` (chỉ tiền đã xác minh), `outstanding`; `depositDeadlineAt`, `graceEndsAt`, `timeZone`; `instruction` (`transferReference`, `recipient{bankName, accountNumber, accountHolder, branch?}`) chỉ khi khách còn có thể thanh toán, ngược lại `null`; `cancellation` chỉ khi tự hủy do quá hạn cọc: `{reason: "DEPOSIT_PAYMENT_TIMEOUT", refund: null | {amount, status: PENDING | COMPLETED}}`.
+- **`cancellation.freeUntil` và `policyText`** chỉ là `null` khi booking **không có snapshot chính sách hủy**. Request vẫn mang chính sách khách đã chấp nhận lúc submit (BE-18 ghi snapshot lúc submit), nên `manage-detail.pending-approval` và `manage-detail.expired` nay có chúng; khả năng hủy luôn lấy từ `cancellation.available`, không suy ra từ `freeUntil`.
+- Fixture mới: `manage-detail.rejected`, `manage-detail.deposit-awaiting`, `manage-detail.deposit-paid`, `manage-detail.cancelled-deposit-timeout`, `manage-detail.cancelled`. Fixture đổi: `manage-detail.cancellable`, `.legacy-no-snapshot`, `.pending-approval`, `.expired`. `fixtures/manifest.json` thêm năm dòng (64 mục). Negative control mới `NC-35`…`NC-39` (39 mục).
+- Đã kiểm bằng script ngoài repo (`jsonschema` 4.25.1 trong virtualenv tạm, `referencing` registry theo `$id`): 18 schema hợp lệ, 61 fixture khác nhau của `manifest.json` hợp lệ, 39 negative control bị từ chối. Bản sao của hotel-system đã được làm mới từng byte (`PROVENANCE.sha256`).
+- Chưa stage, commit hay push ở repo này; chủ repo quyết định.
 
 ## Giới hạn
 

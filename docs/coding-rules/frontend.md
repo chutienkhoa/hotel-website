@@ -10,6 +10,13 @@ Bộ quy tắc **đề xuất** cho lần khởi tạo mã nguồn V2A. Đối c
 
 Tham chiếu [Server và Client Components](https://nextjs.org/docs/app/getting-started/server-and-client-components) và [Fetch API của Next.js](https://nextjs.org/docs/app/api-reference/functions/fetch).
 
+## Cấu hình và i18n (từ FE-01)
+
+- Đọc cấu hình ứng dụng chỉ qua `getServerConfig()` (`src/lib/config/server.ts`, `server-only`). Không đọc `process.env` ở nơi khác (ESLint chặn). Không dùng `NEXT_PUBLIC_*` cho giá trị theo môi trường hay bí mật vì Next.js inline chúng lúc build. Thông báo lỗi cấu hình chỉ nêu tên biến và quy tắc. Chi tiết: [biến môi trường](../development/environment-variables.md).
+- Chuỗi UI tĩnh luôn lấy từ `messages/{vi,en}.json` qua `next-intl`; khóa có kiểu, hai tệp phải đủ khóa như nhau. Đường dẫn nội bộ dùng `Link` của `src/i18n/navigation.ts`. Nội dung khách sạn từ PMS hiển thị nguyên văn, không tự dịch. Thông báo lỗi PMS ánh xạ theo `code`, không hiển thị `message` thô.
+- Locale mặc định `vi` không có tiền tố URL, `en` ở `/en`. Không dò ngôn ngữ từ trình duyệt.
+- `cacheComponents` của Next.js không bật (quyết định Q-04). Dữ liệu giao dịch vẫn `no-store`; bật cơ chế cache mới cần ADR riêng.
+
 ## TypeScript và schema API
 
 - Bật `strict` và cấm `any` tường minh trong mã ứng dụng, có thể kiểm tra bằng rule `@typescript-eslint/no-explicit-any` khi thiết lập lint. Dùng `unknown` cho dữ liệu chưa kiểm tra rồi thu hẹp kiểu.

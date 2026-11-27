@@ -1,0 +1,28 @@
+# Phụ thuộc và bản build
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Cấu hình môi trường thật (chỉ .env.example được commit)
+.env
+.env.*
+!.env.example
+
+# Bản sao tạm của test ranh giới (e2e/boundary-check.mjs), luôn bị xóa khi xong
+.boundary-tmp-*/
+
+# Báo cáo và kết quả test
+coverage/
+.vitest/
+playwright-report/
+test-results/
+blob-report/
+
+# Hệ thống và công cụ cục bộ
+.DS_Store
+.vscode/
+.idea/
+npm-debug.log*
+pnpm-debug.log*

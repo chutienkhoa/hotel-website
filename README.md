@@ -1,1 +1,84 @@
-#hotel-website
+# Hotel Website
+
+Website công khai cho một khách sạn: xem thông tin, tìm phòng và đặt phòng trực tiếp (Issue #30 / PMS-0034, V2A). Next.js App Router, TypeScript và Tailwind CSS. Một instance phục vụ đúng một khách sạn.
+
+Repo hiện ở mức **nền tảng kỹ thuật (FE-01)**: công cụ, cấu hình, i18n và test đã có; chưa có tính năng sản phẩm. Trang `/` chỉ là trang kiểm tra nền tảng, không phải giao diện khách sạn. Tài liệu: [docs/README.md](docs/README.md). Quy trình làm việc và Git: [docs/development/workflow.md](docs/development/workflow.md).
+
+## Yêu cầu
+
+| Công cụ | Phiên bản | Ghi chú |
+| --- | --- | --- |
+| Node.js | **24.22.3** (LTS 24) | Khóa trong `.nvmrc` và `engines`. Cần ≥ 24.15.0 vì `jsdom`. Cài đặt thất bại nếu sai (`engineStrict`) |
+| pnpm | **12.23.0** | Khóa trong `packageManager` và `engines`. Dùng `pnpm`, không dùng `npm` hay `yarn` |
+
+Cài Node bằng trình quản lý sẵn có, ví dụ `nvm install` rồi `nvm use` trong thư mục repo (đọc `.nvmrc`). Cài pnpm theo [hướng dẫn chính thức](https://pnpm.io/installation); Corepack không đi kèm Node từ v25.
+
+## Bắt đầu
+
+```bash
+pnpm install --frozen-lockfile        # cài đúng phiên bản trong pnpm-lock.yaml
+cp .env.example .env.local            # rồi sửa giá trị, xem "Cấu hình" bên dưới
+pnpm dev                              # http://localhost:3000 (tiếng Việt), /en (tiếng Anh)
+```
+
+`pnpm dev` và `pnpm start` cần cấu hình hợp lệ, nếu không sẽ báo lỗi nêu tên biến sai và không phục vụ. `pnpm build` **không** cần cấu hình.
+
+Next.js gửi telemetry ẩn danh theo mặc định. Đặt `NEXT_TELEMETRY_DISABLED=1` để tắt (xem [Next.js telemetry](https://nextjs.org/telemetry)).
+
+## Lệnh
+
+| Lệnh | Việc |
+| --- | --- |
+| `pnpm dev` | Chạy server phát triển (Turbopack) |
+| `pnpm build` | Build production |
+| `pnpm start` | Chạy bản build production |
+| `pnpm lint` | ESLint, không cho phép cảnh báo |
+| `pnpm typecheck` | `tsc --noEmit` |
+| `pnpm format:check` / `pnpm format` | Kiểm tra / áp dụng Prettier (chỉ mã và cấu hình, không động vào `docs/` hay `*.md`) |
+| `pnpm test` | Unit và component test (Vitest, React Testing Library, jsdom) |
+| `pnpm test:e2e` | E2E Playwright trên bản build production: Chromium, WebKit và kiểm tra tiến trình |
+| `pnpm test:boundary` | Kiểm tra ranh giới server/client bằng build thật trên bản sao tạm |
+
+Lần đầu chạy E2E: `pnpm exec playwright install chromium webkit`. Trên Linux cần thêm thư viện hệ thống (`pnpm exec playwright install-deps`); chưa kiểm chứng ở repo này.
+
+## Cấu hình
+
+Mọi biến chỉ đọc **phía server lúc chạy**, qua `src/lib/config/server.ts`. Không có biến `NEXT_PUBLIC_*`. Chi tiết, quy tắc và cách kiểm tra: [docs/development/environment-variables.md](docs/development/environment-variables.md).
+
+| Biến | Ý nghĩa |
+| --- | --- |
+| `PMS_ORIGIN` | Origin của PMS, dạng `scheme://host[:port]` |
+| `PMS_PUBLIC_SERVICE_KEY` | Khóa dịch vụ gửi tới PMS. **Bí mật**; ≥ 32 ký tự, không chứa mẫu giữ chỗ |
+| `CANONICAL_ORIGIN` | Origin công khai của website |
+| `ALLOWED_HOSTS` | Danh sách host được chấp nhận, phải chứa host của `CANONICAL_ORIGIN` |
+
+Chạy cục bộ: đặt `http://localhost:3000` cho `CANONICAL_ORIGIN`, `localhost:3000` cho `ALLOWED_HOSTS`. `.env.example` chỉ chứa giá trị mẫu; giá trị khóa mẫu cố ý không hợp lệ để buộc bạn thay bằng khóa thật. Không commit `.env*` (trừ `.env.example`).
+
+Hành vi khi cấu hình sai (đã đo trên Next.js 16.4.6): `next start` ở production in lỗi (tên biến và quy tắc, không giá trị) và **thoát mã 1**; `next dev` hiển thị lỗi; `next build` không đọc cấu hình nên không thất bại.
+
+## Ngôn ngữ (i18n)
+
+Tiếng Việt (`vi`, mặc định, URL không tiền tố) và tiếng Anh (`en`, `/en/...`) với `next-intl`. Bản dịch UI tĩnh nằm ở `messages/vi.json` và `messages/en.json`; hai tệp phải có cùng tập khóa (có test). Khóa thiếu ở `en` dùng chuỗi `vi`. Nội dung khách sạn từ PMS (sau này) hiển thị nguyên văn, không tự dịch. Không dò ngôn ngữ theo trình duyệt: một URL luôn cho một ngôn ngữ.
+
+## Cấu trúc
+
+```text
+src/
+├── app/[locale]/        # layout và trang kiểm tra nền tảng
+├── i18n/                # routing, request, navigation, tải bản dịch
+├── lib/config/          # schema (thuần), server (server-only): cấu hình và bí mật
+├── instrumentation*.ts  # kiểm tra cấu hình khi server khởi động
+├── proxy.ts             # định tuyến locale (Next.js 16 đổi tên từ middleware)
+└── types/
+messages/                # bản dịch vi, en
+e2e/                     # Playwright và kiểm tra ranh giới
+```
+
+Thư mục `features/`, `templates/`, `components/ui/`, `lib/pms/` sẽ được tạo khi có mã thật (kiến trúc: [docs/coding-rules/client-architecture.md](docs/coding-rules/client-architecture.md)).
+
+## Giới hạn đã biết
+
+- ESLint 9.39.5 đã hết hỗ trợ (EOL 2026-08-06). ESLint 10 chưa dùng được vì các plugin trong `eslint-config-next` chỉ khai báo tương thích tới ESLint 9. Xem [06](docs/specs/FE-01/06-reconciliation-and-open-questions.md), D-30.
+- Liên kết đổi ngôn ngữ về `vi` có `href="/vi"` rồi được chuyển hướng 307 về `/`.
+- Chưa có CI; E2E chưa chạy trên Linux; Firefox chưa được kiểm tra (Tailwind 4 yêu cầu Firefox 128+).
+- Chưa có tính năng sản phẩm, adapter PMS, template Modern Tropical (các task FE-02 trở đi).

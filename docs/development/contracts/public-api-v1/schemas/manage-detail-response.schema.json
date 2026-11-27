@@ -25,6 +25,24 @@
         "checkOutDate": {
           "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/date"
         },
+        "adults": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "children": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "guestName": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "rooms": {
           "type": "array",
           "items": {
@@ -84,6 +102,180 @@
             "policyText"
           ],
           "additionalProperties": false
+        },
+        "request": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "expiresAt": {
+                  "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/instant"
+                },
+                "decidedAt": {
+                  "oneOf": [
+                    {
+                      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/instant"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "expiresAt",
+                "decidedAt"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deposit": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "enum": [
+                    "AWAITING_DEPOSIT",
+                    "GRACE",
+                    "CANCEL_PENDING",
+                    "DEPOSIT_PAID",
+                    "CANCELLED_DEPOSIT_TIMEOUT"
+                  ]
+                },
+                "total": {
+                  "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/money"
+                },
+                "required": {
+                  "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/money"
+                },
+                "received": {
+                  "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/money"
+                },
+                "outstanding": {
+                  "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/money"
+                },
+                "depositDeadlineAt": {
+                  "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/instant"
+                },
+                "graceEndsAt": {
+                  "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/instant"
+                },
+                "timeZone": {
+                  "type": "string"
+                },
+                "instruction": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "transferReference": {
+                          "type": "string"
+                        },
+                        "recipient": {
+                          "type": "object",
+                          "properties": {
+                            "bankName": {
+                              "type": "string"
+                            },
+                            "accountNumber": {
+                              "type": "string"
+                            },
+                            "accountHolder": {
+                              "type": "string"
+                            },
+                            "branch": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "bankName",
+                            "accountNumber",
+                            "accountHolder"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "transferReference",
+                        "recipient"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "cancellation": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "reason": {
+                          "const": "DEPOSIT_PAYMENT_TIMEOUT"
+                        },
+                        "refund": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "amount": {
+                                  "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/money"
+                                },
+                                "status": {
+                                  "enum": [
+                                    "PENDING",
+                                    "COMPLETED"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "amount",
+                                "status"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "reason",
+                        "refund"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "state",
+                "total",
+                "required",
+                "received",
+                "outstanding",
+                "depositDeadlineAt",
+                "graceEndsAt",
+                "timeZone",
+                "instruction",
+                "cancellation"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -91,10 +283,15 @@
         "status",
         "checkInDate",
         "checkOutDate",
+        "adults",
+        "children",
+        "guestName",
         "rooms",
         "totalAmount",
         "currency",
-        "cancellation"
+        "cancellation",
+        "request",
+        "deposit"
       ],
       "additionalProperties": false
     }

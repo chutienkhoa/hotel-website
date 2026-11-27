@@ -1,6 +1,22 @@
 # Chiến lược kiểm thử V2A
 
-**Đề xuất áp dụng khi ứng dụng được khởi tạo.** Phạm vi và tầng kiểm tra dựa trên quy tắc frontend. Dùng công cụ, lockfile và script thực tế của repo khi có. [Quy tắc frontend](../coding-rules/frontend.md#kiểm-tra-khi-thay-đổi-mã)
+**Áp dụng từ FE-01 (2026-11-27).** Phạm vi và tầng kiểm tra dựa trên quy tắc frontend; công cụ và lệnh dưới đây là thực tế của repo (`package.json`, `pnpm-lock.yaml`). [Quy tắc frontend](../coding-rules/frontend.md#kiểm-tra-khi-thay-đổi-mã)
+
+## Lệnh thực tế
+
+Dùng Node 24.22.3 và pnpm 12.23.0 (xem [README](../../README.md)). Lần đầu chạy E2E: `pnpm exec playwright install chromium webkit`.
+
+| Lệnh | Công cụ | Phạm vi |
+| --- | --- | --- |
+| `pnpm lint` | ESLint 9.39.5 (`eslint-config-next` core-web-vitals và typescript), `--max-warnings 0`; quy tắc `no-explicit-any`, cấm `process.env` ngoài module cấu hình, cấm UI dùng chung import mã server | Mã ứng dụng, cấu hình, E2E |
+| `pnpm format:check` | Prettier 3.10.1 | Mã và cấu hình; **không** gồm `docs/`, `*.md`, mockup, hợp đồng |
+| `pnpm typecheck` | TypeScript 6.0.3 `strict` | Toàn bộ `.ts`, `.tsx`, `.mts` |
+| `pnpm build` | Next.js 16.4.6 (Turbopack) | Không cần biến cấu hình |
+| `pnpm test` | Vitest 5.1.2 + React Testing Library 16.3.3 + jsdom 31.0.1 | `src/**/*.test.{ts,tsx}`: schema cấu hình, module server, kiểm tra khi khởi động, bản dịch và chọn locale, trang nền tảng, vệ sinh bí mật |
+| `pnpm test:e2e` | Playwright 1.65.1 trên **bản build production** | Dự án `chromium` và `webkit` (vỏ ứng dụng, i18n, Tailwind) và `node-checks` (quét rò bí mật, khởi động tiến trình thật với cấu hình sai) |
+| `pnpm test:boundary` | Node + `next build` trên bản sao tạm | Client Component import module `server-only` phải làm build thất bại |
+
+Hạn chế đã biết: Vitest không hỗ trợ Server Component `async` ([tài liệu Next.js](https://nextjs.org/docs/app/guides/testing/vitest)), dùng E2E cho chúng. Chưa có CI; E2E chưa chạy trên Linux. Chưa có axe, `@testing-library/jest-dom`, `user-event` (thêm khi task cần). E2E của FE-01 **không** phải bằng chứng PMS test, mockup hay luồng booking.
 
 ## Chọn kiểm tra theo rủi ro
 

@@ -1,24 +1,70 @@
 # Cấu hình môi trường Hotel Website
 
-**Trạng thái V2A** — Bảng này kiểm kê cấu hình cần có cho mỗi instance. Repo chưa có ứng dụng Next.js, schema cấu hình hoặc tên biến dự án đã xác nhận. Tên, định dạng và cách cấp từng giá trị sẽ được ghi khi khởi tạo ứng dụng và chốt hạ tầng.
+**Trạng thái:** áp dụng từ FE-01 (2026-11-27). Bốn biến dưới đây đã được PO duyệt tên và ngữ nghĩa (Q-05) và đã được triển khai trong `src/lib/config/`. Các kiểm soát vận hành khác (giới hạn tần suất, kích thước body, nguồn ảnh, làm mới cache) **chưa có cấu hình** vì thuộc các task sau; xem mục "Chưa cấu hình".
 
-## Kiểm kê cấu hình
+Mỗi instance phục vụ một khách sạn. Giá trị gắn với đúng khách sạn và đúng môi trường (local, test, staging, production).
 
-| Cấu hình cần quản lý | Phạm vi sử dụng | Điều cần kiểm tra hoặc chốt |
+## Biến đã triển khai
+
+Tất cả là biến **server**, đọc lúc **chạy** qua `getServerConfig()` trong `src/lib/config/server.ts`, nơi duy nhất đọc `process.env` của ứng dụng (ESLint cấm nơi khác). **Không có biến `NEXT_PUBLIC_*`.**
+
+| Biến | Bắt buộc | Bí mật | Quy tắc | Dùng cho |
+| --- | --- | --- | --- | --- |
+| `PMS_ORIGIN` | Có | Không | Origin dạng chuẩn `scheme://host[:port]`: không path, query, hash, thông tin đăng nhập, không dấu `/` cuối, host chữ thường, không viết cổng mặc định. `https` bắt buộc, trừ hostname `localhost`, `127.0.0.1`, `[::1]` được dùng `http` | Địa chỉ PMS; adapter ở FE-02 ghép với đường dẫn hợp đồng `/api/public/v1` (hằng số, không phải biến) |
+| `PMS_PUBLIC_SERVICE_KEY` | Có | **Có** | ≥ 32 ký tự, ≥ 8 ký tự khác nhau, không chứa (không phân biệt hoa thường) `changeme`, `replace`, `placeholder`, `example`, `your-key`, `todo`, `<`, `>`. Phản chiếu quy tắc của PMS | Giá trị header `X-PMS-Service-Key` (FE-02). Cùng tên với biến phía PMS (`hotel-system` BE-22) |
+| `CANONICAL_ORIGIN` | Có | Không | Cùng quy tắc origin | Dựng URL tuyệt đối, metadata, canonical, sitemap (FE-04) |
+| `ALLOWED_HOSTS` | Có | Không | Danh sách phân cách dấu phẩy, mỗi mục `host` hoặc `host:port` (chữ thường, không scheme và path). **Phải chứa host của `CANONICAL_ORIGIN`** | Đối chiếu host (FE-09). Origin cho thao tác ghi sẽ suy từ danh sách này |
+
+Cấu hình đã chuẩn hóa mà `getServerConfig()` trả về: `pmsOrigin`, `pmsServiceKey`, `canonicalOrigin`, `allowedHosts`. Host từ request chỉ dùng để đối chiếu allowlist, không chọn khách sạn hay PMS upstream.
+
+## Khi nào được đọc và hành vi khi sai
+
+Đã đo trên Next.js 16.4.6 với bản build production thật.
+
+| Tình huống | Hành vi |
+| --- | --- |
+| `pnpm build` (kể cả không có biến nào, hoặc biến sai) | **Thành công.** Build không gọi kiểm tra cấu hình, nên không cần bí mật lúc build |
+| `pnpm start` (`NODE_ENV=production`), cấu hình sai hoặc thiếu | In `Cấu hình không hợp lệ: <TÊN> (<quy tắc>); …` ra stderr và **thoát mã 1** trước khi nhận request |
+| Nếu chỉ ném lỗi trong `instrumentation.ts` | Đã đo: tiến trình **vẫn chạy** và trả `500` cho mọi request. Vì vậy `src/instrumentation-node.ts` thoát tường minh ở production |
+| `pnpm dev`, cấu hình sai | Ném lỗi để Next.js hiển thị; không thoát tiến trình |
+| Cấu hình hợp lệ | Khởi động bình thường; kết quả được giữ trong bộ nhớ, không đọc lại môi trường |
+
+Thông điệp lỗi chỉ gồm **tên biến và quy tắc**, không bao giờ chứa giá trị (có thể là bí mật). Có test cho thông điệp, `issues` và đầu ra của tiến trình thật.
+
+## Bí mật
+
+- `PMS_PUBLIC_SERVICE_KEY` chỉ nằm trong `src/lib/config/server.ts` (`import 'server-only'`): import từ Client Component làm `next build` thất bại (`pnpm test:boundary`).
+- Không `NEXT_PUBLIC_*`, không đưa vào props của Client Component, log, URL hay HTML. Quét bản build: `.next/static`, HTML dựng sẵn và toàn bộ `.next` (trừ cache) không chứa khóa mẫu (`e2e/secret-leak.spec.ts`).
+- Cấp khóa riêng cho từng môi trường, khác nhau giữa các môi trường, có cách thu hồi và đổi khóa. Cơ chế cấp và quay vòng do vận hành quyết định cùng BE-22 và FE-11.
+- Không dùng khóa PMS thật khi phát triển hay chạy test. Test dùng khóa tổng hợp (`e2e/support/env.ts` và các tệp `*.test.ts`).
+
+## Thiết lập cục bộ
+
+```bash
+cp .env.example .env.local
+```
+
+Sửa `.env.local`:
+
+```text
+PMS_ORIGIN=http://localhost:3999          # PMS test hoặc giá trị giả khi chưa nối PMS
+PMS_PUBLIC_SERVICE_KEY=<khóa ≥ 32 ký tự, riêng cho local>
+CANONICAL_ORIGIN=http://localhost:3000
+ALLOWED_HOSTS=localhost:3000
+```
+
+- `.env.example` là tệp duy nhất được commit; giá trị khóa mẫu trong đó **cố ý không hợp lệ**, và có test bảo đảm sao chép nguyên văn sẽ bị từ chối.
+- `.env` và `.env.*` (trừ `.env.example`) nằm trong `.gitignore`. Next.js nạp tệp `.env*` từ thư mục gốc dự án, không từ `src/`. `.env.local` không được nạp khi `NODE_ENV=test`.
+- Staging và production nhận biến qua cơ chế triển khai (FE-11), không qua tệp trong repo.
+
+## Chưa cấu hình (thuộc task sau)
+
+| Cấu hình cần quản lý | Task | Ghi chú |
 | --- | --- | --- |
-| PMS upstream | Server Next.js | Origin cố định, đúng môi trường và khách sạn. Xác nhận kết nối tin cậy. Host do trình duyệt gửi chỉ dùng để đối chiếu allowlist. |
-| Thông tin xác thực PMS | Bí mật phía server | Cấp riêng theo môi trường, đúng quyền của từng operation đã duyệt. Chốt cơ chế cấp, luân chuyển và thu hồi theo hợp đồng. |
-| Canonical origin | Cấu hình website được phép công bố | Origin chính dùng cho metadata, canonical và sitemap. Xác nhận domain staging riêng và HTTPS cho domain công khai. |
-| Host và origin được chấp nhận | Website và lớp định tuyến theo thiết kế triển khai | Đồng bộ host chính, alias đã xác minh, origin hợp lệ cho thao tác ghi và quy tắc tin cậy forwarded headers. |
-| Nguồn ảnh công khai được phép | Cấu hình Next.js và đường tải ảnh phía server | Chỉ cấp host/path cần dùng. Chốt danh sách dựa trên nguồn ảnh được công bố. |
-| Kiểm soát vận hành | Website hoặc hạ tầng theo thiết kế triển khai | Chốt nơi đặt giới hạn tần suất, kích thước body, timeout và cơ chế làm mới cache nội dung công bố. |
+| Nguồn ảnh được phép | FE-05 | **Không có nguồn ảnh từ xa** (Q-06): `images.remotePatterns` để trống. Ảnh phòng đi qua route cùng origin; Next.js 16 yêu cầu `images.localPatterns` có `search` cho URL ảnh có query. Cấu hình ảnh được cố định lúc **build**, không phải runtime |
+| Giới hạn tần suất, kích thước body, timeout, chuyển tiếp IP khách | FE-02, FE-09 | Chuỗi website → Caddy → PMS cho địa chỉ khách còn là mục OPS-2 chưa xác minh của BE-22 |
+| Làm mới cache nội dung công bố | FE-04, FE-11 | Khớp cơ chế `ETag` của PMS (BE-05) |
+| Origin cho thao tác ghi | FE-09 | Suy từ `ALLOWED_HOSTS` và scheme của `CANONICAL_ORIGIN`; có cần biến riêng hay không do FE-09 quyết |
+| Dùng cùng một bản build cho nhiều môi trường | FE-04, FE-11 | Cấu hình hiện đọc lúc chạy nên phù hợp; metadata prerender ở FE-04 phải kiểm tra lại |
 
-Chế độ đặt phòng và dữ liệu thương hiệu công bố đi theo hợp đồng PMS. Giá trị hạ tầng cho một instance gắn với đúng khách sạn, từ local/test đến staging và production. [Kiến trúc client](../coding-rules/client-architecture.md#cache-domain-và-triển-khai), [Tích hợp PMS](api-integration.md)
-
-## Cấp và xác minh cấu hình
-
-1. Xác định giá trị nào được đọc lúc build, lúc server chạy hoặc khi trang được render trước. Với tham chiếu trực tiếp tới biến `NEXT_PUBLIC_*`, Next.js có thể đưa giá trị vào JavaScript khi build. Kiểm tra lại HTML, metadata và bundle khi dùng cùng một bản build qua nhiều môi trường. Bí mật và cấu hình kết nối PMS chỉ được đọc phía server. [Biến môi trường trong Next.js](https://nextjs.org/docs/app/guides/environment-variables)
-2. Khai báo cấu hình bắt buộc khi schema thực tế có mặt. Kiểm tra trường thiếu, định dạng sai và origin không khớp trước khi đưa instance phục vụ traffic. Báo tên hoặc nhóm cấu hình lỗi và giữ giá trị bí mật ngoài thông báo.
-3. Dùng fixture hoặc PMS test ở local/test. Cấp cấu hình và bí mật riêng cho staging và production qua cơ chế đã được duyệt. Kiểm tra cấu hình đích trước mỗi lần triển khai và sau khi xoay khóa. Dùng dữ liệu giả lập để kiểm tra thao tác ghi trên môi trường test. [Bảo mật](../security/README.md), [Triển khai](../deployment/deployment-guide.md)
-
-Khi có cấu hình thực tế, bổ sung tên biến, kiểu, tính bắt buộc, nơi cấp, thời điểm đọc và giá trị mặc định nếu đã duyệt. Một file mẫu trong repo chỉ chứa tên biến đã triển khai và giá trị minh họa an toàn.
+Tham chiếu: [bảo mật](../security/README.md), [tích hợp PMS](api-integration.md), [triển khai](../deployment/deployment-guide.md), [biến môi trường trong Next.js](https://nextjs.org/docs/app/guides/environment-variables).

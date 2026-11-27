@@ -4,6 +4,9 @@
     "status": "CONFIRMED",
     "checkInDate": "2026-09-30",
     "checkOutDate": "2026-10-03",
+    "adults": 2,
+    "children": 0,
+    "guestName": "Nguyễn Văn A",
     "rooms": [
       {
         "roomTypeName": "Deluxe Double",
@@ -16,6 +19,8 @@
       "available": false,
       "freeUntil": null,
       "policyText": null
-    }
+    },
+    "request": null,
+    "deposit": null
   }
 }

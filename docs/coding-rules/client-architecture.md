@@ -56,6 +56,27 @@ src/
     └── pms/                     # HTTP client và adapter REST chỉ chạy trên server
 ```
 
+### Hiện trạng sau FE-01
+
+Cây trên là **dự kiến**. Sau FE-01 chỉ có phần dưới đây tồn tại; các thư mục còn lại (`features/`, `templates/`, `components/ui/`, `lib/pms/`, các route nghiệp vụ) được tạo khi có mã. Đường dẫn route đã có `[locale]` (VI/EN, `next-intl`); khi thêm route `rooms`, `booking`... đặt chúng dưới `src/app/[locale]/`.
+
+```text
+src/
+├── app/
+│   ├── globals.css                # @import 'tailwindcss'
+│   └── [locale]/                  # layout (html lang) và trang kiểm tra nền tảng
+├── i18n/                          # routing, request, navigation, messages (thuần, test được)
+├── lib/config/                    # schema.ts (thuần), server.ts (server-only)
+├── instrumentation.ts             # gọi instrumentation-node.ts khi runtime là nodejs
+├── instrumentation-node.ts        # kiểm tra cấu hình lúc khởi động, thoát mã 1 ở production
+├── proxy.ts                       # định tuyến locale (Next.js 16 đổi tên từ middleware)
+└── types/next-intl.d.ts           # khóa bản dịch có kiểu
+messages/{vi,en}.json              # bản dịch UI tĩnh
+e2e/                               # Playwright và kiểm tra ranh giới
+```
+
+Quy tắc đã được thực thi bằng công cụ: chỉ `src/lib/config/server.ts` đọc `process.env` (ESLint); module server dùng `import 'server-only'` nên Client Component import nó làm build thất bại (`pnpm test:boundary`); `src/components/**` và `src/templates/**` không được import `@/lib/config/server`, `@/lib/pms` (ESLint). `proxy.ts` sẽ là nơi FE-09 bổ sung kiểm tra Host và origin.
+
 Giữ kiểu dữ liệu cạnh feature hoặc adapter sở hữu nó. Tách component dùng chung khi có nhu cầu tái sử dụng rõ ràng. Thêm thư mục khi có mã tương ứng.
 
 Route dùng feature để tải dữ liệu và registry để chọn template. Template nhận view model và các khối UI được truyền vào, ví dụ form tìm phòng. Registry ánh xạ mã template đã biết sang module tĩnh. Với mã không hỗ trợ, dùng Modern Tropical nếu có cấu hình fallback hợp lệ của cùng khách sạn, đồng thời ghi cảnh báo vận hành. Nếu dữ liệu website thiết yếu không hợp lệ, hiển thị trạng thái tạm gián đoạn.

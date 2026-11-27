@@ -4,6 +4,9 @@
     "status": "EXPIRED",
     "checkInDate": "2026-09-30",
     "checkOutDate": "2026-10-03",
+    "adults": 2,
+    "children": 0,
+    "guestName": "Nguyễn Văn A",
     "rooms": [
       {
         "roomTypeName": "Deluxe Double",
@@ -14,8 +17,13 @@
     "currency": "VND",
     "cancellation": {
       "available": false,
-      "freeUntil": null,
-      "policyText": null
-    }
+      "freeUntil": "2026-09-29T07:00:00Z",
+      "policyText": "Hủy miễn phí đến 24 giờ trước giờ nhận phòng tiêu chuẩn. Sau thời điểm đó, vui lòng liên hệ khách sạn."
+    },
+    "request": {
+      "expiresAt": "2026-09-02T10:00:00Z",
+      "decidedAt": "2026-09-02T10:00:00Z"
+    },
+    "deposit": null
   }
 }

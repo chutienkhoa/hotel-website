@@ -10,6 +10,7 @@ Repo frontend công khai độc lập, dùng Next.js App Router, TypeScript và 
 - [Quy tắc frontend](docs/coding-rules/frontend.md) hướng dẫn Next.js, TypeScript, Tailwind, SEO, accessibility và kiểm thử.
 - [Bảo mật](docs/security/README.md) áp dụng cho API công khai, cache, dữ liệu khách và bí mật.
 - [Tư liệu thiết kế](docs/designs/README.md) hướng dẫn chọn mockup đã duyệt và lưu ảnh nghiệm thu.
+- [Baseline frontend đã duyệt](docs/specs/frontend/00-approved-baseline.md) và [lộ trình triển khai](docs/specs/frontend/01-implementation-roadmap.md) ghi công nghệ đã duyệt, sai lệch đã xác nhận, mockup, hợp đồng và thứ tự task frontend.
 
 Đọc đặc tả và kiến trúc trước khi triển khai hoặc review tính năng. Đọc các mục liên quan của quy tắc frontend, bảo mật và thiết kế. Giữ các mục “Cần chốt” ở trạng thái chờ quyết định. Nếu thiếu hợp đồng PMS, nêu operation, schema hoặc hành vi cần xác nhận và tách phần đang bị chặn.
 

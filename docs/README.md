@@ -5,6 +5,8 @@ Bộ tài liệu V2A dành cho website công khai của khách sạn. Đọc đ�
 | Tài liệu | Dùng khi |
 | --- | --- |
 | [Đặc tả client](specs/client-specs.md) | Xác định phạm vi, hành vi đặt phòng, trạng thái giao diện và tiêu chí nghiệm thu. |
+| [Baseline frontend đã duyệt](specs/frontend/00-approved-baseline.md) | Tra công nghệ đã duyệt, đề xuất và chưa quyết định, sai lệch đã xác nhận và câu hỏi PO. Mọi task frontend dẫn tới tài liệu này. |
+| [Lộ trình triển khai frontend](specs/frontend/01-implementation-roadmap.md) | Xem hiện trạng, mockup, độ sẵn sàng hợp đồng, backlog frontend và thứ tự task. |
 | [Kiến trúc client](coding-rules/client-architecture.md) | Chọn vị trí đặt mã, xác định trách nhiệm của template và feature, thiết kế hợp đồng API và triển khai theo domain. |
 | [Quy tắc frontend](coding-rules/frontend.md) | Viết hoặc review mã Next.js, TypeScript và Tailwind CSS. |
 | [Thiết kế giao diện](designs/README.md) | Tìm và lưu ảnh tham khảo, mockup và screenshot của website. |

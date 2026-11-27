@@ -573,5 +573,189 @@
         "address": "1 Đường Biển, Nha Trang"
       }
     }
+  },
+  {
+    "id": "NC-35",
+    "schema": "schemas/manage-detail-response.schema.json",
+    "reason": "booking carries the guest's e-mail address (never exposed)",
+    "payload": {
+      "booking": {
+        "reference": "7K3M9Q2XDA",
+        "status": "CONFIRMED",
+        "checkInDate": "2026-09-30",
+        "checkOutDate": "2026-10-03",
+        "adults": 2,
+        "children": 0,
+        "guestName": "Nguyễn Văn A",
+        "rooms": [
+          {
+            "roomTypeName": "Deluxe Double",
+            "quantity": 1
+          }
+        ],
+        "totalAmount": "3300000",
+        "currency": "VND",
+        "cancellation": {
+          "available": true,
+          "freeUntil": "2026-09-29T07:00:00Z",
+          "policyText": "Hủy miễn phí đến 24 giờ trước giờ nhận phòng tiêu chuẩn. Sau thời điểm đó, vui lòng liên hệ khách sạn."
+        },
+        "request": null,
+        "deposit": null,
+        "email": "guest@example.com"
+      }
+    }
+  },
+  {
+    "id": "NC-36",
+    "schema": "schemas/manage-detail-response.schema.json",
+    "reason": "booking carries the guest's phone number (never exposed)",
+    "payload": {
+      "booking": {
+        "reference": "7K3M9Q2XDA",
+        "status": "CONFIRMED",
+        "checkInDate": "2026-09-30",
+        "checkOutDate": "2026-10-03",
+        "adults": 2,
+        "children": 0,
+        "guestName": "Nguyễn Văn A",
+        "rooms": [
+          {
+            "roomTypeName": "Deluxe Double",
+            "quantity": 1
+          }
+        ],
+        "totalAmount": "3300000",
+        "currency": "VND",
+        "cancellation": {
+          "available": true,
+          "freeUntil": "2026-09-29T07:00:00Z",
+          "policyText": "Hủy miễn phí đến 24 giờ trước giờ nhận phòng tiêu chuẩn. Sau thời điểm đó, vui lòng liên hệ khách sạn."
+        },
+        "request": null,
+        "deposit": null,
+        "phone": "+84901234567"
+      }
+    }
+  },
+  {
+    "id": "NC-37",
+    "schema": "schemas/manage-detail-response.schema.json",
+    "reason": "deposit carries a bank transaction code (never exposed)",
+    "payload": {
+      "booking": {
+        "reference": "7K3M9Q2XDA",
+        "status": "CONFIRMED",
+        "checkInDate": "2026-09-30",
+        "checkOutDate": "2026-10-03",
+        "adults": 2,
+        "children": 0,
+        "guestName": "Nguyễn Văn A",
+        "rooms": [
+          {
+            "roomTypeName": "Deluxe Double",
+            "quantity": 1
+          }
+        ],
+        "totalAmount": "3300000",
+        "currency": "VND",
+        "cancellation": {
+          "available": true,
+          "freeUntil": "2026-09-29T07:00:00Z",
+          "policyText": "Hủy miễn phí đến 24 giờ trước giờ nhận phòng tiêu chuẩn. Sau thời điểm đó, vui lòng liên hệ khách sạn."
+        },
+        "request": null,
+        "deposit": {
+          "state": "DEPOSIT_PAID",
+          "total": "1",
+          "required": "1",
+          "received": "1",
+          "outstanding": "0",
+          "depositDeadlineAt": "2026-09-01T10:00:00Z",
+          "graceEndsAt": "2026-09-01T10:30:00Z",
+          "timeZone": "Asia/Ho_Chi_Minh",
+          "instruction": null,
+          "cancellation": null,
+          "bankTransactionCode": "VCB-1"
+        }
+      }
+    }
+  },
+  {
+    "id": "NC-38",
+    "schema": "schemas/manage-detail-response.schema.json",
+    "reason": "request block carries the decision code (never exposed)",
+    "payload": {
+      "booking": {
+        "reference": "7K3M9Q2XDA",
+        "status": "CONFIRMED",
+        "checkInDate": "2026-09-30",
+        "checkOutDate": "2026-10-03",
+        "adults": 2,
+        "children": 0,
+        "guestName": "Nguyễn Văn A",
+        "rooms": [
+          {
+            "roomTypeName": "Deluxe Double",
+            "quantity": 1
+          }
+        ],
+        "totalAmount": "3300000",
+        "currency": "VND",
+        "cancellation": {
+          "available": true,
+          "freeUntil": "2026-09-29T07:00:00Z",
+          "policyText": "Hủy miễn phí đến 24 giờ trước giờ nhận phòng tiêu chuẩn. Sau thời điểm đó, vui lòng liên hệ khách sạn."
+        },
+        "request": {
+          "expiresAt": "2026-09-02T10:00:00Z",
+          "decidedAt": null,
+          "decisionCode": "REJECTED_BY_STAFF"
+        },
+        "deposit": null
+      }
+    }
+  },
+  {
+    "id": "NC-39",
+    "schema": "schemas/manage-detail-response.schema.json",
+    "reason": "deposit state outside the five the guest may see",
+    "payload": {
+      "booking": {
+        "reference": "7K3M9Q2XDA",
+        "status": "CONFIRMED",
+        "checkInDate": "2026-09-30",
+        "checkOutDate": "2026-10-03",
+        "adults": 2,
+        "children": 0,
+        "guestName": "Nguyễn Văn A",
+        "rooms": [
+          {
+            "roomTypeName": "Deluxe Double",
+            "quantity": 1
+          }
+        ],
+        "totalAmount": "3300000",
+        "currency": "VND",
+        "cancellation": {
+          "available": true,
+          "freeUntil": "2026-09-29T07:00:00Z",
+          "policyText": "Hủy miễn phí đến 24 giờ trước giờ nhận phòng tiêu chuẩn. Sau thời điểm đó, vui lòng liên hệ khách sạn."
+        },
+        "request": null,
+        "deposit": {
+          "state": "CLOSED",
+          "total": "1",
+          "required": "1",
+          "received": "0",
+          "outstanding": "1",
+          "depositDeadlineAt": "2026-09-01T10:00:00Z",
+          "graceEndsAt": "2026-09-01T10:30:00Z",
+          "timeZone": "Asia/Ho_Chi_Minh",
+          "instruction": null,
+          "cancellation": null
+        }
+      }
+    }
   }
 ]
