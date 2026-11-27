@@ -1,6 +1,6 @@
 # Frontend — Lộ trình triển khai (Issue #30 / PMS-0034, V2A)
 
-**Ngày lập:** 2026-11-27 · **Người lập:** Claude Code · **Trạng thái:** đề xuất, PO đã chấp nhận chuẩn bị frontend. **Cập nhật 2026-11-27:** FE-01 đã triển khai (xem mục 9); các mục 1 đến 8 giữ hiện trạng lúc lập.
+**Ngày lập:** 2026-11-27 · **Người lập:** Claude Code · **Trạng thái:** đề xuất, PO đã chấp nhận chuẩn bị frontend. **Cập nhật 2026-11-27:** FE-01 đã triển khai (xem mục 9); hợp đồng đã được đối chiếu ở GOV-04 (xem mục 10); các mục 1 đến 8 giữ hiện trạng lúc lập.
 **Căn cứ:** [baseline đã duyệt](00-approved-baseline.md) (mã sai lệch `D-xx`, câu hỏi PO `Q-xx`), [implementation plan](../../development/issue-30-implementation-plan.md), [client-specs](../client-specs.md), GitHub Issues của `chutienkhoa/hotel-website` (#1 đến #14) và `chutienkhoa/hotel-system` (#30 và các Issue con).
 **Không làm:** không tạo hay sửa GitHub Issue, không sửa hợp đồng API, không đổi backend, không thiết kế lại mockup, không chọn công nghệ.
 
@@ -168,4 +168,20 @@ Không khởi tạo ứng dụng, không đổi `package.json` (không tồn t�
 | Hợp đồng, mockup | Không đổi (D-01, D-06, GOV-05 vẫn mở) |
 | Nợ kỹ thuật được chấp nhận | ESLint 9.39.5 đã EOL (FE-01/06 D-30): **chưa giải quyết**, chỉ nâng khi hệ sinh thái hỗ trợ, không dùng override không được hỗ trợ |
 | Hoãn | Kiểm chứng Linux và CI: FE-10 và FE-11 (chưa kiểm chứng). Bộ chuyển ngôn ngữ thật: FE-03 |
+
+## 10. Cập nhật sau GOV-04 (2026-11-27, `hotel-system#126`)
+
+GOV-04 đối chiếu hợp đồng canonical với backend đã nghiệm thu (BE-05, BE-17…BE-21). **Chờ PO nghiệm thu**; thay đổi chưa commit. Báo cáo: [`docs/specs/GOV-04/`](../GOV-04/01-reconciliation-report.md). Bảng dưới thay cột "Mức sẵn sàng" của mục 3 cho các dòng đã đổi:
+
+| Khả năng | Operation | Trạng thái hợp đồng sau GOV-04 | Mức sẵn sàng cho FE-02 |
+| --- | --- | --- | --- |
+| Nội dung trình bày | `GET /website-content`, `/website-content/preview` | Có (`website-content-response`, `website-content-preview-response`; 3 fixture) | **Sẵn sàng** (D-06 đã xử lý ở hợp đồng) |
+| Quote | `POST /quotes` | Có `quote.deposit` bắt buộc; chế độ Request giữ chính sách nhưng `required = false` | **Sẵn sàng** (D-01) |
+| Instant | `POST /bookings` | Request có `acceptedDepositPolicyRevision` bắt buộc; `CONFIRMED` có thể mang `deposit`; `DEPOSIT_POLICY_CHANGED` | **Sẵn sàng**; xử lý `deposit` là tùy chọn (GOV-04 G4-12) |
+| Booking Request | `POST /bookings` (`PENDING_APPROVAL`) | Không đổi; không có `deposit` | **Sẵn sàng** |
+| Đối soát | `GET /bookings/reconcile` | `REJECTED` thêm `DEPOSIT_POLICY_CHANGED`; `SUCCEEDED` mang `deposit` | **Sẵn sàng** |
+| Hướng dẫn chuyển khoản và cọc | quote, submit, `manage-detail.deposit` | Có cả ba | **Sẵn sàng** về hợp đồng; D-03 là về Issue PAY-F1/F2, không phải hợp đồng |
+| Phong bì lỗi | Mọi non-2xx | 25 mã, `DEPOSIT_POLICY_CHANGED`, hai lý do `DEPOSIT_*`, enum `rule` sửa theo PMS | **Sẵn sàng** |
+
+Hàng 0 của mục 6 ("Xử lý D-01, D-06, D-14, D-15") đã làm ở phía hợp đồng, chờ nghiệm thu. FE-02 **vẫn chưa được bắt đầu**; điều kiện và việc cập nhật Issue #3: [GOV-04/03 mục 5](../GOV-04/03-verification-and-readiness.md#5-độ-sẵn-sàng-fe-02). Mockup (D-09) và các cổng khác không đổi.
 

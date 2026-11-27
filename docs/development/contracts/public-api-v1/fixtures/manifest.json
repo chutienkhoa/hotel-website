@@ -15,6 +15,21 @@
     "httpStatus": 200
   },
   {
+    "fixture": "fixtures/website-content.ok.json",
+    "schema": "schemas/website-content-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/website-content.sparse.json",
+    "schema": "schemas/website-content-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/website-content.preview.json",
+    "schema": "schemas/website-content-preview-response.schema.json",
+    "httpStatus": 200
+  },
+  {
     "fixture": "fixtures/room-types.ok.json",
     "schema": "schemas/room-type-list.schema.json",
     "httpStatus": 200
@@ -45,6 +60,16 @@
     "httpStatus": 201
   },
   {
+    "fixture": "fixtures/quote.ok.deposit-required.json",
+    "schema": "schemas/quote-response.schema.json",
+    "httpStatus": 201
+  },
+  {
+    "fixture": "fixtures/quote.ok.mode-request.json",
+    "schema": "schemas/quote-response.schema.json",
+    "httpStatus": 201
+  },
+  {
     "fixture": "fixtures/booking-submit.request.json",
     "schema": "schemas/booking-submit-request.schema.json",
     "httpStatus": 200
@@ -56,6 +81,21 @@
   },
   {
     "fixture": "fixtures/booking-submit.confirmed.json",
+    "schema": "schemas/booking-submit-response.schema.json",
+    "httpStatus": 201
+  },
+  {
+    "fixture": "fixtures/booking-submit.confirmed.deposit-none.json",
+    "schema": "schemas/booking-submit-response.schema.json",
+    "httpStatus": 201
+  },
+  {
+    "fixture": "fixtures/booking-submit.confirmed.deposit-awaiting.json",
+    "schema": "schemas/booking-submit-response.schema.json",
+    "httpStatus": 201
+  },
+  {
+    "fixture": "fixtures/booking-submit.confirmed.deposit-grace.json",
     "schema": "schemas/booking-submit-response.schema.json",
     "httpStatus": 201
   },
@@ -180,7 +220,17 @@
     "httpStatus": 200
   },
   {
+    "fixture": "fixtures/reconcile.succeeded.deposit.json",
+    "schema": "schemas/reconcile-response.schema.json",
+    "httpStatus": 200
+  },
+  {
     "fixture": "fixtures/reconcile.rejected.price-changed.json",
+    "schema": "schemas/reconcile-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/reconcile.rejected.deposit-policy-changed.json",
     "schema": "schemas/reconcile-response.schema.json",
     "httpStatus": 200
   },
@@ -226,6 +276,11 @@
   },
   {
     "fixture": "fixtures/error.policy-changed.json",
+    "schema": "schemas/error-envelope.schema.json",
+    "httpStatus": 409
+  },
+  {
+    "fixture": "fixtures/error.deposit-policy-changed.json",
     "schema": "schemas/error-envelope.schema.json",
     "httpStatus": 409
   },
@@ -301,6 +356,16 @@
   },
   {
     "fixture": "fixtures/error.booking-unavailable.json",
+    "schema": "schemas/error-envelope.schema.json",
+    "httpStatus": 503
+  },
+  {
+    "fixture": "fixtures/error.booking-unavailable-deposit-account-not-configured.json",
+    "schema": "schemas/error-envelope.schema.json",
+    "httpStatus": 503
+  },
+  {
+    "fixture": "fixtures/error.booking-unavailable-deposit-auto-cancel-not-operational.json",
     "schema": "schemas/error-envelope.schema.json",
     "httpStatus": 503
   },

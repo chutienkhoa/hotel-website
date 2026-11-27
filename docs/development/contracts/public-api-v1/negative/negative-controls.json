@@ -757,5 +757,1309 @@
         }
       }
     }
+  },
+  {
+    "id": "NC-40",
+    "schema": "schemas/quote-response.schema.json",
+    "reason": "quote without the deposit block (BE-17: always present)",
+    "payload": {
+      "quote": {
+        "quoteId": "3f1b6d2e-8a4c-4e57-9b0a-2c5d7e1f4a90",
+        "currency": "VND",
+        "total": "3300000",
+        "bookingMode": "INSTANT",
+        "cancellationPolicy": {
+          "revision": 3,
+          "freeCancellationHours": 24,
+          "text": "Hủy miễn phí đến 24 giờ trước giờ nhận phòng tiêu chuẩn. Sau thời điểm đó, vui lòng liên hệ khách sạn."
+        },
+        "rooms": [
+          {
+            "roomTypeCode": "DBL-SEA",
+            "quantity": 1,
+            "nightlyBreakdown": [
+              {
+                "date": "2026-09-30",
+                "rate": "900000"
+              },
+              {
+                "date": "2026-10-01",
+                "rate": "1200000"
+              },
+              {
+                "date": "2026-10-02",
+                "rate": "1200000"
+              }
+            ]
+          }
+        ],
+        "expiresAt": "2026-09-01T10:15:00Z"
+      }
+    }
+  },
+  {
+    "id": "NC-41",
+    "schema": "schemas/quote-response.schema.json",
+    "reason": "deposit type PERCENTAGE without percentage",
+    "payload": {
+      "quote": {
+        "quoteId": "5b8e0a1c-3d7f-4a92-8c46-1e9f2d6b7a35",
+        "currency": "VND",
+        "total": "3300000",
+        "bookingMode": "INSTANT",
+        "cancellationPolicy": {
+          "revision": 3,
+          "freeCancellationHours": 24,
+          "text": "Hủy miễn phí đến 24 giờ trước giờ nhận phòng tiêu chuẩn. Sau thời điểm đó, vui lòng liên hệ khách sạn."
+        },
+        "deposit": {
+          "policyRevision": 2,
+          "type": "PERCENTAGE",
+          "required": true,
+          "requiredAmount": "990000",
+          "currency": "VND",
+          "depositDeadlineHours": 24,
+          "graceMinutes": 30,
+          "text": "Đặt cọc 30% tổng tiền phòng bằng chuyển khoản trong vòng 24 giờ kể từ khi đặt phòng. Quá hạn và hết thời gian ân hạn, đặt phòng sẽ tự động bị hủy."
+        },
+        "rooms": [
+          {
+            "roomTypeCode": "DBL-SEA",
+            "quantity": 1,
+            "nightlyBreakdown": [
+              {
+                "date": "2026-09-30",
+                "rate": "900000"
+              },
+              {
+                "date": "2026-10-01",
+                "rate": "1200000"
+              },
+              {
+                "date": "2026-10-02",
+                "rate": "1200000"
+              }
+            ]
+          }
+        ],
+        "expiresAt": "2026-09-01T10:15:00Z"
+      }
+    }
+  },
+  {
+    "id": "NC-42",
+    "schema": "schemas/quote-response.schema.json",
+    "reason": "deposit type NONE carrying a percentage",
+    "payload": {
+      "quote": {
+        "quoteId": "3f1b6d2e-8a4c-4e57-9b0a-2c5d7e1f4a90",
+        "currency": "VND",
+        "total": "3300000",
+        "bookingMode": "INSTANT",
+        "cancellationPolicy": {
+          "revision": 3,
+          "freeCancellationHours": 24,
+          "text": "Hủy miễn phí đến 24 giờ trước giờ nhận phòng tiêu chuẩn. Sau thời điểm đó, vui lòng liên hệ khách sạn."
+        },
+        "deposit": {
+          "policyRevision": 1,
+          "type": "NONE",
+          "required": false,
+          "requiredAmount": "0",
+          "currency": "VND",
+          "depositDeadlineHours": 24,
+          "graceMinutes": 30,
+          "text": "Không yêu cầu đặt cọc.",
+          "percentage": "30"
+        },
+        "rooms": [
+          {
+            "roomTypeCode": "DBL-SEA",
+            "quantity": 1,
+            "nightlyBreakdown": [
+              {
+                "date": "2026-09-30",
+                "rate": "900000"
+              },
+              {
+                "date": "2026-10-01",
+                "rate": "1200000"
+              },
+              {
+                "date": "2026-10-02",
+                "rate": "1200000"
+              }
+            ]
+          }
+        ],
+        "expiresAt": "2026-09-01T10:15:00Z"
+      }
+    }
+  },
+  {
+    "id": "NC-43",
+    "schema": "schemas/quote-response.schema.json",
+    "reason": "deposit type FULL carrying a fixedAmount",
+    "payload": {
+      "quote": {
+        "quoteId": "3f1b6d2e-8a4c-4e57-9b0a-2c5d7e1f4a90",
+        "currency": "VND",
+        "total": "3300000",
+        "bookingMode": "INSTANT",
+        "cancellationPolicy": {
+          "revision": 3,
+          "freeCancellationHours": 24,
+          "text": "Hủy miễn phí đến 24 giờ trước giờ nhận phòng tiêu chuẩn. Sau thời điểm đó, vui lòng liên hệ khách sạn."
+        },
+        "deposit": {
+          "policyRevision": 1,
+          "type": "FULL",
+          "required": true,
+          "requiredAmount": "3300000",
+          "currency": "VND",
+          "depositDeadlineHours": 24,
+          "graceMinutes": 30,
+          "text": "Không yêu cầu đặt cọc.",
+          "fixedAmount": "500000"
+        },
+        "rooms": [
+          {
+            "roomTypeCode": "DBL-SEA",
+            "quantity": 1,
+            "nightlyBreakdown": [
+              {
+                "date": "2026-09-30",
+                "rate": "900000"
+              },
+              {
+                "date": "2026-10-01",
+                "rate": "1200000"
+              },
+              {
+                "date": "2026-10-02",
+                "rate": "1200000"
+              }
+            ]
+          }
+        ],
+        "expiresAt": "2026-09-01T10:15:00Z"
+      }
+    }
+  },
+  {
+    "id": "NC-44",
+    "schema": "schemas/quote-response.schema.json",
+    "reason": "deposit type PERCENTAGE carrying a fixedAmount as well",
+    "payload": {
+      "quote": {
+        "quoteId": "5b8e0a1c-3d7f-4a92-8c46-1e9f2d6b7a35",
+        "currency": "VND",
+        "total": "3300000",
+        "bookingMode": "INSTANT",
+        "cancellationPolicy": {
+          "revision": 3,
+          "freeCancellationHours": 24,
+          "text": "Hủy miễn phí đến 24 giờ trước giờ nhận phòng tiêu chuẩn. Sau thời điểm đó, vui lòng liên hệ khách sạn."
+        },
+        "deposit": {
+          "policyRevision": 2,
+          "type": "PERCENTAGE",
+          "percentage": "30",
+          "required": true,
+          "requiredAmount": "990000",
+          "currency": "VND",
+          "depositDeadlineHours": 24,
+          "graceMinutes": 30,
+          "text": "Đặt cọc 30% tổng tiền phòng bằng chuyển khoản trong vòng 24 giờ kể từ khi đặt phòng. Quá hạn và hết thời gian ân hạn, đặt phòng sẽ tự động bị hủy.",
+          "fixedAmount": "500000"
+        },
+        "rooms": [
+          {
+            "roomTypeCode": "DBL-SEA",
+            "quantity": 1,
+            "nightlyBreakdown": [
+              {
+                "date": "2026-09-30",
+                "rate": "900000"
+              },
+              {
+                "date": "2026-10-01",
+                "rate": "1200000"
+              },
+              {
+                "date": "2026-10-02",
+                "rate": "1200000"
+              }
+            ]
+          }
+        ],
+        "expiresAt": "2026-09-01T10:15:00Z"
+      }
+    }
+  },
+  {
+    "id": "NC-45",
+    "schema": "schemas/quote-response.schema.json",
+    "reason": "deposit required true with requiredAmount \"0\"",
+    "payload": {
+      "quote": {
+        "quoteId": "5b8e0a1c-3d7f-4a92-8c46-1e9f2d6b7a35",
+        "currency": "VND",
+        "total": "3300000",
+        "bookingMode": "INSTANT",
+        "cancellationPolicy": {
+          "revision": 3,
+          "freeCancellationHours": 24,
+          "text": "Hủy miễn phí đến 24 giờ trước giờ nhận phòng tiêu chuẩn. Sau thời điểm đó, vui lòng liên hệ khách sạn."
+        },
+        "deposit": {
+          "policyRevision": 2,
+          "type": "PERCENTAGE",
+          "percentage": "30",
+          "required": true,
+          "requiredAmount": "0",
+          "currency": "VND",
+          "depositDeadlineHours": 24,
+          "graceMinutes": 30,
+          "text": "Đặt cọc 30% tổng tiền phòng bằng chuyển khoản trong vòng 24 giờ kể từ khi đặt phòng. Quá hạn và hết thời gian ân hạn, đặt phòng sẽ tự động bị hủy."
+        },
+        "rooms": [
+          {
+            "roomTypeCode": "DBL-SEA",
+            "quantity": 1,
+            "nightlyBreakdown": [
+              {
+                "date": "2026-09-30",
+                "rate": "900000"
+              },
+              {
+                "date": "2026-10-01",
+                "rate": "1200000"
+              },
+              {
+                "date": "2026-10-02",
+                "rate": "1200000"
+              }
+            ]
+          }
+        ],
+        "expiresAt": "2026-09-01T10:15:00Z"
+      }
+    }
+  },
+  {
+    "id": "NC-46",
+    "schema": "schemas/quote-response.schema.json",
+    "reason": "deposit required false with a positive requiredAmount",
+    "payload": {
+      "quote": {
+        "quoteId": "5b8e0a1c-3d7f-4a92-8c46-1e9f2d6b7a35",
+        "currency": "VND",
+        "total": "3300000",
+        "bookingMode": "INSTANT",
+        "cancellationPolicy": {
+          "revision": 3,
+          "freeCancellationHours": 24,
+          "text": "Hủy miễn phí đến 24 giờ trước giờ nhận phòng tiêu chuẩn. Sau thời điểm đó, vui lòng liên hệ khách sạn."
+        },
+        "deposit": {
+          "policyRevision": 2,
+          "type": "PERCENTAGE",
+          "percentage": "30",
+          "required": false,
+          "requiredAmount": "990000",
+          "currency": "VND",
+          "depositDeadlineHours": 24,
+          "graceMinutes": 30,
+          "text": "Đặt cọc 30% tổng tiền phòng bằng chuyển khoản trong vòng 24 giờ kể từ khi đặt phòng. Quá hạn và hết thời gian ân hạn, đặt phòng sẽ tự động bị hủy."
+        },
+        "rooms": [
+          {
+            "roomTypeCode": "DBL-SEA",
+            "quantity": 1,
+            "nightlyBreakdown": [
+              {
+                "date": "2026-09-30",
+                "rate": "900000"
+              },
+              {
+                "date": "2026-10-01",
+                "rate": "1200000"
+              },
+              {
+                "date": "2026-10-02",
+                "rate": "1200000"
+              }
+            ]
+          }
+        ],
+        "expiresAt": "2026-09-01T10:15:00Z"
+      }
+    }
+  },
+  {
+    "id": "NC-47",
+    "schema": "schemas/quote-response.schema.json",
+    "reason": "deposit type NONE that requires money",
+    "payload": {
+      "quote": {
+        "quoteId": "3f1b6d2e-8a4c-4e57-9b0a-2c5d7e1f4a90",
+        "currency": "VND",
+        "total": "3300000",
+        "bookingMode": "INSTANT",
+        "cancellationPolicy": {
+          "revision": 3,
+          "freeCancellationHours": 24,
+          "text": "Hủy miễn phí đến 24 giờ trước giờ nhận phòng tiêu chuẩn. Sau thời điểm đó, vui lòng liên hệ khách sạn."
+        },
+        "deposit": {
+          "policyRevision": 1,
+          "type": "NONE",
+          "required": true,
+          "requiredAmount": "990000",
+          "currency": "VND",
+          "depositDeadlineHours": 24,
+          "graceMinutes": 30,
+          "text": "Không yêu cầu đặt cọc."
+        },
+        "rooms": [
+          {
+            "roomTypeCode": "DBL-SEA",
+            "quantity": 1,
+            "nightlyBreakdown": [
+              {
+                "date": "2026-09-30",
+                "rate": "900000"
+              },
+              {
+                "date": "2026-10-01",
+                "rate": "1200000"
+              },
+              {
+                "date": "2026-10-02",
+                "rate": "1200000"
+              }
+            ]
+          }
+        ],
+        "expiresAt": "2026-09-01T10:15:00Z"
+      }
+    }
+  },
+  {
+    "id": "NC-48",
+    "schema": "schemas/quote-response.schema.json",
+    "reason": "REQUEST-mode quote that asks for a deposit (BE-18 Q-01: never)",
+    "payload": {
+      "quote": {
+        "quoteId": "5b8e0a1c-3d7f-4a92-8c46-1e9f2d6b7a35",
+        "currency": "VND",
+        "total": "3300000",
+        "bookingMode": "REQUEST",
+        "cancellationPolicy": {
+          "revision": 3,
+          "freeCancellationHours": 24,
+          "text": "Hủy miễn phí đến 24 giờ trước giờ nhận phòng tiêu chuẩn. Sau thời điểm đó, vui lòng liên hệ khách sạn."
+        },
+        "deposit": {
+          "policyRevision": 2,
+          "type": "PERCENTAGE",
+          "percentage": "30",
+          "required": true,
+          "requiredAmount": "990000",
+          "currency": "VND",
+          "depositDeadlineHours": 24,
+          "graceMinutes": 30,
+          "text": "Đặt cọc 30% tổng tiền phòng bằng chuyển khoản trong vòng 24 giờ kể từ khi đặt phòng. Quá hạn và hết thời gian ân hạn, đặt phòng sẽ tự động bị hủy."
+        },
+        "rooms": [
+          {
+            "roomTypeCode": "DBL-SEA",
+            "quantity": 1,
+            "nightlyBreakdown": [
+              {
+                "date": "2026-09-30",
+                "rate": "900000"
+              },
+              {
+                "date": "2026-10-01",
+                "rate": "1200000"
+              },
+              {
+                "date": "2026-10-02",
+                "rate": "1200000"
+              }
+            ]
+          }
+        ],
+        "expiresAt": "2026-09-01T10:15:00Z"
+      }
+    }
+  },
+  {
+    "id": "NC-49",
+    "schema": "schemas/quote-response.schema.json",
+    "reason": "deposit type outside the enum",
+    "payload": {
+      "quote": {
+        "quoteId": "3f1b6d2e-8a4c-4e57-9b0a-2c5d7e1f4a90",
+        "currency": "VND",
+        "total": "3300000",
+        "bookingMode": "INSTANT",
+        "cancellationPolicy": {
+          "revision": 3,
+          "freeCancellationHours": 24,
+          "text": "Hủy miễn phí đến 24 giờ trước giờ nhận phòng tiêu chuẩn. Sau thời điểm đó, vui lòng liên hệ khách sạn."
+        },
+        "deposit": {
+          "policyRevision": 1,
+          "type": "PARTIAL",
+          "required": false,
+          "requiredAmount": "0",
+          "currency": "VND",
+          "depositDeadlineHours": 24,
+          "graceMinutes": 30,
+          "text": "Không yêu cầu đặt cọc."
+        },
+        "rooms": [
+          {
+            "roomTypeCode": "DBL-SEA",
+            "quantity": 1,
+            "nightlyBreakdown": [
+              {
+                "date": "2026-09-30",
+                "rate": "900000"
+              },
+              {
+                "date": "2026-10-01",
+                "rate": "1200000"
+              },
+              {
+                "date": "2026-10-02",
+                "rate": "1200000"
+              }
+            ]
+          }
+        ],
+        "expiresAt": "2026-09-01T10:15:00Z"
+      }
+    }
+  },
+  {
+    "id": "NC-50",
+    "schema": "schemas/quote-response.schema.json",
+    "reason": "deposit exposes bank details at quote time",
+    "payload": {
+      "quote": {
+        "quoteId": "5b8e0a1c-3d7f-4a92-8c46-1e9f2d6b7a35",
+        "currency": "VND",
+        "total": "3300000",
+        "bookingMode": "INSTANT",
+        "cancellationPolicy": {
+          "revision": 3,
+          "freeCancellationHours": 24,
+          "text": "Hủy miễn phí đến 24 giờ trước giờ nhận phòng tiêu chuẩn. Sau thời điểm đó, vui lòng liên hệ khách sạn."
+        },
+        "deposit": {
+          "policyRevision": 2,
+          "type": "PERCENTAGE",
+          "percentage": "30",
+          "required": true,
+          "requiredAmount": "990000",
+          "currency": "VND",
+          "depositDeadlineHours": 24,
+          "graceMinutes": 30,
+          "text": "Đặt cọc 30% tổng tiền phòng bằng chuyển khoản trong vòng 24 giờ kể từ khi đặt phòng. Quá hạn và hết thời gian ân hạn, đặt phòng sẽ tự động bị hủy.",
+          "recipient": {
+            "bankName": "x",
+            "accountNumber": "0123456789",
+            "accountHolder": "x"
+          }
+        },
+        "rooms": [
+          {
+            "roomTypeCode": "DBL-SEA",
+            "quantity": 1,
+            "nightlyBreakdown": [
+              {
+                "date": "2026-09-30",
+                "rate": "900000"
+              },
+              {
+                "date": "2026-10-01",
+                "rate": "1200000"
+              },
+              {
+                "date": "2026-10-02",
+                "rate": "1200000"
+              }
+            ]
+          }
+        ],
+        "expiresAt": "2026-09-01T10:15:00Z"
+      }
+    }
+  },
+  {
+    "id": "NC-51",
+    "schema": "schemas/quote-response.schema.json",
+    "reason": "deposit graceMinutes above 1440",
+    "payload": {
+      "quote": {
+        "quoteId": "3f1b6d2e-8a4c-4e57-9b0a-2c5d7e1f4a90",
+        "currency": "VND",
+        "total": "3300000",
+        "bookingMode": "INSTANT",
+        "cancellationPolicy": {
+          "revision": 3,
+          "freeCancellationHours": 24,
+          "text": "Hủy miễn phí đến 24 giờ trước giờ nhận phòng tiêu chuẩn. Sau thời điểm đó, vui lòng liên hệ khách sạn."
+        },
+        "deposit": {
+          "policyRevision": 1,
+          "type": "NONE",
+          "required": false,
+          "requiredAmount": "0",
+          "currency": "VND",
+          "depositDeadlineHours": 24,
+          "graceMinutes": 1441,
+          "text": "Không yêu cầu đặt cọc."
+        },
+        "rooms": [
+          {
+            "roomTypeCode": "DBL-SEA",
+            "quantity": 1,
+            "nightlyBreakdown": [
+              {
+                "date": "2026-09-30",
+                "rate": "900000"
+              },
+              {
+                "date": "2026-10-01",
+                "rate": "1200000"
+              },
+              {
+                "date": "2026-10-02",
+                "rate": "1200000"
+              }
+            ]
+          }
+        ],
+        "expiresAt": "2026-09-01T10:15:00Z"
+      }
+    }
+  },
+  {
+    "id": "NC-52",
+    "schema": "schemas/booking-submit-request.schema.json",
+    "reason": "submit without acceptedDepositPolicyRevision (BE-17: required)",
+    "payload": {
+      "quoteId": "3f1b6d2e-8a4c-4e57-9b0a-2c5d7e1f4a90",
+      "checkInDate": "2026-09-30",
+      "checkOutDate": "2026-10-03",
+      "adults": 2,
+      "children": 0,
+      "bookingMode": "INSTANT",
+      "rooms": [
+        {
+          "roomTypeCode": "DBL-SEA",
+          "quantity": 1
+        }
+      ],
+      "acceptedCancellationPolicyRevision": 3,
+      "guest": {
+        "fullName": "Nguyễn Văn A",
+        "email": "guest@example.com",
+        "phone": "+84901234567"
+      }
+    }
+  },
+  {
+    "id": "NC-53",
+    "schema": "schemas/booking-submit-request.schema.json",
+    "reason": "acceptedDepositPolicyRevision 0",
+    "payload": {
+      "quoteId": "3f1b6d2e-8a4c-4e57-9b0a-2c5d7e1f4a90",
+      "checkInDate": "2026-09-30",
+      "checkOutDate": "2026-10-03",
+      "adults": 2,
+      "children": 0,
+      "bookingMode": "INSTANT",
+      "rooms": [
+        {
+          "roomTypeCode": "DBL-SEA",
+          "quantity": 1
+        }
+      ],
+      "acceptedCancellationPolicyRevision": 3,
+      "acceptedDepositPolicyRevision": 0,
+      "guest": {
+        "fullName": "Nguyễn Văn A",
+        "email": "guest@example.com",
+        "phone": "+84901234567"
+      }
+    }
+  },
+  {
+    "id": "NC-54",
+    "schema": "schemas/booking-submit-request.schema.json",
+    "reason": "acceptedDepositPolicyRevision as a string",
+    "payload": {
+      "quoteId": "3f1b6d2e-8a4c-4e57-9b0a-2c5d7e1f4a90",
+      "checkInDate": "2026-09-30",
+      "checkOutDate": "2026-10-03",
+      "adults": 2,
+      "children": 0,
+      "bookingMode": "INSTANT",
+      "rooms": [
+        {
+          "roomTypeCode": "DBL-SEA",
+          "quantity": 1
+        }
+      ],
+      "acceptedCancellationPolicyRevision": 3,
+      "acceptedDepositPolicyRevision": "1",
+      "guest": {
+        "fullName": "Nguyễn Văn A",
+        "email": "guest@example.com",
+        "phone": "+84901234567"
+      }
+    }
+  },
+  {
+    "id": "NC-55",
+    "schema": "schemas/booking-submit-request.schema.json",
+    "reason": "client sends a deposit amount (the PMS never accepts one)",
+    "payload": {
+      "quoteId": "3f1b6d2e-8a4c-4e57-9b0a-2c5d7e1f4a90",
+      "checkInDate": "2026-09-30",
+      "checkOutDate": "2026-10-03",
+      "adults": 2,
+      "children": 0,
+      "bookingMode": "INSTANT",
+      "rooms": [
+        {
+          "roomTypeCode": "DBL-SEA",
+          "quantity": 1
+        }
+      ],
+      "acceptedCancellationPolicyRevision": 3,
+      "acceptedDepositPolicyRevision": 1,
+      "guest": {
+        "fullName": "Nguyễn Văn A",
+        "email": "guest@example.com",
+        "phone": "+84901234567"
+      },
+      "depositAmount": "990000"
+    }
+  },
+  {
+    "id": "NC-56",
+    "schema": "schemas/booking-submit-response.schema.json",
+    "reason": "CONFIRMED deposit required true without recipient",
+    "payload": {
+      "outcome": "CONFIRMED",
+      "reservationReference": "7K3M9Q2XDA",
+      "totalAmount": "3300000",
+      "currency": "VND",
+      "deposit": {
+        "required": true,
+        "state": "AWAITING_DEPOSIT",
+        "requiredAmount": "990000",
+        "depositDeadlineAt": "2026-09-02T09:30:00Z",
+        "graceEndsAt": "2026-09-02T10:00:00Z",
+        "timeZone": "Asia/Ho_Chi_Minh",
+        "transferReference": "7K3M9Q2XDA4B",
+        "consequence": "AUTO_CANCEL_AFTER_GRACE"
+      }
+    }
+  },
+  {
+    "id": "NC-57",
+    "schema": "schemas/booking-submit-response.schema.json",
+    "reason": "CONFIRMED deposit required false carrying a state",
+    "payload": {
+      "outcome": "CONFIRMED",
+      "reservationReference": "7K3M9Q2XDA",
+      "totalAmount": "3300000",
+      "currency": "VND",
+      "deposit": {
+        "required": false,
+        "state": "AWAITING_DEPOSIT"
+      }
+    }
+  },
+  {
+    "id": "NC-58",
+    "schema": "schemas/booking-submit-response.schema.json",
+    "reason": "CONFIRMED deposit state DEPOSIT_PAID (only the three submit-time states exist)",
+    "payload": {
+      "outcome": "CONFIRMED",
+      "reservationReference": "7K3M9Q2XDA",
+      "totalAmount": "3300000",
+      "currency": "VND",
+      "deposit": {
+        "required": true,
+        "state": "DEPOSIT_PAID",
+        "requiredAmount": "990000",
+        "depositDeadlineAt": "2026-09-02T09:30:00Z",
+        "graceEndsAt": "2026-09-02T10:00:00Z",
+        "timeZone": "Asia/Ho_Chi_Minh",
+        "transferReference": "7K3M9Q2XDA4B",
+        "recipient": {
+          "bankName": "Ngân hàng Ví dụ",
+          "accountNumber": "0123456789",
+          "accountHolder": "Khách sạn Ví dụ",
+          "branch": "Chi nhánh Nha Trang"
+        },
+        "consequence": "AUTO_CANCEL_AFTER_GRACE"
+      }
+    }
+  },
+  {
+    "id": "NC-59",
+    "schema": "schemas/booking-submit-response.schema.json",
+    "reason": "CONFIRMED deposit transferReference of 10 characters",
+    "payload": {
+      "outcome": "CONFIRMED",
+      "reservationReference": "7K3M9Q2XDA",
+      "totalAmount": "3300000",
+      "currency": "VND",
+      "deposit": {
+        "required": true,
+        "state": "AWAITING_DEPOSIT",
+        "requiredAmount": "990000",
+        "depositDeadlineAt": "2026-09-02T09:30:00Z",
+        "graceEndsAt": "2026-09-02T10:00:00Z",
+        "timeZone": "Asia/Ho_Chi_Minh",
+        "transferReference": "7K3M9Q2XDA",
+        "recipient": {
+          "bankName": "Ngân hàng Ví dụ",
+          "accountNumber": "0123456789",
+          "accountHolder": "Khách sạn Ví dụ",
+          "branch": "Chi nhánh Nha Trang"
+        },
+        "consequence": "AUTO_CANCEL_AFTER_GRACE"
+      }
+    }
+  },
+  {
+    "id": "NC-60",
+    "schema": "schemas/booking-submit-response.schema.json",
+    "reason": "CONFIRMED deposit consequence other than AUTO_CANCEL_AFTER_GRACE",
+    "payload": {
+      "outcome": "CONFIRMED",
+      "reservationReference": "7K3M9Q2XDA",
+      "totalAmount": "3300000",
+      "currency": "VND",
+      "deposit": {
+        "required": true,
+        "state": "AWAITING_DEPOSIT",
+        "requiredAmount": "990000",
+        "depositDeadlineAt": "2026-09-02T09:30:00Z",
+        "graceEndsAt": "2026-09-02T10:00:00Z",
+        "timeZone": "Asia/Ho_Chi_Minh",
+        "transferReference": "7K3M9Q2XDA4B",
+        "recipient": {
+          "bankName": "Ngân hàng Ví dụ",
+          "accountNumber": "0123456789",
+          "accountHolder": "Khách sạn Ví dụ",
+          "branch": "Chi nhánh Nha Trang"
+        },
+        "consequence": "KEEP"
+      }
+    }
+  },
+  {
+    "id": "NC-61",
+    "schema": "schemas/booking-submit-response.schema.json",
+    "reason": "CONFIRMED deposit required true with requiredAmount \"0\"",
+    "payload": {
+      "outcome": "CONFIRMED",
+      "reservationReference": "7K3M9Q2XDA",
+      "totalAmount": "3300000",
+      "currency": "VND",
+      "deposit": {
+        "required": true,
+        "state": "AWAITING_DEPOSIT",
+        "requiredAmount": "0",
+        "depositDeadlineAt": "2026-09-02T09:30:00Z",
+        "graceEndsAt": "2026-09-02T10:00:00Z",
+        "timeZone": "Asia/Ho_Chi_Minh",
+        "transferReference": "7K3M9Q2XDA4B",
+        "recipient": {
+          "bankName": "Ngân hàng Ví dụ",
+          "accountNumber": "0123456789",
+          "accountHolder": "Khách sạn Ví dụ",
+          "branch": "Chi nhánh Nha Trang"
+        },
+        "consequence": "AUTO_CANCEL_AFTER_GRACE"
+      }
+    }
+  },
+  {
+    "id": "NC-62",
+    "schema": "schemas/booking-submit-response.schema.json",
+    "reason": "CONFIRMED deposit instant with an offset instead of Z",
+    "payload": {
+      "outcome": "CONFIRMED",
+      "reservationReference": "7K3M9Q2XDA",
+      "totalAmount": "3300000",
+      "currency": "VND",
+      "deposit": {
+        "required": true,
+        "state": "AWAITING_DEPOSIT",
+        "requiredAmount": "990000",
+        "depositDeadlineAt": "2026-09-02T16:30:00+07:00",
+        "graceEndsAt": "2026-09-02T10:00:00Z",
+        "timeZone": "Asia/Ho_Chi_Minh",
+        "transferReference": "7K3M9Q2XDA4B",
+        "recipient": {
+          "bankName": "Ngân hàng Ví dụ",
+          "accountNumber": "0123456789",
+          "accountHolder": "Khách sạn Ví dụ",
+          "branch": "Chi nhánh Nha Trang"
+        },
+        "consequence": "AUTO_CANCEL_AFTER_GRACE"
+      }
+    }
+  },
+  {
+    "id": "NC-63",
+    "schema": "schemas/booking-submit-response.schema.json",
+    "reason": "PENDING_APPROVAL carrying a deposit block (a Request has none)",
+    "payload": {
+      "outcome": "PENDING_APPROVAL",
+      "reservationReference": "7K3M9Q2XDA",
+      "expiresAt": "2026-09-02T10:00:00Z",
+      "deposit": {
+        "required": false
+      }
+    }
+  },
+  {
+    "id": "NC-64",
+    "schema": "schemas/error-envelope.schema.json",
+    "reason": "DEPOSIT_POLICY_CHANGED without details.currentRevision",
+    "payload": {
+      "error": {
+        "code": "DEPOSIT_POLICY_CHANGED",
+        "message": "Chính sách đặt cọc đã thay đổi. Vui lòng xem lại điều khoản.",
+        "retryable": false,
+        "fields": [],
+        "details": {}
+      },
+      "requestId": "req-9d2f0c"
+    }
+  },
+  {
+    "id": "NC-65",
+    "schema": "schemas/error-envelope.schema.json",
+    "reason": "DEPOSIT_POLICY_CHANGED marked retryable",
+    "payload": {
+      "error": {
+        "code": "DEPOSIT_POLICY_CHANGED",
+        "message": "Chính sách đặt cọc đã thay đổi. Vui lòng xem lại điều khoản.",
+        "retryable": true,
+        "fields": [],
+        "details": {
+          "currentRevision": 3
+        }
+      },
+      "requestId": "req-9d2f0c"
+    }
+  },
+  {
+    "id": "NC-66",
+    "schema": "schemas/error-envelope.schema.json",
+    "reason": "DEPOSIT_POLICY_CHANGED with currentRevision 0",
+    "payload": {
+      "error": {
+        "code": "DEPOSIT_POLICY_CHANGED",
+        "message": "Chính sách đặt cọc đã thay đổi. Vui lòng xem lại điều khoản.",
+        "retryable": false,
+        "fields": [],
+        "details": {
+          "currentRevision": 0
+        }
+      },
+      "requestId": "req-9d2f0c"
+    }
+  },
+  {
+    "id": "NC-67",
+    "schema": "schemas/error-envelope.schema.json",
+    "reason": "BOOKING_UNAVAILABLE with a reason that is not one of the four",
+    "payload": {
+      "error": {
+        "code": "BOOKING_UNAVAILABLE",
+        "message": "Hiện chưa nhận đặt phòng trực tuyến.",
+        "retryable": true,
+        "fields": [],
+        "details": {
+          "reason": "DEPOSIT_PAID"
+        }
+      },
+      "requestId": "req-9d2f0c"
+    }
+  },
+  {
+    "id": "NC-68",
+    "schema": "schemas/error-envelope.schema.json",
+    "reason": "STAY_RULE_VIOLATION with the retired rule name LEAD_TIME (the PMS says MIN_LEAD_TIME)",
+    "payload": {
+      "error": {
+        "code": "STAY_RULE_VIOLATION",
+        "message": "Thời gian lưu trú không đáp ứng quy tắc đặt phòng.",
+        "retryable": false,
+        "fields": [],
+        "details": {
+          "rule": "LEAD_TIME",
+          "limit": 2
+        }
+      },
+      "requestId": "req-9d2f0c"
+    }
+  },
+  {
+    "id": "NC-69",
+    "schema": "schemas/reconcile-response.schema.json",
+    "reason": "REJECTED DEPOSIT_POLICY_CHANGED with HTTP 422 (the PMS answers 409)",
+    "payload": {
+      "state": "REJECTED",
+      "response": {
+        "httpStatus": 422,
+        "body": {
+          "error": {
+            "code": "DEPOSIT_POLICY_CHANGED",
+            "message": "Chính sách đặt cọc đã thay đổi. Vui lòng xem lại điều khoản.",
+            "retryable": false,
+            "fields": [],
+            "details": {
+              "currentRevision": 3
+            }
+          },
+          "requestId": "req-9d2f0c"
+        }
+      }
+    }
+  },
+  {
+    "id": "NC-70",
+    "schema": "schemas/reconcile-response.schema.json",
+    "reason": "SUCCEEDED whose body carries a deposit with an unknown field",
+    "payload": {
+      "state": "SUCCEEDED",
+      "response": {
+        "httpStatus": 201,
+        "body": {
+          "outcome": "CONFIRMED",
+          "reservationReference": "7K3M9Q2XDA",
+          "totalAmount": "3300000",
+          "currency": "VND",
+          "deposit": {
+            "required": true,
+            "state": "AWAITING_DEPOSIT",
+            "requiredAmount": "990000",
+            "depositDeadlineAt": "2026-09-02T09:30:00Z",
+            "graceEndsAt": "2026-09-02T10:00:00Z",
+            "timeZone": "Asia/Ho_Chi_Minh",
+            "transferReference": "7K3M9Q2XDA4B",
+            "recipient": {
+              "bankName": "Ngân hàng Ví dụ",
+              "accountNumber": "0123456789",
+              "accountHolder": "Khách sạn Ví dụ",
+              "branch": "Chi nhánh Nha Trang"
+            },
+            "consequence": "AUTO_CANCEL_AFTER_GRACE",
+            "iban": "x"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "NC-71",
+    "schema": "schemas/website-content-response.schema.json",
+    "reason": "published content without contentVersion",
+    "payload": {
+      "templateCode": "modern-tropical",
+      "publishedAt": "2026-11-14T10:00:00Z",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": "Chào mừng đến Sunrise Boutique Hotel",
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": [
+          "Cách biển 50 m",
+          "Hồ bơi ngoài trời",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example"
+      }
+    }
+  },
+  {
+    "id": "NC-72",
+    "schema": "schemas/website-content-response.schema.json",
+    "reason": "published content marked as preview",
+    "payload": {
+      "contentVersion": 3,
+      "templateCode": "modern-tropical",
+      "publishedAt": "2026-11-14T10:00:00Z",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": "Chào mừng đến Sunrise Boutique Hotel",
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": [
+          "Cách biển 50 m",
+          "Hồ bơi ngoài trời",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example"
+      },
+      "preview": true
+    }
+  },
+  {
+    "id": "NC-73",
+    "schema": "schemas/website-content-response.schema.json",
+    "reason": "published content with operational fields (they belong to site-config)",
+    "payload": {
+      "contentVersion": 3,
+      "templateCode": "modern-tropical",
+      "publishedAt": "2026-11-14T10:00:00Z",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": "Chào mừng đến Sunrise Boutique Hotel",
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": [
+          "Cách biển 50 m",
+          "Hồ bơi ngoài trời",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example"
+      },
+      "bookingEnabled": true
+    }
+  },
+  {
+    "id": "NC-74",
+    "schema": "schemas/website-content-response.schema.json",
+    "reason": "published content missing one text field",
+    "payload": {
+      "contentVersion": 3,
+      "templateCode": "modern-tropical",
+      "publishedAt": "2026-11-14T10:00:00Z",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": "Chào mừng đến Sunrise Boutique Hotel",
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": [
+          "Cách biển 50 m",
+          "Hồ bơi ngoài trời",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example"
+      }
+    }
+  },
+  {
+    "id": "NC-75",
+    "schema": "schemas/website-content-response.schema.json",
+    "reason": "published content with a null heroTitle (publishing requires it)",
+    "payload": {
+      "contentVersion": 3,
+      "templateCode": "modern-tropical",
+      "publishedAt": "2026-11-14T10:00:00Z",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": null,
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": [
+          "Cách biển 50 m",
+          "Hồ bơi ngoài trời",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example"
+      }
+    }
+  },
+  {
+    "id": "NC-76",
+    "schema": "schemas/website-content-response.schema.json",
+    "reason": "published content with highlights that is not an array",
+    "payload": {
+      "contentVersion": 3,
+      "templateCode": "modern-tropical",
+      "publishedAt": "2026-11-14T10:00:00Z",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": "Chào mừng đến Sunrise Boutique Hotel",
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": "a, b",
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example"
+      }
+    }
+  },
+  {
+    "id": "NC-77",
+    "schema": "schemas/website-content-response.schema.json",
+    "reason": "published content with an unknown content field",
+    "payload": {
+      "contentVersion": 3,
+      "templateCode": "modern-tropical",
+      "publishedAt": "2026-11-14T10:00:00Z",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": "Chào mừng đến Sunrise Boutique Hotel",
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": [
+          "Cách biển 50 m",
+          "Hồ bơi ngoài trời",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example",
+        "logoUrl": "https://x.example/l.png"
+      }
+    }
+  },
+  {
+    "id": "NC-78",
+    "schema": "schemas/website-content-preview-response.schema.json",
+    "reason": "preview with a contentVersion (never mistaken for published)",
+    "payload": {
+      "preview": true,
+      "draftVersion": 4,
+      "templateCode": "modern-tropical",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": null,
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": [
+          "Cách biển 50 m",
+          "Hồ bơi ngoài trời",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example"
+      },
+      "contentVersion": 3
+    }
+  },
+  {
+    "id": "NC-79",
+    "schema": "schemas/website-content-preview-response.schema.json",
+    "reason": "preview flag false",
+    "payload": {
+      "preview": false,
+      "draftVersion": 4,
+      "templateCode": "modern-tropical",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": null,
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": [
+          "Cách biển 50 m",
+          "Hồ bơi ngoài trời",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example"
+      }
+    }
+  },
+  {
+    "id": "NC-80",
+    "schema": "schemas/website-content-preview-response.schema.json",
+    "reason": "preview without draftVersion",
+    "payload": {
+      "preview": true,
+      "templateCode": "modern-tropical",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": null,
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": [
+          "Cách biển 50 m",
+          "Hồ bơi ngoài trời",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example"
+      }
+    }
+  },
+  {
+    "id": "NC-81",
+    "schema": "schemas/website-content-preview-response.schema.json",
+    "reason": "preview with publishedAt",
+    "payload": {
+      "preview": true,
+      "draftVersion": 4,
+      "templateCode": "modern-tropical",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": null,
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": [
+          "Cách biển 50 m",
+          "Hồ bơi ngoài trời",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example"
+      },
+      "publishedAt": "2026-11-14T10:00:00Z"
+    }
   }
 ]

@@ -19,6 +19,9 @@
         "cancellationPolicy": {
           "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/cancellationPolicy"
         },
+        "deposit": {
+          "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/quoteDeposit"
+        },
         "rooms": {
           "type": "array",
           "minItems": 1,
@@ -58,10 +61,46 @@
         "total",
         "bookingMode",
         "cancellationPolicy",
+        "deposit",
         "rooms",
         "expiresAt"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "bookingMode": {
+                "const": "REQUEST"
+              }
+            },
+            "required": [
+              "bookingMode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "deposit": {
+                "properties": {
+                  "required": {
+                    "const": false
+                  },
+                  "requiredAmount": {
+                    "const": "0"
+                  }
+                },
+                "required": [
+                  "required",
+                  "requiredAmount"
+                ]
+              }
+            },
+            "required": [
+              "deposit"
+            ]
+          }
+        }
+      ]
     }
   },
   "required": [

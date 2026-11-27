@@ -15,6 +15,7 @@
             "PRICE_CHANGED",
             "MODE_CHANGED",
             "POLICY_CHANGED",
+            "DEPOSIT_POLICY_CHANGED",
             "QUOTE_EXPIRED",
             "IDEMPOTENCY_KEY_REUSED",
             "REQUEST_IN_PROGRESS",
@@ -213,6 +214,46 @@
           "error": {
             "properties": {
               "code": {
+                "const": "DEPOSIT_POLICY_CHANGED"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "error": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "properties": {
+                  "currentRevision": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "currentRevision"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "details"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
                 "const": "RESERVATION_NOT_CANCELLABLE"
               }
             },
@@ -272,8 +313,7 @@
                     "enum": [
                       "MIN_STAY",
                       "MAX_STAY",
-                      "LEAD_TIME",
-                      "PAST_DATE",
+                      "MIN_LEAD_TIME",
                       "MAX_ROOMS"
                     ]
                   },
@@ -320,7 +360,9 @@
                   "reason": {
                     "enum": [
                       "SOURCE_NOT_CONFIGURED",
-                      "BOOKING_DISABLED"
+                      "BOOKING_DISABLED",
+                      "DEPOSIT_ACCOUNT_NOT_CONFIGURED",
+                      "DEPOSIT_AUTO_CANCEL_NOT_OPERATIONAL"
                     ]
                   }
                 },
@@ -607,6 +649,33 @@
             "properties": {
               "code": {
                 "const": "POLICY_CHANGED"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "error": {
+            "properties": {
+              "retryable": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "DEPOSIT_POLICY_CHANGED"
               }
             },
             "required": [

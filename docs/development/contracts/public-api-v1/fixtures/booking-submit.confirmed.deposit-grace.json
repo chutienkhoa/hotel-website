@@ -1,0 +1,22 @@
+{
+  "outcome": "CONFIRMED",
+  "reservationReference": "9Q4TWN2B7C",
+  "totalAmount": "3300000",
+  "currency": "VND",
+  "deposit": {
+    "required": true,
+    "state": "GRACE",
+    "requiredAmount": "990000",
+    "depositDeadlineAt": "2026-09-30T07:00:00Z",
+    "graceEndsAt": "2026-09-30T07:30:00Z",
+    "timeZone": "Asia/Ho_Chi_Minh",
+    "transferReference": "4TQ8W2N6B1CZ",
+    "recipient": {
+      "bankName": "Ngân hàng Ví dụ",
+      "accountNumber": "0123456789",
+      "accountHolder": "Khách sạn Ví dụ",
+      "branch": "Chi nhánh Nha Trang"
+    },
+    "consequence": "AUTO_CANCEL_AFTER_GRACE"
+  }
+}

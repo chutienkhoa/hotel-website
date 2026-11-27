@@ -1,0 +1,69 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Hotel Website: Development",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "bash .vscode/with-node.sh --require-env pnpm dev",
+      "cwd": "${workspaceFolder}",
+      // Mã nội bộ của Turbopack chứa chuỗi "sourceMappingURL=data:…" mà debugger đọc nhầm thành source map.
+      // Dòng cuối chỉ bỏ map lồng của các nguồn nội bộ đó; map và breakpoint của src/ giữ nguyên.
+      "resolveSourceMapLocations": [
+        "${workspaceFolder}/**",
+        "!**/node_modules/**",
+        "!**/turbopack:/*turbopack*/**"
+      ],
+      "serverReadyAction": {
+        "pattern": "Ready in \\d",
+        "uriFormat": "http://localhost:3000",
+        "action": "openExternally"
+      }
+    },
+    {
+      "name": "Hotel Website: Debug Full Stack",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "bash .vscode/with-node.sh --require-env pnpm dev",
+      "cwd": "${workspaceFolder}",
+      "skipFiles": ["<node_internals>/**"],
+      // Xem ghi chú ở cấu hình Development.
+      "resolveSourceMapLocations": [
+        "${workspaceFolder}/**",
+        "!**/node_modules/**",
+        "!**/turbopack:/*turbopack*/**"
+      ],
+      // `startDebugging` thay cho `debugWithChrome` để phiên Chrome nhận được resolveSourceMapLocations.
+      "serverReadyAction": {
+        "pattern": "Ready in \\d",
+        "action": "startDebugging",
+        "killOnServerStop": true,
+        "config": {
+          "type": "pwa-chrome",
+          "name": "Browser Debug",
+          "request": "launch",
+          "url": "http://localhost:3000",
+          "webRoot": "${workspaceFolder}",
+          "resolveSourceMapLocations": [
+            "**",
+            "!**/node_modules/**",
+            "!**/turbopack:/*turbopack*/**"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Hotel Website: Production Preview",
+      "type": "node-terminal",
+      "request": "launch",
+      "preLaunchTask": "hotel-website: build",
+      "command": "bash .vscode/with-node.sh --require-env pnpm start",
+      "cwd": "${workspaceFolder}",
+      "serverReadyAction": {
+        "pattern": "Ready in \\d",
+        "uriFormat": "http://localhost:3000",
+        "action": "openExternally"
+      }
+    }
+  ]
+}

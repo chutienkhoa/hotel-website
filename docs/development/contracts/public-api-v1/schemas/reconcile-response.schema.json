@@ -237,6 +237,43 @@
                         "error": {
                           "properties": {
                             "code": {
+                              "const": "DEPOSIT_POLICY_CHANGED"
+                            }
+                          },
+                          "required": [
+                            "code"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "error"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "httpStatus",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "httpStatus": {
+                  "const": 409
+                },
+                "body": {
+                  "allOf": [
+                    {
+                      "$ref": "https://schemas.hotel.invalid/pms/public/v1/error-envelope.schema.json"
+                    },
+                    {
+                      "properties": {
+                        "error": {
+                          "properties": {
+                            "code": {
                               "const": "PRICE_CHANGED"
                             }
                           },

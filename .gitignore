@@ -22,7 +22,11 @@ blob-report/
 
 # Hệ thống và công cụ cục bộ
 .DS_Store
-.vscode/
+.vscode/*
+# Cấu hình Run & Debug dùng chung (không chứa bí mật hay đường dẫn máy)
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/with-node.sh
 .idea/
 npm-debug.log*
 pnpm-debug.log*

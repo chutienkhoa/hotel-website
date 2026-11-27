@@ -12,6 +12,7 @@
     }
   ],
   "acceptedCancellationPolicyRevision": 3,
+  "acceptedDepositPolicyRevision": 1,
   "guest": {
     "fullName": "Nguyễn Văn A",
     "email": "guest@example.com",

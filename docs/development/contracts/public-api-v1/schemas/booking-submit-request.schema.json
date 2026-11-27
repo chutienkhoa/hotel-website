@@ -32,6 +32,10 @@
       "type": "integer",
       "minimum": 1
     },
+    "acceptedDepositPolicyRevision": {
+      "type": "integer",
+      "minimum": 1
+    },
     "guest": {
       "type": "object",
       "properties": {
@@ -71,6 +75,7 @@
     "bookingMode",
     "rooms",
     "acceptedCancellationPolicyRevision",
+    "acceptedDepositPolicyRevision",
     "guest"
   ],
   "additionalProperties": false,

@@ -1,0 +1,9 @@
+{
+  "outcome": "CONFIRMED",
+  "reservationReference": "7K3M9Q2XDA",
+  "totalAmount": "3300000",
+  "currency": "VND",
+  "deposit": {
+    "required": false
+  }
+}

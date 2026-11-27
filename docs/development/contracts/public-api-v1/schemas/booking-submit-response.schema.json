@@ -14,6 +14,9 @@
         },
         "currency": {
           "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/currency"
+        },
+        "deposit": {
+          "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/bookingDeposit"
         }
       },
       "required": [

@@ -142,6 +142,403 @@
         "text"
       ],
       "additionalProperties": false
+    },
+    "wholeAmount": {
+      "type": "string",
+      "pattern": "^[0-9]+$",
+      "description": "A whole amount (no decimals) as a plain decimal string, for example a deposit in VND (numeric(19,0) in the PMS)."
+    },
+    "depositTransferReference": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{12}$",
+      "description": "The payment reference the guest writes in the bank transfer: Crockford base32, 12 characters, random, unique (BE-17 PublicBookingCodes.transferReference)."
+    },
+    "nullableText": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "quoteDeposit": {
+      "type": "object",
+      "description": "BE-17: the deposit policy revision the guest accepts at submit and what it requires for this basket. No bank detail. In REQUEST mode the block keeps the policy but required is false and requiredAmount is \"0\" (BE-18 Q-01).",
+      "properties": {
+        "policyRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "type": {
+          "enum": [
+            "NONE",
+            "PERCENTAGE",
+            "FIXED_AMOUNT",
+            "FULL"
+          ]
+        },
+        "percentage": {
+          "type": "string",
+          "pattern": "^[0-9]{1,2}(\\.[0-9]{1,2})?$"
+        },
+        "fixedAmount": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "requiredAmount": {
+          "$ref": "#/$defs/wholeAmount"
+        },
+        "currency": {
+          "$ref": "#/$defs/currency"
+        },
+        "depositDeadlineHours": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 168
+        },
+        "graceMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1440
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        }
+      },
+      "required": [
+        "policyRevision",
+        "type",
+        "required",
+        "requiredAmount",
+        "currency",
+        "depositDeadlineHours",
+        "graceMinutes",
+        "text"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "NONE",
+                  "FULL"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "maxProperties": 8
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "NONE"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "required": {
+                "const": false
+              },
+              "requiredAmount": {
+                "const": "0"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "PERCENTAGE"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "percentage"
+            ],
+            "maxProperties": 9
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "FIXED_AMOUNT"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "fixedAmount"
+            ],
+            "maxProperties": 9
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "required": {
+                "const": true
+              }
+            },
+            "required": [
+              "required"
+            ]
+          },
+          "then": {
+            "properties": {
+              "requiredAmount": {
+                "pattern": "^[1-9][0-9]*$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "required": {
+                "const": false
+              }
+            },
+            "required": [
+              "required"
+            ]
+          },
+          "then": {
+            "properties": {
+              "requiredAmount": {
+                "const": "0"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "bookingDeposit": {
+      "description": "BE-17: the deposit block of a CONFIRMED answer. {required:false} alone, or every field of a required deposit with the bank recipient. Instants are UTC (Z). state is evaluated by the PMS at answer time (OQ-01 = B: GRACE or CANCEL_PENDING when booked at or after the deadline).",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "required": {
+              "const": false
+            }
+          },
+          "required": [
+            "required"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "required": {
+              "const": true
+            },
+            "state": {
+              "enum": [
+                "AWAITING_DEPOSIT",
+                "GRACE",
+                "CANCEL_PENDING"
+              ]
+            },
+            "requiredAmount": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            },
+            "depositDeadlineAt": {
+              "$ref": "#/$defs/instant"
+            },
+            "graceEndsAt": {
+              "$ref": "#/$defs/instant"
+            },
+            "timeZone": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "transferReference": {
+              "$ref": "#/$defs/depositTransferReference"
+            },
+            "recipient": {
+              "type": "object",
+              "properties": {
+                "bankName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "accountNumber": {
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z]{4,34}$"
+                },
+                "accountHolder": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 150
+                },
+                "branch": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "required": [
+                "bankName",
+                "accountNumber",
+                "accountHolder"
+              ],
+              "additionalProperties": false
+            },
+            "consequence": {
+              "const": "AUTO_CANCEL_AFTER_GRACE"
+            }
+          },
+          "required": [
+            "required",
+            "state",
+            "requiredAmount",
+            "depositDeadlineAt",
+            "graceEndsAt",
+            "timeZone",
+            "transferReference",
+            "recipient",
+            "consequence"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "websiteContentPublished": {
+      "type": "object",
+      "description": "BE-05: the published presentation text. Every field is always present; a text may be null (not written), highlights may be empty. heroTitle is never null or empty: publishing is refused without it (WebsitePublishReadiness).",
+      "properties": {
+        "tagline": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "aboutText": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "heroTitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "heroCtaLabel": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mapUrl": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "receptionHours": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "privacyText": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "termsText": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "displayDomain": {
+          "$ref": "#/$defs/nullableText"
+        }
+      },
+      "required": [
+        "tagline",
+        "aboutText",
+        "heroTitle",
+        "heroCtaLabel",
+        "highlights",
+        "mapUrl",
+        "receptionHours",
+        "privacyText",
+        "termsText",
+        "displayDomain"
+      ],
+      "additionalProperties": false
+    },
+    "websiteContentDraft": {
+      "type": "object",
+      "description": "BE-05: the saved draft text shown by a preview. Every field is always present; a text may be null, heroTitle included (a draft need not have one).",
+      "properties": {
+        "tagline": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "aboutText": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "heroTitle": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "heroCtaLabel": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mapUrl": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "receptionHours": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "privacyText": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "termsText": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "displayDomain": {
+          "$ref": "#/$defs/nullableText"
+        }
+      },
+      "required": [
+        "tagline",
+        "aboutText",
+        "heroTitle",
+        "heroCtaLabel",
+        "highlights",
+        "mapUrl",
+        "receptionHours",
+        "privacyText",
+        "termsText",
+        "displayDomain"
+      ],
+      "additionalProperties": false
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
