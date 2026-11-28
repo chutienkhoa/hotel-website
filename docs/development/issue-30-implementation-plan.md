@@ -86,7 +86,7 @@ Cỡ: **S** (≤ vài ngày), **M** (~1 tuần), **L** (1–2 tuần), **XL** (>
 | GOV-02 | hotel-system | Đặc tả PMS-0034 trong PMS, cập nhật loại trừ pms-0040, quy ước gói mã | G-28, G-01 | GOV-01 | M0 | M |
 | GOV-03 | cả hai | Chốt quyết định D-01…D-09, ghi ADR | F-01…F-09 | GOV-01 | M0 | M |
 | GOV-04 | cả hai | Hợp đồng Public API v1, mã lỗi, fixture | G-06 | GOV-03 | M0 | L |
-| GOV-05 | hotel-website | Mockup Modern Tropical đã duyệt vào repo | G-27 | — | M0 | M |
+| GOV-05 | hotel-website | Mockup Modern Tropical: chuẩn hình thức và duyệt sáu cổng (ADR 019) | G-27 | — | M0 | M |
 | GOV-06 | hotel-system | Mockup PMS Admin cho PMS-0034 được PO duyệt (Room Catalog, Gallery, Rate Calendar, Booking Request, Website Settings) | G-27 (bổ sung — PMS Admin) | — (gate UI cho BE-04, 06, 07, 11, 16, 18) | M0 | M |
 | BE-01 | hotel-system | Khung API công khai: chain bảo mật, xác thực service, lỗi, rate limit | G-06, G-23 | GOV-03, GOV-04, **BE-02** (actor hệ thống cho kiểm tra khởi động; Round 5) | M1 | L |
 | BE-02 | hotel-system | Migration nền: actor hệ thống, nguồn `HOTEL_WEBSITE`, quyền mới | F-08, F-16 | GOV-02, GOV-03 | M1 | M |
@@ -187,8 +187,8 @@ Truy vết hai task bổ sung:
 
 ### GOV-05 Mockup đã duyệt
 
-- **Việc:** PO/nhà thiết kế cung cấp mockup đã duyệt (home, catalog, detail, search/select, guest info, review, result Instant/Request, unknown outcome, manage booking, hủy; mobile 390, tablet 768, desktop 1440; trạng thái loading/empty/error/sold-out) đặt trong `docs/designs/mockups/` theo quy tắc đặt tên; ghi nguồn/quyền ảnh.
-- **Acceptance:** [designs/README.md](../designs/README.md) được tuân thủ; mỗi mockup ghi trạng thái "đã duyệt".
+- **Việc:** PO/nhà thiết kế cung cấp chuẩn hình thức cho website công khai (13 ảnh desktop hiện có trong `docs/designs/mockups/`: 12 được duyệt, 1 bản nháp; ghi nguồn/quyền ảnh) và đặc tả chữ cho viewport, trạng thái không có ảnh; duyệt theo **sáu cổng** ([ADR 019](../decisions/019-website-visual-baseline-and-staged-mockup-gates.md)).
+- **Acceptance:** sáu cổng được chấp nhận, mỗi cổng có bản chấp nhận (người, ngày, SHA-256, đặc tả, sai khác). Cổng 1 chấp nhận 2026-11-27 ([bản chấp nhận](../specs/GOV-05/07-gate-1-acceptance-record.md)); cổng 2–6 còn mở nên GOV-05 chưa đóng.
 
 ### GOV-06 Mockup PMS Admin đã duyệt
 
@@ -378,6 +378,8 @@ Mọi task PMS: Flyway migration an toàn theo `database-standards.md`; Javadoc 
 
 Mọi task: strict TypeScript, không `any`, Server Components mặc định, `lib/pms` `server-only`, validate bằng schema runtime cả phản hồi lỗi, không log PII, ngày dạng calendar date, định dạng tiền qua hàm chung từ amount/currency của PMS, lệnh lint/typecheck/build/test lấy từ cấu hình thực tế sau FE-01, giao diện kiểm ở 320/390/768/1440 và Chromium + WebKit khi chạm luồng booking ([frontend.md](../coding-rules/frontend.md#kiểm-tra-khi-thay-đổi-mã)).
 
+**Cổng nghiệm thu trực quan (chỉ thị PO 2026-11-27, đã chốt):** FE-03…FE-08 và mọi task UI sau đó (gồm PAY-F1, PAY-F2) chỉ hoàn thành khi khớp sát [mockup được duyệt](../designs/README.md#thiết-kế-được-duyệt), đã kiểm trên website chạy thật theo [quy tắc frontend](../coding-rules/frontend.md#độ-trung-thực-với-mockup-bắt-buộc), và có tóm tắt chữ kết quả (không lưu ảnh chụp). Build, test và E2E đạt chưa đủ. Không triển khai từ bản nháp; màn hình chưa có mockup được duyệt cần duyệt thiết kế trước. Mockup chuẩn của từng task ghi ở mục task; vẫn phải qua duyệt màn hình (GOV-05) trước khi làm.
+
 ### FE-01 Khởi tạo ứng dụng
 
 - **Nội dung:** Next.js App Router, TypeScript `strict`, Tailwind CSS, ESLint (cấm `any`), công cụ test (unit/component, E2E), cấu trúc thư mục theo [client-architecture.md](../coding-rules/client-architecture.md) (tạo thư mục khi có mã), `.env.example` chỉ chứa tên biến thật, schema cấu hình khởi động (PMS origin, canonical origin, allowlist host/origin, nguồn ảnh) báo lỗi theo tên biến không lộ giá trị, `README` với lệnh thật. Chọn thư viện schema runtime với ghi chú nhu cầu theo [frontend.md](../coding-rules/frontend.md#giữ-triển-khai-gọn).
@@ -392,24 +394,35 @@ Mọi task: strict TypeScript, không `any`, Server Components mặc định, `l
 
 ### FE-03 Template và vỏ giao diện
 
-- **Phụ thuộc:** GOV-05.
+- **Phụ thuộc:** Cổng 1 của GOV-05 (đã chấp nhận 2026-11-27), FE-01.
 - **Nội dung:** `templates/registry.ts` (mã template đã biết → module tĩnh, fallback Modern Tropical với cảnh báo vận hành, trạng thái tạm gián đoạn khi dữ liệu thiết yếu sai), Modern Tropical (token màu/chữ/spacing/focus, `next/font` có kiểm tra tiếng Việt), header/footer/nav, thành phần dùng chung (nút, trường nhập, thông báo trạng thái, khung ảnh), loading/empty/error/not-found.
-- **Acceptance:** khớp mockup đã duyệt ở các viewport; không hardcode tên, giá, địa chỉ, chính sách; focus nhìn thấy, bàn phím điều hướng được; ảnh chụp lưu theo [designs/README.md](../designs/README.md).
+- **Acceptance:** AC-F3-01…12 ([GOV-05/06 mục 13](../specs/GOV-05/06-gate-1-design-specification.md#13-tiêu-chí-nghiệm-thu-fe-03-đã-chấp-nhận-bổ-sung-issue-4)): khớp mockup đã duyệt ở các viewport; không hardcode tên, giá, địa chỉ, chính sách; focus nhìn thấy, bàn phím điều hướng được; kiểm tra trực quan ghi bằng tóm tắt chữ, không lưu ảnh. Đặc tả: [`docs/specs/FE-03/`](../specs/FE-03/01-business-spec.md).
+- **Mockup chuẩn:** M01, M03, M07, M10, M12, M13 cho header, banner, footer; M01, M04, M05, M13 cho component (xem [GOV-05/06 mục 3](../specs/GOV-05/06-gate-1-design-specification.md#3-ảnh-chuẩn-cho-từng-thành-phần)). Mã `Mxx` ở [GOV-05/01](../specs/GOV-05/01-mockup-inventory.md).
+- **Nghiệm thu trực quan:** bắt buộc theo cổng nghiệm thu ở đầu mục 7.
 
 ### FE-04 Trang chủ và SEO
 
 - **Nội dung:** trang chủ từ site config (hero, giới thiệu, điểm nổi bật, CTA tìm phòng, room highlights, tiện nghi, gallery, vị trí/liên hệ; ẩn section tùy chọn rỗng), `metadata`/`generateMetadata`, `metadataBase` từ canonical origin, `alternates.canonical`, `app/sitemap.ts`, `app/robots.ts`, Open Graph, `noindex` cho preview/manage/checkout, favicon và logo từ branding.
 - **Acceptance:** AC-01/20: xem HTML thực tế: canonical, sitemap, robots đúng origin cấu hình; sitemap không chứa URL giao dịch; PMS lỗi ⇒ dùng nội dung công bố đã cache hợp lệ hoặc trạng thái tạm gián đoạn, không lộ lỗi nội bộ; thiếu ảnh/dữ liệu tùy chọn ⇒ fallback đúng.
+- **Mockup chuẩn:** M01 `PMS-0034-homepage-approved.png`. Mã `Mxx` ở [GOV-05/01](../specs/GOV-05/01-mockup-inventory.md).
+- **Cổng thiết kế:** Cổng 2 của GOV-05 (ADR 019), chưa chấp nhận.
+- **Nghiệm thu trực quan:** bắt buộc theo cổng nghiệm thu ở đầu mục 7.
 
 ### FE-05 Danh mục, chi tiết, gallery, chính sách
 
 - **Nội dung:** catalog theo thứ tự cấu hình, cover, mô tả, tiện nghi, sức chứa, giá tham khảo khi hợp lệ; chi tiết theo slug (404 khi không công bố); gallery có alt/fallback; trang Gallery, Contact & Location, Privacy/Terms/Cancellation Policy; `next/image` với allowlist nguồn.
 - **Acceptance:** AC-02/03/20: Room Type chưa công bố ⇒ 404 ở chi tiết và vắng ở danh sách; thứ tự/cover phản ánh sau làm mới; không tiết lộ dữ liệu không công bố; `next/image` từ chối nguồn ngoài allowlist.
+- **Mockup chuẩn:** M03 room-detail, M10 gallery, M11 about, M12 location, M13 contact; M02 cho hàng phòng; danh mục và trang chính sách chưa có mockup. Mã `Mxx` ở [GOV-05/01](../specs/GOV-05/01-mockup-inventory.md).
+- **Cổng thiết kế:** Cổng 3 của GOV-05 (ADR 019), chưa chấp nhận.
+- **Nghiệm thu trực quan:** bắt buộc theo cổng nghiệm thu ở đầu mục 7.
 
 ### FE-06 Booking Engine: tìm, chọn phòng, báo giá
 
 - **Nội dung:** form `checkIn`, `checkOut`, `adults ≥ 1`, `children ≥ 0` (ngày là calendar date theo giờ khách sạn); một nguồn trạng thái tiêu chí; **hủy/bỏ qua phản hồi cũ** khi đổi tiêu chí; kết quả theo Room Type với Sold Out, quantity không vượt tồn, giá và tổng do PMS trả; Server/Client Component tối thiểu; chặn tiếp tục khi chưa có giá khớp tiêu chí hiện hành.
 - **Acceptance:** AC-04/19, WEB-03/04: đổi tiêu chí khi đang tải ⇒ không hiển thị giá của lượt cũ đến sau; Sold Out khác với lỗi tải; label, lỗi cạnh trường, focus chuyển tới lỗi đầu tiên, thông báo trạng thái đọc được; chạy đúng khi múi giờ trình duyệt khác; mọi phản hồi tồn/quote `no-store`.
+- **Mockup chuẩn:** M02 room-search, M03 (khối đặt). Mã `Mxx` ở [GOV-05/01](../specs/GOV-05/01-mockup-inventory.md).
+- **Cổng thiết kế:** Cổng 4 của GOV-05 (ADR 019), chưa chấp nhận.
+- **Nghiệm thu trực quan:** bắt buộc theo cổng nghiệm thu ở đầu mục 7.
 
 ### FE-07 Booking Engine: khách, review, submit, kết quả
 
@@ -417,6 +430,9 @@ Mọi task: strict TypeScript, không `any`, Server Components mặc định, `l
 - **Nội dung:** Guest Info (trường tối thiểu PMS yêu cầu, privacy notice/consent, **không thu dữ liệu thẻ**), Review (ngày, adults/children, Room Type × quantity, từng khoản giá nếu API có, tổng, tiền tệ, chế độ, chính sách hủy hiện hành), Submit qua Route Handler cùng origin (kiểm tra origin, giới hạn body, khóa idempotency tạo một lần cho mỗi ý định), nút theo chế độ (`Book now`/`Send request`) vô hiệu khi đang xử lý, kết quả: Instant `Confirmed` chỉ khi PMS xác nhận, Request `Request received/Pending approval`, nhánh `PRICE_CHANGED` (hiện giá mới, đồng ý lại), `MODE_CHANGED` (tải chế độ mới, xác nhận lại), `SOLD_OUT` (chọn lại toàn bộ lựa chọn không hợp lệ), **chưa rõ kết quả** (giữ trạng thái, đối soát bằng cùng khóa, không báo thất bại chắc chắn), PMS không khả dụng (lỗi thân thiện, không xác nhận giả). Trang kết quả `noindex`, ngoài sitemap.
 - **Acceptance:** AC-10/11/12/14/22, WEB-05…08: gửi lặp, gửi đồng thời hay mất phản hồi sau khi PMS đã ghi ⇒ tối đa một reservation, UI nhất quán; không hiển thị xác nhận khi chưa có kết quả đúng; thông tin khách không nằm trong URL, log, analytics, localStorage hay cache chia sẻ; mọi phản hồi giao dịch `Cache-Control: no-store`; E2E cho Instant, Request, hết phòng, giá đổi, mode đổi, timeout; hoàn tất được bằng bàn phím.
 - **Round 4 (M3):** `POST /bookings` trả `201` cho cả `CONFIRMED` và `PENDING_APPROVAL`; phân nhánh theo `outcome`, không theo status; replay có header `Idempotency-Replayed: true` nhưng cùng body. [round 4 §6.3](../../../hotel/docs/specs/PMS-0034-codex-round4-remediation-2026-11-11.md).
+- **Mockup chuẩn:** M04 booking-information, M05 booking-confirmation; Review, Instant, chưa rõ kết quả chưa có mockup. Mã `Mxx` ở [GOV-05/01](../specs/GOV-05/01-mockup-inventory.md).
+- **Cổng thiết kế:** Cổng 5 của GOV-05 (ADR 019), chưa chấp nhận.
+- **Nghiệm thu trực quan:** bắt buộc theo cổng nghiệm thu ở đầu mục 7.
 
 ### FE-08 Manage Booking
 
@@ -424,6 +440,9 @@ Mọi task: strict TypeScript, không `any`, Server Components mặc định, `l
 - **Nội dung:** form (mã tham chiếu + email) với thông báo trung tính không lộ booking tồn tại; trang trao đổi token và xem chi tiết; hủy có bước xác nhận, hiển thị chính sách và cutoff theo giờ khách sạn; trạng thái không hủy được kèm hướng dẫn liên hệ khách sạn; `noindex`, `Referrer-Policy` chặt, token không vào analytics/log.
 - **Acceptance:** AC-15/16/17: lỗi đồng nhất cho mọi đầu vào; token hết hạn/đã dùng ⇒ thông báo an toàn; hủy thành công/quá hạn/trạng thái sai hiển thị đúng; khôi phục khi mạng lỗi không hủy hai lần; accessibility đạt.
 - **Round 4 (M3):** response hủy chỉ có `outcome`; không đọc `replayed` từ body (replay ở header). [round 4 §6.3](../../../hotel/docs/specs/PMS-0034-codex-round4-remediation-2026-11-11.md).
+- **Mockup chuẩn:** M07 lookup, M08 empty-state, M06 (chỉ thành phần). M09 detail là **bản nháp, không dùng để triển khai**: chi tiết và hủy cần mockup được duyệt. Mã `Mxx` ở [GOV-05/01](../specs/GOV-05/01-mockup-inventory.md).
+- **Cổng thiết kế:** Cổng 6 của GOV-05 (ADR 019), chưa chấp nhận.
+- **Nghiệm thu trực quan:** bắt buộc theo cổng nghiệm thu ở đầu mục 7.
 
 ### FE-09 Bảo mật và vận hành phía Next.js
 
@@ -432,7 +451,7 @@ Mọi task: strict TypeScript, không `any`, Server Components mặc định, `l
 
 ### FE-10 Bộ test và bằng chứng
 
-- **Nội dung:** unit (schema, ánh xạ lỗi, định dạng), component (form, label, bàn phím, lỗi trường), E2E (tìm phòng → quote → submit; Instant, Request, hết phòng, giá đổi, mode đổi, timeout, chống gửi trùng; Manage Booking), accessibility, responsive 320/390/768/1440, Chromium + WebKit, thu ảnh nghiệm thu vào `docs/designs/screenshots/` theo quy tắc đặt tên.
+- **Nội dung:** unit (schema, ánh xạ lỗi, định dạng), component (form, label, bàn phím, lỗi trường), E2E (tìm phòng → quote → submit; Instant, Request, hết phòng, giá đổi, mode đổi, timeout, chống gửi trùng; Manage Booking), accessibility, responsive 320/390/768/1440, Chromium + WebKit, kiểm tra trực quan so với [mockup được duyệt](../designs/README.md#thiết-kế-được-duyệt) bằng ảnh chụp tạm (không lưu ảnh; ghi tóm tắt chữ).
 - **Acceptance:** mỗi mã WEB-01…10 và AC-01…22 liên quan có kết quả **Đạt/Lỗi/Chưa xác minh** kèm bằng chứng, revision, môi trường, PMS test hay fixture ([test-strategy.md](../testing/test-strategy.md)). Kiểm thử bằng mock không được dùng thay bằng chứng PMS test cho hành vi ghi.
 
 ### FE-11 Triển khai
@@ -488,11 +507,11 @@ Báo cáo theo [test-strategy.md](../testing/test-strategy.md): mã ca, revision
 
 ## 10. Bàn giao và Definition of Done
 
-- **Definition of Ready:** Issue/Task đã Ready (PMS) hoặc được giao (website); quyết định chặn đã chốt; hợp đồng liên quan đã duyệt; tiêu chí truy được về `client-specs.md`. Task có UI: mockup tương ứng đã được PO duyệt (website: GOV-05; màn hình quản trị PMS: GOV-06). Task BE-10 (BE-10b): spike BE-10a đã được PO duyệt.
+- **Definition of Ready:** Issue/Task đã Ready (PMS) hoặc được giao (website); quyết định chặn đã chốt; hợp đồng liên quan đã duyệt; tiêu chí truy được về `client-specs.md`. Task có UI: mockup tương ứng đã được PO duyệt (website: cổng GOV-05 tương ứng theo ADR 019; màn hình quản trị PMS: GOV-06). Task BE-10 (BE-10b): spike BE-10a đã được PO duyệt.
 - **Definition of Done (mỗi task):**
   1. Đáp ứng acceptance của task; không đổi phạm vi V2A.
   2. Lệnh lint/typecheck/build/test của repo đã chạy; ghi lệnh, kết quả, phạm vi; phần chưa xác minh ghi rõ lý do.
-  3. UI: ghi màn hình, trạng thái, viewport, browser đã xem; ảnh nghiệm thu theo quy ước.
+  3. UI: đối chiếu mockup được duyệt; ghi tóm tắt chữ màn hình, trạng thái, viewport, browser đã xem và sai khác; không lưu ảnh chụp.
   4. Tích hợp PMS: ghi hợp đồng đã đối chiếu và ca nào dùng fixture hay PMS test.
   5. Tự review (`/review-frontend` cho website); gọi `frontend-architect`/`ui-ux-reviewer`/`frontend-test-reviewer` khi đúng góc nhìn.
   6. Bàn giao diff local cho Codex review độc lập; sửa lỗi quay lại Claude. Stage/commit/push/PR/deploy chỉ khi PO chỉ thị riêng cho từng thao tác. Phía PMS: mỗi Issue một commit tập trung sau phê duyệt local của PO.
@@ -510,7 +529,7 @@ Báo cáo theo [test-strategy.md](../testing/test-strategy.md): mã ca, revision
 | Lẫn `DRAFT` với Request | Trung bình | Quyết định D-01 trước BE-18; test bảo vệ trạng thái |
 | Hai định nghĩa sức chứa gây nhầm | Trung bình | Ghi trong đặc tả PMS; tên lớp phân biệt; test riêng |
 | Cache nội dung cũ sau Publish | Trung bình | `contentVersion` + tín hiệu làm mới; tách nội dung công bố khỏi giao dịch |
-| Thiếu mockup, làm lại giao diện | Trung bình | GOV-05 trước FE-03; logic/adapter chạy trước bằng fixture |
+| Thiếu mockup, làm lại giao diện | Trung bình | Cổng GOV-05 tương ứng trước mỗi task UI (ADR 019); logic/adapter chạy trước bằng fixture |
 | Thiếu mockup PMS Admin, làm lại màn hình quản trị | Trung bình | GOV-06 trước phần UI của BE-04, 06, 07, 11, 16, 18; backend/API chạy trước bằng fixture |
 | Múi giờ cấu hình lệch `Clock` | Trung bình | Cảnh báo vận hành; ghi giới hạn; D-06 |
 | Khối lượng lớn, nhiều Issue con | Trung bình | Tách theo bảng task, mỗi Issue một commit, ưu tiên lát cắt Instant (M3) |

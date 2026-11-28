@@ -2,6 +2,8 @@
 
 **Trạng thái** — Đã chốt cho V2A theo quyết định Product Owner (2026-11-10, M0), giải quyết [D-09](../audits/issue-30-gap-analysis.md#71-chặn-bắt-đầu). [3.2 Modern Tropical](../specs/client-specs.md#32-modern-tropical)
 
+**Sửa đổi một phần (2026-11-27)** — [ADR 019](019-website-visual-baseline-and-staged-mockup-gates.md) định nghĩa "mockup tương ứng" của **website công khai** là hồ sơ cổng (ảnh chuẩn, đặc tả chữ, sai khác được duyệt) theo sáu cổng. Quyết định template và cổng mockup của ADR này vẫn hiệu lực; phần PMS Admin không đổi.
+
 ## Bối cảnh
 
 `docs/designs/{mockups,references,screenshots}` chỉ chứa `.gitkeep`; chưa có mockup nào được duyệt cho website công khai hoặc cho các màn hình PMS Admin mới mà V2A cần (Room Type Gallery, Rate Calendar, cấu hình Instant/Request, hàng đợi duyệt Booking Request) (gap analysis G-27, finding F-05, BLOCKER).

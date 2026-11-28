@@ -1,9 +1,82 @@
 {
-  "foundation": {
-    "title": "Nền tảng Hotel Website",
-    "description": "Trang kiểm tra nền tảng kỹ thuật. Đây không phải giao diện sản phẩm.",
-    "languageLabel": "Ngôn ngữ",
-    "languageVi": "Tiếng Việt",
-    "languageEn": "English"
+  "shell": {
+    "skipToContent": "Bỏ qua đến nội dung chính",
+    "nav": {
+      "label": "Điều hướng chính",
+      "home": "Trang chủ",
+      "rooms": "Phòng",
+      "gallery": "Thư viện ảnh",
+      "about": "Giới thiệu",
+      "location": "Vị trí",
+      "contact": "Liên hệ",
+      "manageBooking": "Đặt phòng của tôi"
+    },
+    "cta": {
+      "book": "Đặt phòng",
+      "contactToBook": "Liên hệ đặt phòng"
+    },
+    "menu": {
+      "title": "Menu",
+      "open": "Mở menu",
+      "close": "Đóng menu"
+    },
+    "language": {
+      "label": "Ngôn ngữ",
+      "vi": "Tiếng Việt",
+      "en": "English",
+      "shortVi": "VI",
+      "shortEn": "EN"
+    },
+    "footer": {
+      "navLabel": "Liên kết chân trang",
+      "policiesLabel": "Chính sách",
+      "privacy": "Chính sách quyền riêng tư",
+      "terms": "Điều khoản",
+      "cancellation": "Chính sách hủy",
+      "copyright": "© {year} {hotelName}. Bảo lưu mọi quyền."
+    }
+  },
+  "states": {
+    "loading": "Đang tải…",
+    "retry": "Thử lại",
+    "backHome": "Về trang chủ",
+    "viewRooms": "Xem phòng",
+    "unavailable": {
+      "title": "Website tạm thời gián đoạn",
+      "description": "Vui lòng thử lại sau ít phút."
+    },
+    "error": {
+      "title": "Đã có lỗi xảy ra",
+      "description": "Không hiển thị được trang này. Vui lòng thử lại."
+    },
+    "notFound": {
+      "title": "Không tìm thấy trang",
+      "description": "Trang bạn tìm không tồn tại hoặc chưa được mở."
+    },
+    "bookingClosed": {
+      "title": "Đặt phòng trực tuyến đang tạm đóng",
+      "description": "Vui lòng liên hệ khách sạn để đặt phòng."
+    }
+  },
+  "ui": {
+    "required": "bắt buộc",
+    "errorSummaryTitle": "Vui lòng kiểm tra các mục sau",
+    "guests": "{count, plural, other {# khách}}",
+    "breadcrumb": "Đường dẫn",
+    "close": "Đóng",
+    "processing": "Đang xử lý…",
+    "imageUnavailable": "Không hiển thị được ảnh"
+  },
+  "booking": {
+    "status": {
+      "PENDING_APPROVAL": "Chờ xác nhận",
+      "CONFIRMED": "Đã xác nhận",
+      "REJECTED": "Bị từ chối",
+      "CANCELLED": "Đã hủy",
+      "EXPIRED": "Đã hết hạn",
+      "CHECKED_IN": "Đã nhận phòng",
+      "CHECKED_OUT": "Đã trả phòng",
+      "NO_SHOW": "Không đến nhận phòng"
+    }
   }
 }

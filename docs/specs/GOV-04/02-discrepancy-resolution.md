@@ -85,6 +85,8 @@ Hợp đồng PMS và triển khai **khớp nhau**; không có mâu thuẫn cầ
 - **G4-12 (`deposit` tùy chọn).** Lựa chọn thay thế là bắt `deposit` ở `CONFIRMED`. Nhưng `PublicIdempotencyResponseRules` (mã sản xuất đã nghiệm thu) chấp nhận `CONFIRMED` không có khối này, và test hợp đồng của PMS đòi schema và lớp kiểm cho **cùng phán quyết**; bắt buộc ở schema sẽ làm test đó đỏ và chỉ sửa được bằng đổi mã sản xuất (ngoài phạm vi, đóng băng tính năng). Hệ quả cho FE-02: phản hồi đặt phòng mới luôn có `deposit` theo triển khai và đặc tả, nhưng schema không cho phép dựa vào đó; khi `deposit` vắng ở `CONFIRMED`, không suy diễn "không cần cọc" mà coi là "chưa rõ" và dùng `manage-booking/detail`/email xác nhận. Đề xuất sửa gọn: một task sửa lỗi nhỏ siết `requireSuccessBody` (`CONFIRMED` phải có `deposit`) rồi đổi schema thành bắt buộc; cần PO quyết định có đáng làm không.
 - **G4-13 (`BOOKING_NOT_FOUND`).** Giữ vì gỡ khỏi enum là thay đổi hợp đồng không có đặc tả yêu cầu; FE-02 vẫn nên ánh xạ như lỗi chung.
 
+**Quyết định PO khi nghiệm thu (2026-11-27):** G4-12 giữ `deposit` tùy chọn, và **thiếu thông tin cọc không bao giờ được hiểu là không cần cọc**; G4-13 giữ `BOOKING_NOT_FOUND` để tương thích. Cả hai không còn mở.
+
 ## 6. FE-02 và Issue lỗi thời
 
 Issue `hotel-website#3` (FE-02) còn ghi "bảng 24 mã", không nêu các fixture `manage-*`, `website-content`, `deposit`; Issue `hotel-system#126` còn ghi 18 schema, 52–55 fixture, 24 mã và "chưa thực hiện" duyệt hai repo. Số liệu đúng hiện nay: 20 schema, 74 tệp fixture (77 dòng manifest), 81 negative control, 25 mã lỗi. **Không sửa Issue** (ngoài phạm vi); danh sách cập nhật cho chủ repo ở [03 mục 5](03-verification-and-readiness.md#5-độ-sẵn-sàng-fe-02).

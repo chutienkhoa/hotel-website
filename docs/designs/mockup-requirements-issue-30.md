@@ -4,25 +4,40 @@
 
 Tại thời điểm soạn, `docs/designs/{mockups,references,screenshots}` chỉ có `.gitkeep` (gap G-27 / finding F-05). Danh mục dưới đây là điều kiện để đóng gap đó.
 
+## Quy tắc duyệt cho website công khai (PO, 2026-11-27)
+
+- Thiết kế được duyệt: đúng [12 mockup `*-approved.png`](README.md#thiết-kế-được-duyệt). `PMS-0034-my-booking-detail-draft.png` là bản nháp, không dùng để triển khai.
+- Chỉ PO duyệt thiết kế mới hoặc sai khác đáng kể ([ADR 019](../decisions/019-website-visual-baseline-and-staged-mockup-gates.md), quyết định 7).
+- Chưa có mockup được duyệt, cần duyệt thiết kế trước khi triển khai: trang không tìm thấy, lỗi, tạm gián đoạn và trạng thái chung (cổng 1, [FE-03/06](../specs/FE-03/06-reconciliation-and-open-questions.md#2-thiết-kế-chờ-po-duyệt)); danh mục phòng và trang chính sách (cổng 3); Review, kết quả Instant và chưa rõ, đặt cọc (cổng 5); chi tiết đặt phòng và hủy (cổng 6, hiện chỉ có bản nháp).
+
 ## 1. Website công khai (`hotel-website`, Modern Tropical – Bright & Fresh)
 
-| Màn hình | Trạng thái cần có | Viewport |
-| --- | --- | --- |
-| Trang chủ | Mặc định; branding theo PMS | mobile 390, tablet 768, desktop 1440 |
-| Room Catalog | Đầy đủ dữ liệu; thiếu ảnh tùy chọn; có Room Type Sold Out | mobile, tablet, desktop |
-| Room Type Detail | Đầy đủ gallery; gallery chỉ 1 ảnh (fallback cover) | mobile, tablet, desktop |
-| Search / Select Rooms | Loading, kết quả có phòng, Sold Out, lỗi tải | mobile, tablet, desktop |
-| Guest Info | Trạng thái lỗi validate | mobile, tablet, desktop |
-| Review & Confirm | Giá thay đổi cần re-consent; chế độ đổi cần re-confirm | desktop tối thiểu |
-| Booking Result — Instant | Đã xác nhận | mobile, tablet, desktop |
-| Booking Result — Request | Đã nhận, chờ duyệt | mobile, tablet, desktop |
-| Booking Result — Unknown outcome | Timeout/không rõ kết quả | desktop tối thiểu |
-| Manage Booking — tra cứu | Form + thông báo chung (không lộ tồn tại booking) | mobile, tablet, desktop |
-| Manage Booking — chi tiết & hủy | Còn trong hạn hủy miễn phí; đã quá hạn | mobile, tablet, desktop |
-| Gallery / Contact / Location | Mặc định | mobile, tablet, desktop |
-| Trạng thái chung | empty, loading, error cho mọi màn hình trên | mobile, tablet, desktop |
+Cột "Cổng" theo [ADR 019](../decisions/019-website-visual-baseline-and-staged-mockup-gates.md). **Cổng 1 chấp nhận 2026-11-27** ([bản chấp nhận](../specs/GOV-05/07-gate-1-acceptance-record.md)); cổng 2–6 chưa chấp nhận.
 
-Theo `designs/README.md`: đặt tên `<màn hình>-<viewport>-v0X-<draft|approved>.png`; mỗi ảnh ghi trạng thái duyệt; dùng dữ liệu giả.
+| Cổng | Màn hình | Trạng thái cần có | Viewport |
+| --- | --- | --- | --- |
+| 1 | Vỏ website và nền component | Header (ba biến thể), menu mobile, footer, component dùng chung; loading, empty, error, 404, tạm gián đoạn, đặt phòng đóng | mobile 390, tablet 768, desktop 1440 (kiểm thêm 320) |
+| 2 | Trang chủ | Mặc định; branding theo PMS | mobile 390, tablet 768, desktop 1440 |
+| 3 | Room Catalog | Đầy đủ dữ liệu; thiếu ảnh tùy chọn; có Room Type Sold Out | mobile, tablet, desktop |
+| 3 | Room Type Detail | Đầy đủ gallery; gallery chỉ 1 ảnh (fallback cover) | mobile, tablet, desktop |
+| 3 | Gallery | Mặc định | mobile, tablet, desktop |
+| 3 | Giới thiệu (About) | Mặc định; `aboutText` rỗng | mobile, tablet, desktop |
+| 3 | Location | Mặc định; `mapUrl` rỗng | mobile, tablet, desktop |
+| 3 | Contact | Mặc định; trường rỗng | mobile, tablet, desktop |
+| 3 | Privacy / Terms / Cancellation Policy | Có nội dung; chưa công bố chính sách | mobile, tablet, desktop |
+| 4 | Search / Select Rooms | Loading, kết quả có phòng, Sold Out, lỗi tải | mobile, tablet, desktop |
+| 5 | Guest Info | Trạng thái lỗi validate | mobile, tablet, desktop |
+| 5 | Review & Confirm | Giá thay đổi cần re-consent; chế độ đổi cần re-confirm | desktop tối thiểu |
+| 5 | Booking Result — Instant | Đã xác nhận | mobile, tablet, desktop |
+| 5 | Booking Result — Request | Đã nhận, chờ duyệt | mobile, tablet, desktop |
+| 5 | Booking Result — Unknown outcome | Timeout/không rõ kết quả | desktop tối thiểu |
+| 6 | Manage Booking — tra cứu | Form + thông báo chung (không lộ tồn tại booking) | mobile, tablet, desktop |
+| 6 | Manage Booking — chi tiết & hủy | Còn trong hạn hủy miễn phí; đã quá hạn | mobile, tablet, desktop |
+| 1…6 | Trạng thái chung | empty, loading, error: mẫu chung ở cổng 1; biến thể theo màn ở cổng của màn | mobile, tablet, desktop |
+
+**Cách phủ (R-2):** desktop bằng mockup chuẩn; **tablet và mobile bằng đặc tả responsive chữ** dẫn xuất từ desktop nơi không có mockup (U-9); trạng thái component bằng chữ. Màn hoặc trạng thái chưa có chuẩn desktop cần mockup hoặc đặc tả được duyệt, không tự suy diễn.
+
+Ảnh mới (nếu có) theo `designs/README.md`: đặt tên `<màn hình>-<viewport>-v0X-<draft|approved>.png`; mỗi ảnh ghi trạng thái duyệt; dùng dữ liệu giả. 13 ảnh hiện có giữ nguyên tên.
 
 ## 2. PMS Admin (`hotel-system`, Thymeleaf) — màn hình mới cho PMS-0034
 

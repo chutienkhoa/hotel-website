@@ -2,7 +2,7 @@
 
 Website công khai cho một khách sạn: xem thông tin, tìm phòng và đặt phòng trực tiếp (Issue #30 / PMS-0034, V2A). Next.js App Router, TypeScript và Tailwind CSS. Một instance phục vụ đúng một khách sạn.
 
-Repo hiện ở mức **nền tảng kỹ thuật (FE-01)**: công cụ, cấu hình, i18n và test đã có; chưa có tính năng sản phẩm. Trang `/` chỉ là trang kiểm tra nền tảng, không phải giao diện khách sạn. Tài liệu: [docs/README.md](docs/README.md). Quy trình làm việc và Git: [docs/development/workflow.md](docs/development/workflow.md).
+Repo hiện có **nền tảng kỹ thuật (FE-01)**, **lớp tích hợp PMS phía server (FE-02, đã nghiệm thu)** và **vỏ giao diện Modern Tropical (FE-03, chờ nghiệm thu)**: registry template, header, footer, banner, component dùng chung và các trạng thái. Chưa có trang nghiệp vụ hay đặt phòng; trang `/` mới gồm vỏ và banner tên khách sạn. Website cần PMS (hoặc mock) để đọc cấu hình, nếu không sẽ hiện trạng thái tạm gián đoạn. Tài liệu: [docs/README.md](docs/README.md). Quy trình làm việc và Git: [docs/development/workflow.md](docs/development/workflow.md).
 
 ## Yêu cầu
 
@@ -38,6 +38,10 @@ Next.js gửi telemetry ẩn danh theo mặc định. Đặt `NEXT_TELEMETRY_DIS
 | `pnpm test` | Unit và component test (Vitest, React Testing Library, jsdom) |
 | `pnpm test:e2e` | E2E Playwright trên bản build production: Chromium, WebKit và kiểm tra tiến trình |
 | `pnpm test:boundary` | Kiểm tra ranh giới server/client bằng build thật trên bản sao tạm |
+| `pnpm test:pms-build` | Adapter PMS trong bản build production, nối với mock |
+| `pnpm test:pms-live` | Xác minh với PMS test cục bộ (cần `PMS_LIVE_*`, xem [FE-02/04](docs/specs/FE-02/04-test-plan.md#8-bằng-chứng-với-pms-thật-cục-bộ)) |
+| `pnpm contract:types` | Sinh lại kiểu TypeScript từ JSON Schema canonical |
+| `pnpm mock:pms` | Mock PMS tại `127.0.0.1:3999` (cần `MOCK_PMS_SERVICE_KEY` trùng khóa của website) |
 
 Lần đầu chạy E2E: `pnpm exec playwright install chromium webkit`. Trên Linux cần thêm thư viện hệ thống (`pnpm exec playwright install-deps`); chưa kiểm chứng ở repo này.
 
@@ -78,22 +82,28 @@ Tiếng Việt (`vi`, mặc định, URL không tiền tố) và tiếng Anh (`e
 
 ```text
 src/
-├── app/[locale]/        # layout và trang kiểm tra nền tảng
+├── app/[locale]/        # layout (vỏ website), trang chủ, 404, lỗi
+├── templates/           # registry và template Modern Tropical
+├── components/ui/       # component dùng chung
+├── features/            # website-config, booking
 ├── i18n/                # routing, request, navigation, tải bản dịch
 ├── lib/config/          # schema (thuần), server (server-only): cấu hình và bí mật
+├── lib/pms/             # ranh giới duy nhất tới PMS (server-only), import từ '@/lib/pms'
 ├── instrumentation*.ts  # kiểm tra cấu hình khi server khởi động
 ├── proxy.ts             # định tuyến locale (Next.js 16 đổi tên từ middleware)
 └── types/
 messages/                # bản dịch vi, en
-e2e/                     # Playwright và kiểm tra ranh giới
+e2e/                     # Playwright, kiểm ranh giới và bản build, mock PMS, xác minh PMS cục bộ
+scripts/                 # sinh kiểu từ hợp đồng
+docs/development/contracts/  # hợp đồng canonical, ĐẦU VÀO CỦA BUILD
 .vscode/                 # Run & Debug dùng chung: launch.json, tasks.json, with-node.sh
 ```
 
-Thư mục `features/`, `templates/`, `components/ui/`, `lib/pms/` sẽ được tạo khi có mã thật (kiến trúc: [docs/coding-rules/client-architecture.md](docs/coding-rules/client-architecture.md)).
+Kiến trúc: [docs/coding-rules/client-architecture.md](docs/coding-rules/client-architecture.md). Ảnh banner của một instance (không commit) đặt ở `public/instance/hero/` kèm `hero.json` ([FE-03/02](docs/specs/FE-03/02-technical-design.md#3-giao-diện)).
 
 ## Giới hạn đã biết
 
 - ESLint 9.39.5 đã hết hỗ trợ (EOL 2026-08-06). ESLint 10 chưa dùng được vì các plugin trong `eslint-config-next` chỉ khai báo tương thích tới ESLint 9. Xem [06](docs/specs/FE-01/06-reconciliation-and-open-questions.md), D-30.
-- Liên kết đổi ngôn ngữ về `vi` có `href="/vi"` rồi được chuyển hướng 307 về `/`.
 - Chưa có CI; E2E chưa chạy trên Linux; Firefox chưa được kiểm tra (Tailwind 4 yêu cầu Firefox 128+).
-- Chưa có tính năng sản phẩm, adapter PMS, template Modern Tropical (các task FE-02 trở đi).
+- Chưa có trang nghiệp vụ và đặt phòng (các task FE-04 trở đi). Một số trạng thái của vỏ chờ duyệt thiết kế ([FE-03/06](docs/specs/FE-03/06-reconciliation-and-open-questions.md#2-thiết-kế-chờ-po-duyệt)). Các luồng ghi của adapter PMS (đặt phòng, Manage Booking, hủy) mới kiểm với mock.
+- Địa chỉ khách và giới hạn tần suất qua PMS chưa xác minh trên staging (OPS-2, chặn phát hành production).

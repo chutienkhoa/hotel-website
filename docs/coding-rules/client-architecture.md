@@ -41,7 +41,14 @@ src/
 │   │   ├── page.tsx
 │   │   └── [slug]/page.tsx
 │   ├── gallery/page.tsx
+│   ├── about/page.tsx           # Giới thiệu (D5-06)
+│   ├── location/page.tsx        # Vị trí
+│   ├── contact/page.tsx         # Liên hệ
+│   ├── privacy/page.tsx         # Chính sách riêng tư
+│   ├── terms/page.tsx           # Điều khoản
+│   ├── cancellation-policy/page.tsx
 │   ├── booking/page.tsx
+│   ├── manage-booking/page.tsx  # "My Booking" (D5-04)
 │   └── api/                     # Route Handler cho thao tác cùng origin
 ├── features/
 │   ├── website-config/         # Thương hiệu và cấu hình công bố
@@ -56,26 +63,37 @@ src/
     └── pms/                     # HTTP client và adapter REST chỉ chạy trên server
 ```
 
-### Hiện trạng sau FE-01
+### Hiện trạng sau FE-03
 
-Cây trên là **dự kiến**. Sau FE-01 chỉ có phần dưới đây tồn tại; các thư mục còn lại (`features/`, `templates/`, `components/ui/`, `lib/pms/`, các route nghiệp vụ) được tạo khi có mã. Đường dẫn route đã có `[locale]` (VI/EN, `next-intl`); khi thêm route `rooms`, `booking`... đặt chúng dưới `src/app/[locale]/`.
+Cây trên là **dự kiến**. Hiện chỉ có phần dưới đây tồn tại; các route nghiệp vụ được tạo khi có mã. Đường dẫn route đã có `[locale]` (VI/EN, `next-intl`); khi thêm route `rooms`, `booking`... đặt chúng dưới `src/app/[locale]/`.
 
 ```text
 src/
 ├── app/
-│   ├── globals.css                # @import 'tailwindcss'
-│   └── [locale]/                  # layout (html lang) và trang kiểm tra nền tảng
+│   ├── globals.css · icon.svg
+│   └── [locale]/                  # layout (vỏ), (home)/, [...rest]/ (404), not-found, error
+├── templates/                     # registry, types, modern-tropical/ (theme, phông, vỏ, banner, thẻ phòng)
+├── components/ui/                 # component dùng chung, không phụ thuộc template
+├── features/
+│   ├── website-config/            # view model, đọc cấu hình (server), ảnh hero theo instance
+│   └── booking/                   # nhãn trạng thái (luồng đặt phòng thuộc FE-06 trở đi)
 ├── i18n/                          # routing, request, navigation, messages (thuần, test được)
 ├── lib/config/                    # schema.ts (thuần), server.ts (server-only)
+├── lib/pms/                       # ranh giới DUY NHẤT tới Public API v1 (FE-02), server-only; cửa: index.ts
+│   ├── transport/ · contract/ · operations/
 ├── instrumentation.ts             # gọi instrumentation-node.ts khi runtime là nodejs
 ├── instrumentation-node.ts        # kiểm tra cấu hình lúc khởi động, thoát mã 1 ở production
 ├── proxy.ts                       # định tuyến locale (Next.js 16 đổi tên từ middleware)
+├── test/                          # trợ giúp test component
 └── types/next-intl.d.ts           # khóa bản dịch có kiểu
 messages/{vi,en}.json              # bản dịch UI tĩnh
-e2e/                               # Playwright và kiểm tra ranh giới
+public/instance/                   # tài sản riêng của instance (ảnh hero), không commit
+e2e/                               # Playwright, ranh giới, kiểm bản build, mock PMS, xác minh PMS cục bộ
+scripts/                           # sinh kiểu từ hợp đồng canonical
+docs/development/contracts/        # JSON Schema canonical: ĐẦU VÀO CỦA BUILD (lib/pms import trực tiếp)
 ```
 
-Quy tắc đã được thực thi bằng công cụ: chỉ `src/lib/config/server.ts` đọc `process.env` (ESLint); module server dùng `import 'server-only'` nên Client Component import nó làm build thất bại (`pnpm test:boundary`); `src/components/**` và `src/templates/**` không được import `@/lib/config/server`, `@/lib/pms` (ESLint). `proxy.ts` sẽ là nơi FE-09 bổ sung kiểm tra Host và origin.
+Quy tắc đã được thực thi bằng công cụ: chỉ `src/lib/config/server.ts` đọc `process.env` (ESLint); module server dùng `import 'server-only'` nên Client Component import nó làm build thất bại (`pnpm test:boundary`); `src/components/**` và `src/templates/**` không được import `@/lib/config/server`, `@/lib/pms` (ESLint); ngoài `lib/pms` không dùng cấu hình PMS; trong `lib/pms` cấm ép kiểu và chỉ `transport/send.ts` gọi `fetch`. Cách dùng adapter: [FE-02/02](../specs/FE-02/02-technical-design.md). `proxy.ts` sẽ là nơi FE-09 bổ sung kiểm tra Host và origin.
 
 Giữ kiểu dữ liệu cạnh feature hoặc adapter sở hữu nó. Tách component dùng chung khi có nhu cầu tái sử dụng rõ ràng. Thêm thư mục khi có mã tương ứng.
 
@@ -87,7 +105,7 @@ Một namespace có phiên bản, ví dụ `/api/public/v1`, là đề xuất. B
 
 | Khả năng | Dữ liệu và cam kết cần thống nhất |
 | --- | --- |
-| Đọc cấu hình công bố | Nội dung do nhân viên cấu hình trong PMS Admin và đã published: tên, logo/favicon, nội dung, liên hệ, mã template, chế độ booking, chính sách hủy hiển thị và dữ liệu địa phương hóa nếu được công bố. |
+| Đọc cấu hình công bố | Nội dung do nhân viên cấu hình trong PMS Admin và đã published: tên, nội dung, liên hệ, mã template, chế độ booking, chính sách hủy hiển thị và dữ liệu địa phương hóa nếu được công bố. Logo và favicon từ PMS không thuộc V2A (BE-08). |
 | Đọc danh mục phòng | Hạng phòng đã công bố, mã hoặc slug công khai, ảnh và thông tin hiển thị. Dùng mã công khai mà PMS công nhận để đặt phòng. |
 | Tìm phòng và xem giá | Tiêu chí ngày, số khách, hạng phòng khi cần. Kết quả availability, tổng giá, tiền tệ và chi tiết giá được phép công bố. Chốt cách biểu diễn báo giá và thời hạn hiệu lực. |
 | Gửi đặt phòng/yêu cầu | Tiêu chí đã chọn, tham chiếu báo giá hoặc dữ liệu đối chiếu theo hợp đồng, trường liên hệ cần thiết và khóa chống trùng. PMS kiểm tra giá, cấu hình và tồn phòng trong quá trình ghi, kể cả khi nhiều khách gửi đồng thời. |
@@ -99,8 +117,8 @@ Dùng hợp đồng có schema và ví dụ phản hồi cho cả lỗi. Phân b
 
 ## Cache, domain và triển khai
 
-- **Cache nội dung công bố.** Cho phép cache có thời hạn hoặc cơ chế làm mới khi đổi thương hiệu, cấu hình hay danh mục. Nếu cấu hình hiển thị và chế độ giao dịch có thời điểm cập nhật khác nhau, PMS kiểm tra chế độ hiện hành khi gửi.
-- **Dữ liệu giao dịch.** Tồn phòng, báo giá theo lượt tìm, gửi và kết quả đặt phòng đi qua đường dẫn không dùng cache chia sẻ. Áp dụng chính sách nhất quán tại fetch, route và proxy/CDN. Khi PMS gián đoạn, trang giới thiệu có thể phục vụ nội dung công bố hợp lệ đã cache. Luồng đặt phòng báo lỗi tạm thời.
+- **Cache nội dung công bố.** **Đã chốt (PO-4, 2026-11-27) và đã triển khai ở FE-02:** operation hỗ trợ `ETag` được hỏi lại có điều kiện ở mỗi lần đọc; không TTL tự đặt; không trả bản cũ khi PMS lỗi ([FE-02/02 mục 8](../specs/FE-02/02-technical-design.md#8-cache-t5-t9)). Ảnh theo URL bất biến thuộc FE-05. Thay đổi chính sách này cần quyết định mới. Nếu cấu hình hiển thị và chế độ giao dịch có thời điểm cập nhật khác nhau, PMS kiểm tra chế độ hiện hành khi gửi.
+- **Dữ liệu giao dịch.** Tồn phòng, báo giá theo lượt tìm, gửi và kết quả đặt phòng đi qua đường dẫn không dùng cache chia sẻ. Áp dụng chính sách nhất quán tại fetch, route và proxy/CDN. Khi PMS gián đoạn, trang giới thiệu hiển thị trạng thái tạm gián đoạn (PO-4: không phục vụ bản cũ) và luồng đặt phòng báo lỗi tạm thời.
 - **Cấu hình mỗi instance.** Website dùng một PMS origin đã cấu hình và một canonical origin. Edge định tuyến subdomain hoặc custom domain đã xác minh vào đúng instance qua HTTPS. Alias hợp lệ chuyển về canonical nếu cấu hình yêu cầu. Host từ request chỉ dùng để đối chiếu allowlist, không chọn khách sạn hoặc PMS upstream.
 - **SEO.** Metadata, sitemap và canonical dựa trên URL cấu hình và nội dung đã công bố. Luồng gửi và kết quả đặt phòng không thuộc sitemap. Chi tiết biện pháp bảo vệ ở [tài liệu bảo mật](../security/README.md).
 - **Môi trường.** Cấu hình phát triển, staging và production dùng upstream và bí mật riêng. Chốt nơi chạy Next.js, chính sách làm mới cache và quy trình DNS/TLS khi triển khai. Phiên bản công cụ và cấu hình build được chọn khi khởi tạo ứng dụng.

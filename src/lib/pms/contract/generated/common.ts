@@ -1,0 +1,187 @@
+// TỆP SINH TỰ ĐỘNG. Không sửa tay.
+// Nguồn: docs/development/contracts/public-api-v1/schemas/common.schema.json
+// Sinh lại: pnpm contract:types
+import 'server-only'
+
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "money".
+ */
+export type Money = string
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "date".
+ */
+export type Date = string
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "instant".
+ */
+export type Instant = string
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "currency".
+ */
+export type Currency = 'VND' | 'USD'
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "uuid".
+ */
+export type Uuid = string
+/**
+ * The immutable PMS V1 room_type.code, verbatim (RoomTypeCreateRequest: not blank, at most 64 characters, no whitespace, no lowercase letter). This schema is a deliberate superset of the V1 rule so that no valid existing code is rejected: it enforces length and ASCII whitespace only; the PMS applies the full V1 rule (including no lowercase) with exact-match lookup. Never put the code in a URL path or query: the public URL identifier is the slug.
+ *
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "roomTypeCode".
+ */
+export type RoomTypeCode = string
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "bookingMode".
+ */
+export type BookingMode = 'INSTANT' | 'REQUEST'
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "reservationReference".
+ */
+export type ReservationReference = string
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "idempotencyKey".
+ */
+export type IdempotencyKey = string
+/**
+ * A whole amount (no decimals) as a plain decimal string, for example a deposit in VND (numeric(19,0) in the PMS).
+ *
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "wholeAmount".
+ */
+export type WholeAmount = string
+/**
+ * The payment reference the guest writes in the bank transfer: Crockford base32, 12 characters, random, unique (BE-17 PublicBookingCodes.transferReference).
+ *
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "depositTransferReference".
+ */
+export type DepositTransferReference = string
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "nullableText".
+ */
+export type NullableText = string | null
+/**
+ * BE-17: the deposit block of a CONFIRMED answer. {required:false} alone, or every field of a required deposit with the bank recipient. Instants are UTC (Z). state is evaluated by the PMS at answer time (OQ-01 = B: GRACE or CANCEL_PENDING when booked at or after the deadline).
+ *
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "bookingDeposit".
+ */
+export type BookingDeposit =
+  | {
+      required: false
+    }
+  | {
+      required: true
+      state: 'AWAITING_DEPOSIT' | 'GRACE' | 'CANCEL_PENDING'
+      requiredAmount: string
+      depositDeadlineAt: Instant
+      graceEndsAt: Instant
+      timeZone: string
+      transferReference: DepositTransferReference
+      recipient: {
+        bankName: string
+        accountNumber: string
+        accountHolder: string
+        branch?: string
+      }
+      consequence: 'AUTO_CANCEL_AFTER_GRACE'
+    }
+
+export interface Common {
+  [k: string]: unknown
+}
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "nightlyRate".
+ */
+export interface NightlyRate {
+  date: Date
+  rate: Money
+}
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "basketLine".
+ */
+export interface BasketLine {
+  roomTypeCode: RoomTypeCode
+  quantity: number
+}
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "image".
+ */
+export interface Image {
+  imageId: Uuid
+  altText: string
+  isCover: boolean
+  displayOrder: number
+  contentVersion: number
+  width: number
+  height: number
+}
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "cancellationPolicy".
+ */
+export interface CancellationPolicy {
+  revision: number
+  freeCancellationHours: 24 | 48 | 72
+  text: string
+}
+export interface QuoteDeposit {
+  policyRevision: number
+  type: 'NONE' | 'PERCENTAGE' | 'FIXED_AMOUNT' | 'FULL'
+  percentage?: string
+  fixedAmount?: string
+  required: boolean
+  requiredAmount: WholeAmount
+  currency: Currency
+  depositDeadlineHours: number
+  graceMinutes: number
+  text: string
+}
+/**
+ * BE-05: the published presentation text. Every field is always present; a text may be null (not written), highlights may be empty. heroTitle is never null or empty: publishing is refused without it (WebsitePublishReadiness).
+ *
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "websiteContentPublished".
+ */
+export interface WebsiteContentPublished {
+  tagline: NullableText
+  aboutText: NullableText
+  heroTitle: string
+  heroCtaLabel: NullableText
+  highlights: string[]
+  mapUrl: NullableText
+  receptionHours: NullableText
+  privacyText: NullableText
+  termsText: NullableText
+  displayDomain: NullableText
+}
+/**
+ * BE-05: the saved draft text shown by a preview. Every field is always present; a text may be null, heroTitle included (a draft need not have one).
+ *
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "websiteContentDraft".
+ */
+export interface WebsiteContentDraft {
+  tagline: NullableText
+  aboutText: NullableText
+  heroTitle: NullableText
+  heroCtaLabel: NullableText
+  highlights: string[]
+  mapUrl: NullableText
+  receptionHours: NullableText
+  privacyText: NullableText
+  termsText: NullableText
+  displayDomain: NullableText
+}

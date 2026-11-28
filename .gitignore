@@ -10,6 +10,18 @@ next-env.d.ts
 .env.*
 !.env.example
 
+# Ảnh banner của từng instance (tài sản triển khai, FE-03; cách đưa vào instance thuộc FE-11)
+public/instance/
+
+# Ảnh chụp và ảnh so sánh sinh khi kiểm tra giao diện không lưu trong repo (chính sách PO 2026-11-27).
+# Mockup gốc ở docs/designs/mockups/ vẫn được theo dõi.
+docs/designs/screenshots/*
+!docs/designs/screenshots/.gitkeep
+**/*-snapshots/
+
+# Bản PNG gốc của ảnh template (giữ cục bộ, không commit); bản dùng trên website là WebP ở public/images/
+docs/designs/asset-originals/
+
 # Bản sao tạm của test ranh giới (e2e/boundary-check.mjs), luôn bị xóa khi xong
 .boundary-tmp-*/
 

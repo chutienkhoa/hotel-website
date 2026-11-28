@@ -1,39 +1,17 @@
-// Kiểm chứng ranh giới server/client bằng BUILD thật (AC-5, TP-70/71).
-// Làm việc trên BẢN SAO TẠM của dự án: không ghi tệp vi phạm vào cây làm việc.
-// Bản sao nằm trong thư mục `.boundary-tmp-*` ở gốc repo (đã được .gitignore và bị xóa khi xong). Lý do: Turbopack
-// chỉ biên dịch trong "workspace root" và tìm `next` qua node_modules của thư mục chứa nó; bản sao ở ngoài repo
-// với node_modules là symlink làm build đối chứng thất bại (đã đo). Bản sao KHÔNG chứa lockfile, nên workspace root
-// được xác định là gốc repo.
-//   1. Build đối chứng (bản sao sạch) phải thành công.
-//   2. Thêm một Client Component import module cấu hình server, build phải THẤT BẠI với lỗi `server-only`.
-import { spawnSync, execFileSync } from 'node:child_process'
-import {
-  cpSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs'
-import { join, resolve } from 'node:path'
+// Kiểm chứng ranh giới server/client bằng BUILD thật (FE-01 AC-5, TP-70/71; FE-02 AC-F2-02, TP-F2-81).
+// Làm việc trên BẢN SAO TẠM của dự án (xem support/temp-project.mjs): không ghi tệp vi phạm vào cây làm việc.
+//   1. Build đối chứng (bản sao sạch, gồm docs/development/contracts) phải thành công.
+//   2. Server Component import `@/lib/pms`, build phải thành công (đối chứng dương cho 3 và 4).
+//   3. Client Component import module cấu hình server, build phải THẤT BẠI với lỗi `server-only`.
+//   4. Client Component import `@/lib/pms`, build phải THẤT BẠI với lỗi `server-only`.
+//   5. Client Component import thẳng một operation bên trong `lib/pms`, build phải THẤT BẠI.
+import { existsSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
+import { build, createTempProject, gitStatus, writeProjectFile } from './support/temp-project.mjs'
 
-const root = resolve(import.meta.dirname, '..')
-const nextBin = join(root, 'node_modules', 'next', 'dist', 'bin', 'next')
-const skip = new Set([
-  'node_modules',
-  '.next',
-  '.git',
-  'docs',
-  'pnpm-lock.yaml',
-  'pnpm-workspace.yaml',
-  'test-results',
-  'playwright-report',
-  'coverage',
-])
-
-const statusBefore = execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' })
-const workdir = mkdtempSync(join(root, '.boundary-tmp-'))
+const statusBefore = gitStatus()
+const workdir = createTempProject()
+const probe = join('src', 'app', '[locale]', 'boundary-probe')
 let failed = false
 
 function fail(message) {
@@ -41,57 +19,78 @@ function fail(message) {
   failed = true
 }
 
-function build(cwd) {
-  return spawnSync(process.execPath, [nextBin, 'build'], {
-    cwd,
-    encoding: 'utf8',
-    env: {
-      PATH: process.env.PATH ?? '',
-      HOME: process.env.HOME ?? '',
-      NEXT_TELEMETRY_DISABLED: '1',
-    },
-  })
+function buildWithProbe(lines) {
+  rmSync(join(workdir, probe), { recursive: true, force: true })
+  writeProjectFile(workdir, join(probe, 'page.tsx'), lines)
+  return build(workdir)
 }
 
-try {
-  // Sao chép từng mục cấp cao nhất (không thể cpSync gốc repo vào thư mục con của chính nó).
-  for (const entry of readdirSync(root)) {
-    if (skip.has(entry) || entry.startsWith('.boundary-tmp-')) continue
-    cpSync(join(root, entry), join(workdir, entry), { recursive: true })
-  }
+function clientPage(importLine, usedName) {
+  return [
+    "'use client'",
+    importLine,
+    'export default function Probe() {',
+    `  return <p>{String(Boolean(${usedName}))}</p>`,
+    '}',
+  ]
+}
 
+const VIOLATIONS = [
+  [
+    'Client Component import server.ts',
+    "import { getServerConfig } from '@/lib/config/server'",
+    'getServerConfig',
+    'lib/config/server',
+  ],
+  [
+    'Client Component import @/lib/pms',
+    "import { getSiteConfig } from '@/lib/pms'",
+    'getSiteConfig',
+    'lib/pms',
+  ],
+  [
+    'Client Component import thẳng operation của lib/pms',
+    "import { createQuote } from '@/lib/pms/operations/quote'",
+    'createQuote',
+    'lib/pms',
+  ],
+]
+
+try {
   const control = build(workdir)
   console.log(`đối chứng (bản sao sạch): exit=${control.status}`)
   if (control.status !== 0) {
-    fail(`build đối chứng phải thành công.\n${control.stdout}\n${control.stderr}`)
+    fail(`build đối chứng phải thành công.\n${control.output}`)
   } else {
-    const probeDir = join(workdir, 'src', 'app', '[locale]', 'boundary-probe')
-    mkdirSync(probeDir, { recursive: true })
-    writeFileSync(
-      join(probeDir, 'page.tsx'),
-      [
-        "'use client'",
-        "import { getServerConfig } from '@/lib/config/server'",
-        'export default function Probe() {',
-        '  return <p>{String(Boolean(getServerConfig))}</p>',
-        '}',
-        '',
-      ].join('\n'),
-    )
-    const violation = build(workdir)
-    const output = `${violation.stdout}\n${violation.stderr}`
-    console.log(`vi phạm ranh giới (Client Component import server.ts): exit=${violation.status}`)
-    if (violation.status === 0)
-      fail('build phải THẤT BẠI khi Client Component import module server-only')
-    else if (!/server-only|Client Component/i.test(output))
-      fail(`lỗi không nhắc server-only hay Client Component.\n${output}`)
-    else console.log('lỗi build nêu đúng ranh giới server-only')
+    const server = buildWithProbe([
+      "import { getSiteConfig } from '@/lib/pms'",
+      "export const dynamic = 'force-dynamic'",
+      'export default function Probe() {',
+      '  return <p>{String(Boolean(getSiteConfig))}</p>',
+      '}',
+    ])
+    console.log(`đối chứng dương (Server Component import @/lib/pms): exit=${server.status}`)
+    if (server.status !== 0) fail(`Server Component phải import được lib/pms.\n${server.output}`)
+
+    for (const [name, importLine, usedName, module] of VIOLATIONS) {
+      const violation = buildWithProbe(clientPage(importLine, usedName))
+      console.log(`vi phạm ranh giới (${name}): exit=${violation.status}`)
+      if (violation.status === 0) {
+        fail(`build phải THẤT BẠI: ${name}`)
+      } else if (!/server-only/i.test(violation.output) || !violation.output.includes(module)) {
+        fail(`lỗi phải nêu server-only và ${module}.\n${violation.output}`)
+      } else if (/Can't resolve '[./]*docs\//.test(violation.output)) {
+        fail(`build thất bại vì thiếu hợp đồng, không phải vì ranh giới.\n${violation.output}`)
+      } else {
+        console.log('  lỗi build nêu đúng ranh giới server-only')
+      }
+    }
   }
 } finally {
   rmSync(workdir, { recursive: true, force: true })
 }
 
-const statusAfter = execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' })
+const statusAfter = gitStatus()
 if (statusBefore !== statusAfter) fail('cây làm việc thay đổi sau khi chạy test ranh giới')
 console.log(
   `bản sao tạm đã xóa: ${!existsSync(workdir)}; cây làm việc không đổi: ${statusBefore === statusAfter}`,

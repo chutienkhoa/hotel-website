@@ -54,6 +54,48 @@ export default defineConfig([
     rules: { 'no-restricted-properties': 'off' },
   },
   {
+    // FE-02 (AC-F2-08): lớp tích hợp PMS không ép kiểu để bỏ qua kiểm tra; kiểu đi qua schema runtime.
+    files: ['src/lib/pms/**/*.ts'],
+    rules: {
+      '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
+      '@typescript-eslint/no-non-null-assertion': 'error',
+    },
+  },
+  {
+    // Tệp sinh từ schema canonical: `{}` là cách bộ sinh diễn đạt object chỉ ràng buộc bằng `if/then`.
+    files: ['src/lib/pms/contract/generated/**/*.ts'],
+    rules: { '@typescript-eslint/no-empty-object-type': 'off' },
+  },
+  {
+    // FE-02 (AC-F2-01): trong lớp tích hợp, chỉ `transport/send.ts` được gọi `fetch`.
+    files: ['src/lib/pms/**/*.ts'],
+    ignores: ['src/lib/pms/transport/send.ts', '**/*.test.ts'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        { name: 'fetch', message: 'Chỉ src/lib/pms/transport/send.ts được gọi fetch tới PMS.' },
+      ],
+    },
+  },
+  {
+    // FE-02 (AC-F2-01): ngoài `lib/pms` không mã ứng dụng nào dùng địa chỉ hay khóa của PMS.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/lib/pms/**', 'src/lib/config/**', '**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'MemberExpression[property.name=/^pms(Origin|ServiceKey)$/]',
+          message: 'Mọi lời gọi PMS đi qua @/lib/pms; không dùng cấu hình PMS ở nơi khác.',
+        },
+        {
+          selector: 'Property[key.name=/^pms(Origin|ServiceKey)$/]',
+          message: 'Mọi lời gọi PMS đi qua @/lib/pms; không dùng cấu hình PMS ở nơi khác.',
+        },
+      ],
+    },
+  },
+  {
     // Ranh giới server/client (S06): UI dùng chung và template nhận view model, không import mã chỉ chạy trên server.
     // Cơ chế thực thi chính là `import 'server-only'` làm build thất bại; quy tắc này báo sớm ở lint.
     files: ['src/components/**/*.{ts,tsx}', 'src/templates/**/*.{ts,tsx}'],

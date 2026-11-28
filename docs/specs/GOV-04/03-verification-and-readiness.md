@@ -56,6 +56,8 @@ Mọi lệnh chạy cục bộ, ngày 2026-11-27. Script kiểm hợp lệ nằm
 
 ## 4. Điểm còn mở
 
+> Bảng dưới là hiện trạng **trước** nghiệm thu. Quyết định của PO cho từng điểm ở [mục 7](#7-nghiệm-thu-của-product-owner-2026-11-27).
+
 | ID | Nội dung | Tác động | Cần |
 | --- | --- | --- | --- |
 | G4-12 | `deposit` của `CONFIRMED` tùy chọn ở schema, luôn có ở đặt phòng mới | FE-02 không được suy "không cọc" khi vắng khối | PO có muốn một task sửa lỗi nhỏ siết lớp kiểm câu trả lời đã lưu rồi bắt buộc trong schema không |
@@ -86,3 +88,32 @@ Mọi lệnh chạy cục bộ, ngày 2026-11-27. Script kiểm hợp lệ nằm
 ## 6. Xác nhận giới hạn Git và phạm vi
 
 Làm cục bộ; branch giữ nguyên (`hotel-website`: `develop`; `hotel-system`: `develop-v2`); **không** stage, commit, push, merge, rebase, tạo PR; **không** sửa GitHub Issue (chỉ đọc `hotel-system#126`, `hotel-website#3`); **không** truy cập VPS, triển khai, staging; **không** đổi mã ứng dụng của cả hai repo (chỉ keo test của PMS như mục 2); **không** thêm dependency; **không** sửa mockup; **không** bắt đầu FE-02. Phiên khác đồng thời sửa `.gitignore`, `README.md` gốc và `.vscode/` ở `hotel-website` (không liên quan); các thay đổi đó được giữ nguyên. Việc chạy test PMS tạo thêm tệp trong `hotel-system/target/` (đầu ra build, bị bỏ qua bởi git); nhật ký và script kiểm nằm ở thư mục tạm của phiên.
+
+## 7. Nghiệm thu của Product Owner (2026-11-27)
+
+**GOV-04 được PO nghiệm thu.** Nguồn: chỉ thị "GOV-04 Acceptance & FE-02 M0" ngày 2026-11-27. Nghiệm thu dựa trên kết quả kiểm chứng ở mục 3; không chạy thêm test nào cho GOV-04.
+
+| Quyết định đã duyệt | Điểm liên quan |
+| --- | --- |
+| Đối chiếu D-01 và D-06 | G4-01…G4-07 |
+| Tương thích hợp đồng BE-18, BE-19, BE-20 | [02 mục 4](02-discrepancy-resolution.md#4-be-18-be-19-be-20) |
+| Gỡ schema lớp phủ BE-17 và phần keo test liên quan ở `hotel-system` | Mục 2, lưu ý "mở rộng phạm vi nhỏ": **đã được chấp thuận** |
+| Giữ khối `deposit` của `CONFIRMED` là tùy chọn trong schema canonical. **Thiếu thông tin cọc không bao giờ được hiểu là "không cần cọc"** | G4-12 |
+| Giữ `BOOKING_NOT_FOUND` để tương thích | G4-13 |
+| Hoãn OpenAPI YAML | Q-OA |
+| Hoãn cải tiến hạ tầng drift hợp đồng trong CI tới FE-10/FE-11 | Dòng "CI" ở mục 4 |
+| Kiểm phản hồi `website-content` thật trong lúc tích hợp FE-02 | Mục 5 điều kiện 5 |
+| Không cần thêm hồi quy PMS đầy đủ cho GOV-04 | Mục 3 |
+| `ajv` được duyệt **về nguyên tắc** cho FE-02 (kiểm JSON Schema canonical); Zod giữ nguyên cho cấu hình ứng dụng và môi trường | [FE-02](../FE-02/02-technical-design.md) |
+
+**Hiện trạng lúc đóng (kiểm chỉ đọc, 2026-11-27):** `hotel-website` đã commit và đẩy toàn bộ thay đổi GOV-04 ở `a58fc63` (`develop` trùng `origin/develop`). `hotel-system` còn 13 tệp **chưa commit**; 68/68 bản sao vẫn trùng byte với canonical đã commit và 68/68 khớp `PROVENANCE.sha256`.
+
+**Giới hạn còn lại, giữ nguyên:**
+
+- README bản sao của `hotel-system` vẫn ghi nguồn là "HEAD `89c421c` cộng thay đổi chưa commit"; nay canonical đã ở `a58fc63`. Cần cập nhật khi chủ repo commit `hotel-system` (GOV-04 không sửa thêm PMS ở bước đóng này).
+- Nhật ký test PMS và script kiểm hợp lệ của mục 3 nằm trong thư mục tạm của phiên và **đã mất** khi máy khởi động lại ngày 2026-11-27 (khoảng 17:01). Các phản hồi thật ở `hotel-system/target/public-api-responses/` cũng không còn. Kết quả ghi ở mục 3 là kết quả đã chạy thật, nhưng không xem lại được nhật ký; muốn có bằng chứng mới phải chạy lại.
+- Chưa chạy: hồi quy PMS đầy đủ, test ảnh, CI, staging. Drift hợp đồng vẫn bị bỏ qua trong CI của PMS.
+- Issue `hotel-system#126` và `hotel-website#3` chưa được cập nhật (đề xuất nội dung mới cho #3: [FE-02/06](../FE-02/06-reconciliation-and-open-questions.md)).
+
+
+**Việc đóng còn mở (ghi nhận khi triển khai FE-02, 2026-11-27) — GOV-04-CO-1:** README của bản sao hợp đồng ở `hotel-system` vẫn ghi commit nguồn lỗi thời (`89c421c` cộng thay đổi chưa commit); canonical đã commit ở `a58fc63` và 68/68 tệp JSON vẫn trùng byte. Cần cập nhật khi chủ repo commit `hotel-system`; chưa sửa tệp PMS nào ([FE-02/06 mục 3](../FE-02/06-reconciliation-and-open-questions.md#3-việc-đóng-gov-04-closeout)).

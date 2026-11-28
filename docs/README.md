@@ -9,7 +9,7 @@ Bộ tài liệu V2A dành cho website công khai của khách sạn. Đọc đ�
 | [Lộ trình triển khai frontend](specs/frontend/01-implementation-roadmap.md) | Xem hiện trạng, mockup, độ sẵn sàng hợp đồng, backlog frontend và thứ tự task. |
 | [Kiến trúc client](coding-rules/client-architecture.md) | Chọn vị trí đặt mã, xác định trách nhiệm của template và feature, thiết kế hợp đồng API và triển khai theo domain. |
 | [Quy tắc frontend](coding-rules/frontend.md) | Viết hoặc review mã Next.js, TypeScript và Tailwind CSS. |
-| [Thiết kế giao diện](designs/README.md) | Tìm và lưu ảnh tham khảo, mockup và screenshot của website. |
+| [Thiết kế giao diện](designs/README.md) | Mockup được duyệt, ảnh tham khảo và quy tắc ảnh chụp khi kiểm tra. |
 | [Bảo mật](security/README.md) | Thiết kế ranh giới truy cập PMS, bảo vệ thông tin khách và kiểm tra trước khi mở website công khai. |
 | [Quy trình phát triển](development/workflow.md) | Áp dụng chính sách Git branch, vòng đời thay đổi, cổng phê duyệt và bàn giao review độc lập. |
 | [Tích hợp PMS API](development/api-integration.md) | Chốt hợp đồng theo từng thao tác và đối chiếu phản hồi trên PMS test. |

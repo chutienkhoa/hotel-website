@@ -1,0 +1,266 @@
+/*
+ * Modern Tropical – Bright & Fresh. NƠI DUY NHẤT chứa mã màu của template.
+ * Giá trị trích từ 13 mockup (docs/specs/GOV-05/03) và các điều chỉnh đã duyệt DV-07…DV-14 (GOV-05/06 mục 4).
+ */
+.theme-modern-tropical {
+  --ds-bg: #fbf7f1;
+  --ds-surface: #fcf8f4;
+  --ds-surface-card: #fefefe;
+  --ds-primary: #17391f;
+  --ds-primary-hover: #10291a;
+  --ds-on-primary: #ffffff;
+  --ds-footer: #102c21;
+  --ds-on-footer: #ffffff;
+  --ds-on-footer-muted: #cfd2d0;
+  --ds-heading: #030f0d;
+  --ds-text: #191919;
+  --ds-muted: #676665;
+  --ds-eyebrow: #8c694e;
+  --ds-accent-soft: #e0cfb7;
+  --ds-border-soft: #e8e4de;
+  --ds-control-border: #8e9090;
+  --ds-danger: #e11a22;
+  --ds-danger-strong: #910709;
+  --ds-focus: #17391f;
+  --ds-focus-on-dark: #e0cfb7;
+
+  --ds-success-bg: #d3fcd3;
+  --ds-success-fg: #083a0f;
+  --ds-warning-bg: #feeabd;
+  --ds-warning-fg: #4a1d04;
+  --ds-error-bg: #fccec9;
+  --ds-error-fg: #910709;
+  --ds-neutral-bg: #e9e8e7;
+  --ds-neutral-fg: #3a3d3e;
+  --ds-info-bg: #d2dff3;
+  --ds-info-fg: #17325c;
+  --ds-note-bg: #eff1db;
+
+  --ds-on-image: #ffffff;
+  --ds-on-image-eyebrow: #fbf1e3;
+  /*
+   * Lớp tối sau chữ trên ảnh. Mặc định đo theo mockup (độ đậm của vùng chữ). Ảnh sáng hơn khai báo
+   * `shade: "strong"`: 0,6 đủ cho chữ trắng nhỏ đạt 4,5:1 cả trên điểm ảnh trắng (DV-14).
+   */
+  --ds-image-shade: rgb(3 15 13 / 0.42);
+  --ds-image-shade-mid: rgb(3 15 13 / 0.26);
+  --ds-image-shade-strong: rgb(3 15 13 / 0.6);
+  --ds-image-shade-strong-mid: rgb(3 15 13 / 0.45);
+  --ds-image-shade-none: rgb(3 15 13 / 0);
+  --ds-header-wash: rgb(251 247 241 / 0.78);
+  --ds-header-wash-faint: rgb(251 247 241 / 0.6);
+  --ds-header-wash-none: rgb(251 247 241 / 0);
+  --ds-header-scrim: rgb(251 247 241 / 0.5);
+  --ds-header-scrim-mid: rgb(251 247 241 / 0.25);
+  --ds-header-scrim-none: rgb(251 247 241 / 0);
+  --ds-image-badge: rgb(3 15 13 / 0.62);
+
+  --ds-radius-control: 8px;
+  --ds-radius-panel: 12px;
+  --ds-radius-card: 14px;
+  --ds-radius-image: 6px;
+  --ds-shadow-panel: 0 8px 24px rgb(3 15 13 / 0.08);
+
+  --ds-header-height: 64px;
+}
+
+@media (width >= 80rem) {
+  .theme-modern-tropical {
+    --ds-header-height: 76px;
+  }
+}
+
+/* Biến thể header theo từng màn (U-4): trang khai báo bằng `data-header` trên banner của nó. */
+.mt-header {
+  position: relative;
+  z-index: 20;
+  background: var(--ds-bg);
+}
+
+.mt-shell:has([data-header='transparent']) .mt-header,
+.mt-shell:has([data-header='overlay']) .mt-header {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+}
+
+.mt-shell:has([data-header='transparent']) .mt-header {
+  background: transparent;
+}
+
+.mt-shell:has([data-header='transparent'][data-header-wash='true']) .mt-header {
+  background: linear-gradient(
+    to bottom,
+    var(--ds-header-wash) 0%,
+    var(--ds-header-wash-faint) 75%,
+    var(--ds-header-wash-none) 100%
+  );
+}
+
+.mt-shell:has([data-header='overlay']) .mt-header {
+  background: var(--ds-header-wash);
+}
+
+/*
+ * Header trong suốt trên ảnh mà không khai `headerWash` (M01): chữ và nút giữ nguyên, không viền hay quầng
+ * sáng. Chỉ có một gradient nền nhẹ, đều sau dòng chữ rồi nhạt hết ngay dưới header (DV-14).
+ */
+.mt-shell:has([data-header='transparent'][data-has-image='true']:not([data-header-wash='true']))
+  .mt-header::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -48px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    var(--ds-header-scrim) 50%,
+    var(--ds-header-scrim-mid) 75%,
+    var(--ds-header-scrim-none)
+  );
+}
+
+/* Khung cắt ảnh banner theo khai báo của instance: dọc ở mọi bề rộng, ngang chỉ ở mobile. */
+.mt-hero-image {
+  object-position: 50% var(--mt-focus-y, 50%);
+}
+
+@media (width < 48rem) {
+  .mt-hero-image {
+    object-position: var(--mt-mobile-focus-x, 50%) var(--mt-focus-y, 50%);
+  }
+}
+
+/* Banner: chiều cao theo mockup ở khung 1440, thu còn khoảng 75% (tablet) và 60% (mobile). */
+.mt-hero {
+  position: relative;
+  display: flex;
+  min-height: var(--mt-hero-height);
+  align-items: center;
+  overflow: hidden;
+  background: var(--ds-surface);
+}
+
+.mt-hero[data-header='transparent'],
+.mt-hero[data-header='overlay'] {
+  padding-top: var(--ds-header-height);
+}
+
+.mt-hero-home {
+  --mt-hero-height: 344px;
+}
+.mt-hero-about {
+  --mt-hero-height: 309px;
+}
+.mt-hero-contact {
+  --mt-hero-height: 228px;
+}
+.mt-hero-location {
+  --mt-hero-height: 211px;
+}
+.mt-hero-page {
+  --mt-hero-height: 192px;
+}
+.mt-hero-rooms,
+.mt-hero-compact {
+  --mt-hero-height: 137px;
+}
+
+@media (width >= 48rem) {
+  .mt-hero-home {
+    --mt-hero-height: 430px;
+  }
+  .mt-hero-about {
+    --mt-hero-height: 386px;
+  }
+  .mt-hero-contact {
+    --mt-hero-height: 285px;
+  }
+  .mt-hero-location {
+    --mt-hero-height: 264px;
+  }
+  .mt-hero-page {
+    --mt-hero-height: 240px;
+  }
+  .mt-hero-rooms,
+  .mt-hero-compact {
+    --mt-hero-height: 172px;
+  }
+}
+
+@media (width >= 80rem) {
+  .mt-hero-home {
+    --mt-hero-height: 572px;
+  }
+  .mt-hero-about {
+    --mt-hero-height: 515px;
+  }
+  .mt-hero-contact {
+    --mt-hero-height: 380px;
+  }
+  .mt-hero-location {
+    --mt-hero-height: 352px;
+  }
+  .mt-hero-page {
+    --mt-hero-height: 318px;
+  }
+  .mt-hero-rooms,
+  .mt-hero-compact {
+    --mt-hero-height: 228px;
+  }
+}
+
+/* Lớp tối chỉ nằm DƯỚI vùng header để menu chữ tối trên header trong suốt giữ đúng như mockup. */
+.mt-hero-shade {
+  position: absolute;
+  inset: 0;
+  background: var(--mt-shade);
+  --mt-shade: var(--ds-image-shade);
+  --mt-shade-mid: var(--ds-image-shade-mid);
+  --mt-shade-hold: 380px;
+  --mt-shade-turn: 540px;
+  --mt-shade-end: 780px;
+}
+
+.mt-hero[data-shade='strong'] .mt-hero-shade {
+  --mt-shade: var(--ds-image-shade-strong);
+  --mt-shade-mid: var(--ds-image-shade-strong-mid);
+  --mt-shade-hold: 520px;
+  --mt-shade-turn: 740px;
+  --mt-shade-end: 1040px;
+}
+
+.mt-hero[data-header='transparent'] .mt-hero-shade,
+.mt-hero[data-header='overlay'] .mt-hero-shade {
+  top: var(--ds-header-height);
+  mask-image: linear-gradient(to bottom, transparent, black 28px);
+}
+
+/*
+ * Từ tablet: như mockup, chỉ vùng chữ bên trái tối, phần còn lại của ảnh giữ nguyên độ sáng. Mốc tính từ
+ * mép trái của khung 1440. Mức đậm: đoạn văn nằm trong 520px, tiêu đề lớn trong 740px.
+ */
+@media (width >= 48rem) {
+  .mt-hero-shade {
+    --mt-shade-start: max(0px, (100% - 90rem) / 2);
+    background: linear-gradient(
+      90deg,
+      var(--mt-shade) 0,
+      var(--mt-shade) calc(var(--mt-shade-start) + var(--mt-shade-hold)),
+      var(--mt-shade-mid) calc(var(--mt-shade-start) + var(--mt-shade-turn)),
+      var(--ds-image-shade-none) calc(var(--mt-shade-start) + var(--mt-shade-end))
+    );
+  }
+}
+
+/* Khung rộng có đủ khoảng trống phía trên eyebrow để mép trên của lớp tối chuyển mềm hơn. */
+@media (width >= 80rem) {
+  .mt-hero[data-header='transparent'] .mt-hero-shade,
+  .mt-hero[data-header='overlay'] .mt-hero-shade {
+    mask-image: linear-gradient(to bottom, transparent, black 72px);
+  }
+}
+
+.on-dark :focus-visible {
+  outline-color: var(--ds-focus-on-dark);
+}

@@ -1,1 +1,87 @@
 @import 'tailwindcss';
+@import '../templates/modern-tropical/theme.css';
+
+/* Token ngữ nghĩa. Giá trị do lớp theme của template cung cấp (`--ds-*`), component chỉ dùng tên ngữ nghĩa. */
+@theme inline {
+  --color-bg: var(--ds-bg);
+  --color-surface: var(--ds-surface);
+  --color-surface-card: var(--ds-surface-card);
+  --color-primary: var(--ds-primary);
+  --color-primary-hover: var(--ds-primary-hover);
+  --color-on-primary: var(--ds-on-primary);
+  --color-footer: var(--ds-footer);
+  --color-on-footer: var(--ds-on-footer);
+  --color-on-footer-muted: var(--ds-on-footer-muted);
+  --color-heading: var(--ds-heading);
+  --color-text: var(--ds-text);
+  --color-muted: var(--ds-muted);
+  --color-eyebrow: var(--ds-eyebrow);
+  --color-accent-soft: var(--ds-accent-soft);
+  --color-border-soft: var(--ds-border-soft);
+  --color-control-border: var(--ds-control-border);
+  --color-danger: var(--ds-danger);
+  --color-danger-strong: var(--ds-danger-strong);
+  --color-success-bg: var(--ds-success-bg);
+  --color-success-fg: var(--ds-success-fg);
+  --color-warning-bg: var(--ds-warning-bg);
+  --color-warning-fg: var(--ds-warning-fg);
+  --color-error-bg: var(--ds-error-bg);
+  --color-error-fg: var(--ds-error-fg);
+  --color-neutral-bg: var(--ds-neutral-bg);
+  --color-neutral-fg: var(--ds-neutral-fg);
+  --color-info-bg: var(--ds-info-bg);
+  --color-info-fg: var(--ds-info-fg);
+  --color-note-bg: var(--ds-note-bg);
+  --color-on-image: var(--ds-on-image);
+  --color-on-image-eyebrow: var(--ds-on-image-eyebrow);
+  --color-image-badge: var(--ds-image-badge);
+
+  --font-heading: var(--ds-font-heading);
+  --font-body: var(--ds-font-body);
+
+  --radius-control: var(--ds-radius-control);
+  --radius-panel: var(--ds-radius-panel);
+  --radius-card: var(--ds-radius-card);
+  --radius-image: var(--ds-radius-image);
+
+  --shadow-panel: var(--ds-shadow-panel);
+}
+
+@layer base {
+  body {
+    background: var(--ds-bg);
+    color: var(--ds-text);
+    font-family: var(--ds-font-body);
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--ds-font-heading);
+    font-weight: 500;
+    color: var(--ds-heading);
+    line-height: 1.25;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ds-focus);
+    outline-offset: 2px;
+  }
+
+  /* Hộp thoại đang mở thì khóa cuộn nền. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

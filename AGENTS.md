@@ -9,7 +9,7 @@ Repo frontend công khai độc lập, dùng Next.js App Router, TypeScript và 
 - [Kiến trúc client](docs/coding-rules/client-architecture.md) quy định ranh giới route, feature, template, adapter PMS và cấu hình instance.
 - [Quy tắc frontend](docs/coding-rules/frontend.md) hướng dẫn Next.js, TypeScript, Tailwind, SEO, accessibility và kiểm thử.
 - [Bảo mật](docs/security/README.md) áp dụng cho API công khai, cache, dữ liệu khách và bí mật.
-- [Tư liệu thiết kế](docs/designs/README.md) hướng dẫn chọn mockup đã duyệt và lưu ảnh nghiệm thu.
+- [Tư liệu thiết kế](docs/designs/README.md) hướng dẫn chọn mockup đã duyệt, dùng ảnh template và xử lý ảnh kiểm tra tạm.
 - [Baseline frontend đã duyệt](docs/specs/frontend/00-approved-baseline.md) và [lộ trình triển khai](docs/specs/frontend/01-implementation-roadmap.md) ghi công nghệ đã duyệt, sai lệch đã xác nhận, mockup, hợp đồng và thứ tự task frontend.
 
 Đọc đặc tả và kiến trúc trước khi triển khai hoặc review tính năng. Đọc các mục liên quan của quy tắc frontend, bảo mật và thiết kế. Giữ các mục “Cần chốt” ở trạng thái chờ quyết định. Nếu thiếu hợp đồng PMS, nêu operation, schema hoặc hành vi cần xác nhận và tách phần đang bị chặn.
@@ -20,6 +20,13 @@ Repo frontend công khai độc lập, dùng Next.js App Router, TypeScript và 
 - PMS Spring Boot là nguồn sự thật cho giá, tồn phòng, chế độ và kết quả booking. Giao diện phân biệt Instant đã xác nhận, Request đã tiếp nhận và kết quả chưa rõ sau timeout. Retry hoặc đối soát chỉ theo cơ chế chống trùng đã chốt với PMS.
 - Chỉ công bố các trường cần thiết qua DTO. Giữ bí mật phía server và PII của khách ngoài URL, log, analytics, bộ nhớ lưu bền phía trình duyệt và cache chia sẻ. Dữ liệu giao dịch booking dùng `no-store`. Dùng fixture giả lập hoặc môi trường test khi kiểm tra thao tác ghi.
 - SEO dựa trên canonical origin đã cấu hình và nội dung công bố. URL kết quả booking nằm ngoài sitemap và dùng `noindex` nếu có trang riêng. Kiểm tra responsive, label, focus và thao tác bàn phím cho UI bị ảnh hưởng.
+
+## Thiết kế giao diện (bắt buộc)
+
+- Mockup đã phê duyệt (`docs/designs/mockups/*-approved.png`) là nguồn chuẩn duy nhất về thiết kế. Bản nháp và tư liệu tham khảo không thay mockup.
+- Không tự thiết kế lại giao diện. Màn hình chưa có mockup được duyệt hoặc thay đổi đáng kể so với mockup thì xin PO duyệt trước.
+- Không lưu screenshot, ảnh so sánh hay bằng chứng vào repo. Được chụp tạm ngoài repo để kiểm tra, bằng dữ liệu giả lập, rồi dọn sạch; bản tóm tắt chữ là đủ.
+- Giữ nguyên mockup gốc và ảnh production (`public/images/`, bản gốc ở `docs/designs/asset-originals/`): không sửa, ghi đè, đổi tên hay xóa khi chủ repo chưa chỉ thị.
 
 ## Vai trò và bàn giao
 

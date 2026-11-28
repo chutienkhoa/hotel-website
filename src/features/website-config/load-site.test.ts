@@ -1,0 +1,76 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { SiteConfig } from '@/lib/pms'
+import { loadSite, toSiteView } from './load-site'
+
+const { getSiteConfig, connection } = vi.hoisted(() => ({
+  getSiteConfig: vi.fn(),
+  connection: vi.fn(),
+}))
+vi.mock('@/lib/pms', () => ({ getSiteConfig }))
+vi.mock('next/server', () => ({ connection }))
+
+const fixture: SiteConfig = JSON.parse(
+  readFileSync(
+    join(process.cwd(), 'docs/development/contracts/public-api-v1/fixtures/site-config.ok.json'),
+    'utf8',
+  ),
+)
+
+describe('toSiteView', () => {
+  it('chỉ giữ trường giao diện cần', () => {
+    expect(toSiteView(fixture)).toEqual({
+      hotelName: 'Sunrise Boutique Hotel',
+      tagline: 'Nghỉ dưỡng gần biển',
+      templateCode: 'modern-tropical',
+      bookingEnabled: true,
+      contact: { phone: '+842838000000', email: 'hello@example.com' },
+    })
+  })
+
+  it('chuỗi rỗng hoặc chỉ khoảng trắng thành vắng', () => {
+    const view = toSiteView({
+      ...fixture,
+      tagline: '  ',
+      contact: { phone: '', email: ' ', address: '' },
+    })
+    expect(view?.tagline).toBeUndefined()
+    expect(view?.contact).toEqual({ phone: undefined, email: undefined })
+  })
+
+  it('thiếu tên khách sạn là dữ liệu thiết yếu sai', () => {
+    expect(toSiteView({ ...fixture, hotelName: '   ' })).toBeUndefined()
+  })
+})
+
+describe('loadSite', () => {
+  beforeEach(() => {
+    getSiteConfig.mockReset()
+    connection.mockReset()
+  })
+
+  it('chờ request trước rồi mới gọi PMS (build không gọi PMS)', async () => {
+    const order: string[] = []
+    connection.mockImplementation(async () => void order.push('connection'))
+    getSiteConfig.mockImplementation(async () => {
+      order.push('pms')
+      return { ok: true, data: fixture }
+    })
+    await expect(loadSite()).resolves.toMatchObject({ kind: 'ready' })
+    expect(order).toEqual(['connection', 'pms'])
+  })
+
+  it('PMS thất bại ⇒ tạm gián đoạn, không mang chi tiết lỗi ra ngoài', async () => {
+    getSiteConfig.mockResolvedValue({
+      ok: false,
+      failure: { kind: 'transport', reason: 'timeout', sent: 'unknown' },
+    })
+    await expect(loadSite()).resolves.toEqual({ kind: 'unavailable' })
+  })
+
+  it('tên khách sạn rỗng ⇒ tạm gián đoạn', async () => {
+    getSiteConfig.mockResolvedValue({ ok: true, data: { ...fixture, hotelName: '' } })
+    await expect(loadSite()).resolves.toEqual({ kind: 'unavailable' })
+  })
+})

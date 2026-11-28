@@ -1,0 +1,34 @@
+import 'server-only'
+import { connection } from 'next/server'
+import { getSiteConfig, type SiteConfig } from '@/lib/pms'
+import type { SiteView } from './view-model'
+
+export type SiteState = { kind: 'ready'; site: SiteView } | { kind: 'unavailable' }
+
+const optional = (value: string) => (value.trim() === '' ? undefined : value.trim())
+
+/** Chỉ lấy trường giao diện cần. Thiếu dữ liệu thiết yếu (tên khách sạn) thì không dựng vỏ. */
+export function toSiteView(config: SiteConfig): SiteView | undefined {
+  const hotelName = optional(config.hotelName)
+  if (!hotelName) return undefined
+  return {
+    hotelName,
+    tagline: optional(config.tagline),
+    templateCode: config.template,
+    bookingEnabled: config.bookingEnabled,
+    contact: { phone: optional(config.contact.phone), email: optional(config.contact.email) },
+  }
+}
+
+/**
+ * Cấu hình công bố cho một lần render. PMS lỗi, chưa xuất bản hay phản hồi sai đều là "tạm gián đoạn":
+ * không phục vụ bản cũ (PO-4). Trong một lần render adapter gộp các lời gọi giống nhau.
+ */
+export async function loadSite(): Promise<SiteState> {
+  // Buộc render theo request: bản build không bao giờ gọi PMS.
+  await connection()
+  const result = await getSiteConfig()
+  if (!result.ok) return { kind: 'unavailable' }
+  const site = toSiteView(result.data)
+  return site ? { kind: 'ready', site } : { kind: 'unavailable' }
+}

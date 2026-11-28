@@ -1,9 +1,82 @@
 {
-  "foundation": {
-    "title": "Hotel Website foundation",
-    "description": "Technical foundation check page. This is not the product interface.",
-    "languageLabel": "Language",
-    "languageVi": "Tiếng Việt",
-    "languageEn": "English"
+  "shell": {
+    "skipToContent": "Skip to main content",
+    "nav": {
+      "label": "Main navigation",
+      "home": "Home",
+      "rooms": "Rooms",
+      "gallery": "Gallery",
+      "about": "About",
+      "location": "Location",
+      "contact": "Contact",
+      "manageBooking": "My Booking"
+    },
+    "cta": {
+      "book": "Book Now",
+      "contactToBook": "Contact us to book"
+    },
+    "menu": {
+      "title": "Menu",
+      "open": "Open menu",
+      "close": "Close menu"
+    },
+    "language": {
+      "label": "Language",
+      "vi": "Tiếng Việt",
+      "en": "English",
+      "shortVi": "VI",
+      "shortEn": "EN"
+    },
+    "footer": {
+      "navLabel": "Footer navigation",
+      "policiesLabel": "Policies",
+      "privacy": "Privacy policy",
+      "terms": "Terms",
+      "cancellation": "Cancellation policy",
+      "copyright": "© {year} {hotelName}. All rights reserved."
+    }
+  },
+  "states": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "backHome": "Return to homepage",
+    "viewRooms": "View rooms",
+    "unavailable": {
+      "title": "This website is temporarily unavailable",
+      "description": "Please try again in a few minutes."
+    },
+    "error": {
+      "title": "Something went wrong",
+      "description": "This page could not be shown. Please try again."
+    },
+    "notFound": {
+      "title": "Page not found",
+      "description": "The page you are looking for does not exist or is not open yet."
+    },
+    "bookingClosed": {
+      "title": "Online booking is temporarily closed",
+      "description": "Please contact the hotel to book your stay."
+    }
+  },
+  "ui": {
+    "required": "required",
+    "errorSummaryTitle": "Please check the following",
+    "guests": "{count, plural, one {# Guest} other {# Guests}}",
+    "breadcrumb": "Breadcrumb",
+    "close": "Close",
+    "processing": "Processing…",
+    "imageUnavailable": "Image unavailable"
+  },
+  "booking": {
+    "status": {
+      "PENDING_APPROVAL": "Pending confirmation",
+      "CONFIRMED": "Confirmed",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled",
+      "EXPIRED": "Expired",
+      "CHECKED_IN": "Checked in",
+      "CHECKED_OUT": "Checked out",
+      "NO_SHOW": "No-show"
+    }
   }
 }

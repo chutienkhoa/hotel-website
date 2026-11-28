@@ -1,0 +1,458 @@
+// Mock server của Public API v1, dựng từ fixture canonical (FE-02, T10a). Chỉ dùng cho dev, test, E2E;
+// nằm ngoài `src/` nên không vào bản build. Kết quả mock KHÔNG chứng minh hành vi ghi của PMS thật.
+//
+// Chạy độc lập:  MOCK_PMS_SERVICE_KEY=<khóa> pnpm mock:pms      (cổng MOCK_PMS_PORT, mặc định 3999)
+// rồi đặt PMS_ORIGIN=http://127.0.0.1:3999 và PMS_PUBLIC_SERVICE_KEY=<cùng khóa> cho website.
+//
+// Điều khiển kịch bản (không thêm header ngoài hợp đồng vào lời gọi của adapter):
+//   POST /__mock/scenarios  { "operation": "submitBooking", "scenario": { "kind": "fixture", "fixture": "error.sold-out" }, "times": 1 }
+//   GET  /__mock/requests   request đã nhận
+//   POST /__mock/reset
+import { createHash, randomUUID } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { Ajv2020 } from 'ajv/dist/2020.js'
+
+const CONTRACT_DIR = resolve(
+  import.meta.dirname,
+  '../../../docs/development/contracts/public-api-v1',
+)
+const SCHEMA_BASE = 'https://schemas.hotel.invalid/pms/public/v1/'
+const BASE_PATH = '/api/public/v1'
+const MAX_BODY_BYTES = 65_536
+export const MOCK_PREVIEW_TOKEN = 'mock-preview-token-0000000000'
+/** Byte tối thiểu có chữ ký RIFF/WEBP; không phải ảnh hiển thị được. */
+export const MOCK_IMAGE_BYTES = Buffer.from(
+  '524946461a000000574542505650384c0d0000002f00000000',
+  'hex',
+)
+
+const ROUTES = [
+  { operation: 'getSiteConfig', method: 'GET', path: /^\/site-config$/ },
+  { operation: 'getWebsiteContentPreview', method: 'GET', path: /^\/website-content\/preview$/ },
+  { operation: 'getWebsiteContent', method: 'GET', path: /^\/website-content$/ },
+  {
+    operation: 'getRoomTypeImage',
+    method: 'GET',
+    path: /^\/room-types\/([^/]+)\/images\/([^/]+)$/,
+  },
+  { operation: 'getRoomType', method: 'GET', path: /^\/room-types\/([^/]+)$/ },
+  { operation: 'listRoomTypes', method: 'GET', path: /^\/room-types$/ },
+  { operation: 'searchAvailability', method: 'POST', path: /^\/availability\/search$/ },
+  { operation: 'createQuote', method: 'POST', path: /^\/quotes$/ },
+  { operation: 'reconcileBooking', method: 'GET', path: /^\/bookings\/reconcile$/ },
+  { operation: 'submitBooking', method: 'POST', path: /^\/bookings$/ },
+  { operation: 'requestManageLink', method: 'POST', path: /^\/manage-booking\/lookup$/ },
+  { operation: 'exchangeManageToken', method: 'POST', path: /^\/manage-booking\/exchange$/ },
+  { operation: 'getManageBooking', method: 'GET', path: /^\/manage-booking\/detail$/ },
+  { operation: 'cancelManageBooking', method: 'POST', path: /^\/manage-booking\/cancel$/ },
+]
+
+const REQUEST_SCHEMAS = {
+  searchAvailability: 'availability-search-request',
+  createQuote: 'quote-request',
+  submitBooking: 'booking-submit-request',
+  requestManageLink: 'manage-lookup-request',
+  exchangeManageToken: 'manage-exchange-request',
+}
+
+const DEFAULT_FIXTURES = {
+  getSiteConfig: 'site-config.ok',
+  getWebsiteContent: 'website-content.ok',
+  getWebsiteContentPreview: 'website-content.preview',
+  listRoomTypes: 'room-types.ok',
+  getRoomType: 'room-type-detail.ok',
+  searchAvailability: 'availability-search.ok',
+  createQuote: 'quote.ok',
+  requestManageLink: 'manage-lookup.accepted',
+  exchangeManageToken: 'manage-exchange.ok',
+  getManageBooking: 'manage-detail.cancellable',
+  cancelManageBooking: 'manage-cancel.ok',
+}
+
+/** Từ chối xác định mà PMS lưu cùng khóa (10 mã của submit, 3 mã của cancel). */
+const STORED_REFUSALS = [
+  'QUOTE_INVALID',
+  'QUOTE_EXPIRED',
+  'MODE_CHANGED',
+  'POLICY_CHANGED',
+  'DEPOSIT_POLICY_CHANGED',
+  'PRICE_CHANGED',
+  'SOLD_OUT',
+  'CAPACITY_EXCEEDED',
+  'ROOM_TYPE_NOT_PUBLISHED',
+  'STAY_RULE_VIOLATION',
+  'RESERVATION_NOT_CANCELLABLE',
+  'CANCELLATION_WINDOW_PASSED',
+  'CANCELLATION_NOT_AVAILABLE',
+]
+const CONDITIONAL = ['getSiteConfig', 'getWebsiteContent', 'listRoomTypes', 'getRoomType']
+const NOINDEX_PREFIXES = ['/website-content/preview', '/manage-booking']
+
+function readJson(...segments) {
+  return JSON.parse(readFileSync(join(CONTRACT_DIR, ...segments), 'utf8'))
+}
+
+function loadContract() {
+  const manifest = readJson('fixtures', 'manifest.json')
+  const rows = new Map()
+  const replayHeaders = new Map()
+  for (const row of manifest) {
+    const name = row.fixture.replace(/^fixtures\//, '').replace(/\.json$/, '')
+    if (row.scenario === 'REPLAY') replayHeaders.set(name, row.responseHeaders)
+    else rows.set(name, { status: row.httpStatus, file: row.fixture })
+  }
+  const negative = new Map(
+    readJson('negative', 'negative-controls.json').map((item) => [item.id, item]),
+  )
+  const ajv = new Ajv2020({ strict: true, strictTypes: false, strictRequired: false })
+  const schemaNames = new Set(manifest.map((row) => row.schema))
+  schemaNames.add('schemas/common.schema.json')
+  for (const name of schemaNames) ajv.addSchema(readJson(name))
+  return { rows, replayHeaders, negative, ajv }
+}
+
+function etagOf(body) {
+  return `"${createHash('sha256').update(body).digest('hex')}"`
+}
+
+export async function startMockPms({ serviceKey, port = 0 } = {}) {
+  if (!serviceKey) throw new Error('Mock PMS cần serviceKey')
+  const contract = loadContract()
+  const requests = []
+  let queued = new Map()
+  let idempotency = new Map()
+  const openTimers = new Set()
+
+  function reset() {
+    requests.length = 0
+    queued = new Map()
+    idempotency = new Map()
+  }
+
+  /** Áp kịch bản cho `times` request kế tiếp của một operation. */
+  function enqueue(operation, scenario, times = 1) {
+    if (!ROUTES.some((route) => route.operation === operation)) {
+      throw new Error(`Operation lạ: ${operation}`)
+    }
+    const list = queued.get(operation) ?? []
+    for (let index = 0; index < times; index += 1) list.push(scenario)
+    queued.set(operation, list)
+  }
+
+  function fixture(name) {
+    const row = contract.rows.get(name)
+    if (!row) throw new Error(`Fixture không có trong manifest: ${name}`)
+    return { status: row.status, body: readFileSync(join(CONTRACT_DIR, row.file), 'utf8') }
+  }
+
+  function send(response, status, body, headers = {}) {
+    const all = {
+      'Cache-Control': 'no-store',
+      'X-Request-Id': response.mockRequestId,
+      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      ...headers,
+    }
+    response.writeHead(status, all)
+    response.end(body)
+  }
+
+  function sendFixture(response, name, headers = {}) {
+    const { status, body } = fixture(name)
+    const retry =
+      name === 'error.rate-limited' || name === 'error.request-in-progress'
+        ? { 'Retry-After': '2' }
+        : {}
+    send(response, status, body, { ...retry, ...headers })
+  }
+
+  /** Trả `true` khi kịch bản đã tự trả lời (hoặc cố ý phá kết nối). */
+  function runScenario(scenario, context) {
+    const { response, request } = context
+    switch (scenario.kind) {
+      case 'fixture':
+        sendFixture(response, scenario.fixture, scenario.headers)
+        return true
+      case 'negative': {
+        const item = contract.negative.get(scenario.id)
+        if (!item) throw new Error(`Negative control lạ: ${scenario.id}`)
+        send(response, scenario.status ?? 200, JSON.stringify(item.payload), scenario.headers)
+        return true
+      }
+      case 'raw':
+        response.writeHead(scenario.status ?? 200, {
+          'X-Request-Id': response.mockRequestId,
+          ...scenario.headers,
+        })
+        response.end(scenario.body)
+        return true
+      case 'disconnect':
+        request.socket.destroy()
+        return true
+      case 'truncate':
+        response.writeHead(scenario.status ?? 200, {
+          'Content-Type': scenario.contentType ?? 'application/json',
+          'Content-Length': '4096',
+        })
+        response.write('{"partial":')
+        setImmediate(() => response.socket?.destroy())
+        return true
+      case 'delay': {
+        const timer = setTimeout(() => {
+          openTimers.delete(timer)
+          context.respondNormally()
+        }, scenario.ms)
+        openTimers.add(timer)
+        return true
+      }
+      case 'stall-body': {
+        response.writeHead(scenario.status ?? 200, {
+          'Content-Type': scenario.contentType ?? 'application/json',
+        })
+        response.write('{')
+        const timer = setTimeout(() => {
+          openTimers.delete(timer)
+          response.end('}')
+        }, scenario.ms)
+        openTimers.add(timer)
+        return true
+      }
+      case 'redirect':
+        response.writeHead(scenario.status ?? 302, { Location: scenario.location })
+        response.end()
+        return true
+      default:
+        throw new Error(`Kịch bản lạ: ${scenario.kind}`)
+    }
+  }
+
+  function answerIdempotent(context, defaultName) {
+    const { operation, request, response, body, scenario } = context
+    const key = request.headers['idempotency-key']
+    if (typeof key !== 'string' || !/^[A-Za-z0-9._~-]{16,64}$/.test(key)) {
+      return sendFixture(response, 'error.invalid-input')
+    }
+    const slot = `${operation}:${key}`
+    const fingerprint = createHash('sha256')
+      .update(operation === 'cancelManageBooking' ? request.headers['x-manage-session'] : body)
+      .digest('hex')
+    const stored = idempotency.get(slot)
+    if (stored) {
+      if (stored.fingerprint !== fingerprint) {
+        return sendFixture(response, 'error.idempotency-key-reused')
+      }
+      const replay = contract.replayHeaders.get(stored.name) ?? { 'Idempotency-Replayed': 'true' }
+      return sendFixture(response, stored.name, replay)
+    }
+    const name = scenario?.kind === 'fixture' ? scenario.fixture : defaultName
+    const answer = fixture(name)
+    // Như PMS: kết quả cuối (thành công hoặc từ chối xác định) được lưu; lỗi hạ tầng thì không.
+    const final =
+      answer.status < 300 || STORED_REFUSALS.includes(JSON.parse(answer.body).error.code)
+    if (final) idempotency.set(slot, { fingerprint, name })
+    return sendFixture(response, name, scenario?.headers)
+  }
+
+  function answer(context) {
+    const { operation, request, response, url, body } = context
+
+    if (operation === 'submitBooking') {
+      const mode = JSON.parse(body).bookingMode
+      return answerIdempotent(
+        context,
+        mode === 'REQUEST'
+          ? 'booking-submit.pending-approval'
+          : 'booking-submit.confirmed.deposit-none',
+      )
+    }
+    if (operation === 'cancelManageBooking') {
+      if (!request.headers['x-manage-session']) {
+        return sendFixture(response, 'error.manage-token-invalid')
+      }
+      return answerIdempotent(context, 'manage-cancel.ok')
+    }
+    if (operation === 'getManageBooking' && !request.headers['x-manage-session']) {
+      return sendFixture(response, 'error.manage-token-invalid')
+    }
+    if (
+      operation === 'getWebsiteContentPreview' &&
+      request.headers['x-preview-token'] !== MOCK_PREVIEW_TOKEN
+    ) {
+      return sendFixture(response, 'error.not-found')
+    }
+    if (operation === 'reconcileBooking') {
+      const key = url.searchParams.get('idempotencyKey') ?? ''
+      if (!/^[A-Za-z0-9._~-]{16,64}$/.test(key)) {
+        return sendFixture(response, 'error.invalid-input')
+      }
+      const stored = idempotency.get(`submitBooking:${key}`)
+      if (!stored) return sendFixture(response, 'reconcile.not-found')
+      const original = fixture(stored.name)
+      const state = original.status < 300 ? 'SUCCEEDED' : 'REJECTED'
+      return send(
+        response,
+        200,
+        JSON.stringify({
+          state,
+          response: { httpStatus: original.status, body: JSON.parse(original.body) },
+        }),
+      )
+    }
+    if (operation === 'getRoomTypeImage') {
+      const variant = url.searchParams.get('variant')
+      if (!['card', 'detail', 'hero'].includes(variant)) {
+        return sendFixture(response, 'error.invalid-input')
+      }
+      const etag = `"rti-${context.match[2]}-${variant}-c1-v1"`
+      const headers = { 'Cache-Control': 'private, no-cache', ETag: etag }
+      if (request.headers['if-none-match'] === etag) return send(response, 304, undefined, headers)
+      return send(response, 200, MOCK_IMAGE_BYTES, {
+        ...headers,
+        'Content-Type': 'image/webp',
+        'X-Content-Type-Options': 'nosniff',
+      })
+    }
+
+    const name = DEFAULT_FIXTURES[operation]
+    if (CONDITIONAL.includes(operation)) {
+      const { status, body: content } = fixture(name)
+      const etag = etagOf(content)
+      const headers = { 'Cache-Control': 'private, no-cache', ETag: etag }
+      if (request.headers['if-none-match'] === etag) return send(response, 304, undefined, headers)
+      return send(response, status, content, headers)
+    }
+    return sendFixture(response, name)
+  }
+
+  function handlePublic(request, response, url, body) {
+    const path = url.pathname.slice(BASE_PATH.length)
+    const route = ROUTES.find((item) => item.method === request.method && item.path.test(path))
+    const robots = NOINDEX_PREFIXES.some((prefix) => path.startsWith(prefix))
+    if (robots) response.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive')
+    requests.push({
+      operation: route?.operation,
+      method: request.method,
+      path: url.pathname,
+      query: Object.fromEntries(url.searchParams),
+      url: request.url,
+      headers: request.headers,
+      body,
+    })
+
+    if (request.headers['x-pms-service-key'] !== serviceKey) {
+      return sendFixture(response, 'error.unauthenticated')
+    }
+    if (Buffer.byteLength(body) > MAX_BODY_BYTES) {
+      return sendFixture(response, 'error.payload-too-large')
+    }
+    if (!route) return sendFixture(response, 'error.not-found')
+
+    const scenario = queued.get(route.operation)?.shift()
+    const context = {
+      operation: route.operation,
+      match: route.path.exec(path),
+      request,
+      response,
+      url,
+      body,
+      scenario,
+    }
+    context.respondNormally = () => answer({ ...context, scenario: undefined })
+
+    // Kịch bản `fixture` của submit/cancel đi qua kho idempotency để replay được.
+    const idempotent = ['submitBooking', 'cancelManageBooking'].includes(route.operation)
+    if (scenario && !(idempotent && scenario.kind === 'fixture')) {
+      return runScenario(scenario, context)
+    }
+
+    const schema = REQUEST_SCHEMAS[route.operation]
+    if (schema) {
+      let parsed
+      try {
+        parsed = JSON.parse(body)
+      } catch {
+        return sendFixture(response, 'error.invalid-input')
+      }
+      const isJson = String(request.headers['content-type']).startsWith('application/json')
+      if (!isJson || !contract.ajv.validate(`${SCHEMA_BASE}${schema}.schema.json`, parsed)) {
+        return sendFixture(response, 'error.invalid-input')
+      }
+    }
+    return answer(context)
+  }
+
+  function handleControl(request, response, url, body) {
+    if (request.method === 'GET' && url.pathname === '/__mock/requests') {
+      return send(response, 200, JSON.stringify(requests))
+    }
+    if (request.method === 'POST' && url.pathname === '/__mock/reset') {
+      reset()
+      return send(response, 204)
+    }
+    if (request.method === 'POST' && url.pathname === '/__mock/scenarios') {
+      try {
+        const { operation, scenario, times } = JSON.parse(body)
+        enqueue(operation, scenario, times)
+        return send(response, 204)
+      } catch {
+        return send(response, 400, JSON.stringify({ error: 'kịch bản không hợp lệ' }))
+      }
+    }
+    return send(response, 404, JSON.stringify({ error: 'không có' }))
+  }
+
+  const server = createServer((request, response) => {
+    const chunks = []
+    request.on('data', (chunk) => chunks.push(chunk))
+    request.on('end', () => {
+      const incoming = request.headers['x-request-id']
+      response.mockRequestId = typeof incoming === 'string' ? incoming : randomUUID()
+      const url = new URL(request.url, 'http://mock.invalid')
+      const body = Buffer.concat(chunks).toString('utf8')
+      try {
+        if (url.pathname.startsWith('/__mock/')) handleControl(request, response, url, body)
+        else if (url.pathname.startsWith(`${BASE_PATH}/`))
+          handlePublic(request, response, url, body)
+        else sendFixture(response, 'error.not-found')
+      } catch (error) {
+        console.error(`mock-pms: ${error.message}`)
+        if (!response.headersSent) sendFixture(response, 'error.internal-error')
+      }
+    })
+  })
+
+  // Chỉ loopback: endpoint điều khiển không có xác thực.
+  await new Promise((resolveListen, reject) => {
+    server.once('error', reject)
+    server.listen(port, '127.0.0.1', resolveListen)
+  })
+  const address = server.address()
+
+  return {
+    origin: `http://127.0.0.1:${address.port}`,
+    requests,
+    enqueue,
+    reset,
+    close() {
+      for (const timer of openTimers) clearTimeout(timer)
+      openTimers.clear()
+      server.closeAllConnections()
+      return new Promise((resolveClose) => server.close(resolveClose))
+    },
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const serviceKey = process.env.MOCK_PMS_SERVICE_KEY
+  if (!serviceKey) {
+    console.error('Đặt MOCK_PMS_SERVICE_KEY (cùng giá trị PMS_PUBLIC_SERVICE_KEY của website).')
+    process.exit(1)
+  }
+  const mock = await startMockPms({
+    serviceKey,
+    port: Number(process.env.MOCK_PMS_PORT ?? 3999),
+  })
+  console.log(`Mock PMS đang chạy tại ${mock.origin}`)
+}

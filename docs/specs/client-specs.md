@@ -1,6 +1,6 @@
 # Hotel Website & Direct Booking — Client Specification V2A
 
-**Status:** Business scope approved · 2026-11-10  
+**Status:** Business scope approved · 2026-11-10 · Sửa đổi được PO chấp nhận 2026-11-27 (ảnh hero theo instance, logo/favicon, About, Manage Booking, ADR 019)  
 **Issue:** #30 / PMS-0034  
 **Primary repository:** `hotel-website`  
 **Backend of record:** `hotel-system` (Spring Boot PMS)
@@ -31,7 +31,7 @@ Nguyên tắc:
 
 1. **PMS là nguồn dữ liệu và business logic duy nhất:** PostgreSQL; tính giá; kiểm tra availability/capacity; xác nhận booking và chống overbooking; vòng đời reservation; xác thực Manage Booking và xử lý cancellation; REST API cho website.
 2. **Website không tự quyết định nghiệp vụ:** không truy cập PostgreSQL trực tiếp, không tự tính giá cuối cùng, availability hoặc trạng thái booking. Giá, tồn phòng, chế độ và kết quả hiển thị đều lấy từ phản hồi PMS.
-3. **Cấu hình chỉ đi một chiều:** nhân viên thay đổi trong PMS Admin; website nhận nội dung đã **published** qua REST. Website không có đường ghi cấu hình khách sạn.
+3. **Cấu hình chỉ đi một chiều:** nhân viên thay đổi trong PMS Admin; website nhận nội dung đã **published** qua REST. Website không có đường ghi cấu hình khách sạn. Ngoại lệ về nguồn, không về chiều ghi: **ảnh hero cấp khách sạn là tài sản tĩnh của từng instance**, quản lý khi triển khai, không qua REST (hợp đồng không có ảnh cấp khách sạn); ảnh phòng và Gallery chỉ từ PMS.
 4. **Triển khai độc lập, một instance cho một khách sạn:** hai repository phát hành riêng; V2A chưa có multi-tenant.
 5. **Không phát minh hợp đồng:** endpoint, schema và trạng thái reservation chỉ được dùng khi đã xác nhận với PMS (mục 12). Tài liệu này không định nghĩa chúng.
 
@@ -56,24 +56,24 @@ Nguyên tắc:
 
 ### 3.1 Các trang public
 
-1. **Homepage:** tên/logo/tagline, hero image, giới thiệu, điểm nổi bật, CTA tìm phòng, room highlights, tiện nghi, gallery, vị trí/liên hệ.
+1. **Homepage:** tên khách sạn và tagline (logo từ PMS không thuộc V2A), ảnh hero tĩnh theo instance (tùy chọn), giới thiệu, điểm nổi bật, CTA tìm phòng, room highlights, tiện nghi, gallery, vị trí/liên hệ. Nguồn dữ liệu cho tiện nghi và gallery cấp khách sạn chưa có trong hợp đồng; cách xử lý chờ Cổng 2 của GOV-05 (`DV-23`, `DV-24`).
 2. **Room Catalog:** danh sách Room Type được công bố, thứ tự cấu hình, ảnh cover, mô tả, tiện nghi, sức chứa, giá tham khảo khi có dữ liệu hợp lệ; tìm theo ngày/số khách.
 3. **Room Type Detail:** gallery, mô tả, sức chứa, tiện nghi, chính sách và CTA đặt phòng. URL/slug ổn định, không tiết lộ Room Type chưa công bố.
 4. **Search / Select Rooms:** check-in, check-out, adults, children; kết quả giá và tồn phòng theo tiêu chí; quantity theo từng Room Type.
 5. **Guest Info → Review & Confirm → Booking Result:** thông tin liên hệ, tổng hợp chi tiết, giá từ PMS, chính sách, nút xác nhận theo booking mode.
-6. **Manage Booking:** yêu cầu truy cập bằng mã đặt phòng + email; xác thực bằng liên kết/token email; xem thông tin và hủy nếu đủ điều kiện.
-7. **Gallery, Contact & Location:** chỉ hiển thị nội dung đã công bố; ẩn section không có dữ liệu tùy chọn.
+6. **Manage Booking** (`/manage-booking`, mục menu "My Booking"): yêu cầu truy cập bằng mã đặt phòng + email; xác thực bằng liên kết/token email; xem thông tin và hủy nếu đủ điều kiện.
+7. **Gallery, About, Location, Contact** là các trang riêng: Gallery dùng ảnh loại phòng đã công bố; chỉ hiển thị nội dung đã công bố; ẩn section không có dữ liệu tùy chọn.
 8. **Privacy / Terms / Cancellation Policy:** nội dung chính sách công bố theo cấu hình và yêu cầu pháp lý của khách sạn.
 
 ### 3.2 Modern Tropical
 
-Nền sáng ivory/cream, màu nhấn xanh lá tự nhiên, typography tiêu đề thanh lịch, hero ảnh lớn, nhiều khoảng trắng, room cards, amenity icons, gallery và CTA dễ thấy trên mobile. Tham chiếu hình ảnh thiết kế đã duyệt; không hardcode tên khách sạn, ảnh, giá, địa chỉ hoặc chính sách trong template. Các template dùng chung dữ liệu và booking components.
+Nền sáng ivory/cream, màu nhấn xanh lá tự nhiên, typography tiêu đề thanh lịch, hero ảnh lớn, nhiều khoảng trắng, room cards, amenity icons, gallery và CTA dễ thấy trên mobile. Mockup trong [`docs/designs/mockups/`](../designs/mockups/) là chuẩn hình thức ([ADR 019](../decisions/019-website-visual-baseline-and-staged-mockup-gates.md)); không hardcode tên khách sạn, ảnh, giá, địa chỉ hoặc chính sách trong template; ảnh hero nằm ngoài mã template và theo quy tắc quyền ảnh. Biểu tượng cọ là trang trí của template (kể cả favicon); tên khách sạn hiển thị bằng chữ. Các template dùng chung dữ liệu và booking components.
 
 ### 3.3 Website Settings (quản trị trong PMS)
 
 Các mục dưới đây là màn hình của **PMS Admin** dành cho nhân viên. `hotel-website` chỉ hiển thị nội dung đã published do PMS trả về và không có màn hình chỉnh sửa tương ứng.
 
-- **General:** hotel name, tagline, logo, favicon, thông tin giới thiệu.
+- **General:** hotel name, tagline, thông tin giới thiệu. Logo và favicon cấu hình từ PMS **không thuộc V2A** (BE-08).
 - **Appearance:** template được hỗ trợ, màu thương hiệu trong phạm vi thiết kế cho phép.
 - **Homepage:** hero, sections, thứ tự/nội dung phù hợp template.
 - **Rooms & Gallery:** thông tin Room Type công bố, cover, ảnh bổ sung, thứ tự ảnh, thứ tự Room Type.

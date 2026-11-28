@@ -1,0 +1,14 @@
+# Phông của Modern Tropical (đóng gói cục bộ, U-5)
+
+Giấy phép SIL Open Font License 1.1: [Newsreader](OFL-newsreader.txt), [Reddit Sans](OFL-redditsans.txt). Tệp do Google Fonts phát hành,
+tải ngày 2026-11-27, không chỉnh sửa. Newsreader là bản tĩnh ở `opsz` 36, trọng lượng 500. Reddit Sans là bản biến thiên 400–700.
+`unicode-range` của từng tệp khai báo trong [`../fonts.ts`](../fonts.ts).
+
+| Tệp | Trọng lượng | Byte | SHA-256 | Nguồn |
+| --- | --- | --- | --- | --- |
+| `newsreader-500-vietnamese.woff2` | 500 | 5540 | `013915c7b7d77a136f79dc785615cace5619fd15a1a295a7c7d9e2c63a0b7953` | https://fonts.gstatic.com/s/newsreader/v26/cY9qfjOCX1hbuyalUrK49dLac06G1ZGsZBv4ByzBDXXD9JVF438wSo_wBOZFHDWwgUii5SY.woff2 |
+| `newsreader-500-latin-ext.woff2` | 500 | 14640 | `acd253b50d6819e61648798562af4d5505e8d990504ffcf2c7e59e45a21d072e` | https://fonts.gstatic.com/s/newsreader/v26/cY9qfjOCX1hbuyalUrK49dLac06G1ZGsZBv4ByzBDXXD9JVF438wSo_wBeZFHDWwgUii5SY.woff2 |
+| `newsreader-500-latin.woff2` | 500 | 23820 | `a19ee10f72e93726beac079e4a3a1dd2af26c2a252e41b8d8b1dff0809338d2d` | https://fonts.gstatic.com/s/newsreader/v26/cY9qfjOCX1hbuyalUrK49dLac06G1ZGsZBv4ByzBDXXD9JVF438wSo_wC-ZFHDWwgUii.woff2 |
+| `reddit-sans-vietnamese.woff2` | 400 700 | 11576 | `3e03851e3be6f5dfa6b2501022cfe94ed250e389be6eb27729fa56567d75aed8` | https://fonts.gstatic.com/s/redditsans/v6/EYq3maFOxq1T_-ETdN7EKQNke5a92XNFepo.woff2 |
+| `reddit-sans-latin-ext.woff2` | 400 700 | 34192 | `991445f84434a9dc0a77a29fdfe2febf77b2297e03afca6128daa709d28a23de` | https://fonts.gstatic.com/s/redditsans/v6/EYq3maFOxq1T_-ETdN7EKQNle5a92XNFepo.woff2 |
+| `reddit-sans-latin.woff2` | 400 700 | 41744 | `fc15ffcd4a73f7b956056db4dd21f3d7fe8b9f783f8a28c5074d656359db09f3` | https://fonts.gstatic.com/s/redditsans/v6/EYq3maFOxq1T_-ETdN7EKQNre5a92XNF.woff2 |

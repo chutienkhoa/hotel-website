@@ -1,12 +1,14 @@
 // Giá trị tổng hợp dùng riêng cho E2E. KHÔNG phải thông tin xác thực thật của PMS.
 export const E2E_PORT = 3200
 export const E2E_ORIGIN = `http://localhost:${E2E_PORT}`
+export const MOCK_PMS_PORT = 3999
+export const MOCK_PMS_ORIGIN = `http://127.0.0.1:${MOCK_PMS_PORT}`
 
 // Khóa mẫu hợp lệ theo schema (đủ dài, đủ đa dạng, không chứa mẫu giữ chỗ). Dùng làm "chuỗi dò" khi quét rò rỉ.
 export const SECRET_SENTINEL = 'kqzv7-Wm3Xn9-Rt5Hp2-Ub8Ld4-Fy6Gc1-Sj0-E2E'
 
 export const VALID_CONFIG_ENV = {
-  PMS_ORIGIN: 'http://localhost:3999',
+  PMS_ORIGIN: `http://localhost:${MOCK_PMS_PORT}`,
   PMS_PUBLIC_SERVICE_KEY: SECRET_SENTINEL,
   CANONICAL_ORIGIN: E2E_ORIGIN,
   ALLOWED_HOSTS: `localhost:${E2E_PORT}`,

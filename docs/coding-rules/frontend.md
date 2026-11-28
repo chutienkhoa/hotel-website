@@ -74,6 +74,59 @@ Tham chiếu [tải dữ liệu](https://nextjs.org/docs/app/getting-started/fet
 
 Tham chiếu [kiểm thử ứng dụng Next.js](https://nextjs.org/docs/app/guides/testing).
 
+## Độ trung thực với mockup (bắt buộc)
+
+**Đã chốt** theo chỉ thị Product Owner ngày 2026-11-27: "Mandatory Mockup Fidelity Policy", "Approved Mockups Only" và "Approved Design Fidelity & Screenshot Policy" (chỉ thị sau thay phần mâu thuẫn của chỉ thị trước). Khác phần còn lại của tài liệu này, mục này không phải đề xuất. Áp dụng cho FE-03…FE-08, PAY-F1, PAY-F2 và mọi task UI sau đó.
+
+### Thiết kế được duyệt
+
+- Chỉ [12 mockup `*-approved.png`](../designs/README.md#thiết-kế-được-duyệt) là chuẩn hình thức có thẩm quyền. **Mở và xem ảnh gốc** trước khi thiết kế hoặc triển khai; không dựa vào tên tệp, token trích sẵn, mô tả chữ hay báo cáo cũ.
+- Bản nháp (`PMS-0034-my-booking-detail-draft.png`): không triển khai màn hình tương ứng.
+- Chỉ PO duyệt thiết kế mới hoặc sai khác đáng kể. Chấp nhận chung một task hay cổng không duyệt thiết kế mới. Không tự duyệt bản nháp, không tự thiết kế màn hình, không thiết kế lại.
+- Màn hình không có mockup được duyệt: xin duyệt trước khi triển khai màn hình đó; hoãn màn đó và làm tiếp phần được phép.
+- Không sửa, ghi đè, đổi tên hay xóa mockup gốc. Khi triển khai khác mockup đáng kể, sửa phần triển khai, không sửa mockup.
+
+### Chuẩn hình thức
+
+- Giữ: bố cục, thứ tự mục, header, footer, điều hướng, bố cục banner, màu, phân cấp và kiểu chữ, nút, thẻ phòng, vị trí và tỉ lệ ảnh, viền, bóng, bo góc, căn lề, khoảng cách, tỉ lệ, icon, họa tiết trang trí và nhận diện Modern Tropical. Không thay bằng mẫu website khách sạn chung.
+- Token và phông là công cụ triển khai, không thay mockup. Nếu chúng tạo diện mạo khác đáng kể, sửa phần triển khai. Giá trị không xác định chính xác dùng xấp xỉ gần nhất và ghi độ không chắc ([GOV-05/03](../specs/GOV-05/03-design-system-baseline.md)).
+- Chuẩn hình thức không thay đối chiếu nghiệp vụ và duyệt màn hình ([ADR 012](../decisions/012-mockup-gate.md), [ADR 019](../decisions/019-website-visual-baseline-and-staged-mockup-gates.md)): task UI chỉ bắt đầu khi cổng GOV-05 tương ứng được chấp nhận.
+- Trang trưng bày component dựng riêng cho test không phải trang website được duyệt.
+
+### Nghiệp vụ và API
+
+Đặc tả PMS đã duyệt và hợp đồng canonical quyết định hành vi và dữ liệu. Khi mockup có thành phần không được hỗ trợ: nêu đích danh, giải thích giới hạn, giữ thiết kế xung quanh, đề xuất điều chỉnh nhỏ nhất, **xin PO duyệt nếu chưa được duyệt rõ** ([sổ sai khác](../specs/GOV-05/02-business-and-contract-reconciliation.md#9-điều-chỉnh-bảo-toàn-thiết-kế-sổ-sai-khác)). Không bịa trường, endpoint, dữ liệu hay chức năng. Giới hạn của API không phải lý do thiết kế lại cả trang.
+
+### Responsive
+
+Mockup desktop là chuẩn. Thích ứng sang tablet và mobile giữ nguyên nhận diện, không đưa vào thiết kế mobile khác, theo các quy tắc responsive đã duyệt (cổng 1: [GOV-05/06 mục 11](../specs/GOV-05/06-gate-1-design-specification.md#11-responsive-thích-ứng-từ-desktop-không-thiết-kế-mới)). Nơi không có mockup, ghi hành vi responsive trong đặc tả task và được duyệt trước khi làm; đặc tả chữ đã duyệt thay yêu cầu ảnh tablet và mobile (U-9, ADR 019).
+
+### Quy trình cho mỗi task UI
+
+1. Xác định mockup được duyệt tương ứng.
+2. Mở và xem nội dung thật của ảnh.
+3. Ghi yêu cầu hình thức vào đặc tả task.
+4. Nêu sai khác vì nghiệp vụ hoặc accessibility đã được duyệt (mã `DV-xx`); phần chưa duyệt thì xin duyệt.
+5. Triển khai bằng công nghệ frontend đã duyệt.
+6. Chạy website.
+7. Chụp màn hình **tạm** bằng Playwright, ở ngoài repo.
+8. So với mockup; kiểm desktop, tablet, mobile, bàn phím và accessibility.
+9. Sửa sai khác đáng kể chưa được duyệt.
+10. **Xóa ảnh tạm** và ghi tóm tắt chữ trong tài liệu task.
+
+### Kiểm tra trực quan và ảnh tạm
+
+- Chụp trên bản build production. So sánh chính ở bề rộng **1440** (mockup co cùng bề rộng; giả định quy đổi ghi ở GOV-05/03), kiểm thêm 768, 390 và 320 theo yêu cầu responsive. So ở locale `en` vì mockup tiếng Anh; kiểm thêm `vi` về vỡ bố cục và dấu.
+- Dùng dữ liệu tổng hợp tương đương mockup, đặt trong fixture, mock hoặc trang thử của bản sao tạm. **Không hardcode dữ liệu mockup vào mã sản phẩm.** Ảnh cắt từ mockup chỉ dùng cục bộ (U-10), nên đưa vào trình duyệt bằng chặn request, không đặt vào mã, repo hay bản build.
+- **Không lưu** ảnh chụp, ảnh so sánh, ảnh cắt hay artifact trực quan trong repo (`.gitignore` loại `docs/designs/screenshots/*`, `test-results/`, `playwright-report/`, `blob-report/`). Xóa sau khi kiểm, kể cả ở thư mục tạm. Không xóa mockup gốc, ảnh và phông sản phẩm, fixture hay mã test.
+- Tóm tắt chữ đủ để bàn giao: mockup đã đối chiếu, viewport, locale, browser, số đo chính, sai khác đã sửa, sai khác còn lại và trạng thái duyệt. Không cần bảng ảnh hay tài liệu nghiệm thu trực quan riêng.
+
+**Đáng kể** là khác biệt nhìn thấy rõ về bố cục, màu, chữ, thành phần hoặc diện mạo chung. Ngưỡng hỗ trợ đánh giá (PO chấp nhận 2026-11-27 làm **dấu hiệu để xem xét**, không phải yêu cầu khớp từng điểm ảnh, U-3): vị trí hoặc kích thước lệch quá 8 px hoặc 5% ở 1440; màu khác token đã duyệt; khác họ phông; thiếu, thừa hoặc đảo thứ tự mục. Giá trị vượt ngưỡng phải được ghi và giải thích. Không tuyên bố khớp từng điểm ảnh khi không có kiểm chứng tương ứng.
+
+### Điều kiện hoàn thành
+
+Build đạt, tích hợp API chạy, unit test và E2E đạt **chưa đủ**. Giao diện phải khớp sát chuẩn hình thức đã duyệt; sai khác đáng kể chưa được duyệt phải sửa trước khi nghiệm thu.
+
 ## Giữ triển khai gọn
 
 - Bắt đầu với tính năng và template trong phạm vi V2A. Giữ state ở component hoặc feature sở hữu nó. Chỉ tách abstraction khi có nơi dùng chung cụ thể hoặc cần một ranh giới rõ ràng như adapter PMS. Tránh lớp trung gian chỉ chuyển tiếp dữ liệu và cấu hình dự phòng cho nhu cầu chưa có.

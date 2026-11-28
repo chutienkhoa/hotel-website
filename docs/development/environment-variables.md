@@ -31,6 +31,15 @@ Cấu hình đã chuẩn hóa mà `getServerConfig()` trả về: `pmsOrigin`, `
 
 Thông điệp lỗi chỉ gồm **tên biến và quy tắc**, không bao giờ chứa giá trị (có thể là bí mật). Có test cho thông điệp, `issues` và đầu ra của tiến trình thật.
 
+## Hằng của adapter và biến chỉ dùng cho công cụ (FE-02)
+
+Timeout website → PMS là hằng trong `src/lib/pms/config.ts` (PO-3, [FE-02/03 mục 5](../specs/FE-02/03-api-integration.md#5-timeout)), không phải biến môi trường. FE-02 không thêm biến cấu hình nào cho ứng dụng. Các biến sau chỉ dùng cho công cụ phát triển và test, **không** đặt trong cấu hình triển khai:
+
+| Biến | Dùng cho |
+| --- | --- |
+| `MOCK_PMS_SERVICE_KEY`, `MOCK_PMS_PORT` | `pnpm mock:pms` (khóa tổng hợp; cổng mặc định 3999) |
+| `PMS_LIVE_ORIGIN`, `PMS_LIVE_SERVICE_KEY`, `PMS_LIVE_PHASE`, `PMS_LIVE_PREVIEW_TOKEN`, `PMS_LIVE_UNPUBLISHED_CODE`, `PMS_LIVE_REPORT` | `pnpm test:pms-live` với PMS test cục bộ (chỉ loopback) |
+
 ## Bí mật
 
 - `PMS_PUBLIC_SERVICE_KEY` chỉ nằm trong `src/lib/config/server.ts` (`import 'server-only'`): import từ Client Component làm `next build` thất bại (`pnpm test:boundary`).
@@ -62,7 +71,8 @@ ALLOWED_HOSTS=localhost:3000
 | Cấu hình cần quản lý | Task | Ghi chú |
 | --- | --- | --- |
 | Nguồn ảnh được phép | FE-05 | **Không có nguồn ảnh từ xa** (Q-06): `images.remotePatterns` để trống. Ảnh phòng đi qua route cùng origin; Next.js 16 yêu cầu `images.localPatterns` có `search` cho URL ảnh có query. Cấu hình ảnh được cố định lúc **build**, không phải runtime |
-| Giới hạn tần suất, kích thước body, timeout, chuyển tiếp IP khách | FE-02, FE-09 | Chuỗi website → Caddy → PMS cho địa chỉ khách còn là mục OPS-2 chưa xác minh của BE-22 |
+| Giới hạn tần suất, kích thước body | FE-09 | |
+| Địa chỉ khách tin cậy và proxy tin cậy của PMS | FE-09, FE-11 | FE-02 chuyển tiếp `context.clientIp` qua `X-Forwarded-For`; PMS chỉ tin khi máy chủ website nằm trong `LOGIN_THROTTLE_TRUSTED_PROXIES`. Đã xác minh cục bộ; chuỗi website → Caddy → PMS ở staging là OPS-2 **chặn phát hành** |
 | Làm mới cache nội dung công bố | FE-04, FE-11 | Khớp cơ chế `ETag` của PMS (BE-05) |
 | Origin cho thao tác ghi | FE-09 | Suy từ `ALLOWED_HOSTS` và scheme của `CANONICAL_ORIGIN`; có cần biến riêng hay không do FE-09 quyết |
 | Dùng cùng một bản build cho nhiều môi trường | FE-04, FE-11 | Cấu hình hiện đọc lúc chạy nên phù hợp; metadata prerender ở FE-04 phải kiểm tra lại |

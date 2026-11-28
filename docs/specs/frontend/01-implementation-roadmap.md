@@ -142,7 +142,7 @@ Nguyên tắc: giữ thứ tự phụ thuộc của plan; tái sử dụng hợp
 | **9** | **FE-08** (#9) | Lookup, trao đổi token, chi tiết, tự hủy | Lookup, empty, detail **mới** | `manage-booking/*` | FE-07, BE-19, BE-20 (đã nghiệm thu) | Q-04, D-08 |
 | **10** | **PAY-F2** (#14) | Khối cọc trong Manage Booking | Mockup cọc mới | `detail.deposit` | FE-08, PAY-F1 | Q-02, D-03 |
 | **11** | **FE-09** (#10) | Header an toàn, kiểm tra origin, giới hạn body, rà script bên thứ ba | Không | — | FE-07 | Cấu hình từ BE-22 |
-| **12** | **FE-10** (#11) | Unit, component, E2E, accessibility, responsive, ảnh nghiệm thu | Không | PMS test cho hành vi ghi | FE-07, FE-08 | BE-21 (bằng chứng), các UI quản trị nếu E2E dùng UI |
+| **12** | **FE-10** (#11) | Unit, component, E2E, accessibility, responsive, kiểm tra trực quan (tóm tắt chữ) | Không | PMS test cho hành vi ghi | FE-07, FE-08 | BE-21 (bằng chứng), các UI quản trị nếu E2E dùng UI |
 | **13** | **FE-11** (#12) | Docker, Caddy, staging, domain, canonical, rollback | Không | — | FE-09, BE-22 | BE-22 (#148) |
 
 AC của từng task: dùng nguyên văn tiêu chí trong Issue tương ứng (mục 4) cộng với các điểm lỗi thời đã ghi. Không viết lại AC ở đây vì Issue là nguồn.
@@ -171,7 +171,7 @@ Không khởi tạo ứng dụng, không đổi `package.json` (không tồn t�
 
 ## 10. Cập nhật sau GOV-04 (2026-11-27, `hotel-system#126`)
 
-GOV-04 đối chiếu hợp đồng canonical với backend đã nghiệm thu (BE-05, BE-17…BE-21). **Chờ PO nghiệm thu**; thay đổi chưa commit. Báo cáo: [`docs/specs/GOV-04/`](../GOV-04/01-reconciliation-report.md). Bảng dưới thay cột "Mức sẵn sàng" của mục 3 cho các dòng đã đổi:
+GOV-04 đối chiếu hợp đồng canonical với backend đã nghiệm thu (BE-05, BE-17…BE-21). **PO đã nghiệm thu (2026-11-27)**; phần website đã commit ở `a58fc63`, phần `hotel-system` chưa commit. Báo cáo: [`docs/specs/GOV-04/`](../GOV-04/01-reconciliation-report.md). Bảng dưới thay cột "Mức sẵn sàng" của mục 3 cho các dòng đã đổi:
 
 | Khả năng | Operation | Trạng thái hợp đồng sau GOV-04 | Mức sẵn sàng cho FE-02 |
 | --- | --- | --- | --- |
@@ -183,5 +183,77 @@ GOV-04 đối chiếu hợp đồng canonical với backend đã nghiệm thu (B
 | Hướng dẫn chuyển khoản và cọc | quote, submit, `manage-detail.deposit` | Có cả ba | **Sẵn sàng** về hợp đồng; D-03 là về Issue PAY-F1/F2, không phải hợp đồng |
 | Phong bì lỗi | Mọi non-2xx | 25 mã, `DEPOSIT_POLICY_CHANGED`, hai lý do `DEPOSIT_*`, enum `rule` sửa theo PMS | **Sẵn sàng** |
 
-Hàng 0 của mục 6 ("Xử lý D-01, D-06, D-14, D-15") đã làm ở phía hợp đồng, chờ nghiệm thu. FE-02 **vẫn chưa được bắt đầu**; điều kiện và việc cập nhật Issue #3: [GOV-04/03 mục 5](../GOV-04/03-verification-and-readiness.md#5-độ-sẵn-sàng-fe-02). Mockup (D-09) và các cổng khác không đổi.
+Hàng 0 của mục 6 ("Xử lý D-01, D-06, D-14, D-15") đã làm ở phía hợp đồng và đã nghiệm thu. FE-02 **chưa triển khai** (M0 ở mục 11); điều kiện và việc cập nhật Issue #3: [GOV-04/03 mục 5](../GOV-04/03-verification-and-readiness.md#5-độ-sẵn-sàng-fe-02). Mockup (D-09) và các cổng khác không đổi.
 
+## 11. FE-02 M0 (2026-11-27)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Đặc tả và thiết kế kỹ thuật | Đã soạn: [`docs/specs/FE-02/`](../FE-02/01-business-spec.md) (6 tài liệu). **Chờ PO nghiệm thu** |
+| Triển khai | **Chưa bắt đầu.** Không có `lib/pms/`, không cài dependency |
+| Dependency đề xuất | `ajv` (đã duyệt về nguyên tắc) và `json-schema-to-typescript` (dev), chờ duyệt phiên bản: [FE-02/02](../FE-02/02-technical-design.md) |
+| Thứ tự task | Thay dòng 2 của mục 6 bằng phân rã T0…T11 ở [FE-02/05](../FE-02/05-tasks-and-readiness.md) |
+| Điểm cần PO | đã được PO quyết định, xem [FE-02/01 mục 3](../FE-02/01-business-spec.md#3-quyết-định-po-đã-chốt-2026-11-27), nổi bật: giới hạn tần suất theo địa chỉ khách (OPS-2) ảnh hưởng cả việc đọc nội dung công bố |
+
+
+## 12. Cập nhật sau FE-02 (2026-11-27)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| **FE-02** (`hotel-website#3`) | **Đã được PO nghiệm thu chính thức** (xem mục 13). T1…T11 và closeout xong (E2E 27/27, frozen install đạt). Chưa commit. Bằng chứng: [FE-02/04](../FE-02/04-test-plan.md); bàn giao: [FE-02/05](../FE-02/05-tasks-and-readiness.md). Issue GitHub chưa được cập nhật |
+| Mục 1 (hiện trạng) | "Client PMS server-only, schema runtime, fixture, mock" chuyển sang **COMPLETE** (đã nghiệm thu, chưa commit). Mục 11 là hiện trạng lúc M0 |
+| Dependency | `ajv` 8.20.0, `json-schema-to-typescript` 16.0.0 (dev), PO duyệt |
+| Điều kiện còn mở | **OPS-2** (địa chỉ khách và giới hạn tần suất trên staging, chặn phát hành); submit, Manage, hủy chưa chạy với PMS thật (thuộc FE-07, FE-08, FE-10) |
+| Việc hoãn sang task sau | FE-05 route ảnh; FE-07 khóa idempotency, ý định đặt phòng, đối soát; FE-09 địa chỉ khách tin cậy và ingress; FE-11 Docker context gồm `docs/development/contracts/`, cấu hình proxy tin cậy ([FE-02/06 mục 4](../FE-02/06-reconciliation-and-open-questions.md#4-giới-hạn-đã-biết-và-việc-hoãn)) |
+| Chưa có chủ | Trang xem trước (preview) có bảo vệ (PO-5) |
+| GOV-04 closeout | GOV-04-CO-1: cập nhật commit nguồn của bản sao hợp đồng ở `hotel-system` sang `a58fc63` ([FE-02/06 mục 3](../FE-02/06-reconciliation-and-open-questions.md#3-việc-đóng-gov-04-closeout)) |
+| Task kế tiếp | FE-03 cần GOV-05 (mockup) và chỉ thị riêng; **chưa bắt đầu** |
+
+## 13. Nghiệm thu FE-02 và GOV-05 (2026-11-27)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| **FE-02** (`hotel-website#3`) | **Nghiệm thu chính thức.** Codex: APPROVE, không BLOCKER hay MAJOR. Hai MINOR hoãn: F2-MN-1 → FE-10; F2-MN-2 → FE-09 và OPS-2 ([FE-02/05 mục 5](../FE-02/05-tasks-and-readiness.md#5-nghiệm-thu-chính-thức)) |
+| OPS-2 | Vẫn **chặn phát hành production** (FE-09, FE-11) |
+| **GOV-05** (`hotel-website#1`) | Hồ sơ chuẩn bị duyệt: **READY WITH CONDITIONS** ([GOV-05/05](../GOV-05/05-approval-and-fe03-readiness.md)). 13 mockup, **0 được duyệt**: 3 cần chỉnh nhỏ, 10 cần đối chiếu nghiệp vụ. Danh sách bắt buộc có 8/63 ô trạng thái × viewport, không có mobile hay tablet. Chờ quyết định D5-01…D5-09. Issue chưa được cập nhật |
+| **FE-03** (`hotel-website#4`) | **Chưa sẵn sàng, chưa bắt đầu.** Chờ GOV-05 theo phụ thuộc Issue (hoặc PO cho duyệt theo đợt, D5-09), và chỉ thị riêng |
+| Thay thế nội dung cũ | Mục 2 (danh mục mockup, lập trước FE-01) được thay bằng [GOV-05/01](../GOV-05/01-mockup-inventory.md) và [GOV-05/04](../GOV-05/04-screen-coverage-and-responsive-requirements.md). 13 ảnh nay **đã commit** (`89c421c`), nên phần "chưa commit" của D-09 không còn đúng; phần "chưa có bản ghi duyệt" vẫn đúng |
+
+## 14. GOV-05 duyệt theo đợt (đề xuất, 2026-11-27)
+
+**Đề xuất, chưa áp dụng:** quy tắc hiện hành (FE-03 phụ thuộc GOV-05) vẫn hiệu lực cho tới khi chủ repo cho phép D5-01…D5-09 và chấp nhận sửa đổi ([GOV-05/05](../GOV-05/05-approval-and-fe03-readiness.md)).
+
+| Cổng | Task | Trạng thái |
+| --- | --- | --- |
+| 1 | FE-03 (#4) | **GATE 1 READY WITH CONDITIONS**: đặc tả [GOV-05/06](../GOV-05/06-gate-1-design-specification.md); thiếu 3 ảnh vỏ, chưa duyệt |
+| 2 | FE-04 (#5) | Chưa chuẩn bị |
+| 3 | FE-05 (#6), gồm About, Location, Contact | Chưa chuẩn bị |
+| 4 | FE-06 (#7) | Chưa chuẩn bị |
+| 5 | FE-07 (#8), PAY-F1 (#13) | Chưa chuẩn bị |
+| 6 | FE-08 (#9), PAY-F2 (#14) | Chưa chuẩn bị |
+
+**FE-03 chưa được bắt đầu.** GOV-05 mở tới khi đủ sáu cổng.
+
+## 15. Chính sách trung thực mockup (đã chốt, 2026-11-27)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Chính sách | 13 mockup là chuẩn hình thức; độ trung thực là tiêu chí nghiệm thu bắt buộc của mọi task UI ([quy tắc frontend](../../coding-rules/frontend.md#độ-trung-thực-với-mockup-bắt-buộc)) |
+| Cổng 1 (FE-03) | **GATE 1 READY WITH CONDITIONS**: đặc tả trích lại từ mockup ([GOV-05/06](../GOV-05/06-gate-1-design-specification.md)); thay đề xuất phông, màu, header của mục 14 trước đó; chờ duyệt sai khác `DV-01`…`DV-16`, quyết định liên quan và U-9 |
+| Sai khác trang | `DV-20`…`DV-40` chờ duyệt theo cổng 2–6 ([GOV-05/02 mục 9](../GOV-05/02-business-and-contract-reconciliation.md#9-điều-chỉnh-bảo-toàn-thiết-kế-sổ-sai-khác)) |
+| FE-03 | **Chưa bắt đầu** |
+
+## 16. Cổng 1 và FE-03 (2026-11-27)
+
+Thay trạng thái ở mục 12–15 cho các hạng mục dưới đây.
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Duyệt mockup | Đúng 12 ảnh `-approved` được duyệt; M09 là bản nháp. Chỉ PO duyệt thiết kế mới ([ADR 019](../../decisions/019-website-visual-baseline-and-staged-mockup-gates.md)) |
+| Cổng 1 (FE-03) | **Chấp nhận** ([bản ghi](../GOV-05/07-gate-1-acceptance-record.md)); thiết kế không có mockup: P-04, P-05 được chấp nhận 2026-11-28, P-01…P-03, P-06, P-07 chờ nghiệm thu |
+| Cổng 2–6 | Chưa chấp nhận; sai khác `DV-20`…`DV-40` chờ |
+| **FE-03** (`hotel-website#4`) | Đã triển khai cục bộ, chưa commit. Chờ PO nghiệm thu P-01…P-03, P-06, P-07 và Codex review (quyết định 2026-11-28) ([FE-03/06](../FE-03/06-reconciliation-and-open-questions.md)). Kết quả: [FE-03/04](../FE-03/04-test-plan.md) |
+| Mọi task UI sau | So với mockup được duyệt trên website chạy thật; không lưu ảnh chụp; tóm tắt chữ |
+| Màn cần thiết kế được duyệt trước khi làm | Danh mục phòng, trang chính sách (cổng 3); Review, Instant, chưa rõ kết quả, đặt cọc (cổng 5); chi tiết đặt phòng và hủy (cổng 6) |
+| Việc hoãn từ FE-03 | FE-04: nội dung trang chủ, SEO, HTTP status khi gián đoạn. FE-11: lắp ảnh hero theo instance |
+| Task kế tiếp | FE-04 cần Cổng 2 và chỉ thị riêng; **chưa bắt đầu** |
