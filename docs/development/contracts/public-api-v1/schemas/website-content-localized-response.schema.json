@@ -1,0 +1,33 @@
+{
+  "type": "object",
+  "properties": {
+    "contentVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "templateCode": {
+      "type": "string",
+      "minLength": 1
+    },
+    "publishedAt": {
+      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/instant"
+    },
+    "content": {
+      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/websiteContentPublishedLocalized"
+    },
+    "localization": {
+      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/localization"
+    }
+  },
+  "required": [
+    "contentVersion",
+    "templateCode",
+    "publishedAt",
+    "content",
+    "localization"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.hotel.invalid/pms/public/v1/website-content-localized-response.schema.json",
+  "title": "website-content-localized-response"
+}

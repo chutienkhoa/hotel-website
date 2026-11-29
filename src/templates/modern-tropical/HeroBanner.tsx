@@ -5,6 +5,10 @@ export type HeroProps = {
   title: string
   eyebrow?: string
   description?: string
+  /** Chữ viết tay trang trí dưới mô tả (UI-01), giữ xuống dòng; vắng thì không dựng gì. */
+  slogan?: string
+  /** `vi` cho chữ đang là bản gốc vì thiếu bản dịch (UI-02). */
+  lang?: { title?: 'vi'; eyebrow?: 'vi'; description?: 'vi'; slogan?: 'vi' }
   /** Ảnh cùng origin của instance; vắng thì banner nền sáng, chữ tối. */
   image?: {
     src: string
@@ -78,7 +82,17 @@ function focusStyle({ focusY, mobileFocusX }: NonNullable<HeroProps['image']>) {
   } as CSSProperties
 }
 
-export function HeroBanner({ title, eyebrow, description, image, header, size, dock }: HeroProps) {
+export function HeroBanner({
+  title,
+  eyebrow,
+  description,
+  slogan,
+  lang,
+  image,
+  header,
+  size,
+  dock,
+}: HeroProps) {
   const lowBanner = size === 'rooms' || size === 'compact'
   const titleSize = size === 'home' ? homeTitle(title) : TITLE[size]
   return (
@@ -112,21 +126,33 @@ export function HeroBanner({ title, eyebrow, description, image, header, size, d
         <div className="mt-hero-copy max-w-3xl">
           {eyebrow ? (
             <p
-              className={`text-[13px] font-semibold tracking-[0.18em] uppercase xl:text-sm ${TRACKING[size]} ${image ? 'text-on-image-eyebrow' : 'text-eyebrow'}`}
+              lang={lang?.eyebrow}
+              className={`mt-hero-eyebrow text-[13px] font-semibold tracking-[0.18em] break-words uppercase xl:text-sm ${TRACKING[size]} ${image ? 'text-on-image-eyebrow' : 'text-eyebrow'}`}
             >
               {eyebrow}
             </p>
           ) : null}
           <h1
+            lang={lang?.title}
             className={`${titleSize} leading-[1.15] text-balance break-words ${eyebrow ? (lowBanner ? 'mt-1' : 'mt-2 xl:mt-4') : ''} ${image ? 'text-on-image' : ''}`}
           >
             {title}
           </h1>
           {description ? (
             <p
-              className={`mt-1 max-w-sm text-base leading-normal md:text-lg md:leading-normal ${DESCRIPTION[size] ?? 'xl:max-w-112 xl:text-[21px]'} xl:leading-normal ${image ? 'text-on-image' : 'text-muted'}`}
+              lang={lang?.description}
+              className={`mt-hero-description mt-1 max-w-sm text-base leading-normal md:text-lg md:leading-normal ${DESCRIPTION[size] ?? 'xl:max-w-112 xl:text-[21px]'} xl:leading-normal ${image ? 'text-on-image' : 'text-muted'}`}
             >
               {description}
+            </p>
+          ) : null}
+          {slogan ? (
+            // Chữ nghiêng và gạch chân nằm ở phần tử trong, để lớp tối sau chữ của đoạn này không bị xoay.
+            <p
+              lang={lang?.slogan}
+              className={`mt-hero-slogan ${image ? 'text-on-image-eyebrow' : 'text-eyebrow'}`}
+            >
+              <span className="mt-hero-slogan-text">{slogan}</span>
             </p>
           ) : null}
         </div>

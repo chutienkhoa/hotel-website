@@ -121,5 +121,8 @@
       "title": "Trang tạm thời gián đoạn",
       "description": "Vui lòng thử lại sau ít phút."
     }
+  },
+  "content": {
+    "legalFallback": "Chưa có bản dịch. Nội dung gốc được hiển thị bên dưới."
   }
 }

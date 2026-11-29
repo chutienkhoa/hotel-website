@@ -22,9 +22,13 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
-      testMatch: /(shell|home)\.spec\.ts/,
+      testMatch: /(shell|home|navigation|content)\.spec\.ts/,
     },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: /(shell|home)\.spec\.ts/ },
+    {
+      name: 'webkit',
+      use: { ...devices['Desktop Safari'] },
+      testMatch: /(shell|home|navigation|content)\.spec\.ts/,
+    },
     // Kiểm tra không cần trình duyệt: quét rò bí mật và hành vi tiến trình khi cấu hình sai.
     { name: 'node-checks', testMatch: /(secret-leak|config-failure)\.spec\.ts/ },
   ],

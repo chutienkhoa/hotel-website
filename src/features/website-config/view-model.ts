@@ -4,6 +4,8 @@ export type SiteView = {
   hotelName: string
   /** Vắng khi PMS chưa cấu hình (chuỗi rỗng). */
   tagline?: string
+  /** `vi` khi `tagline` đang là bản gốc vì chưa có bản dịch cho ngôn ngữ trang. */
+  taglineLang?: 'vi'
   templateCode: string
   bookingEnabled: boolean
   contact: { phone?: string; email?: string; address?: string }

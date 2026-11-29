@@ -29,6 +29,28 @@ Repo frontend công khai độc lập, dùng Next.js App Router, TypeScript và 
 - Không lưu screenshot, ảnh so sánh hay bằng chứng vào repo. Được chụp tạm ngoài repo để kiểm tra, bằng dữ liệu giả lập, rồi dọn sạch; bản tóm tắt chữ là đủ.
 - Giữ nguyên mockup gốc và ảnh production (`public/images/`, bản gốc ở `docs/designs/asset-originals/`): không sửa, ghi đè, đổi tên hay xóa khi chủ repo chưa chỉ thị.
 
+## Kết quả thực tế cho task UI (bắt buộc)
+
+Chỉ thị PO ngày 2026-11-29.
+
+- Ưu tiên kết quả PO nhìn thấy và dùng được. Task UI/UX chỉ được báo **READY FOR PO ACCEPTANCE** khi chức năng yêu cầu đã hiển thị thật trên localhost của PO (website `:3000`, PMS `:8080`), đã kiểm trực tiếp ở cả `/` và `/en`, không lỗi console hay API. Chưa đạt thì báo blocker, không báo hoàn thành.
+- Người triển khai chuẩn bị đủ dữ liệu nghiệm thu qua PMS Admin. Đó là dữ liệu demo local: không hardcode vào frontend, không thành mặc định của khách sạn khác. Test tự động và PMS giả lập không thay nghiệm thu thực tế.
+- Tài liệu và kiểm thử tương xứng độ phức tạp. Thay đổi UI nhỏ không cần bộ 6 tệp đặc tả, không lặp quy trình M0–M4, chỉ cập nhật tài liệu hiện có khi cần. Test tập trung vào phạm vi thay đổi và regression liên quan; không chạy lại toàn bộ khi không cần. Với thay đổi UI nhỏ, mục này thay mức tài liệu của [quy trình phát triển](docs/development/workflow.md); cổng duyệt mockup và cổng Git giữ nguyên.
+- Nghiệp vụ đặt phòng, thanh toán, tồn phòng, migration, bảo mật và toàn vẹn dữ liệu vẫn làm nghiêm ngặt: trước khi migration chạm dữ liệu của PO thì backup, kiểm tra khôi phục được và có phương án phục hồi; không reset hay xóa dữ liệu; không tự khởi động lại ứng dụng PO đang chạy.
+- Báo cáo ngắn: kết quả, blocker, vấn đề còn lại.
+
+## Điều hướng giữa các trang (bắt buộc)
+
+Chỉ thị PO ngày 2026-11-29 (nhóm GN của FE-05, [thiết kế và số đo](docs/specs/FE-05/02-technical-design.md#11-điều-hướng-client-side-bổ-sung-theo-yêu-cầu-po-2026-11-29)). Áp dụng cho mọi task frontend.
+
+- Đường dẫn nội bộ dùng `Link` của `src/i18n/navigation.ts`: chuyển trang client-side, đúng locale, **mặc định không tải trước**. Không dùng `<a>` hay `next/link` cho đường dẫn nội bộ. Bật `prefetch` hoặc gọi `router.prefetch` cần PO duyệt, vì PMS giới hạn 60 lời gọi/phút.
+- Ngoại lệ duy nhất: bộ đổi ngôn ngữ dùng `next/link` với `localeHref` và `prefetch={false}`. Không dùng `Link locale=…` của next-intl vì tiếng Việt sẽ đi qua `/vi`.
+- Giữ `<a>` thường cho "Thử lại" (tải lại có chủ ý), `tel:`, `mailto:`, liên kết ngoài và neo trong trang.
+- Header và Footer nằm ở layout `[locale]`. Trang không tự dựng vỏ; không thêm `template.tsx` hay `key` làm chúng dựng lại khi cùng locale.
+- Layout không render lại khi chuyển trang client-side. Mỗi trang tự xử lý `loadSite()` và dữ liệu PMS lỗi (gồm `429`) bằng khối gián đoạn trong vỏ; không trả `null`, không để trống nội dung.
+- Khung chờ khai cùng `data-header` với trang. Trang cần đúng mã HTTP 404 không đặt `loading.tsx` phía trên.
+- Kiểm trên trình duyệt: chuyển trang nội bộ không tải tài liệu, không request tải trước, Back/Forward và locale đúng; ghi số lời gọi PMS của trang mới.
+
 ## Vai trò và bàn giao
 
 - Claude Code triển khai thay đổi đã được giao, tự kiểm tra và bàn giao diff local. Codex review độc lập, đối chiếu diff hoặc hành vi với đặc tả và bằng chứng tự thu thập. Trong lượt review hoặc xác minh, Codex chỉ đọc mã và chạy kiểm tra an toàn, mọi sửa lỗi quay lại Claude.

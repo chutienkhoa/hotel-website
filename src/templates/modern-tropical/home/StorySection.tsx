@@ -12,22 +12,21 @@ import { SectionHeading } from './SectionHeading'
 const DECORATION = '/images/modern-tropical/decoration/palms-home.webp'
 
 /**
- * Giới thiệu và tiện nghi (M01). Có tiện nghi: chữ ở giữa, lưới bên phải như mockup. Không có tiện nghi:
- * đoạn giới thiệu và nút chuyển sang cột phải, để dải không có khoảng trống.
+ * Giới thiệu và tiện ích khách sạn (M01, UI-03). Eyebrow, tiêu đề, đoạn giới thiệu và nút luôn là MỘT khối ở
+ * cột giữa; lưới tiện ích ở cột phải từ 1280, nằm dưới khối chữ ở bề rộng nhỏ hơn. Không có tiện ích thì
+ * không dựng lưới và khối chữ giữ nguyên vị trí.
  */
-export function StorySection({ about, amenities }: { about?: string; amenities: Amenity[] }) {
+export function StorySection({
+  about,
+  aboutLang,
+  amenities,
+}: {
+  about?: string
+  aboutLang?: 'vi'
+  amenities: Amenity[]
+}) {
   const t = useTranslations('home.story')
-  const hasAmenities = amenities.length > 0
-  if (!about && !hasAmenities) return null
-  const story = about ? (
-    <div>
-      <p className="max-w-lg text-[15px] leading-[1.7] break-words whitespace-pre-line">{about}</p>
-      <Link href="/about" prefetch={false} className={buttonClass({}, 'mt-4')}>
-        {t('cta')}
-        <ArrowRight aria-hidden className="size-4" />
-      </Link>
-    </div>
-  ) : null
+  if (!about && amenities.length === 0) return null
   return (
     <section aria-labelledby="home-story" className="relative overflow-hidden">
       <div className="mt-story-art-box relative h-44 md:h-56 xl:absolute xl:inset-y-0 xl:h-auto">
@@ -40,7 +39,7 @@ export function StorySection({ about, amenities }: { about?: string; amenities: 
         />
       </div>
       <div
-        className={`${CONTAINER} relative grid gap-6 pt-2 pb-8 xl:min-h-[349px] xl:grid-cols-[323px_435px_minmax(0,1fr)] xl:items-center xl:gap-0 xl:py-8`}
+        className={`${CONTAINER} relative grid gap-8 pt-2 pb-8 xl:min-h-[349px] xl:grid-cols-[323px_435px_minmax(0,1fr)] xl:items-center xl:gap-0 xl:py-8`}
       >
         <div className="min-w-0 space-y-4 xl:col-start-2 xl:max-w-[360px]">
           <SectionHeading
@@ -50,11 +49,26 @@ export function StorySection({ about, amenities }: { about?: string; amenities: 
             size="story"
             tone="strong"
           />
-          {hasAmenities ? story : null}
+          {about ? (
+            <div>
+              <p
+                lang={aboutLang}
+                className="max-w-lg text-[15px] leading-[1.7] break-words whitespace-pre-line"
+              >
+                {about}
+              </p>
+              <Link href="/about" className={buttonClass({}, 'mt-4')}>
+                {t('cta')}
+                <ArrowRight aria-hidden className="size-4" />
+              </Link>
+            </div>
+          ) : null}
         </div>
-        <div className="min-w-0 xl:col-start-3">
-          {hasAmenities ? <AmenityGrid items={amenities} label={t('amenities')} /> : story}
-        </div>
+        {amenities.length > 0 ? (
+          <div className="min-w-0 xl:col-start-3">
+            <AmenityGrid items={amenities} label={t('amenities')} />
+          </div>
+        ) : null}
       </div>
     </section>
   )

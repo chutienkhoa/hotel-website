@@ -539,6 +539,256 @@
         "displayDomain"
       ],
       "additionalProperties": false
+    },
+    "contentLocale": {
+      "enum": [
+        "vi",
+        "en"
+      ]
+    },
+    "localization": {
+      "description": "UI-02: the language of a localized answer and the fields served from the Vietnamese original because the translation is empty. Always empty for vi.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "locale": {
+              "const": "vi"
+            },
+            "fallbackFields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 0
+            }
+          },
+          "required": [
+            "locale",
+            "fallbackFields"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "locale": {
+              "const": "en"
+            },
+            "fallbackFields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^(tagline|aboutText|heroTitle|heroEyebrow|heroSlogan|heroCtaLabel|receptionHours|privacyText|termsText|highlights\\[[0-9]+\\]|highlightDetails\\[[0-9]+\\]\\.description|amenities\\[[0-9]+\\]\\.(title|description)|cancellationPolicy\\.text|roomType\\.(name|description))$"
+              }
+            }
+          },
+          "required": [
+            "locale",
+            "fallbackFields"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "hotelAmenity": {
+      "type": "object",
+      "description": "UI-03: one visible hotel amenity, in display order. icon is a key of an open list; a client shows a general icon for a key it does not know.",
+      "properties": {
+        "icon": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "$ref": "#/$defs/nullableText"
+        }
+      },
+      "required": [
+        "icon",
+        "title",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "highlightDetail": {
+      "type": "object",
+      "description": "UI-02: the icon and short description of the highlight at the same position. A client shows a general icon when icon is null or unknown.",
+      "properties": {
+        "icon": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": {
+          "$ref": "#/$defs/nullableText"
+        }
+      },
+      "required": [
+        "icon",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "websiteContentPublishedLocalized": {
+      "type": "object",
+      "description": "UI-01..UI-03: the published presentation text in one language. Every field is always present.",
+      "properties": {
+        "tagline": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "aboutText": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "heroTitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "heroCtaLabel": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mapUrl": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "receptionHours": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "privacyText": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "termsText": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "displayDomain": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "heroEyebrow": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "heroSlogan": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "amenities": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/hotelAmenity"
+          }
+        },
+        "highlightDetails": {
+          "type": "array",
+          "description": "UI-02: one entry per highlight, in the same order. Optional: added after the other fields, a PMS build without it sends none.",
+          "items": {
+            "$ref": "#/$defs/highlightDetail"
+          }
+        }
+      },
+      "required": [
+        "tagline",
+        "aboutText",
+        "heroTitle",
+        "heroCtaLabel",
+        "highlights",
+        "mapUrl",
+        "receptionHours",
+        "privacyText",
+        "termsText",
+        "displayDomain",
+        "heroEyebrow",
+        "heroSlogan",
+        "amenities"
+      ],
+      "additionalProperties": false
+    },
+    "websiteContentDraftLocalized": {
+      "type": "object",
+      "description": "UI-01..UI-03: the saved draft text in one language, shown by a preview.",
+      "properties": {
+        "tagline": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "aboutText": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "heroTitle": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "heroCtaLabel": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mapUrl": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "receptionHours": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "privacyText": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "termsText": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "displayDomain": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "heroEyebrow": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "heroSlogan": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "amenities": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/hotelAmenity"
+          }
+        },
+        "highlightDetails": {
+          "type": "array",
+          "description": "UI-02: one entry per highlight, in the same order. Optional: added after the other fields, a PMS build without it sends none.",
+          "items": {
+            "$ref": "#/$defs/highlightDetail"
+          }
+        }
+      },
+      "required": [
+        "tagline",
+        "aboutText",
+        "heroTitle",
+        "heroCtaLabel",
+        "highlights",
+        "mapUrl",
+        "receptionHours",
+        "privacyText",
+        "termsText",
+        "displayDomain",
+        "heroEyebrow",
+        "heroSlogan",
+        "amenities"
+      ],
+      "additionalProperties": false
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",

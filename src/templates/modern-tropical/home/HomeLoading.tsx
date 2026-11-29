@@ -30,7 +30,10 @@ export function RoomsLoading() {
 export function HomeLoading() {
   return (
     <LoadingRegion>
-      <Skeleton className="h-86 rounded-none md:h-107.5 xl:h-143" />
+      {/* Khai cùng kiểu header với `HomeView`: header không đổi kiểu hay xê dịch khi nội dung thay khung chờ. */}
+      <div data-header="transparent">
+        <Skeleton className="h-86 rounded-none md:h-107.5 xl:h-143" />
+      </div>
       <Skeleton className="mt-1 h-38 rounded-none" />
       <RoomBlocks />
     </LoadingRegion>

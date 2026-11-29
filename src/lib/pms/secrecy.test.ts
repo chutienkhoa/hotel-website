@@ -61,11 +61,11 @@ function booking() {
 }
 
 const OPERATIONS: [string, () => Promise<unknown>][] = [
-  ['getSiteConfig', () => getSiteConfig()],
-  ['getWebsiteContent', () => getWebsiteContent()],
-  ['getWebsiteContentPreview', () => getWebsiteContentPreview(MARKERS.previewToken)],
-  ['listRoomTypes', () => listRoomTypes()],
-  ['getRoomType', () => getRoomType('deluxe-room')],
+  ['getSiteConfig', () => getSiteConfig('vi')],
+  ['getWebsiteContent', () => getWebsiteContent('vi')],
+  ['getWebsiteContentPreview', () => getWebsiteContentPreview(MARKERS.previewToken, 'vi')],
+  ['listRoomTypes', () => listRoomTypes('vi')],
+  ['getRoomType', () => getRoomType('deluxe-room', 'vi')],
   [
     'getRoomTypeImage',
     async () => {

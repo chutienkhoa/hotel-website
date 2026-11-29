@@ -95,6 +95,29 @@ export type BookingDeposit =
       }
       consequence: 'AUTO_CANCEL_AFTER_GRACE'
     }
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "contentLocale".
+ */
+export type ContentLocale = 'vi' | 'en'
+/**
+ * UI-02: the language of a localized answer and the fields served from the Vietnamese original because the translation is empty. Always empty for vi.
+ *
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "localization".
+ */
+export type Localization =
+  | {
+      locale: 'vi'
+      /**
+       * @maxItems 0
+       */
+      fallbackFields: []
+    }
+  | {
+      locale: 'en'
+      fallbackFields: string[]
+    }
 
 export interface Common {
   [k: string]: unknown
@@ -184,4 +207,233 @@ export interface WebsiteContentDraft {
   privacyText: NullableText
   termsText: NullableText
   displayDomain: NullableText
+}
+/**
+ * UI-03: one visible hotel amenity, in display order. icon is a key of an open list; a client shows a general icon for a key it does not know.
+ *
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "hotelAmenity".
+ */
+export interface HotelAmenity {
+  icon: string
+  title: string
+  description: NullableText
+}
+/**
+ * UI-02: the icon and short description of the highlight at the same position. A client shows a general icon when icon is null or unknown.
+ *
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "highlightDetail".
+ */
+export interface HighlightDetail {
+  icon: string | null
+  description: NullableText
+}
+/**
+ * UI-01..UI-03: the published presentation text in one language. Every field is always present.
+ *
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "websiteContentPublishedLocalized".
+ */
+export interface WebsiteContentPublishedLocalized {
+  tagline: NullableText
+  aboutText: NullableText
+  heroTitle: string
+  heroCtaLabel: NullableText
+  highlights: string[]
+  mapUrl: NullableText
+  receptionHours: NullableText
+  privacyText: NullableText
+  termsText: NullableText
+  displayDomain: NullableText
+  heroEyebrow: NullableText
+  heroSlogan: NullableText
+  /**
+   * @maxItems 12
+   */
+  amenities:
+    | []
+    | [HotelAmenity]
+    | [HotelAmenity, HotelAmenity]
+    | [HotelAmenity, HotelAmenity, HotelAmenity]
+    | [HotelAmenity, HotelAmenity, HotelAmenity, HotelAmenity]
+    | [HotelAmenity, HotelAmenity, HotelAmenity, HotelAmenity, HotelAmenity]
+    | [HotelAmenity, HotelAmenity, HotelAmenity, HotelAmenity, HotelAmenity, HotelAmenity]
+    | [
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+      ]
+    | [
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+      ]
+    | [
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+      ]
+    | [
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+      ]
+    | [
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+      ]
+    | [
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+      ]
+  /**
+   * UI-02: one entry per highlight, in the same order. Optional: added after the other fields, a PMS build without it sends none.
+   */
+  highlightDetails?: HighlightDetail[]
+}
+/**
+ * UI-01..UI-03: the saved draft text in one language, shown by a preview.
+ *
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "websiteContentDraftLocalized".
+ */
+export interface WebsiteContentDraftLocalized {
+  tagline: NullableText
+  aboutText: NullableText
+  heroTitle: NullableText
+  heroCtaLabel: NullableText
+  highlights: string[]
+  mapUrl: NullableText
+  receptionHours: NullableText
+  privacyText: NullableText
+  termsText: NullableText
+  displayDomain: NullableText
+  heroEyebrow: NullableText
+  heroSlogan: NullableText
+  /**
+   * @maxItems 12
+   */
+  amenities:
+    | []
+    | [HotelAmenity]
+    | [HotelAmenity, HotelAmenity]
+    | [HotelAmenity, HotelAmenity, HotelAmenity]
+    | [HotelAmenity, HotelAmenity, HotelAmenity, HotelAmenity]
+    | [HotelAmenity, HotelAmenity, HotelAmenity, HotelAmenity, HotelAmenity]
+    | [HotelAmenity, HotelAmenity, HotelAmenity, HotelAmenity, HotelAmenity, HotelAmenity]
+    | [
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+      ]
+    | [
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+      ]
+    | [
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+      ]
+    | [
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+      ]
+    | [
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+      ]
+    | [
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+        HotelAmenity,
+      ]
+  /**
+   * UI-02: one entry per highlight, in the same order. Optional: added after the other fields, a PMS build without it sends none.
+   */
+  highlightDetails?: HighlightDetail[]
 }

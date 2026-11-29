@@ -87,17 +87,17 @@ const quoteFor = (roomTypeCode: string, quantity = 1, adults = 1): QuoteRequest 
 
 describe.runIf(phase === 'unpublished')('trước khi xuất bản, chưa mở đặt phòng', () => {
   it('site-config và website-content chưa công bố ⇒ NOT_FOUND', async () => {
-    for (const result of [await getSiteConfig(), await getWebsiteContent()]) {
+    for (const result of [await getSiteConfig('vi'), await getWebsiteContent('vi')]) {
       expect(result).toMatchObject({ ok: false, failure: { code: 'NOT_FOUND', status: 404 } })
     }
   })
 
   it('chưa loại phòng nào được bán ⇒ danh sách rỗng', async () => {
-    expect(data(await listRoomTypes()).roomTypes).toEqual([])
+    expect(data(await listRoomTypes('vi')).roomTypes).toEqual([])
   })
 
   it('preview với token giả ⇒ NOT_FOUND', async () => {
-    expect(await getWebsiteContentPreview('forged-token')).toMatchObject({
+    expect(await getWebsiteContentPreview('forged-token', 'vi')).toMatchObject({
       failure: { code: 'NOT_FOUND' },
     })
   })
@@ -116,9 +116,9 @@ describe.runIf(phase === 'unpublished')('trước khi xuất bản, chưa mở �
 
 describe.runIf(phase === 'published')('TP-F2-90…93: sau khi xuất bản', () => {
   it('site-config: 200 rồi 304 qua ETag', async () => {
-    const first = await getSiteConfig()
+    const first = await getSiteConfig('vi')
     const site = data(first)
-    const second = await getSiteConfig()
+    const second = await getSiteConfig('vi')
     expect(first).toMatchObject({ meta: { status: 200 } })
     expect(second).toMatchObject({ meta: { status: 304 } })
     expect(data(second)).toEqual(site)
@@ -129,12 +129,12 @@ describe.runIf(phase === 'published')('TP-F2-90…93: sau khi xuất bản', () 
   })
 
   it('website-content: 200 rồi 304; có trường null; cùng contentVersion', async () => {
-    const first = await getWebsiteContent()
+    const first = await getWebsiteContent('vi')
     const content = data(first)
-    const second = await getWebsiteContent()
+    const second = await getWebsiteContent('vi')
     expect(second).toMatchObject({ meta: { status: 304 } })
     expect(data(second)).toEqual(content)
-    expect(content.contentVersion).toBe(data(await getSiteConfig()).contentVersion)
+    expect(content.contentVersion).toBe(data(await getSiteConfig('vi')).contentVersion)
     const nulls = Object.entries(content.content).filter(([, value]) => value === null)
     expect(nulls.length).toBeGreaterThan(0)
     note(
@@ -145,33 +145,35 @@ describe.runIf(phase === 'published')('TP-F2-90…93: sau khi xuất bản', () 
   it('preview: token do PMS phát trả bản nháp; token sai ⇒ NOT_FOUND', async () => {
     const token = process.env.PMS_LIVE_PREVIEW_TOKEN
     if (!token) throw new Error('Cần PMS_LIVE_PREVIEW_TOKEN')
-    const preview = data(await getWebsiteContentPreview(token))
-    const published = data(await getWebsiteContent())
+    const preview = data(await getWebsiteContentPreview(token, 'vi'))
+    const published = data(await getWebsiteContent('vi'))
     expect(preview.preview).toBe(true)
     expect(preview.content.heroTitle).not.toBe(published.content.heroTitle)
-    expect(await getWebsiteContentPreview(`${token}x`)).toMatchObject({
+    expect(await getWebsiteContentPreview(`${token}x`, 'vi')).toMatchObject({
       failure: { code: 'NOT_FOUND' },
     })
     note(`preview draftVersion=${preview.draftVersion}`)
   })
 
   it('loại phòng: danh sách, chi tiết 200 rồi 304, slug lạ ⇒ NOT_FOUND', async () => {
-    const { roomTypes } = data(await listRoomTypes())
+    const { roomTypes } = data(await listRoomTypes('vi'))
     expect(roomTypes.length).toBeGreaterThanOrEqual(2)
-    expect(await listRoomTypes()).toMatchObject({ meta: { status: 304 } })
+    expect(await listRoomTypes('vi')).toMatchObject({ meta: { status: 304 } })
     for (const item of roomTypes) {
-      const detail = data(await getRoomType(item.slug)).roomType
+      const detail = data(await getRoomType(item.slug, 'vi')).roomType
       expect(detail.roomTypeCode).toBe(item.roomTypeCode)
-      expect(await getRoomType(item.slug)).toMatchObject({ meta: { status: 304 } })
+      expect(await getRoomType(item.slug, 'vi')).toMatchObject({ meta: { status: 304 } })
     }
-    expect(await getRoomType('khong-ton-tai')).toMatchObject({ failure: { code: 'NOT_FOUND' } })
+    expect(await getRoomType('khong-ton-tai', 'vi')).toMatchObject({
+      failure: { code: 'NOT_FOUND' },
+    })
     note(
       `room-types count=${roomTypes.length} withCover=${roomTypes.filter((r) => r.coverImage).length}`,
     )
   })
 
   it('ảnh: WebP thật cho ba biến thể, 304 theo ETag, ảnh lạ ⇒ NOT_FOUND', async () => {
-    const { roomTypes } = data(await listRoomTypes())
+    const { roomTypes } = data(await listRoomTypes('vi'))
     const withCover = roomTypes.find((item) => item.coverImage)
     if (!withCover?.coverImage) throw new Error('Cần ít nhất một loại phòng có ảnh')
     const target = { slug: withCover.slug, imageId: withCover.coverImage.imageId }
@@ -197,7 +199,7 @@ describe.runIf(phase === 'published')('TP-F2-90…93: sau khi xuất bản', () 
 
   it('tìm phòng: giá theo từng đêm, chỉ loại phòng đang bán', async () => {
     const { search } = await sellable()
-    const { roomTypes } = data(await listRoomTypes())
+    const { roomTypes } = data(await listRoomTypes('vi'))
     const published = new Set(roomTypes.map((item) => item.roomTypeCode))
     for (const room of search.roomTypes) {
       expect(published.has(room.roomTypeCode)).toBe(true)
@@ -242,7 +244,7 @@ describe.runIf(phase === 'published')('TP-F2-90…93: sau khi xuất bản', () 
   it('khóa dịch vụ sai ⇒ UNAUTHENTICATED', async () => {
     connectWith(`wrong-${serviceKey}`)
     try {
-      expect(await listRoomTypes()).toMatchObject({
+      expect(await listRoomTypes('vi')).toMatchObject({
         failure: { code: 'UNAUTHENTICATED', status: 401, category: 'configuration' },
       })
     } finally {
@@ -278,7 +280,7 @@ describe.runIf(phase === 'client-ip-untrusted')('PMS KHÔNG tin proxy', () => {
   it('X-Forwarded-For bị bỏ qua: nhiều địa chỉ khách vẫn chung một bộ đếm', async () => {
     let limited = 0
     for (let index = 1; index <= 65; index += 1) {
-      const result = await listRoomTypes({ clientIp: `203.0.113.${index}` })
+      const result = await listRoomTypes('vi', { clientIp: `203.0.113.${index}` })
       if (!result.ok && result.failure.kind === 'pms-error') {
         expect(result.failure.code).toBe('RATE_LIMITED')
         expect(result.failure.retryAfterSeconds).toBeGreaterThan(0)
@@ -294,13 +296,13 @@ describe.runIf(phase === 'client-ip-trusted')('PMS tin máy chủ website', () =
   it('mỗi X-Forwarded-For có bộ đếm riêng', async () => {
     let limited = 0
     for (let index = 0; index < 62; index += 1) {
-      const result = await listRoomTypes({ clientIp: '203.0.113.1' })
+      const result = await listRoomTypes('vi', { clientIp: '203.0.113.1' })
       if (!result.ok) {
         expect(result.failure).toMatchObject({ code: 'RATE_LIMITED' })
         limited += 1
       }
     }
-    const other = await listRoomTypes({ clientIp: '203.0.113.2' })
+    const other = await listRoomTypes('vi', { clientIp: '203.0.113.2' })
     note(`trusted proxy: first IP limited=${limited}/62, second IP ok=${other.ok}`)
     expect(limited).toBe(2)
     expect(other.ok).toBe(true)

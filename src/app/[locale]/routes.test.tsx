@@ -74,10 +74,22 @@ describe('trang chủ (FE-04)', () => {
     await expect(generateMetadata({ params })).resolves.toEqual({})
   })
 
-  it('tạm gián đoạn: trang không dựng nội dung (layout hiển thị thông báo)', async () => {
+  it('cấu hình site lỗi: trang tự hiện gián đoạn, không để trống (layout không render lại)', async () => {
     loadSite.mockResolvedValue({ kind: 'unavailable' })
-    await expect(HomePage({ params })).resolves.toBeNull()
+    loadHome.mockClear()
+    loadRoomHighlights.mockClear()
+    renderIntl(<>{await HomePage({ params })}</>)
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(home.unavailable.title)
+    expect(screen.getByText(states.retry).closest('a')?.getAttribute('href')).toBe('')
+    expect(loadHome).not.toHaveBeenCalled()
+    expect(loadRoomHighlights).not.toHaveBeenCalled()
     await expect(generateMetadata({ params })).resolves.toEqual({})
+  })
+
+  it('locale lạ: trang không dựng nội dung và không gọi PMS', async () => {
+    loadSite.mockClear()
+    await expect(HomePage({ params: Promise.resolve({ locale: 'fr' }) })).resolves.toBeNull()
+    expect(loadHome).not.toHaveBeenCalledWith(expect.anything(), 'fr')
   })
 })
 

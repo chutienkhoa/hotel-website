@@ -144,10 +144,13 @@ describe('dữ liệu trình diễn (FE-04): đúng schema canonical qua adapter
     try {
       pointWebsiteAt(demo.origin)
       vi.spyOn(console, 'info').mockImplementation(() => {})
-      for (const result of [await getSiteConfig(), await getWebsiteContent()]) {
-        expect(result).toMatchObject({ ok: true })
+      for (const locale of ['vi', 'en'] as const) {
+        expect(await getSiteConfig(locale)).toMatchObject({ ok: true })
+        expect(await getWebsiteContent(locale)).toMatchObject({ ok: true })
+        expect(await listRoomTypes(locale)).toMatchObject({ ok: true })
+        expect(await getRoomType('single-room', locale)).toMatchObject({ ok: true })
       }
-      const list = await listRoomTypes()
+      const list = await listRoomTypes('en')
       if (!list.ok) throw new Error('danh sách trình diễn không hợp lệ')
       expect(list.data.roomTypes.map((room) => room.name)).toEqual([
         'Single Room',
@@ -155,7 +158,7 @@ describe('dữ liệu trình diễn (FE-04): đúng schema canonical qua adapter
         'Family Room',
       ])
       for (const room of list.data.roomTypes) {
-        expect(await getRoomType(room.slug)).toMatchObject({ ok: true })
+        expect(await getRoomType(room.slug, 'vi')).toMatchObject({ ok: true })
         const imageId = room.coverImage?.imageId ?? ''
         const image = await getRoomTypeImage({ slug: room.slug, imageId, variant: 'card' })
         if (!image.ok || image.data.status !== 200) throw new Error('thiếu ảnh trình diễn')
@@ -163,7 +166,7 @@ describe('dữ liệu trình diễn (FE-04): đúng schema canonical qua adapter
         expect(bytes.subarray(8, 12).toString()).toBe('WEBP')
         expect(bytes.length).toBeGreaterThan(1000)
       }
-      expect(await getRoomType('khong-co')).toMatchObject({ failure: { code: 'NOT_FOUND' } })
+      expect(await getRoomType('khong-co', 'vi')).toMatchObject({ failure: { code: 'NOT_FOUND' } })
     } finally {
       await demo.close()
       vi.restoreAllMocks()

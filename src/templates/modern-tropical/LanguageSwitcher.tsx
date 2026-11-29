@@ -1,6 +1,7 @@
 'use client'
 
 import { ChevronDown, Globe } from 'lucide-react'
+import NextLink from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { Suspense, useEffect, useId, useRef, useState } from 'react'
@@ -9,11 +10,16 @@ import { routing } from '@/i18n/routing'
 import { localeHref } from './navigation'
 
 type Variant = 'menu' | 'inline'
+type Props = {
+  variant: Variant
+  /** Khách chọn lại ngôn ngữ đang dùng: nơi chứa bộ đổi ngôn ngữ tự đóng. */
+  onSameLocale?: () => void
+}
 const LABELS = { vi: ['vi', 'shortVi'], en: ['en', 'shortEn'] } as const
 // Chân trang liệt kê theo thứ tự mockup: "EN | VI".
 const INLINE_ORDER = ['en', 'vi'] as const
 
-function Switcher({ variant, query }: { variant: Variant; query: string }) {
+function Switcher({ variant, onSameLocale, query }: Props & { query: string }) {
   const t = useTranslations('shell.language')
   const locale = useLocale()
   const pathname = usePathname()
@@ -40,10 +46,23 @@ function Switcher({ variant, query }: { variant: Variant; query: string }) {
     }
   }, [open])
 
-  // Liên kết `<a>` thường: tải lại cả tài liệu để `<html lang>` và nội dung server đổi theo.
+  // Chọn lại ngôn ngữ đang dùng không đổi segment `[locale]`, nên vỏ không dựng lại: phải tự đóng.
+  function closeOnSameLocale() {
+    if (open) {
+      setOpen(false)
+      buttonRef.current?.focus()
+    }
+    onSameLocale?.()
+  }
+
+  // `next/link` (chuyển trang client-side) với đường dẫn tự dựng, không dùng `Link locale=…` của next-intl:
+  // cách đó ép tiền tố `/vi` rồi chuyển hướng. Đổi segment `[locale]` làm server dựng lại layout, nên
+  // `<html lang>` và nội dung server đổi theo mà không tải lại tài liệu.
   const link = (target: (typeof routing.locales)[number], short: boolean, className: string) => (
-    <a
+    <NextLink
       href={localeHref(pathname, target, routing.defaultLocale, query)}
+      prefetch={false}
+      onClick={target === locale ? closeOnSameLocale : undefined}
       hrefLang={target}
       lang={target}
       aria-current={target === locale ? 'true' : undefined}
@@ -51,7 +70,7 @@ function Switcher({ variant, query }: { variant: Variant; query: string }) {
       className={className}
     >
       {t(LABELS[target][short ? 1 : 0])}
-    </a>
+    </NextLink>
   )
 
   if (variant === 'inline') {
@@ -107,15 +126,15 @@ function Switcher({ variant, query }: { variant: Variant; query: string }) {
   )
 }
 
-function SwitcherWithQuery({ variant }: { variant: Variant }) {
-  return <Switcher variant={variant} query={useSearchParams().toString()} />
+function SwitcherWithQuery(props: Props) {
+  return <Switcher {...props} query={useSearchParams().toString()} />
 }
 
 /** Đổi ngôn ngữ nhưng giữ nguyên trang và tham số công khai trên URL. */
-export function LanguageSwitcher({ variant }: { variant: Variant }) {
+export function LanguageSwitcher(props: Props) {
   return (
-    <Suspense fallback={<Switcher variant={variant} query="" />}>
-      <SwitcherWithQuery variant={variant} />
+    <Suspense fallback={<Switcher {...props} query="" />}>
+      <SwitcherWithQuery {...props} />
     </Suspense>
   )
 }

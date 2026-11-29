@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { SiteConfig } from '@/lib/pms'
+import type { SiteConfigLocalized } from '@/lib/pms'
 import { loadSite, toSiteView } from './load-site'
 
 const { getSiteConfig, connection } = vi.hoisted(() => ({
@@ -11,9 +11,12 @@ const { getSiteConfig, connection } = vi.hoisted(() => ({
 vi.mock('@/lib/pms', () => ({ getSiteConfig }))
 vi.mock('next/server', () => ({ connection }))
 
-const fixture: SiteConfig = JSON.parse(
+const fixture: SiteConfigLocalized = JSON.parse(
   readFileSync(
-    join(process.cwd(), 'docs/development/contracts/public-api-v1/fixtures/site-config.ok.json'),
+    join(
+      process.cwd(),
+      'docs/development/contracts/public-api-v1/fixtures/site-config.localized-vi.json',
+    ),
     'utf8',
   ),
 )
@@ -43,6 +46,15 @@ describe('toSiteView', () => {
     expect(view?.contact).toEqual({ phone: undefined, email: undefined, address: undefined })
   })
 
+  it('khẩu hiệu thiếu bản dịch mang lang="vi" ở trang tiếng Anh', () => {
+    const english = toSiteView({
+      ...fixture,
+      localization: { locale: 'en', fallbackFields: ['tagline'] },
+    })
+    expect(english?.taglineLang).toBe('vi')
+    expect(toSiteView(fixture)?.taglineLang).toBeUndefined()
+  })
+
   it('thiếu tên khách sạn là dữ liệu thiết yếu sai', () => {
     expect(toSiteView({ ...fixture, hotelName: '   ' })).toBeUndefined()
   })
@@ -61,7 +73,8 @@ describe('loadSite', () => {
       order.push('pms')
       return { ok: true, data: fixture }
     })
-    await expect(loadSite()).resolves.toMatchObject({ kind: 'ready' })
+    await expect(loadSite('en')).resolves.toMatchObject({ kind: 'ready' })
+    expect(getSiteConfig).toHaveBeenCalledWith('en')
     expect(order).toEqual(['connection', 'pms'])
   })
 
@@ -70,11 +83,11 @@ describe('loadSite', () => {
       ok: false,
       failure: { kind: 'transport', reason: 'timeout', sent: 'unknown' },
     })
-    await expect(loadSite()).resolves.toEqual({ kind: 'unavailable' })
+    await expect(loadSite('vi')).resolves.toEqual({ kind: 'unavailable' })
   })
 
   it('tên khách sạn rỗng ⇒ tạm gián đoạn', async () => {
     getSiteConfig.mockResolvedValue({ ok: true, data: { ...fixture, hotelName: '' } })
-    await expect(loadSite()).resolves.toEqual({ kind: 'unavailable' })
+    await expect(loadSite('vi')).resolves.toEqual({ kind: 'unavailable' })
   })
 })

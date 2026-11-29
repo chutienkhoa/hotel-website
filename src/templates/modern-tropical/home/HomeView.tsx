@@ -13,7 +13,15 @@ export function HomeView({ content, rooms }: { content: HomeContent; rooms: Reac
     <>
       <HeroBanner
         title={content.hero.title}
+        eyebrow={content.hero.eyebrow}
         description={content.hero.description}
+        slogan={content.hero.slogan}
+        lang={{
+          title: content.hero.titleLang,
+          eyebrow: content.hero.eyebrowLang,
+          description: content.hero.descriptionLang,
+          slogan: content.hero.sloganLang,
+        }}
         image={content.hero.image}
         header="transparent"
         size="home"
@@ -21,7 +29,11 @@ export function HomeView({ content, rooms }: { content: HomeContent; rooms: Reac
       />
       <HighlightsStrip items={content.highlights} />
       {rooms}
-      <StorySection about={content.about} amenities={content.amenities} />
+      <StorySection
+        about={content.about}
+        aboutLang={content.aboutLang}
+        amenities={content.amenities}
+      />
       <GallerySection images={content.gallery} />
       {content.location ? <LocationSection location={content.location} /> : null}
     </>

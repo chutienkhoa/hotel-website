@@ -1,0 +1,27 @@
+{
+  "contentVersion": 1,
+  "templateCode": "modern-tropical",
+  "publishedAt": "2026-11-14T10:00:00.123456Z",
+  "content": {
+    "tagline": null,
+    "aboutText": null,
+    "heroTitle": "Chào mừng đến Sunrise Boutique Hotel",
+    "heroCtaLabel": null,
+    "highlights": [],
+    "highlightDetails": [],
+    "mapUrl": null,
+    "receptionHours": null,
+    "privacyText": null,
+    "termsText": null,
+    "displayDomain": null,
+    "heroEyebrow": null,
+    "heroSlogan": null,
+    "amenities": []
+  },
+  "localization": {
+    "locale": "en",
+    "fallbackFields": [
+      "heroTitle"
+    ]
+  }
+}

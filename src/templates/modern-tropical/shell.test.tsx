@@ -123,6 +123,20 @@ describe('đổi ngôn ngữ', () => {
     }
   })
 
+  it('chọn lại ngôn ngữ đang dùng: danh sách đóng và trả focus (vỏ không dựng lại)', () => {
+    renderShell()
+    const toggle = header().getAllByRole('button', {
+      name: new RegExp(`^${shell.language.label}`),
+    })[0]
+    if (!toggle) throw new Error('thiếu nút ngôn ngữ')
+    const list = document.getElementById(toggle.getAttribute('aria-controls') ?? '')
+    if (!list) throw new Error('thiếu danh sách ngôn ngữ')
+    fireEvent.click(toggle)
+    fireEvent.click(within(list).getByRole('link', { name: shell.language.vi }))
+    expect(list.hidden).toBe(true)
+    expect(document.activeElement).toBe(toggle)
+  })
+
   it('danh sách ở header mở, đóng bằng Escape và trả focus, đóng khi bấm ra ngoài', () => {
     renderShell()
     const toggle = header().getAllByRole('button', {
@@ -160,6 +174,17 @@ describe('menu mobile', () => {
 
     fireEvent.click(within(nav).getByRole('link', { name: shell.nav.rooms }))
     expect(open.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('chọn lại ngôn ngữ đang dùng thì đóng; chọn ngôn ngữ khác thì chờ trang mới', () => {
+    renderShell()
+    fireEvent.click(screen.getByRole('button', { name: shell.menu.open }))
+    const dialog = screen.getByRole('dialog', { name: shell.menu.title })
+    // Trang mới dựng lại vỏ nên hộp thoại tự mất; trước đó giữ nguyên, không lộ trang cũ.
+    fireEvent.click(within(dialog).getByRole('link', { name: shell.language.en }))
+    expect(screen.queryByRole('dialog')).not.toBeNull()
+    fireEvent.click(within(dialog).getByRole('link', { name: shell.language.vi }))
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 

@@ -1,5 +1,5 @@
 import 'server-only'
-// 20 JSON Schema canonical, import trực tiếp từ nơi sở hữu hợp đồng (không sao chép sang `src/`).
+// 25 JSON Schema canonical, import trực tiếp từ nơi sở hữu hợp đồng (không sao chép sang `src/`).
 // Vì vậy `docs/development/contracts/` PHẢI có mặt khi build (FE-11: gồm trong Docker build context).
 import availabilitySearchRequest from '../../../../docs/development/contracts/public-api-v1/schemas/availability-search-request.schema.json'
 import availabilitySearchResponse from '../../../../docs/development/contracts/public-api-v1/schemas/availability-search-response.schema.json'
@@ -19,6 +19,11 @@ import reconcileResponse from '../../../../docs/development/contracts/public-api
 import roomTypeDetail from '../../../../docs/development/contracts/public-api-v1/schemas/room-type-detail.schema.json'
 import roomTypeList from '../../../../docs/development/contracts/public-api-v1/schemas/room-type-list.schema.json'
 import siteConfig from '../../../../docs/development/contracts/public-api-v1/schemas/site-config.schema.json'
+import roomTypeDetailLocalized from '../../../../docs/development/contracts/public-api-v1/schemas/room-type-detail-localized.schema.json'
+import roomTypeListLocalized from '../../../../docs/development/contracts/public-api-v1/schemas/room-type-list-localized.schema.json'
+import siteConfigLocalized from '../../../../docs/development/contracts/public-api-v1/schemas/site-config-localized.schema.json'
+import websiteContentLocalizedPreviewResponse from '../../../../docs/development/contracts/public-api-v1/schemas/website-content-localized-preview-response.schema.json'
+import websiteContentLocalizedResponse from '../../../../docs/development/contracts/public-api-v1/schemas/website-content-localized-response.schema.json'
 import websiteContentPreviewResponse from '../../../../docs/development/contracts/public-api-v1/schemas/website-content-preview-response.schema.json'
 import websiteContentResponse from '../../../../docs/development/contracts/public-api-v1/schemas/website-content-response.schema.json'
 
@@ -43,8 +48,13 @@ export const CONTRACT_SCHEMAS = {
   'quote-response': quoteResponse,
   'reconcile-response': reconcileResponse,
   'room-type-detail': roomTypeDetail,
+  'room-type-detail-localized': roomTypeDetailLocalized,
   'room-type-list': roomTypeList,
+  'room-type-list-localized': roomTypeListLocalized,
   'site-config': siteConfig,
+  'site-config-localized': siteConfigLocalized,
+  'website-content-localized-preview-response': websiteContentLocalizedPreviewResponse,
+  'website-content-localized-response': websiteContentLocalizedResponse,
   'website-content-preview-response': websiteContentPreviewResponse,
   'website-content-response': websiteContentResponse,
 }

@@ -395,5 +395,60 @@
     "responseHeaders": {
       "Idempotency-Replayed": "true"
     }
+  },
+  {
+    "fixture": "fixtures/site-config.localized-vi.json",
+    "schema": "schemas/site-config-localized.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/site-config.localized-en.json",
+    "schema": "schemas/site-config-localized.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/website-content.localized-vi.json",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/website-content.localized-en.json",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/website-content.localized-en.sparse.json",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/website-content.localized-preview.json",
+    "schema": "schemas/website-content-localized-preview-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/room-types.localized-en.json",
+    "schema": "schemas/room-type-list-localized.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/room-type-detail.localized-en.json",
+    "schema": "schemas/room-type-detail-localized.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/room-types.localized-vi.json",
+    "schema": "schemas/room-type-list-localized.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/room-type-detail.localized-vi.json",
+    "schema": "schemas/room-type-detail-localized.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/website-content.localized-vi.sparse.json",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "httpStatus": 200
   }
 ]

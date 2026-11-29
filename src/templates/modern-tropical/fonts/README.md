@@ -15,3 +15,13 @@ Ba tệp Newsreader không còn được nạp nên không vào bản build; gi�
 | `reddit-sans-vietnamese.woff2` | 400 700 | 11576 | `3e03851e3be6f5dfa6b2501022cfe94ed250e389be6eb27729fa56567d75aed8` | https://fonts.gstatic.com/s/redditsans/v6/EYq3maFOxq1T_-ETdN7EKQNke5a92XNFepo.woff2 |
 | `reddit-sans-latin-ext.woff2` | 400 700 | 34192 | `991445f84434a9dc0a77a29fdfe2febf77b2297e03afca6128daa709d28a23de` | https://fonts.gstatic.com/s/redditsans/v6/EYq3maFOxq1T_-ETdN7EKQNle5a92XNFepo.woff2 |
 | `reddit-sans-latin.woff2` | 400 700 | 41744 | `fc15ffcd4a73f7b956056db4dd21f3d7fe8b9f783f8a28c5074d656359db09f3` | https://fonts.gstatic.com/s/redditsans/v6/EYq3maFOxq1T_-ETdN7EKQNre5a92XNF.woff2 |
+
+## Chữ viết tay của Hero Slogan (UI-01, 2026-11-29)
+
+[Oooh Baby](OFL-ooohbaby.txt) 400 (Robert Leuschke, SIL OFL 1.1), Google Fonts, tải ngày 2026-11-29, không chỉnh sửa. **Chỉ** class `mt-hero-slogan` dùng (token `--ds-font-script`); mọi chữ khác vẫn là Reddit Sans (ADR 021). Chọn theo độ giống vùng chữ trên mockup trang chủ trong số các phông viết tay có bộ chữ tiếng Việt; Caveat không có bộ chữ này ([UI-01-02/02 mục 5.3](../../../../docs/specs/UI-01-02/02-technical-design.md#53-phông-slogan-ml-d2)).
+
+| Tệp | Byte | SHA-256 | Nguồn |
+| --- | --- | --- | --- |
+| `oooh-baby-vietnamese.woff2` | 5936 | `771f8dc8c624d6882c85363068098b895a34f8aaa2667998d2e59444b8f4b516` | https://fonts.gstatic.com/s/ooohbaby/v4/2sDcZGJWgJTT2Jf76xQzZ2W5Kb8VZBHR.woff2 |
+| `oooh-baby-latin-ext.woff2` | 17676 | `d94acd341c0cec64b9bf87b0a9568d4bfa51db5737b9c7df38df4189aec74d4c` | https://fonts.gstatic.com/s/ooohbaby/v4/2sDcZGJWgJTT2Jf76xQzZmW5Kb8VZBHR.woff2 |
+| `oooh-baby-latin.woff2` | 20448 | `33d0f50e7aea3630856a571687c5a99576d56eca9c9a2118c4889b8d2614ca20` | https://fonts.gstatic.com/s/ooohbaby/v4/2sDcZGJWgJTT2Jf76xQzaGW5Kb8VZA.woff2 |

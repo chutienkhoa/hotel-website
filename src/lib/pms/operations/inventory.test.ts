@@ -53,42 +53,47 @@ type Expectation = {
 const INVENTORY: Expectation[] = [
   {
     operation: 'getSiteConfig',
-    run: (context) => getSiteConfig(context),
+    run: (context) => getSiteConfig('vi', context),
     method: 'GET',
     path: '/site-config',
+    query: { locale: 'vi' },
     timeout: 5_000,
     status: 200,
   },
   {
     operation: 'getWebsiteContent',
-    run: (context) => getWebsiteContent(context),
+    run: (context) => getWebsiteContent('vi', context),
     method: 'GET',
     path: '/website-content',
+    query: { locale: 'vi' },
     timeout: 5_000,
     status: 200,
   },
   {
     operation: 'getWebsiteContentPreview',
-    run: (context) => getWebsiteContentPreview(MOCK_PREVIEW_TOKEN, context),
+    run: (context) => getWebsiteContentPreview(MOCK_PREVIEW_TOKEN, 'vi', context),
     method: 'GET',
     path: '/website-content/preview',
+    query: { locale: 'vi' },
     headers: { 'x-preview-token': MOCK_PREVIEW_TOKEN },
     timeout: 10_000,
     status: 200,
   },
   {
     operation: 'listRoomTypes',
-    run: (context) => listRoomTypes(context),
+    run: (context) => listRoomTypes('vi', context),
     method: 'GET',
     path: '/room-types',
+    query: { locale: 'vi' },
     timeout: 5_000,
     status: 200,
   },
   {
     operation: 'getRoomType',
-    run: (context) => getRoomType('deluxe-room', context),
+    run: (context) => getRoomType('deluxe-room', 'vi', context),
     method: 'GET',
     path: '/room-types/deluxe-room',
+    query: { locale: 'vi' },
     timeout: 5_000,
     status: 200,
   },
@@ -298,7 +303,7 @@ describe('kiểm kê operation', () => {
 
 describe('địa chỉ khách', () => {
   it.each(['2001:db8::7', '::ffff:203.0.113.7'])('chấp nhận IPv6 %s', async (clientIp) => {
-    await getSiteConfig({ clientIp })
+    await getSiteConfig('vi', { clientIp })
     expect(mock.requests[0].headers['x-forwarded-for']).toBe(clientIp)
   })
 
@@ -321,14 +326,14 @@ describe('địa chỉ khách', () => {
   })
 
   it('không có clientIp thì không bịa header', async () => {
-    await getSiteConfig({})
+    await getSiteConfig('vi', {})
     expect(mock.requests[0].headers).not.toHaveProperty('x-forwarded-for')
   })
 })
 
 describe('tham số sai bị chặn trước khi gửi (TP-F2-09)', () => {
   it.each(['..', '.', 'a/b', 'Deluxe', 'a%2Fb', 'a?x=1', ''])('slug %j', async (slug) => {
-    expect(await getRoomType(slug)).toMatchObject({
+    expect(await getRoomType(slug, 'vi')).toMatchObject({
       failure: { kind: 'invalid-request', fields: ['slug'] },
     })
     expect(await getRoomTypeImage({ slug, imageId: IMAGE_ID, variant: 'card' })).toMatchObject({
@@ -353,7 +358,7 @@ describe('tham số sai bị chặn trước khi gửi (TP-F2-09)', () => {
   it.each([
     ['getManageBooking', () => getManageBooking('bad session\n'), ['manageSession']],
     ['getManageBooking rỗng', () => getManageBooking(''), ['manageSession']],
-    ['getWebsiteContentPreview', () => getWebsiteContentPreview('a\r\nb'), ['previewToken']],
+    ['getWebsiteContentPreview', () => getWebsiteContentPreview('a\r\nb', 'vi'), ['previewToken']],
     [
       'getRoomTypeImage ifNoneMatch',
       () =>

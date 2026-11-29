@@ -21,11 +21,7 @@ export function RoomsSection({ state }: { state: RoomsState }) {
         title={t('title')}
         size="rooms"
         action={
-          state.kind === 'ready' ? (
-            <ArrowLink href="/rooms" prefetch={false}>
-              {t('viewAll')}
-            </ArrowLink>
-          ) : undefined
+          state.kind === 'ready' ? <ArrowLink href="/rooms">{t('viewAll')}</ArrowLink> : undefined
         }
       />
       {state.kind === 'error' ? (
@@ -38,11 +34,12 @@ export function RoomsSection({ state }: { state: RoomsState }) {
             <li key={room.slug} className="min-w-0">
               <RoomCard
                 name={room.name}
+                nameLang={room.nameLang}
                 href={`/rooms/${room.slug}`}
                 capacity={room.capacity}
                 image={room.image}
                 description={room.description}
-                prefetch={false}
+                descriptionLang={room.descriptionLang}
                 footer={<span className="font-semibold text-heading">{t('viewDetails')}</span>}
               />
             </li>

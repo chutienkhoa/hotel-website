@@ -49,7 +49,7 @@ Không chuyển `clientIp` (FE-09). Không cache theo thời gian.
 - Ranh giới dưới header: lớp nền (`--mt-ramp-lead`, `--mt-ramp`) và mép trên lớp theo khối chữ cùng tăng theo đường cong mềm; dưới 1280 từ 52 đến 84 px, từ 1280 từ 76 đến 152 px.
 - Từ 1280, banner có thanh tìm phòng là lưới bốn hàng `minmax(80px, 1fr) auto minmax(0, 1fr) auto`: khối chữ vẫn ở giữa, cách header ít nhất 80 px.
 - Header trong suốt trên ảnh không khai `headerWash`: `.mt-header::before` là gradient kem 14% → 0, kết thúc 16 px dưới header.
-- Liên kết tới trang chưa dựng đặt `prefetch={false}` trong nội dung trang chủ. Header và footer giữ nguyên nên vẫn tải trước ([03 mục 5](03-api-integration.md#5-ngân-sách-lời-gọi-và-giới-hạn-tần-suất)).
+- Liên kết tới trang chưa dựng đặt `prefetch={false}` trong nội dung trang chủ. Header và footer giữ nguyên nên vẫn tải trước ([03 mục 5](03-api-integration.md#5-ngân-sách-lời-gọi-và-giới-hạn-tần-suất)). **Thay từ 2026-11-29** ([FE-05/02 mục 11.9](../FE-05/02-technical-design.md#119-triển-khai-nhóm-gn-2026-11-29)): mọi liên kết nội bộ, gồm header và footer, mặc định không tải trước.
 
 ## 5. Ảnh
 

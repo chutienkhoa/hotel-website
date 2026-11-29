@@ -1,6 +1,9 @@
 import 'server-only'
 import type { ErrorCategory, ErrorCode, ErrorDetails, NextStep } from './errors'
 
+/** Ngôn ngữ của nội dung công bố (UI-02), trùng với locale của website. */
+export type ContentLocale = 'vi' | 'en'
+
 /** Tùy chọn của một lời gọi, giống nhau cho mọi operation. */
 export type PmsRequestContext = {
   /**

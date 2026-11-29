@@ -2061,5 +2061,1006 @@
       },
       "publishedAt": "2026-11-14T10:00:00Z"
     }
+  },
+  {
+    "id": "NC-82",
+    "schema": "schemas/site-config-localized.schema.json",
+    "reason": "answer without a locale read as a localized one",
+    "payload": {
+      "hotelName": "Sunrise Boutique Hotel",
+      "tagline": "Nghỉ dưỡng gần biển",
+      "template": "modern-tropical",
+      "bookingEnabled": true,
+      "bookingMode": "INSTANT",
+      "contentVersion": 12,
+      "contact": {
+        "phone": "+842838000000",
+        "email": "hello@example.com",
+        "address": "1 Đường Biển, Nha Trang"
+      },
+      "cancellationPolicy": {
+        "revision": 3,
+        "freeCancellationHours": 24,
+        "text": "Hủy miễn phí đến 24 giờ trước giờ nhận phòng tiêu chuẩn. Sau thời điểm đó, vui lòng liên hệ khách sạn."
+      }
+    }
+  },
+  {
+    "id": "NC-83",
+    "schema": "schemas/site-config.schema.json",
+    "reason": "localized answer read as the answer without a locale",
+    "payload": {
+      "hotelName": "Sunrise Boutique Hotel",
+      "tagline": "A seaside retreat",
+      "template": "modern-tropical",
+      "bookingEnabled": true,
+      "bookingMode": "INSTANT",
+      "contentVersion": 12,
+      "contact": {
+        "phone": "+842838000000",
+        "email": "hello@example.com",
+        "address": "1 Đường Biển, Nha Trang"
+      },
+      "cancellationPolicy": {
+        "revision": 3,
+        "freeCancellationHours": 24,
+        "text": "Hủy miễn phí đến 24 giờ trước giờ nhận phòng tiêu chuẩn. Sau thời điểm đó, vui lòng liên hệ khách sạn."
+      },
+      "localization": {
+        "locale": "en",
+        "fallbackFields": [
+          "cancellationPolicy.text"
+        ]
+      }
+    }
+  },
+  {
+    "id": "NC-84",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "reason": "answer without a locale read as a localized one",
+    "payload": {
+      "contentVersion": 3,
+      "templateCode": "modern-tropical",
+      "publishedAt": "2026-11-14T10:00:00Z",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": "Chào mừng đến Sunrise Boutique Hotel",
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": [
+          "Cách biển 50 m",
+          "Hồ bơi ngoài trời",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example"
+      }
+    }
+  },
+  {
+    "id": "NC-85",
+    "schema": "schemas/website-content-response.schema.json",
+    "reason": "localized answer read as the answer without a locale",
+    "payload": {
+      "contentVersion": 3,
+      "templateCode": "modern-tropical",
+      "publishedAt": "2026-11-14T10:00:00Z",
+      "content": {
+        "tagline": "A seaside retreat",
+        "aboutText": "A small boutique hotel a few steps from the beach, welcoming families and couples.",
+        "heroTitle": "Welcome to Sunrise Boutique Hotel",
+        "heroCtaLabel": "Book now",
+        "highlights": [
+          "50 m from the beach",
+          "Outdoor pool",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Reception open 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example",
+        "heroEyebrow": "A peaceful escape in",
+        "heroSlogan": "Good Stays\nBrighter Days",
+        "amenities": [
+          {
+            "icon": "BEACH",
+            "title": "Beach Nearby",
+            "description": "A short walk to the sea"
+          },
+          {
+            "icon": "MOTORBIKE",
+            "title": "Motorbike Rental",
+            "description": "Explore freely"
+          },
+          {
+            "icon": "WIFI",
+            "title": "Free Wi-Fi",
+            "description": "Stay connected"
+          },
+          {
+            "icon": "BREAKFAST",
+            "title": "Breakfast",
+            "description": "Start your day right"
+          },
+          {
+            "icon": "GARDEN",
+            "title": "Garden Area",
+            "description": "Relax in nature"
+          },
+          {
+            "icon": "CAR",
+            "title": "Xe điện",
+            "description": null
+          }
+        ]
+      },
+      "localization": {
+        "locale": "en",
+        "fallbackFields": [
+          "highlights[2]",
+          "privacyText",
+          "termsText",
+          "amenities[5].title"
+        ]
+      }
+    }
+  },
+  {
+    "id": "NC-86",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "reason": "unsupported locale",
+    "payload": {
+      "contentVersion": 3,
+      "templateCode": "modern-tropical",
+      "publishedAt": "2026-11-14T10:00:00Z",
+      "content": {
+        "tagline": "A seaside retreat",
+        "aboutText": "A small boutique hotel a few steps from the beach, welcoming families and couples.",
+        "heroTitle": "Welcome to Sunrise Boutique Hotel",
+        "heroCtaLabel": "Book now",
+        "highlights": [
+          "50 m from the beach",
+          "Outdoor pool",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Reception open 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example",
+        "heroEyebrow": "A peaceful escape in",
+        "heroSlogan": "Good Stays\nBrighter Days",
+        "amenities": [
+          {
+            "icon": "BEACH",
+            "title": "Beach Nearby",
+            "description": "A short walk to the sea"
+          },
+          {
+            "icon": "MOTORBIKE",
+            "title": "Motorbike Rental",
+            "description": "Explore freely"
+          },
+          {
+            "icon": "WIFI",
+            "title": "Free Wi-Fi",
+            "description": "Stay connected"
+          },
+          {
+            "icon": "BREAKFAST",
+            "title": "Breakfast",
+            "description": "Start your day right"
+          },
+          {
+            "icon": "GARDEN",
+            "title": "Garden Area",
+            "description": "Relax in nature"
+          },
+          {
+            "icon": "CAR",
+            "title": "Xe điện",
+            "description": null
+          }
+        ]
+      },
+      "localization": {
+        "locale": "fr",
+        "fallbackFields": [
+          "highlights[2]",
+          "privacyText",
+          "termsText",
+          "amenities[5].title"
+        ]
+      }
+    }
+  },
+  {
+    "id": "NC-87",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "reason": "vi with a fallback field",
+    "payload": {
+      "contentVersion": 3,
+      "templateCode": "modern-tropical",
+      "publishedAt": "2026-11-14T10:00:00Z",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": "Chào mừng đến Sunrise Boutique Hotel",
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": [
+          "Cách biển 50 m",
+          "Hồ bơi ngoài trời",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example",
+        "heroEyebrow": "Chốn nghỉ yên bình tại",
+        "heroSlogan": "Kỳ nghỉ an yên\nNgày thêm rạng rỡ",
+        "amenities": [
+          {
+            "icon": "BEACH",
+            "title": "Gần biển",
+            "description": "Vài bước chân ra bãi biển"
+          },
+          {
+            "icon": "MOTORBIKE",
+            "title": "Thuê xe máy",
+            "description": "Tự do khám phá"
+          },
+          {
+            "icon": "WIFI",
+            "title": "Wi-Fi miễn phí",
+            "description": "Luôn kết nối"
+          },
+          {
+            "icon": "BREAKFAST",
+            "title": "Bữa sáng",
+            "description": "Khởi đầu ngày mới"
+          },
+          {
+            "icon": "GARDEN",
+            "title": "Sân vườn",
+            "description": "Thư giãn giữa thiên nhiên"
+          },
+          {
+            "icon": "CAR",
+            "title": "Xe điện",
+            "description": null
+          }
+        ]
+      },
+      "localization": {
+        "locale": "vi",
+        "fallbackFields": [
+          "tagline"
+        ]
+      }
+    }
+  },
+  {
+    "id": "NC-88",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "reason": "fallback field outside the vocabulary",
+    "payload": {
+      "contentVersion": 3,
+      "templateCode": "modern-tropical",
+      "publishedAt": "2026-11-14T10:00:00Z",
+      "content": {
+        "tagline": "A seaside retreat",
+        "aboutText": "A small boutique hotel a few steps from the beach, welcoming families and couples.",
+        "heroTitle": "Welcome to Sunrise Boutique Hotel",
+        "heroCtaLabel": "Book now",
+        "highlights": [
+          "50 m from the beach",
+          "Outdoor pool",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Reception open 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example",
+        "heroEyebrow": "A peaceful escape in",
+        "heroSlogan": "Good Stays\nBrighter Days",
+        "amenities": [
+          {
+            "icon": "BEACH",
+            "title": "Beach Nearby",
+            "description": "A short walk to the sea"
+          },
+          {
+            "icon": "MOTORBIKE",
+            "title": "Motorbike Rental",
+            "description": "Explore freely"
+          },
+          {
+            "icon": "WIFI",
+            "title": "Free Wi-Fi",
+            "description": "Stay connected"
+          },
+          {
+            "icon": "BREAKFAST",
+            "title": "Breakfast",
+            "description": "Start your day right"
+          },
+          {
+            "icon": "GARDEN",
+            "title": "Garden Area",
+            "description": "Relax in nature"
+          },
+          {
+            "icon": "CAR",
+            "title": "Xe điện",
+            "description": null
+          }
+        ]
+      },
+      "localization": {
+        "locale": "en",
+        "fallbackFields": [
+          "mapUrl"
+        ]
+      }
+    }
+  },
+  {
+    "id": "NC-89",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "reason": "amenities omitted",
+    "payload": {
+      "contentVersion": 3,
+      "templateCode": "modern-tropical",
+      "publishedAt": "2026-11-14T10:00:00Z",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": "Chào mừng đến Sunrise Boutique Hotel",
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": [
+          "Cách biển 50 m",
+          "Hồ bơi ngoài trời",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example",
+        "heroEyebrow": "Chốn nghỉ yên bình tại",
+        "heroSlogan": "Kỳ nghỉ an yên\nNgày thêm rạng rỡ"
+      },
+      "localization": {
+        "locale": "vi",
+        "fallbackFields": []
+      }
+    }
+  },
+  {
+    "id": "NC-90",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "reason": "hero slogan omitted",
+    "payload": {
+      "contentVersion": 3,
+      "templateCode": "modern-tropical",
+      "publishedAt": "2026-11-14T10:00:00Z",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": "Chào mừng đến Sunrise Boutique Hotel",
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": [
+          "Cách biển 50 m",
+          "Hồ bơi ngoài trời",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example",
+        "heroEyebrow": "Chốn nghỉ yên bình tại",
+        "amenities": [
+          {
+            "icon": "BEACH",
+            "title": "Gần biển",
+            "description": "Vài bước chân ra bãi biển"
+          },
+          {
+            "icon": "MOTORBIKE",
+            "title": "Thuê xe máy",
+            "description": "Tự do khám phá"
+          },
+          {
+            "icon": "WIFI",
+            "title": "Wi-Fi miễn phí",
+            "description": "Luôn kết nối"
+          },
+          {
+            "icon": "BREAKFAST",
+            "title": "Bữa sáng",
+            "description": "Khởi đầu ngày mới"
+          },
+          {
+            "icon": "GARDEN",
+            "title": "Sân vườn",
+            "description": "Thư giãn giữa thiên nhiên"
+          },
+          {
+            "icon": "CAR",
+            "title": "Xe điện",
+            "description": null
+          }
+        ]
+      },
+      "localization": {
+        "locale": "vi",
+        "fallbackFields": []
+      }
+    }
+  },
+  {
+    "id": "NC-91",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "reason": "a second language leaked into the content",
+    "payload": {
+      "contentVersion": 3,
+      "templateCode": "modern-tropical",
+      "publishedAt": "2026-11-14T10:00:00Z",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": "Chào mừng đến Sunrise Boutique Hotel",
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": [
+          "Cách biển 50 m",
+          "Hồ bơi ngoài trời",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example",
+        "heroEyebrow": "Chốn nghỉ yên bình tại",
+        "heroSlogan": "Kỳ nghỉ an yên\nNgày thêm rạng rỡ",
+        "amenities": [
+          {
+            "icon": "BEACH",
+            "title": "Gần biển",
+            "description": "Vài bước chân ra bãi biển"
+          },
+          {
+            "icon": "MOTORBIKE",
+            "title": "Thuê xe máy",
+            "description": "Tự do khám phá"
+          },
+          {
+            "icon": "WIFI",
+            "title": "Wi-Fi miễn phí",
+            "description": "Luôn kết nối"
+          },
+          {
+            "icon": "BREAKFAST",
+            "title": "Bữa sáng",
+            "description": "Khởi đầu ngày mới"
+          },
+          {
+            "icon": "GARDEN",
+            "title": "Sân vườn",
+            "description": "Thư giãn giữa thiên nhiên"
+          },
+          {
+            "icon": "CAR",
+            "title": "Xe điện",
+            "description": null
+          }
+        ],
+        "heroTitleEn": "x"
+      },
+      "localization": {
+        "locale": "vi",
+        "fallbackFields": []
+      }
+    }
+  },
+  {
+    "id": "NC-92",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "reason": "amenity icon that is not a key",
+    "payload": {
+      "contentVersion": 3,
+      "templateCode": "modern-tropical",
+      "publishedAt": "2026-11-14T10:00:00Z",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": "Chào mừng đến Sunrise Boutique Hotel",
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": [
+          "Cách biển 50 m",
+          "Hồ bơi ngoài trời",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example",
+        "heroEyebrow": "Chốn nghỉ yên bình tại",
+        "heroSlogan": "Kỳ nghỉ an yên\nNgày thêm rạng rỡ",
+        "amenities": [
+          {
+            "icon": "wifi",
+            "title": "Gần biển",
+            "description": "Vài bước chân ra bãi biển"
+          },
+          {
+            "icon": "MOTORBIKE",
+            "title": "Thuê xe máy",
+            "description": "Tự do khám phá"
+          },
+          {
+            "icon": "WIFI",
+            "title": "Wi-Fi miễn phí",
+            "description": "Luôn kết nối"
+          },
+          {
+            "icon": "BREAKFAST",
+            "title": "Bữa sáng",
+            "description": "Khởi đầu ngày mới"
+          },
+          {
+            "icon": "GARDEN",
+            "title": "Sân vườn",
+            "description": "Thư giãn giữa thiên nhiên"
+          },
+          {
+            "icon": "CAR",
+            "title": "Xe điện",
+            "description": null
+          }
+        ]
+      },
+      "localization": {
+        "locale": "vi",
+        "fallbackFields": []
+      }
+    }
+  },
+  {
+    "id": "NC-93",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "reason": "amenity leaking the visibility flag",
+    "payload": {
+      "contentVersion": 3,
+      "templateCode": "modern-tropical",
+      "publishedAt": "2026-11-14T10:00:00Z",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": "Chào mừng đến Sunrise Boutique Hotel",
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": [
+          "Cách biển 50 m",
+          "Hồ bơi ngoài trời",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example",
+        "heroEyebrow": "Chốn nghỉ yên bình tại",
+        "heroSlogan": "Kỳ nghỉ an yên\nNgày thêm rạng rỡ",
+        "amenities": [
+          {
+            "icon": "BEACH",
+            "title": "Gần biển",
+            "description": "Vài bước chân ra bãi biển",
+            "visible": true
+          },
+          {
+            "icon": "MOTORBIKE",
+            "title": "Thuê xe máy",
+            "description": "Tự do khám phá"
+          },
+          {
+            "icon": "WIFI",
+            "title": "Wi-Fi miễn phí",
+            "description": "Luôn kết nối"
+          },
+          {
+            "icon": "BREAKFAST",
+            "title": "Bữa sáng",
+            "description": "Khởi đầu ngày mới"
+          },
+          {
+            "icon": "GARDEN",
+            "title": "Sân vườn",
+            "description": "Thư giãn giữa thiên nhiên"
+          },
+          {
+            "icon": "CAR",
+            "title": "Xe điện",
+            "description": null
+          }
+        ]
+      },
+      "localization": {
+        "locale": "vi",
+        "fallbackFields": []
+      }
+    }
+  },
+  {
+    "id": "NC-94",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "reason": "amenity without a title",
+    "payload": {
+      "contentVersion": 3,
+      "templateCode": "modern-tropical",
+      "publishedAt": "2026-11-14T10:00:00Z",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": "Chào mừng đến Sunrise Boutique Hotel",
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": [
+          "Cách biển 50 m",
+          "Hồ bơi ngoài trời",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example",
+        "heroEyebrow": "Chốn nghỉ yên bình tại",
+        "heroSlogan": "Kỳ nghỉ an yên\nNgày thêm rạng rỡ",
+        "amenities": [
+          {
+            "icon": "BEACH",
+            "title": "",
+            "description": "Vài bước chân ra bãi biển"
+          },
+          {
+            "icon": "MOTORBIKE",
+            "title": "Thuê xe máy",
+            "description": "Tự do khám phá"
+          },
+          {
+            "icon": "WIFI",
+            "title": "Wi-Fi miễn phí",
+            "description": "Luôn kết nối"
+          },
+          {
+            "icon": "BREAKFAST",
+            "title": "Bữa sáng",
+            "description": "Khởi đầu ngày mới"
+          },
+          {
+            "icon": "GARDEN",
+            "title": "Sân vườn",
+            "description": "Thư giãn giữa thiên nhiên"
+          },
+          {
+            "icon": "CAR",
+            "title": "Xe điện",
+            "description": null
+          }
+        ]
+      },
+      "localization": {
+        "locale": "vi",
+        "fallbackFields": []
+      }
+    }
+  },
+  {
+    "id": "NC-95",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "reason": "more than twelve amenities",
+    "payload": {
+      "contentVersion": 3,
+      "templateCode": "modern-tropical",
+      "publishedAt": "2026-11-14T10:00:00Z",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": "Chào mừng đến Sunrise Boutique Hotel",
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": [
+          "Cách biển 50 m",
+          "Hồ bơi ngoài trời",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example",
+        "heroEyebrow": "Chốn nghỉ yên bình tại",
+        "heroSlogan": "Kỳ nghỉ an yên\nNgày thêm rạng rỡ",
+        "amenities": [
+          {
+            "icon": "BEACH",
+            "title": "Gần biển",
+            "description": "Vài bước chân ra bãi biển"
+          },
+          {
+            "icon": "MOTORBIKE",
+            "title": "Thuê xe máy",
+            "description": "Tự do khám phá"
+          },
+          {
+            "icon": "WIFI",
+            "title": "Wi-Fi miễn phí",
+            "description": "Luôn kết nối"
+          },
+          {
+            "icon": "BREAKFAST",
+            "title": "Bữa sáng",
+            "description": "Khởi đầu ngày mới"
+          },
+          {
+            "icon": "GARDEN",
+            "title": "Sân vườn",
+            "description": "Thư giãn giữa thiên nhiên"
+          },
+          {
+            "icon": "CAR",
+            "title": "Xe điện",
+            "description": null
+          },
+          {
+            "icon": "BEACH",
+            "title": "Gần biển",
+            "description": "Vài bước chân ra bãi biển"
+          },
+          {
+            "icon": "MOTORBIKE",
+            "title": "Thuê xe máy",
+            "description": "Tự do khám phá"
+          },
+          {
+            "icon": "WIFI",
+            "title": "Wi-Fi miễn phí",
+            "description": "Luôn kết nối"
+          },
+          {
+            "icon": "BREAKFAST",
+            "title": "Bữa sáng",
+            "description": "Khởi đầu ngày mới"
+          },
+          {
+            "icon": "GARDEN",
+            "title": "Sân vườn",
+            "description": "Thư giãn giữa thiên nhiên"
+          },
+          {
+            "icon": "CAR",
+            "title": "Xe điện",
+            "description": null
+          },
+          {
+            "icon": "BEACH",
+            "title": "Gần biển",
+            "description": "Vài bước chân ra bãi biển"
+          },
+          {
+            "icon": "MOTORBIKE",
+            "title": "Thuê xe máy",
+            "description": "Tự do khám phá"
+          },
+          {
+            "icon": "WIFI",
+            "title": "Wi-Fi miễn phí",
+            "description": "Luôn kết nối"
+          },
+          {
+            "icon": "BREAKFAST",
+            "title": "Bữa sáng",
+            "description": "Khởi đầu ngày mới"
+          },
+          {
+            "icon": "GARDEN",
+            "title": "Sân vườn",
+            "description": "Thư giãn giữa thiên nhiên"
+          },
+          {
+            "icon": "CAR",
+            "title": "Xe điện",
+            "description": null
+          }
+        ]
+      },
+      "localization": {
+        "locale": "vi",
+        "fallbackFields": []
+      }
+    }
+  },
+  {
+    "id": "NC-96",
+    "schema": "schemas/website-content-localized-preview-response.schema.json",
+    "reason": "preview without localization",
+    "payload": {
+      "preview": true,
+      "draftVersion": 4,
+      "templateCode": "modern-tropical",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": null,
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": [
+          "Cách biển 50 m",
+          "Hồ bơi ngoài trời",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example",
+        "heroEyebrow": "Chốn nghỉ yên bình tại",
+        "heroSlogan": null,
+        "amenities": [
+          {
+            "icon": "BEACH",
+            "title": "Gần biển",
+            "description": "Vài bước chân ra bãi biển"
+          },
+          {
+            "icon": "MOTORBIKE",
+            "title": "Thuê xe máy",
+            "description": "Tự do khám phá"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "NC-97",
+    "schema": "schemas/room-type-list-localized.schema.json",
+    "reason": "catalog without localization",
+    "payload": {
+      "roomTypes": [
+        {
+          "roomTypeCode": "DBL-SEA",
+          "slug": "deluxe-double",
+          "name": "Deluxe Double",
+          "capacity": 2,
+          "coverImage": {
+            "imageId": "a1b2c3d4-0000-4000-8000-000000000001",
+            "altText": "Phòng Deluxe hướng biển",
+            "isCover": true,
+            "displayOrder": 1,
+            "contentVersion": 2,
+            "width": 1600,
+            "height": 1067
+          }
+        },
+        {
+          "roomTypeCode": "DELUXE-OCEAN-VIEW-KING-BALCONY-SUITE-001",
+          "slug": "family-suite",
+          "name": "Family Suite",
+          "capacity": 4,
+          "coverImage": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "NC-98",
+    "schema": "schemas/room-type-list.schema.json",
+    "reason": "localized catalog read as the catalog without a locale",
+    "payload": {
+      "roomTypes": [
+        {
+          "roomTypeCode": "DBL-SEA",
+          "slug": "deluxe-double",
+          "name": "Deluxe Double",
+          "capacity": 2,
+          "coverImage": {
+            "imageId": "a1b2c3d4-0000-4000-8000-000000000001",
+            "altText": "Phòng Deluxe hướng biển",
+            "isCover": true,
+            "displayOrder": 1,
+            "contentVersion": 2,
+            "width": 1600,
+            "height": 1067
+          }
+        },
+        {
+          "roomTypeCode": "DELUXE-OCEAN-VIEW-KING-BALCONY-SUITE-001",
+          "slug": "family-suite",
+          "name": "Family Suite",
+          "capacity": 4,
+          "coverImage": null
+        }
+      ],
+      "localization": {
+        "locale": "en"
+      }
+    }
+  },
+  {
+    "id": "NC-99",
+    "schema": "schemas/room-type-detail-localized.schema.json",
+    "reason": "detail leaking a stored translation column",
+    "payload": {
+      "roomType": {
+        "roomTypeCode": "DBL-SEA",
+        "slug": "deluxe-double",
+        "name": "Deluxe Double",
+        "description": "Phòng 32 m², ban công.",
+        "capacity": 2,
+        "amenities": [
+          "WIFI",
+          "AIR_CONDITIONING"
+        ],
+        "gallery": [
+          {
+            "imageId": "a1b2c3d4-0000-4000-8000-000000000001",
+            "altText": "Phòng Deluxe hướng biển",
+            "isCover": true,
+            "displayOrder": 1,
+            "contentVersion": 2,
+            "width": 1600,
+            "height": 1067
+          }
+        ],
+        "websiteNameEn": "x"
+      },
+      "localization": {
+        "locale": "en",
+        "fallbackFields": [
+          "roomType.description"
+        ]
+      }
+    }
+  },
+  {
+    "id": "NC-100",
+    "schema": "schemas/room-type-detail.schema.json",
+    "reason": "localized detail read as the detail without a locale",
+    "payload": {
+      "roomType": {
+        "roomTypeCode": "DBL-SEA",
+        "slug": "deluxe-double",
+        "name": "Deluxe Double",
+        "description": "Phòng 32 m², ban công.",
+        "capacity": 2,
+        "amenities": [
+          "WIFI",
+          "AIR_CONDITIONING"
+        ],
+        "gallery": [
+          {
+            "imageId": "a1b2c3d4-0000-4000-8000-000000000001",
+            "altText": "Phòng Deluxe hướng biển",
+            "isCover": true,
+            "displayOrder": 1,
+            "contentVersion": 2,
+            "width": 1600,
+            "height": 1067
+          }
+        ]
+      },
+      "localization": {
+        "locale": "en",
+        "fallbackFields": [
+          "roomType.description"
+        ]
+      }
+    }
   }
 ]

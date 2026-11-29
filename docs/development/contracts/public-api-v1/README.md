@@ -118,6 +118,16 @@ Mục tiêu: đưa hợp đồng canonical về khớp triển khai backend V2A 
 
 **Kiểm hợp lệ (2026-11-27)** bằng script ngoài repo (`jsonschema` 4.25.1 trong virtualenv tạm; không thêm phụ thuộc): 20 schema hợp lệ meta-schema; 77 dòng manifest (74 tệp fixture) hợp lệ và đủ chỗ (không dòng treo, không fixture ngoài manifest); 81/81 negative control bị từ chối (đã kiểm từng cái bị từ chối đúng lý do dự định); 509 phản hồi thật do test tích hợp của hotel-system lưu (`target/public-api-responses`; 465 từ lần hồi quy BE-21 và 44 tệp mới) hợp lệ với schema mới, **trừ một tệp cũ** (xem [`GOV-04/03`](../../../specs/GOV-04/03-verification-and-readiness.md) mục 3: fixture nền BE-20 dùng `freeCancellationHours = 0`, chốt chặn PD-3 ngăn điều đó ở sản phẩm thật). Ba phản hồi `website-content` được dựng từ chính các lớp DTO thật của PMS (không qua HTTP) và hợp lệ.
 
+## Đọc theo ngôn ngữ và tiện ích khách sạn (UI-01…UI-03, 2026-11-29)
+
+Đặc tả: [`docs/specs/UI-01-02/`](../../../specs/UI-01-02/03-api-integration.md). `GET /site-config`, `/website-content`, `/website-content/preview`, `/room-types`, `/room-types/{slug}` nhận `?locale=vi|en` (giá trị khác: `400 INVALID_INPUT`, `fields` gồm `locale`).
+
+- **Không có `locale`:** hợp đồng cũ, **không schema hay fixture cũ nào đổi**.
+- **Có `locale`:** schema `site-config-localized`, `website-content-localized-response`, `website-content-localized-preview-response`, `room-type-list-localized`, `room-type-detail-localized`. Thêm `localization { locale, fallbackFields }` (danh mục chỉ `{ locale }`); `website-content` thêm `heroEyebrow`, `heroSlogan`, `amenities[]` (tối đa 12, `icon` là khóa mở) và `highlightDetails[]` (cùng vị trí với `highlights`; tùy chọn để chấp nhận PMS chưa có trường này).
+- `common` thêm `$defs`: `contentLocale`, `localization`, `hotelAmenity`, `highlightDetail`, `websiteContentPublishedLocalized`, `websiteContentDraftLocalized`.
+- Fixture `*.localized-*` (11), `manifest.json` 88 dòng, negative control 100 mục (`NC-82`…`NC-100`), 25 schema.
+- `ETag` của website-content: `"website-content-v{n}-{locale}"`. Website chỉ dùng hình dạng bản địa hóa.
+
 ## Giới hạn
 
 - Chưa phải OpenAPI hoàn chỉnh (không có `paths`, header, mã trạng thái theo operation ngoài `manifest.json`). Cần OpenAPI YAML hay không là quyết định mở của GOV-04; công cụ hợp lệ hóa YAML không có sẵn trong môi trường đã dùng.

@@ -13,21 +13,24 @@ import { Link } from '@/i18n/navigation'
  */
 export function RoomCard({
   name,
+  nameLang,
   href,
   capacity,
   image,
   description,
+  descriptionLang,
   footer,
-  prefetch,
 }: {
   name: string
+  /** `vi`: chữ đang là bản gốc vì thiếu bản dịch (UI-02). */
+  nameLang?: 'vi'
+  descriptionLang?: 'vi'
   href: string
   capacity: number
   image?: { src: string; alt: string }
   /** Một dòng; dài hơn thì cắt bằng dấu ba chấm (DV-21). */
   description?: string
   footer?: ReactNode
-  prefetch?: boolean
 }) {
   const t = useTranslations('ui')
   return (
@@ -46,17 +49,17 @@ export function RoomCard({
       </div>
       <div className="px-4 pt-3 pb-4">
         <h3 className="font-body text-lg font-semibold break-words">
-          <Link
-            href={href}
-            prefetch={prefetch}
-            className="cursor-pointer after:absolute after:inset-0"
-          >
+          <Link href={href} lang={nameLang} className="cursor-pointer after:absolute after:inset-0">
             {name}
           </Link>
         </h3>
         <div className="mt-1 flex min-h-10 items-end justify-between gap-3">
           <div className="min-w-0 text-[15px] text-muted">
-            {description ? <p className="line-clamp-1 break-words">{description}</p> : null}
+            {description ? (
+              <p lang={descriptionLang} className="line-clamp-1 break-words">
+                {description}
+              </p>
+            ) : null}
             {footer ? <div className="mt-1">{footer}</div> : null}
           </div>
           <span

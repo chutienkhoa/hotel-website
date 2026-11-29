@@ -69,6 +69,8 @@ PMS giới hạn **60 lời gọi/phút cho mỗi địa chỉ khách** và **60
 
 9 trong 10 lời gọi `getSiteConfig` do trình duyệt tải trước các liên kết của header và footer (không đổi ở FE-04).
 
+**Cập nhật 2026-11-29 (FE-05, nhóm GN):** đã tắt tải trước ở mọi liên kết nội bộ. Đo lại cùng điều kiện (mock trình diễn, bản build production): mở `/` dùng 6 lời gọi, thêm 3 khi ảnh chưa cache (trước: 15 và 18). Bảng đầy đủ ở [FE-05/02 mục 11.9](../FE-05/02-technical-design.md#119-triển-khai-nhóm-gn-2026-11-29). Hệ quả dưới đây tính theo số cũ; với 6–9 lời gọi mỗi lượt mở trang chủ, bộ đếm chung 60/phút đủ khoảng 6–10 lượt mỗi phút nên **vẫn chặn phát hành**.
+
 **Hệ quả:** với bộ đếm chung, khoảng **3–4 lượt mở trang mỗi phút** đã đủ nhận `429` và thấy tạm gián đoạn. **Chặn phát hành production**; cần đo trên PMS thật và xử lý trước phát hành (IP khách tin cậy, tải trước liên kết, hạn mức). Kể cả sau FE-09, 600/phút ứng với khoảng 40 lượt mở trang mỗi phút theo số đo trên.
 
 ## 6. Mock và dữ liệu kiểm thử

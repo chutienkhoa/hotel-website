@@ -207,10 +207,7 @@ test.describe('vỏ website trên bản build production', () => {
   })
 
   test('đặt trực tuyến đóng: nút thành liên hệ bằng điện thoại', async ({ page, request }) => {
-    await enqueue(request, 'getSiteConfig', {
-      kind: 'fixture',
-      fixture: 'site-config.booking-disabled',
-    })
+    await enqueue(request, 'getSiteConfig', siteConfigScenario({ bookingEnabled: false }))
     await page.setViewportSize(DESKTOP)
     await page.goto('/')
     const action = page.locator('header').getByRole('link', { name: vi.shell.cta.contactToBook })
@@ -286,7 +283,7 @@ test.describe('vỏ website trên bản build production', () => {
         request,
       }) => {
         const value = 'W'.repeat(length)
-        // Trình duyệt tải trước các liên kết nên mỗi trang gọi PMS nhiều lần; hàng đợi mặc định (20) không đủ.
+        // Test mở nhiều trang, mỗi trang gọi PMS; hàng đợi mặc định (20) để dư.
         await enqueue(request, 'getSiteConfig', siteConfigScenario({ [field]: value }), 500)
         await page.setViewportSize({ width, height: 800 })
         for (const path of ['/', '/en', '/rooms']) {
@@ -353,6 +350,8 @@ test.describe('vỏ website trên bản build production', () => {
           ...new Set(
             [...document.querySelectorAll('body, body *')]
               .filter((node) => !['SCRIPT', 'STYLE', 'TEMPLATE'].includes(node.tagName))
+              // Ngoại lệ duy nhất (UI-01): chữ viết tay của Hero Slogan.
+              .filter((node) => !node.closest('.mt-hero-slogan'))
               .map((node) => getComputedStyle(node).fontFamily),
           ),
         ],
@@ -360,6 +359,15 @@ test.describe('vỏ website trên bản build production', () => {
     })
     expect(used.menu).toBe(fonts.bodyFamily)
     expect(used.all).toEqual([used.menu])
+    // Slogan dùng phông viết tay đóng gói cục bộ, đủ dấu tiếng Việt; phông đó không xuất hiện ở nơi khác.
+    const script = await page.evaluate(async () => {
+      const node = document.querySelector('.mt-hero-slogan')
+      const family = node ? getComputedStyle(node).fontFamily : ''
+      const loaded = await document.fonts.load(`400 24px ${family}`, 'Kỳ nghỉ rạng rỡ ặ ữ Good')
+      return { family, loaded: loaded.length }
+    })
+    expect(script.family).toContain('scriptVietnamese')
+    expect(script.loaded).toBeGreaterThanOrEqual(2)
     expect(foreign).toEqual([])
   })
 

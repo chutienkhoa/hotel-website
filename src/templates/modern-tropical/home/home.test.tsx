@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { HomeContent } from '@/features/home/view-model'
 import { MESSAGES, renderIntl } from '@/test/render'
 import { HeroBanner } from '../HeroBanner'
+import { HomeLoading } from './HomeLoading'
 import { HomeView } from './HomeView'
 import { RoomsSection } from './RoomsSection'
 import { StorySection } from './StorySection'
@@ -13,7 +14,7 @@ const { home } = MESSAGES.vi
 
 const full: HomeContent = {
   hero: { title: 'Tiêu đề', description: 'Mô tả' },
-  highlights: ['Gần biển', 'Wi-Fi miễn phí'],
+  highlights: [{ text: 'Gần biển' }, { text: 'Wi-Fi miễn phí' }],
   about: 'Đoạn giới thiệu <b>không phải HTML</b>',
   amenities: [],
   gallery: [{ src: '/instance/gallery/a.webp', alt: 'Hồ bơi' }],
@@ -39,6 +40,41 @@ describe('trang chủ Modern Tropical', () => {
       home.gallery.title,
       home.location.title,
     ])
+  })
+
+  it('điểm nổi bật: icon theo khóa, mô tả ngắn; chưa cấu hình thì icon lá chung và chỉ tiêu đề', () => {
+    const highlights = [
+      { text: 'Gần biển', icon: 'BEACH', description: 'Vài bước chân' },
+      { text: 'Yên tĩnh' },
+      {
+        text: 'Phòng sáng',
+        icon: 'BED',
+        description: 'Nhiều ánh sáng',
+        descriptionLang: 'vi' as const,
+      },
+    ]
+    renderIntl(<HomeView content={{ ...empty, highlights }} rooms={null} />)
+    const items = within(screen.getByRole('region', { name: home.highlights.title })).getAllByRole(
+      'listitem',
+    )
+    const icons = items.map((item) => item.querySelector('svg')?.getAttribute('class') ?? '')
+    expect(icons[0]).toContain('lucide-waves')
+    expect(icons[1]).toContain('lucide-leaf')
+    expect(icons[2]).toContain('lucide-bed-double')
+    expect(items.map((item) => item.querySelectorAll('p').length)).toEqual([2, 1, 2])
+    expect(items[2]?.querySelectorAll('p')[1]?.getAttribute('lang')).toBe('vi')
+  })
+
+  it('khung chờ khai cùng kiểu header với trang, để header không đổi kiểu giữa chừng', () => {
+    const headers = (container: HTMLElement) =>
+      [...container.querySelectorAll('[data-header]')].map((node) =>
+        node.getAttribute('data-header'),
+      )
+    const page = renderIntl(<HomeView content={empty} rooms={null} />)
+    const expected = headers(page.container)
+    expect(expected).toEqual(['transparent'])
+    page.unmount()
+    expect(headers(renderIntl(<HomeLoading />).container)).toEqual(expected)
   })
 
   it('không dữ liệu tùy chọn: chỉ còn banner và thanh tìm phòng', () => {
@@ -89,23 +125,89 @@ describe('trang chủ Modern Tropical', () => {
   })
 })
 
-describe('khối giới thiệu và lưới tiện nghi', () => {
-  it('chưa có tiện nghi: không lưới, đoạn giới thiệu sang cột phải', () => {
+describe('hero eyebrow và slogan (UI-01)', () => {
+  const hero = {
+    title: 'Tiêu đề',
+    eyebrow: 'Dòng dẫn',
+    description: 'Mô tả',
+    slogan: 'Dòng một\nDòng hai',
+  }
+
+  it('theo thứ tự eyebrow, H1, mô tả, slogan; giữ xuống dòng', () => {
+    const { container } = renderIntl(<HomeView content={{ ...empty, hero }} rooms={null} />)
+    const copy = container.querySelector('.mt-hero-copy')
+    expect([...(copy?.children ?? [])].map((node) => node.textContent)).toEqual([
+      'Dòng dẫn',
+      'Tiêu đề',
+      'Mô tả',
+      'Dòng một\nDòng hai',
+    ])
+    expect(copy?.querySelector('.mt-hero-slogan-text')?.textContent).toBe(hero.slogan)
+  })
+
+  it('thiếu thì không dựng phần tử nào', () => {
+    const { container } = renderIntl(<HomeView content={empty} rooms={null} />)
+    expect(container.querySelector('.mt-hero-copy')?.children).toHaveLength(1)
+    expect(container.querySelector('.mt-hero-slogan, .mt-hero-eyebrow')).toBeNull()
+  })
+
+  it('chữ dùng bản gốc mang lang="vi"', () => {
+    const { container } = renderIntl(
+      <HomeView content={{ ...empty, hero: { ...hero, sloganLang: 'vi' } }} rooms={null} />,
+    )
+    expect(container.querySelector('.mt-hero-slogan')?.getAttribute('lang')).toBe('vi')
+    expect(container.querySelector('.mt-hero-eyebrow')?.hasAttribute('lang')).toBe(false)
+  })
+})
+
+describe('khối giới thiệu và lưới tiện ích (UI-03)', () => {
+  const items = (count: number) =>
+    Array.from({ length: count }, (_, i) => ({
+      icon: 'WIFI',
+      title: `Tiện ích ${i}`,
+      description: `Mô tả ${i}`,
+    }))
+
+  it('không tiện ích: không lưới; tiêu đề, đoạn và nút vẫn cùng một khối bên trái', () => {
     const { container } = renderIntl(<StorySection about="Giới thiệu" amenities={[]} />)
     expect(screen.queryByRole('list')).toBeNull()
-    expect(screen.getByText('Giới thiệu').closest('.xl\\:col-start-3')).toBeTruthy()
+    const block = screen.getByText('Giới thiệu').closest('.xl\\:col-start-2')
+    expect(block).toBeTruthy()
+    expect(block?.contains(screen.getByRole('heading', { level: 2 }))).toBe(true)
+    expect(block?.contains(screen.getByRole('link', { name: home.story.cta }))).toBe(true)
+    expect(container.querySelector('.xl\\:col-start-3')).toBeNull()
     expect(container.querySelector('img')?.getAttribute('alt')).toBe('')
   })
 
-  it.each([1, 2, 5, 6, 9])('lưới nhận %i tiện nghi', (count) => {
-    const amenities = Array.from({ length: count }, (_, i) => ({ title: `Tiện nghi ${i}` }))
-    renderIntl(<StorySection about="Giới thiệu" amenities={amenities} />)
+  it.each([1, 3, 6])('%i tiện ích: lưới bên phải, khối chữ giữ chỗ', (count) => {
+    renderIntl(<StorySection about="Giới thiệu" amenities={items(count)} />)
     const grid = screen.getByRole('list', { name: home.story.amenities })
     expect(within(grid).getAllByRole('listitem')).toHaveLength(count)
-    expect(screen.getByText('Giới thiệu').closest('.xl\\:col-start-2')).toBeTruthy()
+    expect(grid.closest('.xl\\:col-start-3')).toBeTruthy()
+    expect(grid.className).toContain('md:grid-cols-3')
+    const block = screen.getByText('Giới thiệu').closest('.xl\\:col-start-2')
+    expect(block?.contains(screen.getByRole('link', { name: home.story.cta }))).toBe(true)
   })
 
-  it('không đoạn giới thiệu và không tiện nghi: ẩn cả dải', () => {
+  it('mỗi mục có icon trang trí theo khóa, khóa lạ dùng hình chung; chữ bản gốc mang lang', () => {
+    const { container } = renderIntl(
+      <StorySection
+        amenities={[
+          { icon: 'BREAKFAST', title: 'Bữa sáng', titleLang: 'vi' },
+          { icon: 'KHOA_MOI', title: 'Mục mới' },
+          { icon: 'toString', title: 'Khóa trùng thuộc tính' },
+        ]}
+      />,
+    )
+    const icons = [...container.querySelectorAll('li svg')]
+    expect(icons.map((icon) => icon.getAttribute('aria-hidden'))).toEqual(['true', 'true', 'true'])
+    expect(icons[0].getAttribute('class')).toContain('lucide-coffee')
+    expect(icons[1].getAttribute('class')).toContain('lucide-sparkles')
+    expect(icons[2].getAttribute('class')).toContain('lucide-sparkles')
+    expect(screen.getByText('Bữa sáng').getAttribute('lang')).toBe('vi')
+  })
+
+  it('không đoạn giới thiệu và không tiện ích: ẩn cả dải', () => {
     const { container } = renderIntl(<StorySection amenities={[]} />)
     expect(container.innerHTML).toBe('')
   })

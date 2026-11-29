@@ -1,11 +1,14 @@
 import 'server-only'
-import type { SiteConfig } from '../contract/generated/site-config'
-import type { PmsRequestContext, PmsResult } from '../result'
+import type { SiteConfigLocalized } from '../contract/generated/site-config-localized'
+import type { ContentLocale, PmsRequestContext, PmsResult } from '../result'
 import { publishedRead } from './published'
 
-const read = publishedRead('getSiteConfig', 'site-config', () => ({}))
+const read = publishedRead('getSiteConfig', 'site-config-localized', () => ({}))
 
-/** `GET /site-config`. Chưa xuất bản: `pms-error` `NOT_FOUND`. `cancellationPolicy` có thể là `null`. */
-export function getSiteConfig(context?: PmsRequestContext): Promise<PmsResult<SiteConfig>> {
-  return read('', context)
+/** `GET /site-config?locale=`. Chưa xuất bản: `pms-error` `NOT_FOUND`. `cancellationPolicy` có thể là `null`. */
+export function getSiteConfig(
+  locale: ContentLocale,
+  context?: PmsRequestContext,
+): Promise<PmsResult<SiteConfigLocalized>> {
+  return read(locale, '', context)
 }

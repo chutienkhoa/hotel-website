@@ -13,7 +13,7 @@ type Props = { params: Promise<{ locale: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   if (!isAppLocale(locale)) return {}
-  const state = await loadSite()
+  const state = await loadSite(locale)
   if (state.kind !== 'ready') return {}
   const home = await loadHome(state.site, locale)
   if (home.kind !== 'ready') return {}
@@ -40,9 +40,15 @@ async function Rooms({
 
 export default async function HomePage({ params }: Props) {
   const { locale } = await params
-  const state = await loadSite()
-  // Layout đã hiển thị trạng thái tạm gián đoạn.
-  if (!isAppLocale(locale) || state.kind !== 'ready') return null
+  // Locale lạ: layout đã gọi `notFound()`.
+  if (!isAppLocale(locale)) return null
+  const state = await loadSite(locale)
+  // Chuyển trang client-side không render lại layout, nên trang tự hiện gián đoạn trong vỏ đã tải. Khi mở
+  // trực tiếp, layout thay cả trang bằng trạng thái tạm gián đoạn và không dựng phần này.
+  if (state.kind !== 'ready') {
+    const { home: fallback } = resolveTemplate()
+    return <fallback.Unavailable />
+  }
   const { home: template } = resolveTemplate(state.site.templateCode)
   const home = await loadHome(state.site, locale)
   if (home.kind !== 'ready') return <template.Unavailable />
@@ -52,7 +58,7 @@ export default async function HomePage({ params }: Props) {
       rooms={
         // Phòng cần thêm tối đa 4 lời gọi PMS: stream riêng để banner hiện trước.
         <Suspense fallback={<template.RoomsLoading />}>
-          <Rooms state={loadRoomHighlights()} View={template.Rooms} />
+          <Rooms state={loadRoomHighlights(locale)} View={template.Rooms} />
         </Suspense>
       }
     />

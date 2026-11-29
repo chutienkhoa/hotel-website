@@ -64,10 +64,10 @@ function jsonResponse(value: unknown, headers: Record<string, string> = {}): Moc
 const conditionalHeader = (index: number) => mock.requests[index]?.headers['if-none-match']
 
 const PUBLISHED = [
-  ['getSiteConfig', () => getSiteConfig(), 'site-config.ok'],
-  ['getWebsiteContent', () => getWebsiteContent(), 'website-content.ok'],
-  ['listRoomTypes', () => listRoomTypes(), 'room-types.ok'],
-  ['getRoomType', () => getRoomType('deluxe-room'), 'room-type-detail.ok'],
+  ['getSiteConfig', () => getSiteConfig('vi'), 'site-config.localized-vi'],
+  ['getWebsiteContent', () => getWebsiteContent('vi'), 'website-content.localized-vi'],
+  ['listRoomTypes', () => listRoomTypes('vi'), 'room-types.localized-vi'],
+  ['getRoomType', () => getRoomType('deluxe-room', 'vi'), 'room-type-detail.localized-vi'],
 ] as const
 
 describe.each(PUBLISHED)('nội dung công bố: %s', (operation, read, name) => {
@@ -147,36 +147,68 @@ describe.each(PUBLISHED)('nội dung công bố: %s', (operation, read, name) =>
 })
 
 describe('bản lưu theo từng tài nguyên', () => {
+  it('vi và en có request, ETag và bản lưu riêng: không bao giờ nhận thân của nhau', async () => {
+    const vietnamese = await getWebsiteContent('vi')
+    const english = await getWebsiteContent('en')
+    expect(mock.requests.map((request) => request.query)).toEqual([
+      { locale: 'vi' },
+      { locale: 'en' },
+    ])
+    expect(conditionalHeader(1)).toBeUndefined()
+    expect(vietnamese.ok && english.ok && vietnamese.meta.etag).not.toBe(
+      english.ok && english.meta.etag,
+    )
+    const again = [await getWebsiteContent('en'), await getWebsiteContent('vi')]
+    expect(conditionalHeader(2)).toBe(english.ok ? english.meta.etag : 'x')
+    expect(conditionalHeader(3)).toBe(vietnamese.ok ? vietnamese.meta.etag : 'x')
+    expect(again[0]).toMatchObject({
+      meta: { status: 304 },
+      data: fixture('website-content.localized-en'),
+    })
+    expect(again[1]).toMatchObject({
+      meta: { status: 304 },
+      data: fixture('website-content.localized-vi'),
+    })
+  })
+
+  it('PMS cũ bỏ qua locale và trả hình dạng cũ ⇒ phản hồi sai, không dùng nửa vời', async () => {
+    mock.enqueue('getSiteConfig', jsonResponse(fixture('site-config.ok')))
+    expect(await getSiteConfig('vi')).toMatchObject({
+      failure: { kind: 'invalid-response', reason: 'schema' },
+    })
+  })
+
   it('304 luôn ứng với đúng ETag đã gửi dù lời gọi khác đổi bản lưu', async () => {
-    await getSiteConfig()
+    await getSiteConfig('vi')
     mock.enqueue('getSiteConfig', { kind: 'delay', ms: 150 })
-    const changed = fixture('site-config.ok')
+    const changed = fixture('site-config.localized-vi')
     changed.hotelName = 'Tên mới'
     mock.enqueue('getSiteConfig', jsonResponse(changed, { ETag: '"new"' }))
-    const slow = getSiteConfig()
+    const slow = getSiteConfig('vi')
     await vi.waitFor(() => expect(mock.requests).toHaveLength(2))
-    const fast = await getSiteConfig()
+    const fast = await getSiteConfig('vi')
     expect(fast.ok && fast.data.hotelName).toBe('Tên mới')
     const old = await slow
     expect(old).toMatchObject({ ok: true, meta: { status: 304 } })
-    expect(old.ok && old.data).toEqual(fixture('site-config.ok'))
+    expect(old.ok && old.data).toEqual(fixture('site-config.localized-vi'))
   })
 
   it('mỗi slug có bản lưu riêng', async () => {
-    await getRoomType('deluxe-room')
-    await getRoomType('family-room')
+    await getRoomType('deluxe-room', 'vi')
+    await getRoomType('family-room', 'vi')
     expect(conditionalHeader(1)).toBeUndefined()
   })
 
   it('trả nguyên văn cả biến thể: booking tắt, không có chính sách hủy, nội dung thưa', async () => {
     for (const name of ['site-config.booking-disabled', 'site-config.no-cancellation-policy']) {
-      mock.enqueue('getSiteConfig', jsonResponse(fixture(name)))
-      const result = await getSiteConfig()
-      expect(result.ok && result.data, name).toEqual(fixture(name))
+      const variant = { ...fixture(name), localization: { locale: 'vi', fallbackFields: [] } }
+      mock.enqueue('getSiteConfig', jsonResponse(variant))
+      const result = await getSiteConfig('vi')
+      expect(result.ok && result.data, name).toEqual(variant)
     }
-    mock.enqueue('getWebsiteContent', jsonResponse(fixture('website-content.sparse')))
-    const content = await getWebsiteContent()
-    expect(content.ok && content.data).toEqual(fixture('website-content.sparse'))
+    mock.enqueue('getWebsiteContent', jsonResponse(fixture('website-content.localized-vi.sparse')))
+    const content = await getWebsiteContent('vi')
+    expect(content.ok && content.data).toEqual(fixture('website-content.localized-vi.sparse'))
   })
 })
 
@@ -189,9 +221,9 @@ describe('TP-F2-63: không cache', () => {
       await getManageBooking('session-token-0000000000000000')
       mock.enqueue(
         'getWebsiteContentPreview',
-        jsonResponse(fixture('website-content.preview'), { ETag: '"never-store"' }),
+        jsonResponse(fixture('website-content.localized-preview'), { ETag: '"never-store"' }),
       )
-      await getWebsiteContentPreview(MOCK_PREVIEW_TOKEN)
+      await getWebsiteContentPreview(MOCK_PREVIEW_TOKEN, 'vi')
       const image = await getRoomTypeImage(IMAGE)
       if (image.ok && image.data.status === 200) await image.data.body.cancel()
     }
@@ -205,21 +237,21 @@ describe('TP-F2-63: không cache', () => {
 
 describe('preview', () => {
   it('trả kiểu bản nháp; token chỉ ở header', async () => {
-    const result = await getWebsiteContentPreview(MOCK_PREVIEW_TOKEN)
-    expect(result.ok && result.data).toEqual(fixture('website-content.preview'))
+    const result = await getWebsiteContentPreview(MOCK_PREVIEW_TOKEN, 'vi')
+    expect(result.ok && result.data).toEqual(fixture('website-content.localized-preview'))
     expect(result.ok && result.data.preview).toBe(true)
     expect(mock.requests[0].url).not.toContain(MOCK_PREVIEW_TOKEN)
   })
 
   it('token sai ⇒ NOT_FOUND', async () => {
-    expect(await getWebsiteContentPreview('wrong-token')).toMatchObject({
+    expect(await getWebsiteContentPreview('wrong-token', 'vi')).toMatchObject({
       failure: { kind: 'pms-error', code: 'NOT_FOUND', category: 'not-found' },
     })
   })
 
   it('bản công bố bị trả ở route preview là phản hồi sai, không lẫn kiểu', async () => {
-    mock.enqueue('getWebsiteContentPreview', jsonResponse(fixture('website-content.ok')))
-    expect(await getWebsiteContentPreview(MOCK_PREVIEW_TOKEN)).toMatchObject({
+    mock.enqueue('getWebsiteContentPreview', jsonResponse(fixture('website-content.localized-vi')))
+    expect(await getWebsiteContentPreview(MOCK_PREVIEW_TOKEN, 'vi')).toMatchObject({
       failure: { kind: 'invalid-response', reason: 'schema' },
     })
   })
@@ -299,10 +331,10 @@ describe('ảnh', () => {
 
 describe('timeout của lời đọc', () => {
   it('quá hạn ⇒ transport timeout; không trả bản lưu', async () => {
-    await getSiteConfig()
+    await getSiteConfig('vi')
     shortenTimeouts(50)
     mock.enqueue('getSiteConfig', { kind: 'delay', ms: 400 })
-    expect(await getSiteConfig()).toEqual({
+    expect(await getSiteConfig('vi')).toEqual({
       ok: false,
       failure: { kind: 'transport', reason: 'timeout', sent: 'unknown' },
     })
@@ -311,13 +343,15 @@ describe('timeout của lời đọc', () => {
   it('người gọi hủy ⇒ aborted', async () => {
     const controller = new AbortController()
     mock.enqueue('listRoomTypes', { kind: 'delay', ms: 400 })
-    const pending = listRoomTypes({ signal: controller.signal })
+    const pending = listRoomTypes('vi', { signal: controller.signal })
     await vi.waitFor(() => expect(mock.requests).toHaveLength(1))
     controller.abort()
     expect(await pending).toMatchObject({ failure: { reason: 'aborted' } })
   })
 
   it('fixture manifest được dùng nguyên văn làm nội dung mock', () => {
-    expect(JSON.parse(fixtureText('site-config.ok'))).toEqual(fixture('site-config.ok'))
+    expect(JSON.parse(fixtureText('site-config.localized-vi'))).toEqual(
+      fixture('site-config.localized-vi'),
+    )
   })
 })

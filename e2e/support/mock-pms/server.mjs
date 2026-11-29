@@ -74,6 +74,15 @@ const DEFAULT_FIXTURES = {
   cancelManageBooking: 'manage-cancel.ok',
 }
 
+/** Fixture mặc định của các đọc nội dung khi website hỏi theo ngôn ngữ (`?locale=`, UI-02). */
+const LOCALIZED_FIXTURES = {
+  getSiteConfig: (locale) => `site-config.localized-${locale}`,
+  getWebsiteContent: (locale) => `website-content.localized-${locale}`,
+  getWebsiteContentPreview: () => 'website-content.localized-preview',
+  listRoomTypes: (locale) => `room-types.localized-${locale}`,
+  getRoomType: (locale) => `room-type-detail.localized-${locale}`,
+}
+
 /** Từ chối xác định mà PMS lưu cùng khóa (10 mã của submit, 3 mã của cancel). */
 const STORED_REFUSALS = [
   'QUOTE_INVALID',
@@ -325,9 +334,18 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
       })
     }
 
-    const name = DEFAULT_FIXTURES[operation]
+    // Như PMS: không có `locale` thì trả hình dạng cũ; giá trị khác `vi`/`en` hoặc lặp lại là đầu vào sai.
+    let locale
+    if (LOCALIZED_FIXTURES[operation] && url.searchParams.has('locale')) {
+      const values = url.searchParams.getAll('locale')
+      if (values.length !== 1 || !['vi', 'en'].includes(values[0])) {
+        return sendFixture(response, 'error.invalid-input')
+      }
+      locale = values[0]
+    }
+    const name = locale ? LOCALIZED_FIXTURES[operation](locale) : DEFAULT_FIXTURES[operation]
     if (CONDITIONAL.includes(operation)) {
-      const demoContent = demoMode ? demoBody(operation, context.match[1]) : undefined
+      const demoContent = demoMode ? demoBody(operation, context.match[1], locale) : undefined
       if (demoMode && demoContent === undefined) return sendFixture(response, 'error.not-found')
       const { status, body: content } = demoMode
         ? { status: 200, body: demoContent }

@@ -32,7 +32,10 @@ export async function enqueue(
 export function siteConfigScenario(changes: Record<string, unknown>): MockScenario {
   const fixture: Record<string, unknown> = JSON.parse(
     readFileSync(
-      join(process.cwd(), 'docs/development/contracts/public-api-v1/fixtures/site-config.ok.json'),
+      join(
+        process.cwd(),
+        'docs/development/contracts/public-api-v1/fixtures/site-config.localized-vi.json',
+      ),
       'utf8',
     ),
   )

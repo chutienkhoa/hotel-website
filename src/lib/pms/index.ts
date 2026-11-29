@@ -33,7 +33,14 @@ export { getWebsiteContent, getWebsiteContentPreview } from './operations/websit
 export { newIdempotencyKey } from './idempotency'
 export { PmsStreamError } from './transport/send'
 export type { ErrorCategory, ErrorCode, ErrorDetails, NextStep } from './errors'
-export type { FieldProblem, PmsFailure, PmsMeta, PmsRequestContext, PmsResult } from './result'
+export type {
+  ContentLocale,
+  FieldProblem,
+  PmsFailure,
+  PmsMeta,
+  PmsRequestContext,
+  PmsResult,
+} from './result'
 export type { AvailabilitySearchRequest } from './contract/generated/availability-search-request'
 export type { AvailabilitySearchResponse } from './contract/generated/availability-search-response'
 export type { BookingSubmitRequest } from './contract/generated/booking-submit-request'
@@ -43,8 +50,8 @@ export type { ManageLookupRequest } from './contract/generated/manage-lookup-req
 export type { ManageLookupResponse } from './contract/generated/manage-lookup-response'
 export type { QuoteRequest } from './contract/generated/quote-request'
 export type { QuoteResponse } from './contract/generated/quote-response'
-export type { RoomTypeDetail } from './contract/generated/room-type-detail'
-export type { RoomTypeList } from './contract/generated/room-type-list'
-export type { SiteConfig } from './contract/generated/site-config'
-export type { WebsiteContentPreviewResponse } from './contract/generated/website-content-preview-response'
-export type { WebsiteContentResponse } from './contract/generated/website-content-response'
+export type { RoomTypeDetailLocalized } from './contract/generated/room-type-detail-localized'
+export type { RoomTypeListLocalized } from './contract/generated/room-type-list-localized'
+export type { SiteConfigLocalized } from './contract/generated/site-config-localized'
+export type { WebsiteContentLocalizedPreviewResponse } from './contract/generated/website-content-localized-preview-response'
+export type { WebsiteContentLocalizedResponse } from './contract/generated/website-content-localized-response'

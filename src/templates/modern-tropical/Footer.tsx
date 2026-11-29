@@ -67,7 +67,11 @@ export function Footer({ site }: { site: SiteView }) {
               </li>
             ))}
           </ul>
-          {site.tagline ? <p className={`${DYNAMIC_TEXT} italic`}>{site.tagline}</p> : null}
+          {site.tagline ? (
+            <p lang={site.taglineLang} className={`${DYNAMIC_TEXT} italic`}>
+              {site.tagline}
+            </p>
+          ) : null}
         </div>
       </div>
     </footer>

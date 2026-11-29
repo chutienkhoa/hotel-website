@@ -4,6 +4,7 @@
 
 ## 1. Chuẩn bị bản phát hành và đích triển khai
 
+- **Thứ tự từ UI-01…UI-03 (2026-11-29): triển khai PMS trước, website sau; quay lui website trước, PMS sau.** Website đọc nội dung bằng `?locale=`; PMS cũ bỏ qua tham số và trả hình dạng cũ, website từ chối theo schema và hiện trạng thái gián đoạn. Website cũ chạy đúng trên PMS mới.
 - Ghi revision và định danh bản build, phiên bản hợp đồng PMS tương thích, môi trường đích, người phê duyệt và bản đã xác minh để quay lui. Dùng lệnh build và kiểm tra từ repo sau khi chúng được thiết lập.
 - Đối chiếu bản đồ **khách sạn → canonical domain → instance Next.js → PMS upstream**. Xác minh quyền sở hữu custom domain, HTTPS, alias và danh sách host hợp lệ. Kiểm tra kết nối từ runtime Next.js tới đúng PMS qua cấu hình tin cậy. [Cấu hình môi trường](../development/environment-variables.md)
 - Xác nhận cơ chế giới hạn truy cập staging và cô lập staging với production. Xác nhận cách cấp bí mật, xoay khóa, làm mới cache nội dung công bố và kiểm tra cache giao dịch. [Bảo mật](../security/README.md)
@@ -20,7 +21,7 @@ Bổ sung 2026-11-29 (FE-04 Closeout, CL-2). Chạy với đúng PMS của bản
 
 | # | Kiểm | Đạt khi |
 | --- | --- | --- |
-| 1 | Nội dung đã công bố đúng [schema canonical](../development/contracts/public-api-v1/README.md): trên staging, mở trang chủ và mọi trang công khai (gồm chi tiết từng loại phòng khi đã có), rồi đọc log website | Không bản ghi `pms_call` nào có `outcome` bắt đầu bằng `invalid-response`. Nếu có `invalid-response:schema`, `invalidPaths` nêu trường sai (mỗi lần thường một trường): sửa tại PMS, công bố lại và kiểm lại. Operation chưa có trang nào gọi tới thì ghi rõ là chưa kiểm |
+| 1 | Nội dung đã công bố đúng [schema canonical](../development/contracts/public-api-v1/README.md): trên staging, mở trang chủ và mọi trang công khai **ở cả `vi` và `en`** (gồm chi tiết từng loại phòng khi đã có), rồi đọc log website | Không bản ghi `pms_call` nào có `outcome` bắt đầu bằng `invalid-response`. Nếu có `invalid-response:schema`, `invalidPaths` nêu trường sai (mỗi lần thường một trường): sửa tại PMS, công bố lại và kiểm lại. Operation chưa có trang nào gọi tới thì ghi rõ là chưa kiểm |
 | 2 | `heroTitle` của bản đã công bố hợp lệ và không rỗng (lệnh bên dưới) | Lệnh thoát mã 0 |
 | 3 | `bookingEnabled` ở `site-config` | `false` cho tới khi luồng đặt phòng (FE-06, FE-07) hoàn thành; PO đặt trong PMS Admin |
 | 4 | Giới hạn tần suất PMS ([số đo](../specs/FE-04/03-api-integration.md#5-ngân-sách-lời-gọi-và-giới-hạn-tần-suất)) | **Chặn phát hành production**: xử lý ở FE-09, kiểm chứng ở FE-11 |
@@ -29,7 +30,7 @@ Lệnh cho mục 2. Đặt `PMS_ORIGIN` và `PMS_PUBLIC_SERVICE_KEY` trong shell
 
 ```bash
 printf 'header = "X-PMS-Service-Key: %s"\n' "$PMS_PUBLIC_SERVICE_KEY" |
-  curl -sS --fail -K - "$PMS_ORIGIN/api/public/v1/website-content" |
+  curl -sS --fail -K - "$PMS_ORIGIN/api/public/v1/website-content?locale=vi" |
   node -e 'const t=JSON.parse(require("fs").readFileSync(0,"utf8")).content?.heroTitle;
     if(typeof t!=="string"||!t.trim()){console.error("heroTitle không hợp lệ");process.exit(1)}
     console.log("heroTitle hợp lệ")'

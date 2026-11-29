@@ -121,5 +121,8 @@
       "title": "This page is temporarily unavailable",
       "description": "Please try again in a few minutes."
     }
+  },
+  "content": {
+    "legalFallback": "An English version is not available yet. The original text is shown below."
   }
 }

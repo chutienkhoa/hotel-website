@@ -17,7 +17,7 @@ type Props = {
 export async function generateMetadata({ params }: Pick<Props, 'params'>): Promise<Metadata> {
   const { locale } = await params
   if (!isAppLocale(locale)) return {}
-  const state = await loadSite()
+  const state = await loadSite(locale)
   const t = await getTranslations({ locale, namespace: 'states' })
   // `%s` trong tên khách sạn không được coi là chỗ chèn tiêu đề.
   const name = state.kind === 'ready' ? state.site.hotelName : undefined
@@ -36,7 +36,7 @@ export default async function RootLayout({ children, params }: Props) {
   const { locale } = await params
   if (!isAppLocale(locale)) notFound()
 
-  const state = await loadSite()
+  const state = await loadSite(locale)
   const template = resolveTemplate(state.kind === 'ready' ? state.site.templateCode : undefined)
   const { Shell, Unavailable } = template
 

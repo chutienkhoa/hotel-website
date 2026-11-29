@@ -16,11 +16,7 @@ export function GallerySection({ images }: { images: HomeImage[] }) {
         eyebrow={t('eyebrow')}
         title={t('title')}
         size="gallery"
-        action={
-          <ArrowLink href="/gallery" prefetch={false}>
-            {t('viewMore')}
-          </ArrowLink>
-        }
+        action={<ArrowLink href="/gallery">{t('viewMore')}</ArrowLink>}
       />
       <ul className="mt-3 grid grid-cols-2 gap-2.5 xl:grid-cols-4">
         {images.map((image, index) => (

@@ -273,3 +273,14 @@ Thay trạng thái ở mục 12–16 cho các hạng mục dưới đây.
 | Backlog mới | PMS Hotel Amenities; PMS Hotel Gallery; HTTP 503 khi gián đoạn ([FE-04/06 mục 4](../FE-04/06-reconciliation-and-open-questions.md#4-backlog)) |
 | Task kế tiếp | FE-05 cần Cổng 3 và chỉ thị riêng; **chưa bắt đầu** |
 
+## 18. Bổ sung UI-01, UI-02, UI-03 (2026-11-29)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Phạm vi | Hero Eyebrow và Slogan; nội dung động VI/EN; tiện ích khách sạn và khối About trang chủ. Gồm PMS (`hotel`, `develop-v2`) và website. Đặc tả: [`docs/specs/UI-01-02/`](../UI-01-02/01-business-spec.md) |
+| Thứ tự | Làm **trước** các nhóm chức năng còn lại của FE-05; M0 → M4 tuần tự |
+| Trạng thái 2026-11-29 | M0–M4 đã triển khai, **chờ PO nghiệm thu** ([bàn giao](../UI-01-02/05-tasks-and-readiness.md#5-bàn-giao)); chưa commit |
+| Phụ thuộc của FE-05 | G0…G7 tạm dừng tới khi task này được nghiệm thu; nhóm GN được dùng lại ([UI-01-02/05 mục 3](../UI-01-02/05-tasks-and-readiness.md#3-phụ-thuộc-của-fe-05)) |
+| Thay đổi đối với phần đã chốt | Q-01 "nội dung PMS nguyên văn", V4-02 và phần ẩn lưới của `DV-23` được thay; cập nhật baseline, ADR, skill **sau nghiệm thu** |
+| Triển khai | PMS trước, website sau |
+

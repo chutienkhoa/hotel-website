@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { RoomTypeDetail, RoomTypeList } from '@/lib/pms'
+import type { RoomTypeDetailLocalized, RoomTypeListLocalized } from '@/lib/pms'
 import type { SiteView } from '@/features/website-config/view-model'
 import { loadHome, loadRoomHighlights } from './load-home'
 
@@ -25,12 +25,12 @@ const fixture = (name: string) =>
       'utf8',
     ),
   )
-const list: RoomTypeList = fixture('room-types.ok')
-const detail: RoomTypeDetail = fixture('room-type-detail.ok')
+const list: RoomTypeListLocalized = fixture('room-types.localized-vi')
+const detail: RoomTypeDetailLocalized = fixture('room-type-detail.localized-vi')
 const ok = <T>(data: T) => ({ ok: true, data })
 const failed = (failure: object) => ({ ok: false, failure })
 
-const room = (n: number): RoomTypeList['roomTypes'][number] => ({
+const room = (n: number): RoomTypeListLocalized['roomTypes'][number] => ({
   roomTypeCode: `R${n}`,
   slug: `phong-${n}`,
   name: `Phòng ${n}`,
@@ -53,11 +53,12 @@ beforeEach(() => {
 
 describe('loadHome', () => {
   it('ghép nội dung công bố với ảnh của instance theo locale', async () => {
-    pms.getWebsiteContent.mockResolvedValue(ok(fixture('website-content.ok')))
+    pms.getWebsiteContent.mockResolvedValue(ok(fixture('website-content.localized-en')))
     images.heroImage.mockImplementation((slot: string) =>
       slot === 'home' ? { src: '/instance/hero/home.webp' } : { src: '/instance/hero/coast.webp' },
     )
     const state = await loadHome(site, 'en')
+    expect(pms.getWebsiteContent).toHaveBeenCalledWith('en')
     expect(images.galleryImages).toHaveBeenCalledWith('en')
     expect(images.heroImage.mock.calls.map(([slot]) => slot).sort()).toEqual([
       'home',
@@ -87,7 +88,7 @@ describe('loadRoomHighlights', () => {
   it('ảnh qua route cùng origin kèm contentVersion; mô tả từ chi tiết', async () => {
     pms.listRoomTypes.mockResolvedValue(ok(list))
     pms.getRoomType.mockResolvedValue(ok(detail))
-    const state = await loadRoomHighlights()
+    const state = await loadRoomHighlights('vi')
     expect(state).toEqual({
       kind: 'ready',
       rooms: [
@@ -114,8 +115,10 @@ describe('loadRoomHighlights', () => {
 
   it('chỉ ba phòng đầu theo thứ tự PMS, chỉ gọi chi tiết cho ba phòng đó', async () => {
     pms.listRoomTypes.mockResolvedValue(ok({ roomTypes: [5, 3, 1, 2, 4].map(room) }))
-    pms.getRoomType.mockResolvedValue(ok({ roomType: { ...detail.roomType, description: '  ' } }))
-    const state = await loadRoomHighlights()
+    pms.getRoomType.mockResolvedValue(
+      ok({ ...detail, roomType: { ...detail.roomType, description: '  ' } }),
+    )
+    const state = await loadRoomHighlights('vi')
     expect(pms.getRoomType.mock.calls.map(([slug]) => slug)).toEqual([
       'phong-5',
       'phong-3',
@@ -135,7 +138,7 @@ describe('loadRoomHighlights', () => {
       if (slug === 'phong-2') return failed({ kind: 'transport', reason: 'timeout' })
       return ok(detail)
     })
-    const state = await loadRoomHighlights()
+    const state = await loadRoomHighlights('vi')
     expect(state).toMatchObject({
       kind: 'ready',
       rooms: [{ slug: 'phong-2', description: undefined }, { slug: 'phong-3' }],
@@ -143,11 +146,28 @@ describe('loadRoomHighlights', () => {
     expect(state.kind === 'ready' && state.rooms).toHaveLength(2)
   })
 
+  it('đọc theo ngôn ngữ; tên và mô tả bản gốc mang lang="vi"', async () => {
+    pms.listRoomTypes.mockResolvedValue(ok({ roomTypes: [room(1)] }))
+    pms.getRoomType.mockResolvedValue(
+      ok({
+        ...detail,
+        localization: {
+          locale: 'en',
+          fallbackFields: ['roomType.name', 'roomType.description'],
+        },
+      }),
+    )
+    const state = await loadRoomHighlights('en')
+    expect(pms.listRoomTypes).toHaveBeenCalledWith('en')
+    expect(pms.getRoomType).toHaveBeenCalledWith('phong-1', 'en')
+    expect(state).toMatchObject({ rooms: [{ nameLang: 'vi', descriptionLang: 'vi' }] })
+  })
+
   it('không phòng công bố ⇒ danh sách rỗng; lỗi danh sách ⇒ error', async () => {
     pms.listRoomTypes.mockResolvedValue(ok({ roomTypes: [] }))
-    await expect(loadRoomHighlights()).resolves.toEqual({ kind: 'ready', rooms: [] })
+    await expect(loadRoomHighlights('vi')).resolves.toEqual({ kind: 'ready', rooms: [] })
     pms.listRoomTypes.mockResolvedValue(failed({ kind: 'pms-error', code: 'RATE_LIMITED' }))
-    await expect(loadRoomHighlights()).resolves.toEqual({ kind: 'error' })
+    await expect(loadRoomHighlights('vi')).resolves.toEqual({ kind: 'error' })
     expect(pms.getRoomType).not.toHaveBeenCalled()
   })
 })

@@ -209,7 +209,7 @@ describe('TP-F2-15…18: phản hồi sai', () => {
   })
 })
 
-describe('TP-F2-12: 81 negative control đi qua đúng operation', () => {
+describe('TP-F2-12: negative control đi qua đúng operation', () => {
   type Run = () => Promise<unknown>
 
   /** Operation nhận phản hồi của từng schema. */
@@ -222,18 +222,28 @@ describe('TP-F2-12: 81 negative control đi qua đúng operation', () => {
       () => submitBooking(fixture('booking-submit.request'), KEY),
     ],
     'reconcile-response': ['reconcileBooking', 200, () => reconcileBooking(KEY)],
-    'website-content-response': ['getWebsiteContent', 200, () => getWebsiteContent()],
-    'website-content-preview-response': [
+    'website-content-localized-response': ['getWebsiteContent', 200, () => getWebsiteContent('vi')],
+    'website-content-localized-preview-response': [
       'getWebsiteContentPreview',
       200,
-      () => getWebsiteContentPreview(MOCK_PREVIEW_TOKEN),
+      () => getWebsiteContentPreview(MOCK_PREVIEW_TOKEN, 'vi'),
     ],
     'manage-detail-response': ['getManageBooking', 200, () => getManageBooking(SESSION)],
     'manage-cancel-response': ['cancelManageBooking', 200, () => cancelManageBooking(SESSION, KEY)],
-    'room-type-detail': ['getRoomType', 200, () => getRoomType('deluxe-room')],
-    'room-type-list': ['listRoomTypes', 200, () => listRoomTypes()],
-    'site-config': ['getSiteConfig', 200, () => getSiteConfig()],
+    'room-type-detail-localized': ['getRoomType', 200, () => getRoomType('deluxe-room', 'vi')],
+    'room-type-list-localized': ['listRoomTypes', 200, () => listRoomTypes('vi')],
+    'site-config-localized': ['getSiteConfig', 200, () => getSiteConfig('vi')],
   }
+
+  // Hình dạng không `locale` vẫn thuộc hợp đồng (consumer khác) nhưng website không còn gọi: negative control
+  // của chúng được kiểm trực tiếp ở validator.test.ts.
+  const NOT_CALLED = [
+    'site-config',
+    'room-type-list',
+    'room-type-detail',
+    'website-content-response',
+    'website-content-preview-response',
+  ]
 
   /** Operation gửi request của từng schema. */
   const REQUESTS: Record<string, (payload: string) => Promise<unknown>> = {
@@ -265,6 +275,7 @@ describe('TP-F2-12: 81 negative control đi qua đúng operation', () => {
       })
       return
     }
+    if (NOT_CALLED.includes(schema)) return
     const target = RESPONSES[schema]
     expect(target, `chưa ánh xạ schema ${schema}`).toBeDefined()
     const [operation, status, run] = target

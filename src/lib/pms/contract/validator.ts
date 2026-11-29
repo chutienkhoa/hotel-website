@@ -17,8 +17,13 @@ import type { QuoteRequest } from './generated/quote-request'
 import type { QuoteResponse } from './generated/quote-response'
 import type { ReconcileResponse } from './generated/reconcile-response'
 import type { RoomTypeDetail } from './generated/room-type-detail'
+import type { RoomTypeDetailLocalized } from './generated/room-type-detail-localized'
 import type { RoomTypeList } from './generated/room-type-list'
+import type { RoomTypeListLocalized } from './generated/room-type-list-localized'
 import type { SiteConfig } from './generated/site-config'
+import type { SiteConfigLocalized } from './generated/site-config-localized'
+import type { WebsiteContentLocalizedPreviewResponse } from './generated/website-content-localized-preview-response'
+import type { WebsiteContentLocalizedResponse } from './generated/website-content-localized-response'
 import type { WebsiteContentPreviewResponse } from './generated/website-content-preview-response'
 import type { WebsiteContentResponse } from './generated/website-content-response'
 import { CONTRACT_SCHEMAS, SCHEMA_BASE } from './schemas'
@@ -40,8 +45,13 @@ export type ContractTypes = {
   'quote-response': QuoteResponse
   'reconcile-response': ReconcileResponse
   'room-type-detail': RoomTypeDetail
+  'room-type-detail-localized': RoomTypeDetailLocalized
   'room-type-list': RoomTypeList
+  'room-type-list-localized': RoomTypeListLocalized
   'site-config': SiteConfig
+  'site-config-localized': SiteConfigLocalized
+  'website-content-localized-preview-response': WebsiteContentLocalizedPreviewResponse
+  'website-content-localized-response': WebsiteContentLocalizedResponse
   'website-content-preview-response': WebsiteContentPreviewResponse
   'website-content-response': WebsiteContentResponse
 }

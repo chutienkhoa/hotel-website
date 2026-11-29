@@ -50,10 +50,10 @@ function onlyRecord(): Record<string, unknown> {
 
 describe('log lỗi schema', () => {
   it('bản công bố có heroTitle null: ghi đúng /content/heroTitle, không giá trị nào', async () => {
-    const published = fixture('website-content.ok')
+    const published = fixture('website-content.localized-vi')
     published.content = { ...published.content, heroTitle: null, aboutText: SECRET }
     mock.enqueue('getWebsiteContent', body(published))
-    const result = await getWebsiteContent()
+    const result = await getWebsiteContent('vi')
     // Kết quả cho người gọi giữ nguyên: không thêm trường nào.
     expect(result).toEqual({
       ok: false,
@@ -75,39 +75,39 @@ describe('log lỗi schema', () => {
   })
 
   it('giá trị sai kiểu: chỉ đường dẫn, không giá trị', async () => {
-    const site = fixture('site-config.ok')
+    const site = fixture('site-config.localized-vi')
     mock.enqueue('getSiteConfig', body({ ...site, bookingEnabled: SECRET }))
-    await getSiteConfig()
+    await getSiteConfig('vi')
     expect(onlyRecord().invalidPaths).toEqual(['/bookingEnabled'])
   })
 
   it('thiếu trường bắt buộc trong mảng: đường dẫn gồm chỉ số và tên trường', async () => {
-    const list = fixture('room-types.ok')
+    const list = fixture('room-types.localized-vi')
     delete list.roomTypes[1].name
     list.roomTypes[0].name = SECRET
     mock.enqueue('listRoomTypes', body(list))
-    await listRoomTypes()
+    await listRoomTypes('vi')
     expect(onlyRecord().invalidPaths).toEqual(['/roomTypes/1/name'])
   })
 
   it('thuộc tính lạ: ghi đường dẫn đối tượng cha, không ghi tên hay giá trị lạ', async () => {
-    const detail = fixture('room-type-detail.ok')
+    const detail = fixture('room-type-detail.localized-vi')
     detail.roomType[SECRET] = SECRET
     mock.enqueue('getRoomType', body(detail))
-    await getRoomType('deluxe-double')
+    await getRoomType('deluxe-double', 'vi')
     expect(onlyRecord().invalidPaths).toEqual(['/roomType'])
   })
 
   it('phong bì lỗi sai schema cũng nêu đường dẫn', async () => {
     mock.enqueue('getSiteConfig', body({ requestId: SECRET }, 500))
-    await getSiteConfig()
+    await getSiteConfig('vi')
     const record = onlyRecord()
     expect(record.outcome).toBe('invalid-response:schema')
     expect(record.invalidPaths).toEqual([expect.stringMatching(/^\/[A-Za-z]+$/)])
   })
 
   it('tham số sai (không phải body) không đưa tên tham số vào log', async () => {
-    await getRoomType(SECRET)
+    await getRoomType(SECRET, 'vi')
     expect(onlyRecord()).not.toHaveProperty('invalidPaths')
     expect(mock.requests).toHaveLength(0)
   })
@@ -123,9 +123,9 @@ describe('log lỗi schema', () => {
   })
 
   it('thành công và lỗi không liên quan schema không có invalidPaths', async () => {
-    await getSiteConfig()
+    await getSiteConfig('vi')
     mock.enqueue('getSiteConfig', { kind: 'fixture', fixture: 'error.internal-error' })
-    await getSiteConfig()
+    await getSiteConfig('vi')
     expect(logs).toHaveLength(2)
     for (const log of logs) expect(JSON.parse(log.text)).not.toHaveProperty('invalidPaths')
   })
