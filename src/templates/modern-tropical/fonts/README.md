@@ -4,6 +4,9 @@ Giấy phép SIL Open Font License 1.1: [Newsreader](OFL-newsreader.txt), [Reddi
 tải ngày 2026-11-27, không chỉnh sửa. Newsreader là bản tĩnh ở `opsz` 36, trọng lượng 500. Reddit Sans là bản biến thiên 400–700.
 `unicode-range` của từng tệp khai báo trong [`../fonts.ts`](../fonts.ts).
 
+**Từ 2026-11-29 template chỉ dùng Reddit Sans** cho mọi chữ ([ADR 021](../../../../docs/decisions/021-single-menu-font.md)).
+Ba tệp Newsreader không còn được nạp nên không vào bản build; giữ trong repo cho tới khi chủ repo quyết định xóa.
+
 | Tệp | Trọng lượng | Byte | SHA-256 | Nguồn |
 | --- | --- | --- | --- | --- |
 | `newsreader-500-vietnamese.woff2` | 500 | 5540 | `013915c7b7d77a136f79dc785615cace5619fd15a1a295a7c7d9e2c63a0b7953` | https://fonts.gstatic.com/s/newsreader/v26/cY9qfjOCX1hbuyalUrK49dLac06G1ZGsZBv4ByzBDXXD9JVF438wSo_wBOZFHDWwgUii5SY.woff2 |

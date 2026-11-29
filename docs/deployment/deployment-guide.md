@@ -14,6 +14,27 @@
 2. Chạy các ca nghiệm thu liên quan với dữ liệu giả lập. Kiểm tra canonical và sitemap theo cấu hình đích. Luồng gửi và kết quả booking nằm ngoài sitemap. Trang kết quả dùng `noindex` nếu có. Kiểm tra các phản hồi giao dịch có `Cache-Control: no-store` và CDN tôn trọng chỉ thị.
 3. Xác minh trước cơ chế ngừng nhận booking và quay lui website. Ghi các lỗi hoặc ca chưa xác minh còn chặn việc mở booking. Xin phê duyệt cho bản build, cấu hình đích và phạm vi phát hành trước khi chuyển traffic. [Tiêu chí nghiệm thu](../requirements/acceptance-criteria.md)
 
+### 2.1 Cổng kiểm bắt buộc trước phát hành
+
+Bổ sung 2026-11-29 (FE-04 Closeout, CL-2). Chạy với đúng PMS của bản phát hành; mục chưa đạt thì **không phát hành**.
+
+| # | Kiểm | Đạt khi |
+| --- | --- | --- |
+| 1 | Nội dung đã công bố đúng [schema canonical](../development/contracts/public-api-v1/README.md): trên staging, mở trang chủ và mọi trang công khai (gồm chi tiết từng loại phòng khi đã có), rồi đọc log website | Không bản ghi `pms_call` nào có `outcome` bắt đầu bằng `invalid-response`. Nếu có `invalid-response:schema`, `invalidPaths` nêu trường sai (mỗi lần thường một trường): sửa tại PMS, công bố lại và kiểm lại. Operation chưa có trang nào gọi tới thì ghi rõ là chưa kiểm |
+| 2 | `heroTitle` của bản đã công bố hợp lệ và không rỗng (lệnh bên dưới) | Lệnh thoát mã 0 |
+| 3 | `bookingEnabled` ở `site-config` | `false` cho tới khi luồng đặt phòng (FE-06, FE-07) hoàn thành; PO đặt trong PMS Admin |
+| 4 | Giới hạn tần suất PMS ([số đo](../specs/FE-04/03-api-integration.md#5-ngân-sách-lời-gọi-và-giới-hạn-tần-suất)) | **Chặn phát hành production**: xử lý ở FE-09, kiểm chứng ở FE-11 |
+
+Lệnh cho mục 2. Đặt `PMS_ORIGIN` và `PMS_PUBLIC_SERVICE_KEY` trong shell từ nơi giữ bí mật của môi trường đó; không gõ khóa vào dòng lệnh (khóa đi qua stdin của `curl`):
+
+```bash
+printf 'header = "X-PMS-Service-Key: %s"\n' "$PMS_PUBLIC_SERVICE_KEY" |
+  curl -sS --fail -K - "$PMS_ORIGIN/api/public/v1/website-content" |
+  node -e 'const t=JSON.parse(require("fs").readFileSync(0,"utf8")).content?.heroTitle;
+    if(typeof t!=="string"||!t.trim()){console.error("heroTitle không hợp lệ");process.exit(1)}
+    console.log("heroTitle hợp lệ")'
+```
+
 ## 3. Đưa vào phục vụ và theo dõi
 
 - Sau phê duyệt, triển khai bản đã xác minh với cấu hình production. Nếu phải build riêng cho production, ghi định danh bản build từ revision đã duyệt và kiểm tra phần bị ảnh hưởng bởi cấu hình build trước khi chuyển traffic. Kiểm tra DNS/TLS, domain chính và alias, branding, danh mục công bố, canonical, sitemap và khả năng kết nối đúng PMS. Thực hiện smoke production bằng thao tác chỉ đọc.

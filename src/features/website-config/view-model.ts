@@ -6,7 +6,7 @@ export type SiteView = {
   tagline?: string
   templateCode: string
   bookingEnabled: boolean
-  contact: { phone?: string; email?: string }
+  contact: { phone?: string; email?: string; address?: string }
 }
 
 export type BookingAction =

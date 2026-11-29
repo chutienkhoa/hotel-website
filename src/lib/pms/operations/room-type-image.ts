@@ -27,7 +27,8 @@ export type RoomTypeImage =
 
 /**
  * `GET /room-types/{slug}/images/{imageId}?variant=`. Adapter không cache byte. Header công khai bất biến
- * cho trình duyệt (`public, max-age=31536000, immutable`, URL có `v=contentVersion`) do route FE-05 đặt.
+ * cho trình duyệt (`public, max-age=31536000, immutable`, URL có `v=contentVersion`) do route ảnh đặt
+ * (`features/rooms/image-proxy.ts`, FE-04).
  */
 export async function getRoomTypeImage(
   request: RoomTypeImageRequest,

@@ -67,7 +67,7 @@ Feature chỉ import `@/lib/pms`, nhận kết quả và **tự lọc** trườn
 | Mã theo dõi | Gửi `X-Request-Id` là UUID mới; dùng giá trị PMS trả chỉ khi khớp `[A-Za-z0-9._~-]{1,64}` | P2 |
 | Địa chỉ khách | `context.clientIp` tùy chọn. Chỉ gửi `X-Forwarded-For` khi là **đúng một** địa chỉ IP (`node:net`, không zone, không danh sách, không cổng, không tên). Giá trị khác ⇒ `invalid-request`, không gửi. Adapter không đọc header của request đến | P2 `ClientIpResolver`, PO-2 |
 | Header bí mật | Kiểm ASCII nhìn thấy được **trước** khi tạo request, để `fetch` không ném lỗi chứa giá trị | W4 |
-| Log | Một bản ghi JSON mỗi lời gọi adapter: `event`, `operation`, `requestId`, `outcome`, `status`, `durationMs`. Mức `error`: cấu hình, lập trình, xung đột khóa, phản hồi sai, đầu vào sai; `warn`: truyền tải, giới hạn tần suất, tạm ngừng, lỗi nội bộ; còn lại `info` | W3, W4 |
+| Log | Một bản ghi JSON mỗi lời gọi adapter: `event`, `operation`, `requestId`, `outcome`, `status`, `durationMs`; từ FE-04 (CL-1) thêm `invalidPaths` khi payload sai schema (chỉ JSON path). Mức `error`: cấu hình, lập trình, xung đột khóa, phản hồi sai, đầu vào sai; `warn`: truyền tải, giới hạn tần suất, tạm ngừng, lỗi nội bộ; còn lại `info` | W3, W4 |
 | Log của Next | Không bật `logging.fetches`; đã kiểm log của `next start` không chứa URL gọi PMS. `next dev` chưa kiểm | M0 |
 
 ### Hợp đồng proxy tin cậy của PMS (đã đối chiếu)

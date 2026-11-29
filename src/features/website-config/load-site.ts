@@ -16,7 +16,11 @@ export function toSiteView(config: SiteConfig): SiteView | undefined {
     tagline: optional(config.tagline),
     templateCode: config.template,
     bookingEnabled: config.bookingEnabled,
-    contact: { phone: optional(config.contact.phone), email: optional(config.contact.email) },
+    contact: {
+      phone: optional(config.contact.phone),
+      email: optional(config.contact.email),
+      address: optional(config.contact.address),
+    },
   }
 }
 

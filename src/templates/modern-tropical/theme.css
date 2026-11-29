@@ -6,6 +6,9 @@
   --ds-bg: #fbf7f1;
   --ds-surface: #fcf8f4;
   --ds-surface-card: #fefefe;
+  /* Nền các dải của trang chủ (M01): dải điểm nổi bật và khối vị trí. */
+  --ds-band: #f3f2ed;
+  --ds-band-strong: #ebebe6;
   --ds-primary: #17391f;
   --ds-primary-hover: #10291a;
   --ds-on-primary: #ffffff;
@@ -16,6 +19,8 @@
   --ds-text: #191919;
   --ds-muted: #676665;
   --ds-eyebrow: #8c694e;
+  /* Chữ nhỏ eyebrow trên nền dải đậm và nền ảnh cọ: `--ds-eyebrow` chỉ đạt khoảng 3,7–4,3:1 ở đó. */
+  --ds-eyebrow-strong: #7a5a41;
   --ds-accent-soft: #e0cfb7;
   --ds-border-soft: #e8e4de;
   --ds-control-border: #8e9090;
@@ -47,11 +52,21 @@
   --ds-image-shade-strong: rgb(3 15 13 / 0.6);
   --ds-image-shade-strong-mid: rgb(3 15 13 / 0.45);
   --ds-image-shade-none: rgb(3 15 13 / 0);
+  /*
+   * Lớp tối cục bộ sau khối chữ của banner trang chủ (AC-F4-12), cộng với lớp nền: tiêu đề đạt 3:1 và chữ
+   * nhỏ đạt 4,5:1 kể cả trên điểm ảnh trắng. `lead` dùng nơi lớp nền còn đậm; `end` nơi lớp nền đã hết.
+   */
+  --ds-hero-scrim-lead: rgb(3 15 13 / 0.08);
+  --ds-hero-scrim-mid: rgb(3 15 13 / 0.28);
+  --ds-hero-scrim-end: rgb(3 15 13 / 0.46);
+  --ds-hero-scrim-text: rgb(3 15 13 / 0.22);
   --ds-header-wash: rgb(251 247 241 / 0.78);
   --ds-header-wash-faint: rgb(251 247 241 / 0.6);
   --ds-header-wash-none: rgb(251 247 241 / 0);
-  --ds-header-scrim: rgb(251 247 241 / 0.5);
-  --ds-header-scrim-mid: rgb(251 247 241 / 0.25);
+  /* Lớp sáng rất nhẹ sau header trong suốt trên ảnh: đậm nhất 14% ở mép trên, hết ngay dưới header. */
+  --ds-header-scrim: rgb(251 247 241 / 0.14);
+  --ds-header-scrim-mid: rgb(251 247 241 / 0.1);
+  --ds-header-scrim-faint: rgb(251 247 241 / 0.04);
   --ds-header-scrim-none: rgb(251 247 241 / 0);
   --ds-image-badge: rgb(3 15 13 / 0.62);
 
@@ -62,6 +77,11 @@
   --ds-shadow-panel: 0 8px 24px rgb(3 15 13 / 0.08);
 
   --ds-header-height: 64px;
+
+  /* Chữ tiêu đề với phông chung (ADR 021): đậm hơn thân và thu giãn chữ để giữ phân cấp, bề rộng dòng. */
+  --ds-heading-weight: 600;
+  --ds-heading-tracking: -0.01em;
+  --ds-heading-leading: 1.25;
 }
 
 @media (width >= 80rem) {
@@ -102,22 +122,30 @@
 }
 
 /*
- * Header trong suốt trên ảnh mà không khai `headerWash` (M01): chữ và nút giữ nguyên, không viền hay quầng
- * sáng. Chỉ có một gradient nền nhẹ, đều sau dòng chữ rồi nhạt hết ngay dưới header (DV-14).
+ * Header trong suốt trên ảnh mà không khai `headerWash`: chữ và nút giữ nguyên, không viền, nhòe hay quầng
+ * sáng. Chỉ có một gradient kem rất nhẹ, giảm dần và trong suốt hẳn ở 16px dưới header nên không có đường
+ * phân cách.
  */
 .mt-shell:has([data-header='transparent'][data-has-image='true']:not([data-header-wash='true']))
   .mt-header::before {
   content: '';
   position: absolute;
-  inset: 0 0 -48px;
+  inset: 0 0 -16px;
   z-index: -1;
   pointer-events: none;
   background: linear-gradient(
     to bottom,
-    var(--ds-header-scrim) 50%,
-    var(--ds-header-scrim-mid) 75%,
+    var(--ds-header-scrim),
+    var(--ds-header-scrim-mid) 55%,
+    var(--ds-header-scrim-faint) 80%,
     var(--ds-header-scrim-none)
   );
+}
+
+/* Banner có khối ở đáy (trang chủ): chữ ở giữa phần còn lại, khối nằm dưới chữ chứ không đè lên. */
+.mt-hero[data-docked='true'] {
+  flex-direction: column;
+  align-items: stretch;
 }
 
 /* Khung cắt ảnh banner theo khai báo của instance: dọc ở mọi bề rộng, ngang chỉ ở mobile. */
@@ -261,6 +289,176 @@
   }
 }
 
+/*
+ * Lớp nền ở trên đo theo M01 cho tiêu đề ngắn, còn tiêu đề do nhân viên nhập có thể vượt qua vùng tối. Khối
+ * chữ của trang chủ co theo nội dung, nên lớp cục bộ đi theo dòng chữ dài nhất và chừa phần còn lại của ảnh.
+ * Phủ trọn hộp chữ (thêm `--mt-bleed` cho dấu tiếng Việt) rồi nhạt dần sang phải, lên và xuống; mép trái nằm
+ * ngoài khung. Không đặt hiệu ứng nào lên chính chữ.
+ */
+.mt-hero-home[data-has-image='true'] .mt-hero-copy {
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+  max-width: min(48rem, 100%);
+}
+
+.mt-hero-home[data-has-image='true'] .mt-hero-copy > h1 + p {
+  position: relative;
+}
+
+.mt-hero-home[data-has-image='true'] .mt-hero-copy::before,
+.mt-hero-home[data-has-image='true'] .mt-hero-copy > h1 + p::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  /* Khoảng nhạt phía trên không vượt khoảng trống tới header. */
+  --mt-bleed: 8px;
+  --mt-fade-top: 16px;
+  --mt-fade-bottom: 48px;
+  --mt-fade-end: 160px;
+  inset: calc(-1 * (var(--mt-fade-top) + var(--mt-bleed))) calc(-1 * var(--mt-fade-end))
+    calc(-1 * (var(--mt-fade-bottom) + var(--mt-bleed))) -100vw;
+  mask-image:
+    linear-gradient(
+      to right,
+      black calc(100% - var(--mt-fade-end)),
+      rgb(0 0 0 / 0.84) calc(100% - var(--mt-fade-end) * 0.75),
+      rgb(0 0 0 / 0.5) calc(100% - var(--mt-fade-end) * 0.5),
+      rgb(0 0 0 / 0.16) calc(100% - var(--mt-fade-end) * 0.25),
+      transparent
+    ),
+    linear-gradient(
+      to bottom,
+      transparent,
+      rgb(0 0 0 / 0.04) calc(var(--mt-fade-top) * 0.125),
+      rgb(0 0 0 / 0.16) calc(var(--mt-fade-top) * 0.25),
+      rgb(0 0 0 / 0.32) calc(var(--mt-fade-top) * 0.375),
+      rgb(0 0 0 / 0.5) calc(var(--mt-fade-top) * 0.5),
+      rgb(0 0 0 / 0.68) calc(var(--mt-fade-top) * 0.625),
+      rgb(0 0 0 / 0.84) calc(var(--mt-fade-top) * 0.75),
+      rgb(0 0 0 / 0.96) calc(var(--mt-fade-top) * 0.875),
+      black var(--mt-fade-top),
+      black calc(100% - var(--mt-fade-bottom)),
+      rgb(0 0 0 / 0.5) calc(100% - var(--mt-fade-bottom) * 0.5),
+      transparent
+    );
+  mask-composite: intersect;
+}
+
+.mt-hero-home[data-has-image='true'] .mt-hero-copy::before {
+  background: var(--ds-hero-scrim-lead);
+}
+
+.mt-hero-home[data-has-image='true'] .mt-hero-copy > h1 + p::before {
+  background: var(--ds-hero-scrim-text);
+}
+
+/* Lớp đậm của instance đã đủ cho chữ nhỏ; chỉ giữ lớp theo khối chữ cho tiêu đề dài. */
+.mt-hero-home[data-shade='strong'] .mt-hero-copy > h1 + p::before {
+  content: none;
+}
+
+/* Từ tablet lớp nền nhạt dần sang phải; lớp cục bộ đậm dần đúng ở đoạn đó (mốc tính từ mép trái khối chữ). */
+@media (width >= 48rem) {
+  .mt-hero-home[data-has-image='true'] .mt-hero-copy::before {
+    background: linear-gradient(
+      90deg,
+      var(--ds-hero-scrim-lead) calc(100vw + 300px),
+      var(--ds-hero-scrim-mid) calc(100vw + 460px),
+      var(--ds-hero-scrim-end) calc(100vw + 700px)
+    );
+  }
+}
+
+@media (width >= 80rem) {
+  .mt-hero-home[data-has-image='true'] .mt-hero-copy::before,
+  .mt-hero-home[data-has-image='true'] .mt-hero-copy > h1 + p::before {
+    --mt-fade-top: 40px;
+    --mt-fade-bottom: 64px;
+    --mt-fade-end: 220px;
+  }
+}
+
+/*
+ * Ranh giới lớp tối dưới header (banner trang chủ): lớp nền và mép trên của lớp theo khối chữ cùng tăng theo
+ * một đường cong mềm trên cùng một đoạn, để không thấy đường ngang. Đoạn đó đủ đậm ngay trước tiêu đề
+ * (AC-F4-12): dưới 1280 từ 52 (phần đệm đáy header, dưới chữ menu) đến 84; từ 1280 từ mép header 76 đến 152.
+ */
+.mt-hero-home[data-header='transparent'] {
+  --mt-ramp-lead: 12px;
+  --mt-ramp: 32px;
+}
+
+.mt-hero-home[data-header='transparent'] .mt-hero-shade {
+  top: calc(var(--ds-header-height) - var(--mt-ramp-lead));
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(0 0 0 / 0.04) calc(var(--mt-ramp) * 0.125),
+    rgb(0 0 0 / 0.16) calc(var(--mt-ramp) * 0.25),
+    rgb(0 0 0 / 0.32) calc(var(--mt-ramp) * 0.375),
+    rgb(0 0 0 / 0.5) calc(var(--mt-ramp) * 0.5),
+    rgb(0 0 0 / 0.68) calc(var(--mt-ramp) * 0.625),
+    rgb(0 0 0 / 0.84) calc(var(--mt-ramp) * 0.75),
+    rgb(0 0 0 / 0.96) calc(var(--mt-ramp) * 0.875),
+    black var(--mt-ramp)
+  );
+}
+
+.mt-hero-home[data-has-image='true'] .mt-hero-copy::before {
+  --mt-fade-top: 28px;
+}
+
+@media (width >= 80rem) {
+  .mt-hero-home[data-header='transparent'] {
+    --mt-ramp-lead: 0px;
+    --mt-ramp: 76px;
+  }
+
+  .mt-hero-home[data-has-image='true'] .mt-hero-copy::before {
+    --mt-fade-top: 76px;
+  }
+
+  /*
+   * Khối chữ vẫn ở giữa khoảng trống trên thanh tìm phòng như M01, nhưng luôn cách header ít nhất 80px: tiêu
+   * đề hay mô tả dài làm banner cao thêm thay vì đẩy chữ lên vùng chưa đủ tối.
+   */
+  .mt-hero-home[data-docked='true'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(80px, 1fr) auto minmax(0, 1fr) auto;
+  }
+
+  .mt-hero-home[data-docked='true'] > .mt-hero-body {
+    grid-row: 2;
+    margin-block: 0;
+  }
+
+  .mt-hero-home[data-docked='true'] > .mt-hero-dock {
+    grid-row: 4;
+  }
+}
+
 .on-dark :focus-visible {
   outline-color: var(--ds-focus-on-dark);
+}
+
+/*
+ * Khối "More Than a Stay" (M01): ảnh cọ nằm bên trái và nhạt dần vào nền, không nằm sau cột chữ. Dưới
+ * 1280 ảnh là một dải phía trên và nhạt dần xuống dưới.
+ */
+.mt-story-art {
+  mask-image: linear-gradient(to bottom, black 55%, transparent);
+}
+
+@media (width >= 80rem) {
+  .mt-story-art {
+    mask-image: linear-gradient(to right, black 45%, transparent 92%);
+  }
+
+  .mt-story-art-box {
+    left: -90px;
+    width: calc(max(0px, (100% - 90rem) / 2) + 760px);
+  }
 }

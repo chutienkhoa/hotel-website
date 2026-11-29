@@ -6,6 +6,7 @@ import { enqueue, resetMock, siteConfigScenario } from './support/mock-control'
 
 // Vỏ website Modern Tropical (FE-03) trên bản build production, PMS là mock từ fixture canonical.
 const HOTEL = 'Sunrise Boutique Hotel'
+const HERO_TITLE = 'Chào mừng đến Sunrise Boutique Hotel'
 const LONG_NAME = 'Khu nghỉ dưỡng Hoàng Hôn Bên Bờ Biển Dương Đông Phú Quốc'
 const NAV_KEYS = [
   'home',
@@ -51,7 +52,7 @@ test.describe('vỏ website trên bản build production', () => {
     expect(response?.status()).toBe(200)
     await expect(page.locator('html')).toHaveAttribute('lang', 'vi')
     await expect(page).toHaveTitle(HOTEL)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(HOTEL)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(HERO_TITLE)
     const links = mainNav(page, vi).getByRole('link')
     await expect(links).toHaveText(NAV_KEYS.map((key) => vi.shell.nav[key]))
     expect(await links.evaluateAll((list) => list.map((a) => a.getAttribute('href')))).toEqual(
@@ -125,6 +126,31 @@ test.describe('vỏ website trên bản build production', () => {
     await expect(page).toHaveURL(/localhost:\d+\/rooms\?adults=2$/)
     await expect(page.locator('html')).toHaveAttribute('lang', 'vi')
   })
+
+  for (const width of [768, 1440]) {
+    test(`nút ngôn ngữ ở header và các lựa chọn hiện con trỏ tay ở ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto('/')
+      const button = page
+        .locator('header button[aria-controls]')
+        .filter({ hasText: vi.shell.language.shortVi })
+        .filter({ visible: true })
+      // Cả nút và mọi phần bên trong (địa cầu, chữ, mũi tên) đều là vùng bấm.
+      await expect(button).toHaveCSS('cursor', 'pointer')
+      await expect(button.locator('svg')).toHaveCount(2)
+      for (const icon of await button.locator('svg').all()) {
+        await expect(icon).toHaveCSS('cursor', 'pointer')
+      }
+      await openWithKeyboard(button)
+      const options = page.locator('header ul[id] a').filter({ visible: true })
+      await expect(options).toHaveCount(2)
+      for (const option of await options.all()) {
+        await expect(option).toHaveCSS('cursor', 'pointer')
+      }
+    })
+  }
 
   test('danh sách ngôn ngữ đóng bằng Escape và trả focus', async ({ page }) => {
     await page.setViewportSize(DESKTOP)
@@ -210,7 +236,7 @@ test.describe('vỏ website trên bản build production', () => {
     // Hết lỗi thì phục vụ lại ngay, không bản cũ.
     await resetMock(request)
     await page.getByRole('link', { name: vi.states.retry }).click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(HOTEL)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(HERO_TITLE)
   })
 
   test('mã template lạ vẫn dùng Modern Tropical', async ({ page, request }) => {
@@ -248,6 +274,37 @@ test.describe('vỏ website trên bản build production', () => {
     })
   }
 
+  // AC-F3-03: dữ liệu PMS không giới hạn độ dài; chuỗi dài không có khoảng trắng phải ngắt trong chân trang.
+  // 1280 kiểm bố cục một hàng, cần chuỗi dài hơn mới chạm giới hạn.
+  for (const field of ['hotelName', 'tagline'] as const) {
+    for (const { width, length } of [
+      { width: 320, length: 40 },
+      { width: 1280, length: 120 },
+    ]) {
+      test(`chân trang ngắt ${field} không có khoảng trắng ở ${width}px, không cuộn ngang`, async ({
+        page,
+        request,
+      }) => {
+        const value = 'W'.repeat(length)
+        // Trình duyệt tải trước các liên kết nên mỗi trang gọi PMS nhiều lần; hàng đợi mặc định (20) không đủ.
+        await enqueue(request, 'getSiteConfig', siteConfigScenario({ [field]: value }), 500)
+        await page.setViewportSize({ width, height: 800 })
+        for (const path of ['/', '/en', '/rooms']) {
+          await page.goto(path)
+          const text = page.locator('footer p').filter({ hasText: value })
+          await expect(text).toBeVisible()
+          expect(await overflow(page), `${path} @ ${width}`).toBeLessThanOrEqual(0)
+          const box = await text.evaluate((p) => ({
+            clipped: p.scrollWidth - p.clientWidth,
+            right: p.getBoundingClientRect().right,
+          }))
+          expect(box.clipped).toBeLessThanOrEqual(0)
+          expect(box.right).toBeLessThanOrEqual(width)
+        }
+      })
+    }
+  }
+
   test('header theo màn hình: trong suốt ở trang chủ, đặc ở trang khác', async ({ page }) => {
     await page.goto('/')
     await expect(page.locator('header.mt-header')).toHaveCSS('position', 'absolute')
@@ -278,25 +335,44 @@ test.describe('vỏ website trên bản build production', () => {
         return loaded.length
       }
       return {
-        heading: await covered(family('h1'), 500),
+        heading: await covered(family('h1'), 600),
         body: await covered(family('body'), 400),
-        headingFamily: family('h1'),
         bodyFamily: family('body'),
       }
     })
     expect(fonts.heading).toBeGreaterThanOrEqual(2)
     expect(fonts.body).toBeGreaterThanOrEqual(2)
-    expect(fonts.headingFamily).toContain('headingVietnamese')
     expect(fonts.bodyFamily).toContain('bodyVietnamese')
+    // ADR 021: mọi chữ, kể cả tiêu đề, tên khách sạn, nút, ô nhập và footer, dùng phông của thanh menu.
+    const used = await page.evaluate(() => {
+      const first = (selector: string) =>
+        getComputedStyle(document.querySelector(selector) ?? document.documentElement).fontFamily
+      return {
+        menu: first('header nav a'),
+        all: [
+          ...new Set(
+            [...document.querySelectorAll('body, body *')]
+              .filter((node) => !['SCRIPT', 'STYLE', 'TEMPLATE'].includes(node.tagName))
+              .map((node) => getComputedStyle(node).fontFamily),
+          ),
+        ],
+      }
+    })
+    expect(used.menu).toBe(fonts.bodyFamily)
+    expect(used.all).toEqual([used.menu])
     expect(foreign).toEqual([])
   })
 
-  test('phản hồi không chứa khóa bí mật mẫu và đặt noindex', async ({ request }) => {
-    const response = await request.get('/')
-    const headers = JSON.stringify(response.headersArray())
-    const body = await response.text()
-    expect(headers).not.toContain(SECRET_SENTINEL)
-    expect(body).not.toContain(SECRET_SENTINEL)
-    expect(body).toMatch(/<meta name="robots" content="noindex, nofollow"/)
+  test('phản hồi không chứa khóa bí mật mẫu; trang không tồn tại đặt noindex', async ({
+    request,
+  }) => {
+    for (const path of ['/', '/rooms']) {
+      const response = await request.get(path)
+      const headers = JSON.stringify(response.headersArray())
+      const body = await response.text()
+      expect(headers).not.toContain(SECRET_SENTINEL)
+      expect(body).not.toContain(SECRET_SENTINEL)
+      if (path === '/rooms') expect(body).toMatch(/<meta name="robots" content="noindex/)
+    }
   })
 })

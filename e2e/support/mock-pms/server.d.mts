@@ -4,7 +4,14 @@ import type { IncomingHttpHeaders } from 'node:http'
 export type MockScenario =
   | { kind: 'fixture'; fixture: string; headers?: Record<string, string> }
   | { kind: 'negative'; id: string; status?: number; headers?: Record<string, string> }
-  | { kind: 'raw'; status?: number; headers?: Record<string, string>; body?: string }
+  | {
+      kind: 'raw'
+      status?: number
+      headers?: Record<string, string>
+      body?: string
+      /** Thân nhị phân (ví dụ byte ảnh thật), thay cho `body`. */
+      bodyBase64?: string
+    }
   | { kind: 'disconnect' }
   | { kind: 'truncate'; status?: number; contentType?: string }
   | { kind: 'delay'; ms: number }
@@ -31,4 +38,9 @@ export type MockPms = {
 
 export const MOCK_PREVIEW_TOKEN: string
 export const MOCK_IMAGE_BYTES: Buffer
-export function startMockPms(options: { serviceKey: string; port?: number }): Promise<MockPms>
+export function startMockPms(options: {
+  serviceKey: string
+  port?: number
+  /** Operation đọc trả dữ liệu trình diễn theo M01 thay vì fixture. */
+  demo?: boolean
+}): Promise<MockPms>

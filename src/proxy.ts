@@ -5,6 +5,6 @@ import { routing } from './i18n/routing'
 export default createMiddleware(routing)
 
 export const config = {
-  // Loại trừ `/api`, `/trpc`, `/_next`, `/_vercel`, `/media` (ảnh phòng, FE-05) và đường dẫn có dấu chấm (tệp tĩnh).
+  // Loại trừ `/api`, `/trpc`, `/_next`, `/_vercel`, `/media` (ảnh phòng, FE-04) và đường dẫn có dấu chấm (tệp tĩnh).
   matcher: '/((?!api|trpc|_next|_vercel|media|.*\\..*).*)',
 }

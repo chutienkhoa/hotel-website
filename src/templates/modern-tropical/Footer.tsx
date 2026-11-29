@@ -6,6 +6,8 @@ import { Lockup } from './Lockup'
 import { NAV_ITEMS, POLICY_ITEMS } from './navigation'
 
 const CONTAINER = 'mx-auto max-w-[1440px] px-4 md:px-8 min-[90rem]:px-18'
+// Chữ lấy từ PMS không giới hạn độ dài: ngắt chuỗi không có khoảng trắng thay vì đẩy trang tràn ngang.
+const DYNAMIC_TEXT = 'max-w-full min-w-0 py-2 break-words'
 
 /** Chân trang một hàng theo M03: không biểu tượng mạng xã hội (DV-02), khẩu hiệu từ PMS (DV-03). */
 export function Footer({ site }: { site: SiteView }) {
@@ -44,7 +46,7 @@ export function Footer({ site }: { site: SiteView }) {
       </div>
       <div className={CONTAINER}>
         <div className="flex flex-col items-center gap-x-5 border-t border-on-footer/15 py-1 text-center text-[13px] text-on-footer-muted xl:min-h-12 xl:flex-row xl:justify-between xl:py-0 xl:text-left">
-          <p className="py-2">
+          <p className={DYNAMIC_TEXT}>
             {t('footer.copyright', {
               year: String(new Date().getFullYear()),
               hotelName: site.hotelName,
@@ -65,7 +67,7 @@ export function Footer({ site }: { site: SiteView }) {
               </li>
             ))}
           </ul>
-          {site.tagline ? <p className="py-2 italic">{site.tagline}</p> : null}
+          {site.tagline ? <p className={`${DYNAMIC_TEXT} italic`}>{site.tagline}</p> : null}
         </div>
       </div>
     </footer>

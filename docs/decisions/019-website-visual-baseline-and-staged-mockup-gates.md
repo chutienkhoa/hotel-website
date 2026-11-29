@@ -40,7 +40,10 @@ ADR 012 yêu cầu mockup được duyệt trước khi làm UI nhưng không n�
 
 ## Hệ quả
 
-- Cổng 1 được chấp nhận 2026-11-27 ([bản chấp nhận](../specs/GOV-05/07-gate-1-acceptance-record.md)); các cổng 2…6 vẫn chờ và sai khác `DV-20`…`DV-40` **chưa** được duyệt.
+- Cổng 1 được chấp nhận 2026-11-27 ([bản chấp nhận](../specs/GOV-05/07-gate-1-acceptance-record.md)).
+- Sửa đổi 2026-11-29 ([ADR 021](021-single-menu-font.md)): toàn template dùng phông của thanh menu; chữ serif trên mockup không còn là chuẩn.
+- Sửa đổi 2026-11-29 ([ADR 022](022-homepage-banner-header-and-overlay.md)): header trên ảnh banner dùng gradient kem 14%; lớp tối cục bộ sau chữ; tiêu đề dài.
+- Cổng 2 được chấp nhận 2026-11-28 cùng `DV-20`…`DV-25` ([bản chấp nhận](../specs/GOV-05/09-gate-2-acceptance-record.md)); các cổng 3…6 vẫn chờ và `DV-26`…`DV-40` **chưa** được duyệt.
 - Theo quyết định 7, các màn hình và trạng thái của FE-03 không có mockup được duyệt còn **chờ PO duyệt thiết kế** ([FE-03/06](../specs/FE-03/06-reconciliation-and-open-questions.md#2-thiết-kế-chờ-po-duyệt)). Chi tiết đặt phòng (cổng 6) chỉ có bản nháp.
 - GOV-05 vẫn mở. GOV-06 (PMS Admin) và phần PMS Admin của ADR 012 không đổi.
 - Thêm template thứ hai vẫn cần ADR mới (ADR 012).

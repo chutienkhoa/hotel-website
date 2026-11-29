@@ -10,6 +10,10 @@ Thư mục này lưu hình ảnh dùng để thiết kế giao diện công khai
 
 ## Thiết kế được duyệt
 
+**Điều chỉnh PO duyệt 2026-11-29** ([ADR 021](../decisions/021-single-menu-font.md)): website dùng một phông của thanh menu, không serif; chữ serif trong các ảnh dưới đây không còn là chuẩn. Không sửa ảnh gốc.
+
+Header trên ảnh banner và lớp tối sau chữ của trang chủ theo [ADR 022](../decisions/022-homepage-banner-header-and-overlay.md).
+
 **Chỉ thị PO 2026-11-27.** Đúng 12 tệp dưới đây trong `mockups/` (tiền tố `PMS-0034-`) là thiết kế được duyệt và là chuẩn hình thức có thẩm quyền của website:
 
 | Tệp | Màn hình |
@@ -68,7 +72,18 @@ Ghép theo nội dung ảnh đối chiếu với mockup (M01…M13 theo [danh m�
 
 Chưa có ảnh khớp hẳn: M01 dải ảnh 4 (gần nhất `destination/beach-sunset`), M03 ảnh nhỏ 2 (gần nhất `rooms/double-alternate`), lá ở góc dưới M04 và mép phải M05, chữ viết tay ở banner M01, bản đồ M12.
 
-**Cách dùng.** Chỉ ảnh banner là tài sản của instance (`DV-16`): máy phát triển nối `hero/*.webp` vào `public/instance/hero/` bằng liên kết tượng trưng kèm `hero.json`. Ảnh phòng và Gallery trên website chỉ lấy từ PMS, nên `rooms/` và ảnh Gallery không được gắn cứng vào template. Ảnh khối nội dung và trang trí thuộc task của trang tương ứng.
+**Cách dùng.** Ảnh banner, ảnh khối nội dung (`DV-16`) và **Hotel Gallery** ([ADR 020](../decisions/020-hotel-gallery-from-instance-config.md), từ 2026-11-28) là tài sản của instance. Ảnh phòng chỉ lấy từ PMS: ảnh trong `rooms/` chỉ dùng làm dữ liệu giả lập, không gắn cứng vào template. Ảnh trang trí của template (ví dụ `decoration/palms-home`) do template tham chiếu.
+
+### Cấu hình ảnh của instance
+
+Thư mục `public/instance/` không được commit. Máy phát triển nối ảnh vào bằng liên kết tượng trưng. Tệp phải có **lúc build** (Next.js chỉ phục vụ tệp `public/` có sẵn); cách đưa vào từng instance thuộc FE-11.
+
+| Tệp mô tả | Nội dung |
+| --- | --- |
+| `public/instance/hero/hero.json` | Mỗi vị trí một ảnh: `home`, `home-location` (khối vị trí trang chủ), `rooms`, `gallery`, `about`, `location`, `contact`, `booking`, `manage-booking`; mỗi mục có `file` và tùy chọn `headerWash`, `shade`, `focusY`, `mobileFocusX` |
+| `public/instance/gallery/gallery.json` | `{ "images": [ { "file": "pool.webp", "alt": { "vi": "…", "en": "…" } } ] }`; thứ tự trong tệp là thứ tự hiển thị; trang chủ dùng 4 ảnh đầu; `alt` bắt buộc cả hai ngôn ngữ |
+
+Tên tệp phẳng (chữ thường, số, dấu gạch; `jpg`, `png`, `webp`). Tệp mô tả sai thì bỏ cả tệp và ghi cảnh báo; ảnh thiếu thì bỏ riêng ảnh đó.
 
 ## Ảnh chụp khi kiểm tra
 

@@ -78,5 +78,48 @@
       "CHECKED_OUT": "Checked out",
       "NO_SHOW": "No-show"
     }
+  },
+  "home": {
+    "search": {
+      "title": "Room search",
+      "checkIn": "Check-in",
+      "checkOut": "Check-out",
+      "guests": "Guests",
+      "selectDate": "Select date",
+      "selectGuests": "Select guests",
+      "submit": "Search Rooms",
+      "unavailable": "Online booking is not available yet."
+    },
+    "highlights": {
+      "title": "Highlights"
+    },
+    "rooms": {
+      "eyebrow": "Our Rooms",
+      "title": "Find Your Perfect Stay",
+      "viewAll": "View All Rooms",
+      "viewDetails": "View details",
+      "error": "Rooms could not be loaded. Please try again later."
+    },
+    "story": {
+      "eyebrow": "More Than a Stay",
+      "title": "Simple Pleasures, Meaningful Moments",
+      "cta": "Explore Our Story",
+      "amenities": "Amenities"
+    },
+    "gallery": {
+      "eyebrow": "Gallery",
+      "title": "A Look Around",
+      "viewMore": "View More Photos"
+    },
+    "location": {
+      "eyebrow": "Our Location",
+      "title": "Find Your Way to Us",
+      "directions": "Get Directions",
+      "newTab": "(opens in a new tab)"
+    },
+    "unavailable": {
+      "title": "This page is temporarily unavailable",
+      "description": "Please try again in a few minutes."
+    }
   }
 }

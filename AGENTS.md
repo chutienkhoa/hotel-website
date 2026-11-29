@@ -24,6 +24,7 @@ Repo frontend công khai độc lập, dùng Next.js App Router, TypeScript và 
 ## Thiết kế giao diện (bắt buộc)
 
 - Mockup đã phê duyệt (`docs/designs/mockups/*-approved.png`) là nguồn chuẩn duy nhất về thiết kế. Bản nháp và tư liệu tham khảo không thay mockup.
+- Ngoại lệ đã duyệt về chữ: một phông của thanh menu cho toàn Modern Tropical, không serif, thay kiểu chữ trên mockup ([ADR 021](docs/decisions/021-single-menu-font.md)).
 - Không tự thiết kế lại giao diện. Màn hình chưa có mockup được duyệt hoặc thay đổi đáng kể so với mockup thì xin PO duyệt trước.
 - Không lưu screenshot, ảnh so sánh hay bằng chứng vào repo. Được chụp tạm ngoài repo để kiểm tra, bằng dữ liệu giả lập, rồi dọn sạch; bản tóm tắt chữ là đủ.
 - Giữ nguyên mockup gốc và ảnh production (`public/images/`, bản gốc ở `docs/designs/asset-originals/`): không sửa, ghi đè, đổi tên hay xóa khi chủ repo chưa chỉ thị.

@@ -1,36 +1,83 @@
 import { fireEvent, screen } from '@testing-library/react'
+import { isValidElement, type ComponentProps } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import type { HomeContent } from '@/features/home/view-model'
+import { HomeView } from '@/templates/modern-tropical/home/HomeView'
 import { MESSAGES, renderIntl } from '@/test/render'
-import HomePage from './(home)/page'
+import HomePage, { generateMetadata } from './(home)/page'
 import UnknownPage from './[...rest]/page'
 import ErrorBoundary from './error'
 import NotFound from './not-found'
 
-const { loadSite, heroImage } = vi.hoisted(() => ({ loadSite: vi.fn(), heroImage: vi.fn() }))
+const { loadSite, loadHome, loadRoomHighlights } = vi.hoisted(() => ({
+  loadSite: vi.fn(),
+  loadHome: vi.fn(),
+  loadRoomHighlights: vi.fn(),
+}))
 vi.mock('@/features/website-config/load-site', () => ({ loadSite }))
-vi.mock('@/features/website-config/hero-images', () => ({ heroImage }))
+vi.mock('@/features/home/load-home', () => ({ loadHome, loadRoomHighlights }))
 vi.mock('next/font/local', () => ({ default: () => ({ style: { fontFamily: 'stub' } }) }))
 vi.mock('next/navigation', async () => (await import('@/test/navigation-mock')).navigationModule)
 
-const { states } = MESSAGES.vi
+const { states, home } = MESSAGES.vi
 
-describe('trang chủ (vỏ FE-03)', () => {
-  it('banner dùng tên và khẩu hiệu từ dữ liệu công bố, header trong suốt', async () => {
-    loadSite.mockResolvedValue({
-      kind: 'ready',
-      site: { hotelName: 'Khách sạn A', tagline: 'Khẩu hiệu A', templateCode: 'modern-tropical' },
-    })
-    heroImage.mockReturnValue(undefined)
-    const { container } = renderIntl(<>{await HomePage()}</>)
-    expect(heroImage).toHaveBeenCalledWith('home')
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Khách sạn A')
-    expect(screen.getByText('Khẩu hiệu A')).toBeTruthy()
+const params = Promise.resolve({ locale: 'vi' })
+const ready = {
+  kind: 'ready',
+  site: {
+    hotelName: 'Khách sạn A',
+    tagline: 'Khẩu hiệu A',
+    templateCode: 'modern-tropical',
+    bookingEnabled: false,
+    contact: {},
+  },
+}
+const content: HomeContent = {
+  hero: { title: 'Tiêu đề công bố', description: 'Khẩu hiệu A' },
+  highlights: [],
+  about: 'Giới thiệu A',
+  amenities: [],
+  gallery: [],
+}
+
+describe('trang chủ (FE-04)', () => {
+  it('banner lấy tiêu đề từ nội dung công bố, header trong suốt', async () => {
+    loadSite.mockResolvedValue(ready)
+    loadHome.mockResolvedValue({ kind: 'ready', content })
+    const page = await HomePage({ params })
+    expect(loadHome).toHaveBeenCalledWith(ready.site, 'vi')
+    // Phần phòng là component bất đồng bộ (stream ở server): thay bằng `null` khi dựng trong jsdom.
+    if (!isValidElement<ComponentProps<typeof HomeView>>(page)) throw new Error('thiếu nội dung')
+    const { container } = renderIntl(<HomeView content={page.props.content} rooms={null} />)
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Tiêu đề công bố')
     expect(container.querySelector('section')?.getAttribute('data-header')).toBe('transparent')
+  })
+
+  it('metadata của trang có dữ liệu: canonical, hreflang và được lập chỉ mục', async () => {
+    loadSite.mockResolvedValue(ready)
+    loadHome.mockResolvedValue({ kind: 'ready', content })
+    await expect(generateMetadata({ params })).resolves.toMatchObject({
+      description: 'Giới thiệu A',
+      alternates: { canonical: '/', languages: { vi: '/', en: '/en', 'x-default': '/' } },
+      robots: { index: true, follow: true },
+    })
+  })
+
+  it('nội dung công bố lỗi: gián đoạn trong vỏ, không tải phòng, giữ noindex của layout', async () => {
+    loadSite.mockResolvedValue(ready)
+    loadHome.mockResolvedValue({ kind: 'unavailable' })
+    renderIntl(<>{await HomePage({ params })}</>)
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(home.unavailable.title)
+    // `href` rỗng trỏ lại trang đang mở; testing-library không coi đó là vai trò `link`.
+    expect(screen.getByText(states.retry).closest('a')?.getAttribute('href')).toBe('')
+    expect(loadRoomHighlights).not.toHaveBeenCalled()
+    await expect(generateMetadata({ params })).resolves.toEqual({})
   })
 
   it('tạm gián đoạn: trang không dựng nội dung (layout hiển thị thông báo)', async () => {
     loadSite.mockResolvedValue({ kind: 'unavailable' })
-    await expect(HomePage()).resolves.toBeNull()
+    await expect(HomePage({ params })).resolves.toBeNull()
+    await expect(generateMetadata({ params })).resolves.toEqual({})
   })
 })
 

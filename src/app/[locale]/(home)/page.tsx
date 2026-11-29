@@ -1,20 +1,60 @@
-import { heroImage } from '@/features/website-config/hero-images'
+import type { Metadata } from 'next'
+import { Suspense, type ComponentType } from 'react'
+import { loadHome, loadRoomHighlights } from '@/features/home/load-home'
+import type { RoomsState } from '@/features/home/view-model'
+import { metaDescription, publicPageMetadata } from '@/features/seo/metadata'
 import { loadSite } from '@/features/website-config/load-site'
+import { isAppLocale } from '@/i18n/messages'
 import { resolveTemplate } from '@/templates/registry'
 
-// FE-03 chỉ dựng vỏ và banner. Nội dung trang chủ (tìm phòng, điểm nổi bật, phòng, thư viện) thuộc FE-04.
-export default async function HomePage() {
+type Props = { params: Promise<{ locale: string }> }
+
+/** Chỉ trang chủ có đủ dữ liệu công bố mới được lập chỉ mục; còn lại giữ `noindex` của layout. */
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params
+  if (!isAppLocale(locale)) return {}
+  const state = await loadSite()
+  if (state.kind !== 'ready') return {}
+  const home = await loadHome(state.site, locale)
+  if (home.kind !== 'ready') return {}
+  const { site } = state
+  return publicPageMetadata({
+    locale,
+    path: '/',
+    title: site.hotelName,
+    siteName: site.hotelName,
+    description: metaDescription(home.content.about, site.tagline),
+    image: home.content.hero.image?.src,
+  })
+}
+
+async function Rooms({
+  state,
+  View,
+}: {
+  state: Promise<RoomsState>
+  View: ComponentType<{ state: RoomsState }>
+}) {
+  return <View state={await state} />
+}
+
+export default async function HomePage({ params }: Props) {
+  const { locale } = await params
   const state = await loadSite()
   // Layout đã hiển thị trạng thái tạm gián đoạn.
-  if (state.kind !== 'ready') return null
-  const { HeroBanner } = resolveTemplate(state.site.templateCode)
+  if (!isAppLocale(locale) || state.kind !== 'ready') return null
+  const { home: template } = resolveTemplate(state.site.templateCode)
+  const home = await loadHome(state.site, locale)
+  if (home.kind !== 'ready') return <template.Unavailable />
   return (
-    <HeroBanner
-      title={state.site.hotelName}
-      description={state.site.tagline}
-      image={heroImage('home')}
-      header="transparent"
-      size="home"
+    <template.View
+      content={home.content}
+      rooms={
+        // Phòng cần thêm tối đa 4 lời gọi PMS: stream riêng để banner hiện trước.
+        <Suspense fallback={<template.RoomsLoading />}>
+          <Rooms state={loadRoomHighlights()} View={template.Rooms} />
+        </Suspense>
+      }
     />
   )
 }

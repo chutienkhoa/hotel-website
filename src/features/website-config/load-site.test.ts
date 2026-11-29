@@ -25,7 +25,11 @@ describe('toSiteView', () => {
       tagline: 'Nghỉ dưỡng gần biển',
       templateCode: 'modern-tropical',
       bookingEnabled: true,
-      contact: { phone: '+842838000000', email: 'hello@example.com' },
+      contact: {
+        phone: '+842838000000',
+        email: 'hello@example.com',
+        address: '1 Đường Biển, Nha Trang',
+      },
     })
   })
 
@@ -36,7 +40,7 @@ describe('toSiteView', () => {
       contact: { phone: '', email: ' ', address: '' },
     })
     expect(view?.tagline).toBeUndefined()
-    expect(view?.contact).toEqual({ phone: undefined, email: undefined })
+    expect(view?.contact).toEqual({ phone: undefined, email: undefined, address: undefined })
   })
 
   it('thiếu tên khách sạn là dữ liệu thiết yếu sai', () => {

@@ -6,6 +6,8 @@
   --color-bg: var(--ds-bg);
   --color-surface: var(--ds-surface);
   --color-surface-card: var(--ds-surface-card);
+  --color-band: var(--ds-band);
+  --color-band-strong: var(--ds-band-strong);
   --color-primary: var(--ds-primary);
   --color-primary-hover: var(--ds-primary-hover);
   --color-on-primary: var(--ds-on-primary);
@@ -16,6 +18,7 @@
   --color-text: var(--ds-text);
   --color-muted: var(--ds-muted);
   --color-eyebrow: var(--ds-eyebrow);
+  --color-eyebrow-strong: var(--ds-eyebrow-strong);
   --color-accent-soft: var(--ds-accent-soft);
   --color-border-soft: var(--ds-border-soft);
   --color-control-border: var(--ds-control-border);
@@ -55,13 +58,21 @@
     line-height: 1.6;
   }
 
+  /* `.font-heading`: chữ có vai trò tiêu đề nhưng không phải thẻ tiêu đề (tên khách sạn ở lockup). */
+  h1,
+  h2,
+  h3,
+  .font-heading {
+    font-family: var(--ds-font-heading);
+    font-weight: var(--ds-heading-weight);
+    letter-spacing: var(--ds-heading-tracking);
+  }
+
   h1,
   h2,
   h3 {
-    font-family: var(--ds-font-heading);
-    font-weight: 500;
     color: var(--ds-heading);
-    line-height: 1.25;
+    line-height: var(--ds-heading-leading);
   }
 
   :focus-visible {

@@ -1,7 +1,7 @@
 import type { NextConfig } from 'next'
 import createNextIntlPlugin from 'next-intl/plugin'
+import { privateSources } from './src/features/seo/public-routes'
 
-// Cấu hình tối thiểu của FE-01.
 // - Không bật `cacheComponents` (quyết định Q-04; dữ liệu giao dịch phải `no-store`).
 // - Không khai báo `images.remotePatterns` (quyết định Q-06; mặc định từ chối nguồn ảnh ngoài).
 // - Không đọc biến môi trường ở đây: cấu hình ứng dụng chỉ đọc trong src/lib/config/server.ts.
@@ -9,6 +9,26 @@ const nextConfig: NextConfig = {
   // `next dev` mặc định tự ghi khối chỉ dẫn vào AGENTS.md khi phát hiện agent. AGENTS.md là tài liệu do
   // chủ repo duyệt, nên tắt hành vi này.
   agentRules: false,
+  // Ẩn nút chỉ báo của `next dev` (chữ N ở góc dưới bên trái). Lỗi biên dịch và lỗi chạy vẫn hiển thị.
+  devIndicators: false,
+  images: {
+    // Chỉ tối ưu ảnh cùng origin ở ba nơi này. Ảnh phòng có `?v=` thay đổi theo phiên bản nên không thể
+    // cố định `search`; route ảnh tự từ chối tham số lạ.
+    localPatterns: [
+      { pathname: '/media/room-types/**' },
+      { pathname: '/instance/**', search: '' },
+      { pathname: '/images/**', search: '' },
+    ],
+  },
+  // Metadata luôn nằm trong `<head>` cho mọi trình đọc (không stream vào `<body>`). Nội dung trang vẫn
+  // stream như thường.
+  htmlLimitedBots: /.*/,
+  async headers() {
+    return privateSources().map((source) => ({
+      source,
+      headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
+    }))
+  },
 }
 
 const withNextIntl = createNextIntlPlugin()

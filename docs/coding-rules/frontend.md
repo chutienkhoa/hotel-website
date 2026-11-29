@@ -88,7 +88,10 @@ Tham chiếu [kiểm thử ứng dụng Next.js](https://nextjs.org/docs/app/gui
 
 ### Chuẩn hình thức
 
-- Giữ: bố cục, thứ tự mục, header, footer, điều hướng, bố cục banner, màu, phân cấp và kiểu chữ, nút, thẻ phòng, vị trí và tỉ lệ ảnh, viền, bóng, bo góc, căn lề, khoảng cách, tỉ lệ, icon, họa tiết trang trí và nhận diện Modern Tropical. Không thay bằng mẫu website khách sạn chung.
+- Giữ: bố cục, thứ tự mục, header, footer, điều hướng, bố cục banner, màu, phân cấp và kiểu chữ (phông theo gạch đầu dòng dưới), nút, thẻ phòng, vị trí và tỉ lệ ảnh, viền, bóng, bo góc, căn lề, khoảng cách, tỉ lệ, icon, họa tiết trang trí và nhận diện Modern Tropical. Không thay bằng mẫu website khách sạn chung.
+- **Phông** ([ADR 021](../decisions/021-single-menu-font.md), thay kiểu chữ trên mockup): một phông của thanh menu cho toàn template, khai ở token chung, không serif, không đặt phông ở từng component.
+- Mép ảnh giữ nguyên bản; không tự thêm hiệu ứng làm mềm mép hay chuyển tiếp giữa các mục.
+- **Banner trang chủ** ([ADR 022](../decisions/022-homepage-banner-header-and-overlay.md)): header gradient kem đậm nhất 14%, không tăng; lớp tối chỉ cục bộ sau khối chữ, ranh giới chuyển mềm; không blur, quầng sáng, `text-shadow` hay viền chữ. Không ghi tương phản là đạt khi đo chưa đạt.
 - Token và phông là công cụ triển khai, không thay mockup. Nếu chúng tạo diện mạo khác đáng kể, sửa phần triển khai. Giá trị không xác định chính xác dùng xấp xỉ gần nhất và ghi độ không chắc ([GOV-05/03](../specs/GOV-05/03-design-system-baseline.md)).
 - Chuẩn hình thức không thay đối chiếu nghiệp vụ và duyệt màn hình ([ADR 012](../decisions/012-mockup-gate.md), [ADR 019](../decisions/019-website-visual-baseline-and-staged-mockup-gates.md)): task UI chỉ bắt đầu khi cổng GOV-05 tương ứng được chấp nhận.
 - Trang trưng bày component dựng riêng cho test không phải trang website được duyệt.

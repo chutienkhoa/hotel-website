@@ -80,6 +80,8 @@
 
 ## 5. Chữ
 
+**Thay đổi 2026-11-29 ([ADR 021](../../decisions/021-single-menu-font.md)):** tiêu đề dùng cùng Reddit Sans, trọng lượng 600, giãn chữ −0,01em; Newsreader không còn dùng. Dòng "Tiêu đề" trong bảng dưới giữ làm lịch sử; thang cỡ chữ vẫn áp dụng.
+
 | Mục | Giá trị | Nhãn |
 | --- | --- | --- |
 | Tiêu đề | **Newsreader** 500, `font-optical-sizing: none`, `font-variation-settings: "opsz" 36` | XẤP XỈ, khớp nhất đo được |
@@ -127,6 +129,8 @@ Nét mảnh một màu `primary` (CHUẨN). **Lucide React** `1.81.0` (đã cài
 Thành phần chung có giá trị khác nhau giữa các ảnh dùng giá trị đại diện ở trên; chênh lệch với ảnh của từng màn được ghi trong tóm tắt kiểm tra trực quan của task.
 
 ## 8. Header, footer, điều hướng, ngôn ngữ
+
+**Thay đổi 2026-11-29 ([ADR 022](../../decisions/022-homepage-banner-header-and-overlay.md)):** header trong suốt trên ảnh banner dùng gradient kem đậm nhất 14%, tắt hẳn 16 px dưới header. Chỗ chưa đạt 4,5:1 ghi ở backlog thay vì thêm lớp sáng đậm hơn như câu `DV-14` dưới đây.
 
 ### Header: giữ biến thể theo từng màn (CHUẨN)
 

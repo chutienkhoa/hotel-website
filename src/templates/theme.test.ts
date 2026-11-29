@@ -82,6 +82,11 @@ describe('tương phản WCAG AA của token (DV-07…DV-14)', () => {
     ['neutral-fg', 'neutral-bg'],
     ['info-fg', 'info-bg'],
     ['text', 'note-bg'],
+    ['heading', 'band'],
+    ['heading', 'band-strong'],
+    ['text', 'band-strong'],
+    ['muted', 'band'],
+    ['eyebrow-strong', 'band-strong'],
   ]
 
   it.each(text)('chữ %s trên %s đạt 4,5:1', (foreground, background) => {

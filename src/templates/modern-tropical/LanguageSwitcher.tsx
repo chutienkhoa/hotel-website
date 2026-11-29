@@ -82,7 +82,7 @@ function Switcher({ variant, query }: { variant: Variant; query: string }) {
         aria-controls={listId}
         aria-label={`${t('label')}: ${t(LABELS[current][0])}`}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex min-h-11 items-center gap-2 rounded-control px-2 text-[15px] text-heading"
+        className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-2 text-[15px] text-heading"
       >
         <Globe aria-hidden className="size-5" strokeWidth={1.6} />
         {t(LABELS[current][1])}
@@ -98,7 +98,7 @@ function Switcher({ variant, query }: { variant: Variant; query: string }) {
             {link(
               target,
               false,
-              'flex min-h-11 items-center rounded-control px-3 hover:bg-note-bg aria-[current=true]:font-semibold',
+              'flex min-h-11 cursor-pointer items-center rounded-control px-3 hover:bg-note-bg aria-[current=true]:font-semibold',
             )}
           </li>
         ))}

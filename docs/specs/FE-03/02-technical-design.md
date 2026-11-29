@@ -34,7 +34,7 @@ src/
 | --- | --- |
 | Token | `theme.css` là nơi duy nhất chứa mã màu (`--ds-*`); `globals.css` ánh xạ sang token ngữ nghĩa bằng `@theme inline`. Test chặn mã màu ở nơi khác và kiểm tương phản |
 | Phông | `next/font/local`, Newsreader 500 (opsz 36, bản tĩnh) và Reddit Sans 400–700, mỗi subset một tệp `woff2` với `unicode-range`, `adjustFontFallback: false`; preload tiếng Việt và Latin. Nguồn, giấy phép OFL và SHA-256: `src/templates/modern-tropical/fonts/README.md` |
-| Header | `solid` mặc định; banner khai `data-header` `transparent` hoặc `overlay`, CSS `:has()` đổi header. `transparent` trên ảnh không khai `headerWash`: `.mt-header::before` là gradient nền sáng nhẹ; không viền hay quầng sáng quanh chữ, nút |
+| Header | `solid` mặc định; banner khai `data-header` `transparent` hoặc `overlay`, CSS `:has()` đổi header. `transparent` trên ảnh không khai `headerWash`: `.mt-header::before` là gradient nền sáng nhẹ (từ 2026-11-29 đậm nhất 14%, [ADR 022](../../decisions/022-homepage-banner-header-and-overlay.md)); không viền hay quầng sáng quanh chữ, nút |
 | Ảnh template | WebP ở `public/images/modern-tropical/` ([ghép ảnh](../../designs/README.md#ảnh-tái-tạo-cho-modern-tropical)); template không trỏ cứng tới ảnh |
 | Banner | `size`: `home`, `about`, `contact`, `location`, `page`, `rooms`, `compact` theo M01, M11, M13, M12, M10, M02, M07 (`rooms` và `compact` cùng chiều cao, khác cỡ chữ); tablet ≈ 75%, mobile ≈ 60% |
 | Lớp tối trên ảnh | Mặc định đo theo mockup, chỉ phủ vùng chữ từ 768px (toàn khung ở mobile); `shade: "strong"` đạt 4,5:1 cho chữ nhỏ kể cả trên nền trắng (`DV-14`) |

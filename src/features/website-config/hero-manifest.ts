@@ -1,8 +1,12 @@
 import { z } from 'zod'
 
-/** Vị trí ảnh banner của một instance (D5-02). Ảnh là tài sản triển khai, không phải trường API. */
+/**
+ * Vị trí ảnh banner và ảnh khối nội dung của một instance (D5-02, DV-16). Ảnh là tài sản triển khai, không
+ * phải trường API. `home-location` là ảnh khối vị trí của trang chủ (M01), không phải banner trang Location.
+ */
 export const HERO_SLOTS = [
   'home',
+  'home-location',
   'rooms',
   'gallery',
   'about',

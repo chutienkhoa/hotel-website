@@ -3,6 +3,7 @@
 //
 // Chạy độc lập:  MOCK_PMS_SERVICE_KEY=<khóa> pnpm mock:pms      (cổng MOCK_PMS_PORT, mặc định 3999)
 // rồi đặt PMS_ORIGIN=http://127.0.0.1:3999 và PMS_PUBLIC_SERVICE_KEY=<cùng khóa> cho website.
+// Thêm MOCK_PMS_DEMO=1 để các operation đọc trả dữ liệu trình diễn theo M01 (demo-data.mjs).
 //
 // Điều khiển kịch bản (không thêm header ngoài hợp đồng vào lời gọi của adapter):
 //   POST /__mock/scenarios  { "operation": "submitBooking", "scenario": { "kind": "fixture", "fixture": "error.sold-out" }, "times": 1 }
@@ -14,6 +15,7 @@ import { createServer } from 'node:http'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { Ajv2020 } from 'ajv/dist/2020.js'
+import { demoBody, demoImage } from './demo-data.mjs'
 
 const CONTRACT_DIR = resolve(
   import.meta.dirname,
@@ -118,18 +120,20 @@ function etagOf(body) {
   return `"${createHash('sha256').update(body).digest('hex')}"`
 }
 
-export async function startMockPms({ serviceKey, port = 0 } = {}) {
+export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) {
   if (!serviceKey) throw new Error('Mock PMS cần serviceKey')
   const contract = loadContract()
   const requests = []
   let queued = new Map()
   let idempotency = new Map()
+  let demoMode = demo
   const openTimers = new Set()
 
   function reset() {
     requests.length = 0
     queued = new Map()
     idempotency = new Map()
+    demoMode = demo
   }
 
   /** Áp kịch bản cho `times` request kế tiếp của một operation. */
@@ -186,7 +190,11 @@ export async function startMockPms({ serviceKey, port = 0 } = {}) {
           'X-Request-Id': response.mockRequestId,
           ...scenario.headers,
         })
-        response.end(scenario.body)
+        response.end(
+          scenario.bodyBase64 === undefined
+            ? scenario.body
+            : Buffer.from(scenario.bodyBase64, 'base64'),
+        )
         return true
       case 'disconnect':
         request.socket.destroy()
@@ -308,7 +316,9 @@ export async function startMockPms({ serviceKey, port = 0 } = {}) {
       const etag = `"rti-${context.match[2]}-${variant}-c1-v1"`
       const headers = { 'Cache-Control': 'private, no-cache', ETag: etag }
       if (request.headers['if-none-match'] === etag) return send(response, 304, undefined, headers)
-      return send(response, 200, MOCK_IMAGE_BYTES, {
+      const bytes = demoMode ? demoImage(context.match[1], context.match[2]) : MOCK_IMAGE_BYTES
+      if (!bytes) return sendFixture(response, 'error.not-found')
+      return send(response, 200, bytes, {
         ...headers,
         'Content-Type': 'image/webp',
         'X-Content-Type-Options': 'nosniff',
@@ -317,7 +327,11 @@ export async function startMockPms({ serviceKey, port = 0 } = {}) {
 
     const name = DEFAULT_FIXTURES[operation]
     if (CONDITIONAL.includes(operation)) {
-      const { status, body: content } = fixture(name)
+      const demoContent = demoMode ? demoBody(operation, context.match[1]) : undefined
+      if (demoMode && demoContent === undefined) return sendFixture(response, 'error.not-found')
+      const { status, body: content } = demoMode
+        ? { status: 200, body: demoContent }
+        : fixture(name)
       const etag = etagOf(content)
       const headers = { 'Cache-Control': 'private, no-cache', ETag: etag }
       if (request.headers['if-none-match'] === etag) return send(response, 304, undefined, headers)
@@ -391,6 +405,10 @@ export async function startMockPms({ serviceKey, port = 0 } = {}) {
       reset()
       return send(response, 204)
     }
+    if (request.method === 'POST' && url.pathname === '/__mock/demo') {
+      demoMode = true
+      return send(response, 204)
+    }
     if (request.method === 'POST' && url.pathname === '/__mock/scenarios') {
       try {
         const { operation, scenario, times } = JSON.parse(body)
@@ -453,6 +471,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const mock = await startMockPms({
     serviceKey,
     port: Number(process.env.MOCK_PMS_PORT ?? 3999),
+    demo: process.env.MOCK_PMS_DEMO === '1',
   })
   console.log(`Mock PMS đang chạy tại ${mock.origin}`)
 }

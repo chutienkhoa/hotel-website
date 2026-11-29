@@ -215,6 +215,17 @@ describe('header trong suốt trên ảnh (DV-14, V-10)', () => {
       ".mt-shell:has([data-header='transparent'][data-has-image='true']:not([data-header-wash='true'])).mt-header::before{",
     )
   })
+
+  it('lớp sáng sau header rất nhẹ (10–15%), tắt hẳn ở đáy, không làm nhòe ảnh', () => {
+    const alpha = (name: string) =>
+      Number(new RegExp(`--ds-header-${name}:rgb\\(251247241/([\\d.]+)\\);`).exec(css())?.[1])
+    expect(alpha('scrim')).toBeGreaterThanOrEqual(0.1)
+    expect(alpha('scrim')).toBeLessThanOrEqual(0.15)
+    expect(alpha('scrim-mid')).toBeLessThan(alpha('scrim'))
+    expect(alpha('scrim-faint')).toBeLessThan(alpha('scrim-mid'))
+    expect(alpha('scrim-none')).toBe(0)
+    expect(css()).not.toContain('backdrop-filter')
+  })
 })
 
 describe('khung cắt của ảnh banner', () => {

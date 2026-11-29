@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server'
 import type { ReactNode } from 'react'
 import { loadSite } from '@/features/website-config/load-site'
 import { isAppLocale } from '@/i18n/messages'
+import { getServerConfig } from '@/lib/config/server'
 import { resolveTemplate } from '@/templates/registry'
 import '../globals.css'
 
@@ -18,9 +19,15 @@ export async function generateMetadata({ params }: Pick<Props, 'params'>): Promi
   if (!isAppLocale(locale)) return {}
   const state = await loadSite()
   const t = await getTranslations({ locale, namespace: 'states' })
-  // Chưa có nội dung công bố đầy đủ: không cho lập chỉ mục. SEO thật thuộc FE-04.
+  // `%s` trong tên khách sạn không được coi là chỗ chèn tiêu đề.
+  const name = state.kind === 'ready' ? state.site.hotelName : undefined
   return {
-    title: state.kind === 'ready' ? state.site.hotelName : t('unavailable.title'),
+    // URL tuyệt đối của metadata luôn theo canonical origin đã cấu hình, không theo header `Host`.
+    metadataBase: new URL(getServerConfig().canonicalOrigin),
+    title: name
+      ? { default: name, template: `%s | ${name.replaceAll('%s', '')}` }
+      : t('unavailable.title'),
+    // Mặc định không lập chỉ mục; trang công khai có đủ dữ liệu tự bật lại.
     robots: { index: false, follow: false },
   }
 }

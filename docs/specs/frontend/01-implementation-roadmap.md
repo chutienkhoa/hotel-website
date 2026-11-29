@@ -257,3 +257,19 @@ Thay trạng thái ở mục 12–15 cho các hạng mục dưới đây.
 | Màn cần thiết kế được duyệt trước khi làm | Danh mục phòng, trang chính sách (cổng 3); Review, Instant, chưa rõ kết quả, đặt cọc (cổng 5); chi tiết đặt phòng và hủy (cổng 6) |
 | Việc hoãn từ FE-03 | FE-04: nội dung trang chủ, SEO, HTTP status khi gián đoạn. FE-11: lắp ảnh hero theo instance |
 | Task kế tiếp | FE-04 cần Cổng 2 và chỉ thị riêng; **chưa bắt đầu** |
+
+## 17. Cổng 2 và FE-04 (2026-11-28)
+
+Thay trạng thái ở mục 12–16 cho các hạng mục dưới đây.
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| **FE-03** (`hotel-website#4`) | PO đã nghiệm thu, Issue đóng 2026-11-28 (theo chỉ thị FE-04). Ba tệp chỉnh sau nghiệm thu còn chưa commit |
+| Cổng 2 | **Chấp nhận** ([bản ghi](../GOV-05/09-gate-2-acceptance-record.md)); Cổng 3–6 chưa |
+| **FE-04** (`hotel-website#5`) | Final Closeout đã làm (2026-11-29; [ADR 021](../../decisions/021-single-menu-font.md), [ADR 022](../../decisions/022-homepage-banner-header-and-overlay.md)), chờ PO nghiệm thu; AC-F4-12 chưa đạt ở chữ header (B-9); chưa commit ([FE-04/05](../FE-04/05-tasks-and-readiness.md)) |
+| Chuyển phạm vi | Route ảnh phòng cùng origin chuyển từ FE-05 sang **FE-04** (đã làm). FE-05 dùng lại (`features/rooms/image-url.ts`, biến thể `detail`, `hero`), không làm lại. FE-05 thêm trang của mình vào `features/seo/public-routes.ts` |
+| Hotel Gallery | Nguồn là cấu hình instance ([ADR 020](../../decisions/020-hotel-gallery-from-instance-config.md)); trang Gallery của FE-05 dùng cùng nguồn |
+| **Chặn phát hành production** | Giới hạn tần suất PMS (OPS-2): một lượt mở trang chủ dùng 15–18 lời gọi trên bộ đếm chung 60/phút ([FE-04/03 mục 5](../FE-04/03-api-integration.md#5-ngân-sách-lời-gọi-và-giới-hạn-tần-suất)); xử lý ở FE-09, kiểm chứng ở FE-11. Thêm: trang đích FE-05…FE-08 chưa có; cổng kiểm published content và `bookingEnabled` ([hướng dẫn triển khai mục 2.1](../../deployment/deployment-guide.md#21-cổng-kiểm-bắt-buộc-trước-phát-hành)) |
+| Backlog mới | PMS Hotel Amenities; PMS Hotel Gallery; HTTP 503 khi gián đoạn ([FE-04/06 mục 4](../FE-04/06-reconciliation-and-open-questions.md#4-backlog)) |
+| Task kế tiếp | FE-05 cần Cổng 3 và chỉ thị riêng; **chưa bắt đầu** |
+

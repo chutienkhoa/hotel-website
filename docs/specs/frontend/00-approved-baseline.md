@@ -16,8 +16,10 @@
 > **Cập nhật sau Cổng 1 và FE-03 (2026-11-27).** Baseline hiện hành cho UI, thay các dòng tương ứng bên dưới:
 > - **Mockup:** đúng [12 ảnh `-approved`](../../designs/README.md#thiết-kế-được-duyệt) là thiết kế được duyệt; ảnh chi tiết đặt phòng là bản nháp, không dùng. Chỉ PO duyệt thiết kế mới và sai khác đáng kể; sáu cổng theo [ADR 019](../../decisions/019-website-visual-baseline-and-staged-mockup-gates.md). Cổng 1 đã chấp nhận ([bản ghi](../GOV-05/07-gate-1-acceptance-record.md)); cổng 2–6 chưa.
 > - **Kiểm tra trực quan** bắt buộc cho mọi task UI; ảnh chụp chỉ dùng tạm, không lưu trong repo ([quy tắc frontend](../../coding-rules/frontend.md#độ-trung-thực-với-mockup-bắt-buộc)).
-> - **Công nghệ:** UI tự viết, Tailwind 4, `next/font/local` (Newsreader, Reddit Sans đóng gói), icon `lucide-react` 1.81.0.
+> - **Công nghệ:** UI tự viết, Tailwind 4, `next/font/local` (phông đóng gói; từ ADR 021 chỉ Reddit Sans), icon `lucide-react` 1.81.0.
 > - **FE-03** (`hotel-website#4`): đã triển khai cục bộ, chưa commit, **READY WITH CONDITIONS**, chờ PO duyệt thiết kế của các trạng thái không có mockup và nghiệm thu ([FE-03/05](../FE-03/05-tasks-and-readiness.md)).
+
+> **Cập nhật FE-04 (2026-11-29).** Chữ: một phông Reddit Sans (phông thanh menu) cho toàn template, không serif, kể cả khi mockup vẽ serif ([ADR 021](../../decisions/021-single-menu-font.md)). Mép ảnh giữ nguyên bản, không thêm hiệu ứng làm mềm giữa các mục. Banner trang chủ ([ADR 022](../../decisions/022-homepage-banner-header-and-overlay.md)): header gradient kem 14%, lớp tối cục bộ sau chữ, bậc cỡ tiêu đề dài; tương phản header chưa đạt AA ở một số mục (backlog).
 
 ## 1. Tình trạng repo (bằng chứng) — lúc lập baseline, trước FE-01
 

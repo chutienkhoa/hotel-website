@@ -25,7 +25,7 @@
 | Cổng | Task (Issue) | Phạm vi hồ sơ | Hiện trạng |
 | --- | --- | --- | --- |
 | **1** | FE-03 (#4) | Vỏ, token, chữ, component, trạng thái chung | **Chấp nhận 2026-11-27** ([07](07-gate-1-acceptance-record.md)) |
-| 2 | FE-04 (#5) | Trang chủ | Chưa chuẩn bị |
+| 2 | FE-04 (#5) | Trang chủ | **Chấp nhận 2026-11-28** ([09](09-gate-2-acceptance-record.md)) |
 | 3 | FE-05 (#6) | Danh mục, chi tiết phòng, Gallery, About, Location, Contact, chính sách | Chưa chuẩn bị |
 | 4 | FE-06 (#7) | Tìm phòng, chọn phòng, báo giá | Chưa chuẩn bị |
 | 5 | FE-07 (#8), PAY-F1 (#13) | Đặt phòng và đặt cọc | Chưa chuẩn bị |
@@ -63,7 +63,7 @@ D5-01…D5-09 được nêu là đề xuất "có hiệu lực khi chủ repo ch
 | ID | Nội dung đề xuất | Ảnh hưởng của chính sách | Trạng thái |
 | --- | --- | --- | --- |
 | D5-01 | Mockup là tham chiếu hình thức; áp điều chỉnh; không coi là đã duyệt | Chính sách chốt mạnh hơn: mockup là **chuẩn có thẩm quyền**; duyệt màn hình vẫn riêng; điều chỉnh đáng kể phải xin duyệt | Chuẩn hình thức **đã duyệt**; điều chỉnh vỏ `DV-01`…`DV-16` **đã duyệt**; điều chỉnh trang chờ cổng 2–6 |
-| D5-02 | Ảnh hero tĩnh theo khách sạn; ảnh phòng và Gallery từ PMS | Không có nguồn ảnh thì không tái hiện được banner | **Chấp nhận** (U-1; `DV-16`) |
+| D5-02 | Ảnh hero tĩnh theo khách sạn; ảnh phòng và Gallery từ PMS | Không có nguồn ảnh thì không tái hiện được banner | **Chấp nhận** (U-1; `DV-16`). Phần nguồn Gallery đã được thay 2026-11-28 ([ADR 020](../../decisions/020-hotel-gallery-from-instance-config.md)) |
 | D5-03 | Bỏ tính năng không hỗ trợ | Không được bỏ cả khối nếu có điều chỉnh giữ thiết kế; điều chỉnh nhỏ nhất ở sổ `DV` | **Chấp nhận nguyên tắc** (U-1); từng sai khác trang chờ cổng của trang |
 | D5-04 | Ngừng danh sách đặt phòng; `/manage-booking`; giữ BE-19, BE-20 | M06, M09 vẫn là chuẩn hình thức cho thành phần | **Chấp nhận** (U-1) |
 | D5-05 | Menu có "Đặt phòng của tôi", giữ "Đặt phòng", footer có chính sách | Các mockup mâu thuẫn nhau về mục này | **Chấp nhận** (U-4: thêm My Booking, giữ Book Now) |

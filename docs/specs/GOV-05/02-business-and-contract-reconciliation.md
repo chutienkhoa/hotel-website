@@ -141,7 +141,7 @@ D5-02…D5-09 được PO chấp nhận 2026-11-27 (kèm điều kiện, [05 m�
 
 ## 9. Điều chỉnh bảo toàn thiết kế: sổ sai khác
 
-Mỗi dòng: thành phần không được hỗ trợ hoặc mâu thuẫn, điều chỉnh **nhỏ nhất** giữ thiết kế xung quanh, lý do và nguồn. **Mức:** Lớn = đổi bố cục, thành phần hoặc diện mạo thấy rõ; Nhỏ = đổi chữ, màu nhẹ hoặc một phần tử. **Trạng thái:** `DV-01`…`DV-16` (vỏ) **được PO duyệt 2026-11-27**, chỉ trong phạm vi cần cho quy tắc nghiệp vụ và accessibility đã chấp nhận; `DV-20`…`DV-40` **vẫn chờ** cổng 2–6. Không dòng nào thêm trường API hay chức năng.
+Mỗi dòng: thành phần không được hỗ trợ hoặc mâu thuẫn, điều chỉnh **nhỏ nhất** giữ thiết kế xung quanh, lý do và nguồn. **Mức:** Lớn = đổi bố cục, thành phần hoặc diện mạo thấy rõ; Nhỏ = đổi chữ, màu nhẹ hoặc một phần tử. **Trạng thái:** `DV-01`…`DV-16` (vỏ) **được PO duyệt 2026-11-27**, chỉ trong phạm vi cần cho quy tắc nghiệp vụ và accessibility đã chấp nhận; `DV-20`…`DV-25` **được PO duyệt 2026-11-28** tại [Cổng 2](09-gate-2-acceptance-record.md) (bảng ghi bản đã duyệt); `DV-26`…`DV-40` **vẫn chờ** cổng 3–6. Không dòng nào thêm trường API hay chức năng.
 
 ### 9.1 Vỏ (Cổng 1)
 
@@ -168,12 +168,12 @@ Mỗi dòng: thành phần không được hỗ trợ hoặc mâu thuẫn, đi�
 
 | Mã | Thành phần (ảnh) | Không hỗ trợ hoặc mâu thuẫn | Điều chỉnh nhỏ nhất | Lý do, nguồn | Mức | Duyệt |
 | --- | --- | --- | --- | --- | --- | --- |
-| DV-20 | "From … / night" (M01, M03) | `room-types` không có giá | Giữ hàng cuối thẻ, thay bằng "Xem phòng trống" | G5-10 | Nhỏ | Chờ |
-| DV-21 | Mô tả ngắn trên thẻ (M01) | Danh sách không có mô tả | Một trong hai: dùng `description` của chi tiết, giới hạn một dòng bằng CSS (giữ bố cục; BE-08 đã quyết "không cắt `description`" ở PMS nên cần PO xác nhận); hoặc bỏ dòng | G5-11 | Nhỏ | Chờ, PO chọn |
-| DV-22 | Dải 4 điểm nổi bật (M01) | `highlights[]` chỉ là chuỗi | Giữ dải 4 cột và icon; chuỗi làm tiêu đề, không dòng phụ | G5-15 | Nhỏ | Chờ |
-| DV-23 | Lưới 6 tiện nghi (M01) | Không có tiện nghi cấp khách sạn | Giữ dải hai nửa; lưới dùng `highlights[]` còn lại; hết thì ẩn lưới | G5-14 | Lớn khi ẩn | Chờ |
-| DV-24 | Dải "A Look Around" (M01) | Không có gallery khách sạn | Giữ dải 4 ảnh, dùng ảnh loại phòng | G5-08 | Nhỏ | Chờ |
-| DV-25 | Câu mô tả vị trí (M01) | Không có trường | Giữ khối, địa chỉ và nút; ẩn câu | `contact.address`, `mapUrl` | Nhỏ | Chờ |
+| DV-20 | "From … / night" (M01, M03) | `room-types` không có giá | Giữ hàng cuối thẻ, thay bằng "Xem chi tiết" (M01; M03 xét ở Cổng 3) | G5-10; Q4-02 | Nhỏ | **Duyệt 2026-11-28** (M01) |
+| DV-21 | Mô tả ngắn trên thẻ (M01) | Danh sách không có mô tả | Dùng `description` của chi tiết, giới hạn một dòng bằng CSS | G5-11; Q4-03 | Nhỏ | **Duyệt 2026-11-28** |
+| DV-22 | Dải 4 điểm nổi bật (M01) | `highlights[]` chỉ là chuỗi | Giữ dải 4 cột và icon (một icon chung); 4 chuỗi đầu làm tiêu đề, không dòng phụ | G5-15; Q4-04 | Nhỏ | **Duyệt 2026-11-28** |
+| DV-23 | Lưới 6 tiện nghi (M01) | Không có tiện nghi cấp khách sạn | Giữ component lưới (số mục tùy ý); chưa có nguồn thì ẩn và dàn lại dải để không có khoảng trống. **Không** dùng `highlights` còn dư. Quản lý tiện nghi ở PMS: backlog | G5-14; Q4-04 | Lớn khi ẩn | **Duyệt 2026-11-28** |
+| DV-24 | Dải "A Look Around" (M01) | Không có gallery khách sạn trong hợp đồng | Giữ dải 4 ảnh, dùng Hotel Gallery của instance ([ADR 020](../../decisions/020-hotel-gallery-from-instance-config.md)). Quản lý ở PMS: backlog | G5-08; Q4-05 | Nhỏ | **Duyệt 2026-11-28** |
+| DV-25 | Câu mô tả vị trí (M01) | Không có trường | Giữ khối, địa chỉ và nút; ẩn câu; tiêu đề trung tính | `contact.address`, `mapUrl`; Q4-08 | Nhỏ | **Duyệt 2026-11-28** |
 | DV-26 | Cột lọc, sắp xếp (M02) | Không có lọc hay sắp xếp; thiếu giỏ nhiều phòng | **Giữ cột trái**, thay nội dung bằng "Lựa chọn của bạn" (giỏ, số lượng, tiếp tục); bỏ ô sắp xếp | G5-16, G5-18; AC-05…07 | Lớn | Chờ |
 | DV-27 | m² và tiện nghi ngoài danh mục (M02) | Không có diện tích; chỉ `WIFI`, `AIR_CONDITIONING` | Giữ hàng phòng; chỉ hiện meta và icon có dữ liệu | G5-12, G5-14 | Nhỏ | Chờ |
 | DV-28 | "Giá / đêm" (M02, M03) | Giá theo từng đêm, không trung bình | Giữ cột giá: tổng cả kỳ và "chi tiết theo đêm"; thêm chọn số lượng cạnh nút | ADR 017 (G5-17) | Nhỏ | Chờ |

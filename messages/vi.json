@@ -78,5 +78,48 @@
       "CHECKED_OUT": "Đã trả phòng",
       "NO_SHOW": "Không đến nhận phòng"
     }
+  },
+  "home": {
+    "search": {
+      "title": "Tìm phòng",
+      "checkIn": "Ngày nhận phòng",
+      "checkOut": "Ngày trả phòng",
+      "guests": "Số khách",
+      "selectDate": "Chọn ngày",
+      "selectGuests": "Chọn số khách",
+      "submit": "Tìm phòng",
+      "unavailable": "Đặt phòng trực tuyến chưa khả dụng."
+    },
+    "highlights": {
+      "title": "Điểm nổi bật"
+    },
+    "rooms": {
+      "eyebrow": "Phòng của chúng tôi",
+      "title": "Chọn nơi lưu trú phù hợp",
+      "viewAll": "Xem tất cả phòng",
+      "viewDetails": "Xem chi tiết",
+      "error": "Chưa tải được danh sách phòng. Vui lòng thử lại sau."
+    },
+    "story": {
+      "eyebrow": "Hơn cả một kỳ nghỉ",
+      "title": "Niềm vui giản dị, khoảnh khắc đáng nhớ",
+      "cta": "Câu chuyện của chúng tôi",
+      "amenities": "Tiện nghi"
+    },
+    "gallery": {
+      "eyebrow": "Thư viện ảnh",
+      "title": "Một vòng tham quan",
+      "viewMore": "Xem thêm ảnh"
+    },
+    "location": {
+      "eyebrow": "Vị trí",
+      "title": "Tìm đến chúng tôi",
+      "directions": "Chỉ đường",
+      "newTab": "(mở trong thẻ mới)"
+    },
+    "unavailable": {
+      "title": "Trang tạm thời gián đoạn",
+      "description": "Vui lòng thử lại sau ít phút."
+    }
   }
 }

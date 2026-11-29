@@ -46,9 +46,16 @@ export type CallOutcome<T> =
   | { kind: 'not-modified'; meta: PmsMeta }
   | { kind: 'failure'; failure: PmsFailure }
 
+/** Phản hồi bị từ chối. `invalidPaths` chỉ phục vụ log, không thuộc kết quả trả cho người gọi. */
+type Rejection = { failure: PmsFailure; invalidPaths?: string[] }
+
 type SuccessReader<T> = (
   exchange: Exchange,
-) => Promise<{ ok: true; data: T } | { ok: false; failure: PmsFailure }>
+) => Promise<{ ok: true; data: T } | ({ ok: false } & Rejection)>
+
+function schemaRejection(invalidPaths: string[]): Rejection {
+  return { failure: { kind: 'invalid-response', reason: 'schema' }, invalidPaths }
+}
 
 function isJsonContentType(value: string | null): boolean {
   return value !== null && /^application\/json\s*(;|$)/i.test(value)
@@ -77,16 +84,18 @@ function retryAfterSeconds(headers: Headers): number | undefined {
 }
 
 /** Phản hồi non-2xx: phong bì hợp lệ, mã trong enum và status khớp bảng; nếu không là phản hồi sai. */
-async function readPmsError(exchange: Exchange, replayed: boolean): Promise<PmsFailure> {
+async function readPmsError(exchange: Exchange, replayed: boolean): Promise<Rejection> {
   const json = await readJson(exchange)
-  if (!json.ok) return json.failure
+  if (!json.ok) return { failure: json.failure }
   const envelope = checkContract('error-envelope', json.value)
-  if (!envelope.ok) return { kind: 'invalid-response', reason: 'schema' }
+  if (!envelope.ok) return schemaRejection(envelope.fields)
   const { error, requestId } = envelope.value
   const spec = ERROR_CATALOG[error.code]
-  if (spec.status !== exchange.status) return { kind: 'invalid-response', reason: 'status' }
+  if (spec.status !== exchange.status) {
+    return { failure: { kind: 'invalid-response', reason: 'status' } }
+  }
   const wait = retryAfterSeconds(exchange.headers)
-  return {
+  const failure: PmsFailure = {
     kind: 'pms-error',
     code: error.code,
     status: spec.status,
@@ -99,9 +108,13 @@ async function readPmsError(exchange: Exchange, replayed: boolean): Promise<PmsF
     requestId,
     replayed,
   }
+  return { failure }
 }
 
-type Prepared = { ok: true; body?: string } | { ok: false; fields: string[] }
+type Prepared =
+  | { ok: true; body?: string }
+  /** `schemaPaths`: chỉ JSON path của body sai schema; tên tham số và header không vào log. */
+  | { ok: false; fields: string[]; schemaPaths?: string[] }
 
 /** Kiểm mọi đầu vào TRƯỚC khi gửi. Body gửi đi đúng là chuỗi đã được kiểm. */
 function prepare(input: CallInput, context: PmsRequestContext): Prepared {
@@ -124,6 +137,7 @@ function prepare(input: CallInput, context: PmsRequestContext): Prepared {
   }
 
   let body: string | undefined
+  let schemaPaths: string[] | undefined
   if (input.body) {
     let parsed: unknown
     try {
@@ -133,9 +147,12 @@ function prepare(input: CallInput, context: PmsRequestContext): Prepared {
       return { ok: false, fields: [...fields, '/'] }
     }
     const checked = checkContract(input.body.contract, parsed)
-    if (!checked.ok) fields.push(...checked.fields)
+    if (!checked.ok) {
+      schemaPaths = checked.fields
+      fields.push(...checked.fields)
+    }
   }
-  return fields.length > 0 ? { ok: false, fields } : { ok: true, body }
+  return fields.length > 0 ? { ok: false, fields, schemaPaths } : { ok: true, body }
 }
 
 function buildUrl(origin: string, input: CallInput): URL {
@@ -191,11 +208,20 @@ async function perform<T>(
   requestId: string,
   accept: 'application/json' | 'image/webp',
   readSuccess: SuccessReader<T>,
-): Promise<{ outcome: CallOutcome<T>; requestId: string; status?: number }> {
+): Promise<{
+  outcome: CallOutcome<T>
+  requestId: string
+  status?: number
+  invalidPaths?: string[]
+}> {
   const prepared = prepare(input, context)
   if (!prepared.ok) {
     const failure: PmsFailure = { kind: 'invalid-request', fields: prepared.fields }
-    return { outcome: { kind: 'failure', failure }, requestId }
+    return {
+      outcome: { kind: 'failure', failure },
+      requestId,
+      invalidPaths: prepared.schemaPaths,
+    }
   }
   const definition = OPERATIONS[input.operation]
   const connection = getPmsConnection()
@@ -229,14 +255,16 @@ async function perform<T>(
     ...(etag === null ? {} : { etag }),
   }
   const done = (outcome: CallOutcome<T>) => ({ outcome, requestId: responseId, status })
-  const failed = (failure: PmsFailure) =>
-    done({
+  const failed = ({ failure, invalidPaths }: Rejection) => ({
+    ...done({
       kind: 'failure',
       failure:
         failure.kind === 'invalid-response'
           ? { ...failure, status, requestId: responseId }
           : failure,
-    })
+    }),
+    invalidPaths,
+  })
 
   if (status === 304 && input.acceptNotModified) {
     discardBody(exchange)
@@ -244,13 +272,11 @@ async function perform<T>(
   }
   if (status === definition.successStatus) {
     const success = await readSuccess(exchange)
-    return success.ok
-      ? done({ kind: 'success', data: success.data, meta })
-      : failed(success.failure)
+    return success.ok ? done({ kind: 'success', data: success.data, meta }) : failed(success)
   }
   if (status < 400) {
     discardBody(exchange)
-    return failed({ kind: 'invalid-response', reason: 'status' })
+    return failed({ failure: { kind: 'invalid-response', reason: 'status' } })
   }
   return failed(await readPmsError(exchange, meta.replayed))
 }
@@ -271,6 +297,7 @@ async function call<T>(
     outcome: summary.outcome,
     status: result.status,
     durationMs: Math.round(performance.now() - started),
+    invalidPaths: result.invalidPaths,
   })
   return result.outcome
 }
@@ -287,7 +314,7 @@ export function callJson<N extends ContractName>(
     const checked = checkContract(response, json.value)
     return checked.ok
       ? { ok: true, data: checked.value }
-      : { ok: false, failure: { kind: 'invalid-response', reason: 'schema' } }
+      : { ok: false, ...schemaRejection(checked.fields) }
   })
 }
 

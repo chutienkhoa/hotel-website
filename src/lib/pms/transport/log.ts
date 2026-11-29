@@ -11,6 +11,22 @@ export type PmsCallRecord = {
   outcome: string
   status?: number
   durationMs: number
+  /**
+   * Chỉ khi payload sai schema (phản hồi của PMS hoặc body gửi đi): JSON path của trường vi phạm. Không bao
+   * giờ là giá trị. Validator dừng ở vi phạm đầu tiên nên thường chỉ có một đường dẫn.
+   */
+  invalidPaths?: readonly string[]
+}
+
+const MAX_PATHS = 20
+// Tên do hợp đồng định nghĩa và chỉ số mảng. Đoạn khác dạng (không mong đợi) bị che, không ghi ra.
+const SEGMENT = /^(?:[A-Za-z][A-Za-z0-9]{0,63}|\d{1,6})?$/
+
+function safePath(path: string): string {
+  return path
+    .split('/')
+    .map((segment) => (SEGMENT.test(segment) ? segment : '?'))
+    .join('/')
 }
 
 export type PmsLogLevel = 'info' | 'warn' | 'error'
@@ -23,6 +39,7 @@ export function logPmsCall(level: PmsLogLevel, record: PmsCallRecord): void {
     outcome: record.outcome,
     status: record.status,
     durationMs: record.durationMs,
+    invalidPaths: record.invalidPaths?.slice(0, MAX_PATHS).map(safePath),
   })
   console[level](line)
 }
