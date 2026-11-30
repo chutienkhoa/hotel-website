@@ -1,0 +1,123 @@
+{
+  "contentVersion": 3,
+  "templateCode": "modern-tropical",
+  "publishedAt": "2026-11-14T10:00:00Z",
+  "content": {
+    "tagline": "A seaside retreat",
+    "aboutText": "A small boutique hotel a few steps from the beach, welcoming families and couples.",
+    "heroTitle": "Welcome to Sunrise Boutique Hotel",
+    "heroCtaLabel": "Book now",
+    "highlights": [
+      "50 m from the beach",
+      "Outdoor pool",
+      "Bữa sáng kiểu địa phương"
+    ],
+    "highlightDetails": [
+      {
+        "icon": "BEACH",
+        "description": "Just a short walk away"
+      },
+      {
+        "icon": "POOL",
+        "description": "Open all day"
+      },
+      {
+        "icon": null,
+        "description": "Món địa phương mỗi sáng"
+      }
+    ],
+    "mapUrl": "https://maps.example/sunrise-boutique",
+    "receptionHours": "Reception open 24/7",
+    "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+    "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+    "displayDomain": "sunrise.example",
+    "heroEyebrow": "A peaceful escape in",
+    "heroSlogan": "Good Stays\nBrighter Days",
+    "amenities": [
+      {
+        "icon": "BEACH",
+        "title": "Beach Nearby",
+        "description": "A short walk to the sea"
+      },
+      {
+        "icon": "MOTORBIKE",
+        "title": "Motorbike Rental",
+        "description": "Explore freely"
+      },
+      {
+        "icon": "WIFI",
+        "title": "Free Wi-Fi",
+        "description": "Stay connected"
+      },
+      {
+        "icon": "BREAKFAST",
+        "title": "Breakfast",
+        "description": "Start your day right"
+      },
+      {
+        "icon": "GARDEN",
+        "title": "Garden Area",
+        "description": "Relax in nature"
+      },
+      {
+        "icon": "CAR",
+        "title": "Xe điện",
+        "description": null
+      }
+    ]
+  },
+  "localization": {
+    "locale": "en",
+    "fallbackFields": [
+      "highlights[2]",
+      "highlightDetails[2].description",
+      "privacyText",
+      "termsText",
+      "amenities[5].title",
+      "gallery.categories[2].name",
+      "gallery.images[1].altText"
+    ]
+  },
+  "gallery": {
+    "categories": [
+      {
+        "id": "c-resort",
+        "name": "Resort"
+      },
+      {
+        "id": "c-pool",
+        "name": "Pool"
+      },
+      {
+        "id": "c-beach",
+        "name": "Biển"
+      }
+    ],
+    "images": [
+      {
+        "imageId": "b2c3d4e5-0000-4000-8000-000000000001",
+        "contentVersion": 1,
+        "categoryId": "c-resort",
+        "altText": "Pool between the house and the palm trees",
+        "width": 1651,
+        "height": 953
+      },
+      {
+        "imageId": "b2c3d4e5-0000-4000-8000-000000000002",
+        "contentVersion": 1,
+        "categoryId": "c-pool",
+        "altText": "Ghế nằm bên hồ bơi nhìn ra biển",
+        "width": 1504,
+        "height": 1046
+      },
+      {
+        "imageId": "b2c3d4e5-0000-4000-8000-000000000003",
+        "contentVersion": 1,
+        "categoryId": null,
+        "altText": "White frangipani flowers",
+        "width": 1670,
+        "height": 942
+      }
+    ]
+  }
+}

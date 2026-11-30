@@ -13,13 +13,19 @@ import { classNames } from './class-names'
 export function ImageFrame({
   src,
   alt,
+  lang,
   sizes,
   className,
+  eager = false,
 }: {
   src?: string
   alt: string
+  /** Ngôn ngữ của `alt` khi khác ngôn ngữ trang (chữ đang là bản gốc). */
+  lang?: string
   sizes: string
   className?: string
+  /** Ảnh chính đầu trang: tải ngay, ưu tiên cao. */
+  eager?: boolean
 }) {
   const t = useTranslations('ui')
   const [failed, setFailed] = useState<string>()
@@ -29,9 +35,11 @@ export function ImageFrame({
         <Image
           src={src}
           alt={alt}
+          lang={lang}
           fill
           sizes={sizes}
           className="object-cover"
+          {...(eager ? { loading: 'eager' as const, fetchPriority: 'high' as const } : {})}
           onError={() => setFailed(src)}
         />
       ) : (

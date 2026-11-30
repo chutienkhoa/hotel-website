@@ -437,3 +437,103 @@ export interface WebsiteContentDraftLocalized {
    */
   highlightDetails?: HighlightDetail[]
 }
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "galleryCategory".
+ */
+export interface GalleryCategory {
+  id: string
+  name: string
+}
+/**
+ * The bytes behind an imageId never change: replacing a photo gives a new imageId. No URL, file name or storage key.
+ *
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "galleryImage".
+ */
+export interface GalleryImage {
+  imageId: Uuid
+  contentVersion: number
+  categoryId: string | null
+  altText: string
+  width: number
+  height: number
+}
+/**
+ * FE-05 (hotel-website ADR 026): the published hotel photo gallery in one language, both lists in display order. Only in the answer asked for with include=gallery. A category without a photo is listed too; the website leaves its filter out. PMS limits: 8 categories, 48 photos.
+ *
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "publishedGallery".
+ */
+export interface PublishedGallery {
+  categories: GalleryCategory[]
+  images: GalleryImage[]
+}
+/**
+ * A photo of the About page. Its bytes are read like a gallery photo (GET /gallery/images/{imageId}) and never change behind an imageId.
+ *
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "aboutPhoto".
+ */
+export interface AboutPhoto {
+  imageId: Uuid
+  contentVersion: number
+  altText: string
+  width: number
+  height: number
+}
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "aboutStory".
+ */
+export interface AboutStory {
+  title: NullableText
+  body: NullableText
+  image: AboutPhoto | null
+}
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "aboutFeature".
+ */
+export interface AboutFeature {
+  icon: string | null
+  title: string
+  description: NullableText
+}
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "aboutHospitality".
+ */
+export interface AboutHospitality {
+  title: NullableText
+  body: NullableText
+  image: AboutPhoto | null
+  /**
+   * @maxItems 8
+   */
+  commitments:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+}
+/**
+ * FE-05 (hotel-website ADR 028): the published About page in one language. Only in the answer asked for with include=about. A text or photo that is not written is null; an unwritten characteristic or commitment is left out.
+ *
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "publishedAbout".
+ */
+export interface PublishedAbout {
+  story: AboutStory
+  /**
+   * @maxItems 3
+   */
+  features:
+    [] | [AboutFeature] | [AboutFeature, AboutFeature] | [AboutFeature, AboutFeature, AboutFeature]
+  hospitality: AboutHospitality
+}

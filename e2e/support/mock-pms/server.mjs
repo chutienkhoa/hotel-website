@@ -15,7 +15,7 @@ import { createServer } from 'node:http'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { Ajv2020 } from 'ajv/dist/2020.js'
-import { demoBody, demoImage } from './demo-data.mjs'
+import { demoBody, demoGalleryImage, demoImage } from './demo-data.mjs'
 
 const CONTRACT_DIR = resolve(
   import.meta.dirname,
@@ -24,6 +24,7 @@ const CONTRACT_DIR = resolve(
 const SCHEMA_BASE = 'https://schemas.hotel.invalid/pms/public/v1/'
 const BASE_PATH = '/api/public/v1'
 const MAX_BODY_BYTES = 65_536
+const INCLUDES = ['gallery', 'about', 'gallery,about']
 export const MOCK_PREVIEW_TOKEN = 'mock-preview-token-0000000000'
 /** Byte tối thiểu có chữ ký RIFF/WEBP; không phải ảnh hiển thị được. */
 export const MOCK_IMAGE_BYTES = Buffer.from(
@@ -40,6 +41,7 @@ const ROUTES = [
     method: 'GET',
     path: /^\/room-types\/([^/]+)\/images\/([^/]+)$/,
   },
+  { operation: 'getGalleryImage', method: 'GET', path: /^\/gallery\/images\/([^/]+)$/ },
   { operation: 'getRoomType', method: 'GET', path: /^\/room-types\/([^/]+)$/ },
   { operation: 'listRoomTypes', method: 'GET', path: /^\/room-types$/ },
   { operation: 'searchAvailability', method: 'POST', path: /^\/availability\/search$/ },
@@ -159,6 +161,25 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
     const row = contract.rows.get(name)
     if (!row) throw new Error(`Fixture không có trong manifest: ${name}`)
     return { status: row.status, body: readFileSync(join(CONTRACT_DIR, row.file), 'utf8') }
+  }
+
+  /** Fixture theo ngôn ngữ kèm các phần được xin: mỗi phần lấy từ fixture riêng của nó. */
+  function included(name, include) {
+    const parts = include.map((part) => [part, JSON.parse(fixture(`${name}.${part}`).body)])
+    const [, first] = parts[0]
+    const body = Object.fromEntries(parts.map(([part, value]) => [part, value[part]]))
+    // `fallbackFields` của mọi phần đi cùng một phản hồi.
+    const fallbackFields = [
+      ...new Set(parts.flatMap(([, value]) => value.localization.fallbackFields)),
+    ]
+    return {
+      status: 200,
+      body: JSON.stringify({
+        ...first,
+        ...body,
+        localization: { ...first.localization, fallbackFields },
+      }),
+    }
   }
 
   function send(response, status, body, headers = {}) {
@@ -317,15 +338,20 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
         }),
       )
     }
-    if (operation === 'getRoomTypeImage') {
+    if (operation === 'getRoomTypeImage' || operation === 'getGalleryImage') {
       const variant = url.searchParams.get('variant')
       if (!['card', 'detail', 'hero'].includes(variant)) {
         return sendFixture(response, 'error.invalid-input')
       }
-      const etag = `"rti-${context.match[2]}-${variant}-c1-v1"`
+      const room = operation === 'getRoomTypeImage'
+      const imageId = context.match[room ? 2 : 1]
+      const etag = `"${room ? 'rti' : 'wgi'}-${imageId}-${variant}-c1-v1"`
       const headers = { 'Cache-Control': 'private, no-cache', ETag: etag }
       if (request.headers['if-none-match'] === etag) return send(response, 304, undefined, headers)
-      const bytes = demoMode ? demoImage(context.match[1], context.match[2]) : MOCK_IMAGE_BYTES
+      const demo = room
+        ? () => demoImage(context.match[1], imageId)
+        : () => demoGalleryImage(imageId)
+      const bytes = demoMode ? demo() : MOCK_IMAGE_BYTES
       if (!bytes) return sendFixture(response, 'error.not-found')
       return send(response, 200, bytes, {
         ...headers,
@@ -343,13 +369,26 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
       }
       locale = values[0]
     }
-    const name = locale ? LOCALIZED_FIXTURES[operation](locale) : DEFAULT_FIXTURES[operation]
+    let name = locale ? LOCALIZED_FIXTURES[operation](locale) : DEFAULT_FIXTURES[operation]
+    // Như PMS: `include` chỉ có ở nội dung theo ngôn ngữ và thêm khối `gallery`, `about` (ADR 026, 028).
+    let include = []
+    if (operation === 'getWebsiteContent' && url.searchParams.has('include')) {
+      const values = url.searchParams.getAll('include')
+      if (values.length !== 1 || !INCLUDES.includes(values[0]) || !locale) {
+        return sendFixture(response, 'error.invalid-input')
+      }
+      include = values[0].split(',')
+    }
     if (CONDITIONAL.includes(operation)) {
-      const demoContent = demoMode ? demoBody(operation, context.match[1], locale) : undefined
+      const demoContent = demoMode
+        ? demoBody(operation, context.match[1], locale, include)
+        : undefined
       if (demoMode && demoContent === undefined) return sendFixture(response, 'error.not-found')
       const { status, body: content } = demoMode
         ? { status: 200, body: demoContent }
-        : fixture(name)
+        : include.length > 0
+          ? included(name, include)
+          : fixture(name)
       const etag = etagOf(content)
       const headers = { 'Cache-Control': 'private, no-cache', ETag: etag }
       if (request.headers['if-none-match'] === etag) return send(response, 304, undefined, headers)

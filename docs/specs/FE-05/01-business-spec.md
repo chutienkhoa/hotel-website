@@ -1,7 +1,7 @@
 # FE-05 — Đặc tả nghiệp vụ và thiết kế trang (M0, hồ sơ Cổng 3)
 
 **Ngày:** 2026-11-29 · **Người soạn:** Claude Code · **Issue:** `hotel-website#6` (FE-05), cha `hotel-system#30` · **Phụ thuộc:** FE-04 (PO chấp nhận kèm hạn chế đã ghi), **Cổng 3 của GOV-05 (chưa chấp nhận)**
-**Trạng thái:** **M0, chờ PO quyết định** (Q5-01…Q5-16). Chưa triển khai chín trang. Riêng nhóm điều hướng GN (BR5-12…15, Q5-17…Q5-20) đã được PO duyệt và triển khai ngày 2026-11-29, chờ review. Không mục nào khác trong tài liệu này là thiết kế đã duyệt, trừ nội dung dẫn chiếu quyết định đã có. Đặc tả viết theo **phương án đề xuất** của [bảng câu hỏi PO](06-reconciliation-and-open-questions.md#3-câu-hỏi-cần-po-quyết-định); PO chọn khác thì sửa đặc tả trước khi triển khai.
+**Trạng thái:** **M0, chờ PO quyết định** (Q5-01…Q5-16). Nhóm Rooms (P1, P2) **PO đã nghiệm thu** ngày 2026-11-29; chỗ khác đặc tả này ghi ở [05 mục 6, 7](05-tasks-and-readiness.md#6-nhóm-rooms-2026-11-29). Gallery (P3) đã triển khai, chờ nghiệm thu ([05 mục 8](05-tasks-and-readiness.md#8-nghiệm-thu-rooms-nhóm-gallery-2026-11-29)). Sáu trang còn lại chưa triển khai. Riêng nhóm điều hướng GN (BR5-12…15, Q5-17…Q5-20) đã được PO duyệt và triển khai ngày 2026-11-29, chờ review. Không mục nào khác trong tài liệu này là thiết kế đã duyệt, trừ nội dung dẫn chiếu quyết định đã có. Đặc tả viết theo **phương án đề xuất** của [bảng câu hỏi PO](06-reconciliation-and-open-questions.md#3-câu-hỏi-cần-po-quyết-định); PO chọn khác thì sửa đặc tả trước khi triển khai.
 **Căn cứ mã:** `hotel-website` `develop` `734abea` (cây làm việc sạch khi soạn) · PMS (`hotel`, chỉ đọc) `develop-v2` `32091c75`.
 
 Bộ tài liệu: **01** (đặc tả, thiết kế trang) · [02](02-technical-design.md) (thiết kế kỹ thuật) · [03](03-api-integration.md) (API và dữ liệu) · [04](04-test-plan.md) (kiểm thử) · [05](05-tasks-and-readiness.md) (nhóm việc, độ sẵn sàng, hồ sơ Cổng 3) · [06](06-reconciliation-and-open-questions.md) (đối chiếu, sai khác, câu hỏi PO).
@@ -39,7 +39,7 @@ Locale `vi` không tiền tố, `en` ở `/en`. "Banner" là slot ảnh của `p
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | P1 | Danh mục phòng | `/rooms` | **Không có** (hàng phòng theo M02) | `solid` | `rooms` | `site-config`, `room-types`, `room-types/{slug}` | PMS; banner instance | G2 |
 | P2 | Chi tiết loại phòng | `/rooms/{slug}` | M03 | `solid` | không | `site-config`, `room-types/{slug}`, `room-types`, ảnh | PMS | G3 |
-| P3 | Thư viện ảnh | `/gallery` | M10 | `solid` | `gallery` | `site-config` | Hotel Gallery instance (ADR 020) | G4 |
+| P3 | Thư viện ảnh | `/gallery` | M10 | `solid` | `gallery` | `site-config`, `website-content` (kèm thư viện), ảnh thư viện | Hotel Gallery của PMS ([ADR 026](../../decisions/026-pms-managed-hotel-gallery.md)) | G4 |
 | P4 | Giới thiệu | `/about` | M11 | `overlay` | `about` | `site-config`, `website-content`, `room-types` (Q5-10) | instance; cover phòng từ PMS; nền cọ template | G5 |
 | P5 | Vị trí | `/location` | M12 | `overlay` | `location` | `site-config`, `website-content` | instance | G5 |
 | P6 | Liên hệ | `/contact` | M13 | `transparent` | `contact` | `site-config`, `website-content` | instance | G5 |
@@ -52,7 +52,7 @@ Locale `vi` không tiền tố, `en` ở `/en`. "Banner" là slot ảnh của `p
 | ID | Quy tắc | Nguồn |
 | --- | --- | --- |
 | BR5-01 | Không hardcode tên khách sạn, địa danh, giá, liên hệ, chính sách, dữ liệu mockup hay đường dẫn ảnh riêng của khách sạn | client-specs 3.2 |
-| BR5-02 | Ảnh phòng **chỉ** từ PMS; ảnh cấp khách sạn **chỉ** từ cấu hình instance. Không đưa ảnh phòng vào cấu hình instance để thay dữ liệu PMS | ADR 020; chỉ thị M0 |
+| BR5-02 | Ảnh phòng **chỉ** từ gallery loại phòng của PMS; Hotel Gallery **chỉ** từ thư viện đã xuất bản ở PMS; banner và ảnh khối nội dung từ cấu hình instance | ADR 020, 026; chỉ thị M0 |
 | BR5-03 | Khối tùy chọn không có dữ liệu hợp lệ thì **ẩn**, không chèn nội dung mẫu | client-specs 3.1 mục 7 |
 | BR5-04 | Không chức năng giả: không form không gửi được, không bản đồ vẽ giả, không nhãn "còn phòng", không giá | ADR 003, 017; chỉ thị M0 |
 | BR5-05 | Chỉ loại phòng PMS trả về mới hiển thị. Không công bố, không tồn tại, slug sai đều là cùng một **404** | AC-02; hợp đồng |
@@ -139,26 +139,30 @@ Thứ tự theo M03: breadcrumb → [gallery | thông tin | khối kỳ lưu tr�
 | --- | --- | --- |
 | Banner | slot `gallery`; eyebrow `hotelName` | nền sáng |
 | Tiêu đề giữa trang, vạch, câu dẫn | i18n kèm `hotelName` | — |
-| Chip lọc | "Tất cả" + danh mục **khai trong `gallery.json`** của instance (tên hai ngôn ngữ, theo thứ tự khai). Chỉ hiện danh mục có ảnh; không danh mục nào ⇒ **ẩn cả hàng chip** | ẩn |
-| Lưới ghép | mọi ảnh Hotel Gallery theo thứ tự tệp; `alt` theo ngôn ngữ; chu kỳ 12 ảnh như bốn hàng M10 (tỉ lệ cột 416/319/197, 288/356/288, 263/329/338, 300/344/288; cao ≈ 339/281/280/239; khe 12). Hàng cuối thiếu ảnh giữ bề rộng ô, căn trái | 0 ảnh ⇒ trạng thái rỗng, `noindex` |
+| Chip lọc | "Tất cả" + danh mục **của thư viện đã xuất bản ở PMS** (tên theo ngôn ngữ, bản gốc mang `lang="vi"`, theo thứ tự PMS). Chỉ hiện danh mục có ảnh; không danh mục nào ⇒ **ẩn cả hàng chip** | ẩn |
+| Lưới ghép | mọi ảnh Hotel Gallery theo thứ tự PMS; `alt` theo ngôn ngữ; chu kỳ 12 ảnh như bốn hàng M10 (tỉ lệ cột 416/319/197, 288/356/288, 263/329/338, 300/344/288; cao ≈ 339/281/280/239; khe 12). Hàng cuối thiếu ảnh giữ bề rộng ô, căn trái | 0 ảnh ⇒ trạng thái rỗng, `noindex`; không đọc được PMS ⇒ tạm gián đoạn trong vỏ; ảnh lỗi ⇒ khung thay thế |
 
-Ảnh không bấm được (không có trình xem lớn trong M10, Q5-08). Lọc đổi ngay trên trang, không tải lại, giữ chu kỳ bố cục theo tập đã lọc. Ảnh phòng của PMS **không** trộn vào trang này (Q5-07 phương án A).
+Ảnh không bấm được (không có trình xem lớn trong M10, Q5-08). Lọc đổi ngay trên trang, không tải lại, giữ chu kỳ bố cục theo tập đã lọc. Website không tự trộn ảnh loại phòng vào trang này; nhân viên chọn ảnh nào đưa vào thư viện (ADR 026). Trang chủ hiện bốn ảnh đầu của cùng thư viện, không có ảnh thì ẩn dải. Không ảnh dự phòng.
 
 **Responsive:** ≥ 1280 lưới ghép · 768–1279 hai cột đều 4:3 · < 768 một cột 4:3; chip xuống dòng.
 
-### P4 — Giới thiệu `/about` (M11; Q5-09, Q5-10)
+### P4 — Giới thiệu `/about` (M11; [ADR 028](../../decisions/028-pms-managed-about-page.md))
+
+Nội dung trong thân trang do khách sạn quản lý ở PMS (thay phương án Q5-09, Q5-10). Số đo ở khung 1440.
 
 | Dải (thứ tự M11) | Dữ liệu | Khi thiếu |
 | --- | --- | --- |
-| Banner "About {hotelName}" | slot `about`; mô tả là chuỗi trung tính (không lặp `tagline`) | nền sáng |
-| Câu chuyện: chữ trái, ảnh phải ≈ 755 × 408 | `aboutText` (≤ 600, giữ xuống dòng); ảnh slot `about-story` | không `aboutText` ⇒ ẩn cả dải; không ảnh ⇒ chữ chiếm cả hàng, bề rộng đọc ≤ 720 |
-| Ba cột icon | `highlights[0..2]` làm tiêu đề cột, icon trang trí; không mô tả | 0 mục ⇒ ẩn; 1–2 mục chia đều |
-| "A Stay to Remember": ảnh trái, chữ phải | tiêu đề i18n; danh sách dấu tích `highlights[3..5]`; ảnh cover loại phòng đầu tiên từ PMS | không mục 4–6 ⇒ **ẩn dải**; không cover ⇒ chữ chiếm cả hàng |
-| Trích dẫn trên nền cọ | `tagline`; nền `decoration/palms-about` | không `tagline` ⇒ ẩn dải |
+| Banner "About {hotelName}" | slot `about`; chuỗi giao diện (ADR 027) | nền sáng |
+| Câu chuyện: chữ trái, ảnh phải (508 : 742) | `about.story`: tiêu đề, nội dung nhiều đoạn, ảnh; eyebrow là chuỗi giao diện | không phần nào ⇒ ẩn dải; không tiêu đề ⇒ eyebrow làm tiêu đề; không ảnh ⇒ chữ chiếm cả hàng, ≤ 720 |
+| Ba đặc trưng, hai vạch dọc | `about.features` (≤ 3): icon, tiêu đề, mô tả | 0 mục ⇒ ẩn; 1–2 mục chia đều |
+| Dịch vụ và trải nghiệm: ảnh trái, chữ phải (700 : 525) | `about.hospitality`: tiêu đề, đoạn giới thiệu, ảnh, danh sách cam kết dấu tích | không phần nào ⇒ ẩn dải |
+| Trích dẫn trên nền cọ, phông viết tay | `tagline`; nền `decoration/palms-about` | không `tagline` ⇒ ẩn dải |
 
-M11 có đoạn văn trong dải "A Stay to Remember" nhưng không có nguồn: bỏ. Không đủ cả `aboutText`, `highlights`, `tagline` ⇒ banner và một thông báo trung tính, `noindex`.
+Không dùng `aboutText`, điểm nổi bật, tiện ích hay ảnh loại phòng. Không phần nào và không `tagline` ⇒ banner và một thông báo trung tính, `noindex`.
 
-**Responsive:** < 1280 mỗi dải một cột, ảnh trước chữ; ba cột → 3 cột (768–1279), 1 cột (< 768).
+**Cỡ chữ, icon** (PO 2026-11-30): theo [ADR 028](../../decisions/028-pms-managed-about-page.md), nhỏ hơn mockup.
+
+**Responsive:** ≥ 1280 bố cục M11; < 1280 mỗi dải một cột, ảnh trước chữ; ba đặc trưng → 3 cột (768–1279), 1 cột (< 768).
 
 ### P5 — Vị trí `/location` (M12; Q5-11)
 
@@ -286,7 +290,7 @@ Thay chữ riêng của khách sạn trong mockup bằng chuỗi trung tính; `{
 | AC-F5-05 | Ảnh phòng chỉ qua route cùng origin; ảnh đổi ⇒ URL đổi; `next/image` từ chối nguồn ngoài allowlist; ảnh thiếu, lỗi ⇒ khung thay thế | Issue #6; BR5-02 |
 | AC-F5-06 | Gallery chi tiết: mở ở cover, đúng thứ tự, nhãn đếm đúng; một ảnh và không ảnh đúng; dùng được bằng bàn phím | M03 |
 | AC-F5-07 | Thanh tìm phòng và khối kỳ lưu trú vô hiệu, nói rõ; không giá, không tình trạng phòng; liên kết liên hệ hoạt động | BR5-04 |
-| AC-F5-08 | Trang Gallery chỉ dùng ảnh instance, đúng thứ tự và `alt` hai ngôn ngữ; chip chỉ cho danh mục có ảnh; rỗng đúng | ADR 020 |
+| AC-F5-08 | Trang Gallery và dải trang chủ chỉ dùng thư viện đã xuất bản ở PMS, đúng thứ tự và `alt` theo ngôn ngữ; chip chỉ cho danh mục có ảnh, lọc không gọi PMS; rỗng, gián đoạn, ảnh lỗi đúng | ADR 026 |
 | AC-F5-09 | About, Location, Contact chỉ dùng dữ liệu PMS và instance; khối thiếu dữ liệu ẩn đúng; không form; liên kết bản đồ, điện thoại, email được lọc | BR5-01, 03 |
 | AC-F5-10 | Ba trang chính sách hiện nguyên văn dạng text; `null` ⇒ thông báo và `noindex`; chính sách `null` không bao giờ được diễn giải là hủy miễn phí | hợp đồng |
 | AC-F5-11 | Lỗi, quá hạn, sai schema, `429`, chưa công bố đúng [ma trận lỗi](03-api-integration.md#4-ma-trận-lỗi); không bản cũ, không lộ nội bộ | AC-20 |

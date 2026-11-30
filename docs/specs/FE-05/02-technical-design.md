@@ -105,7 +105,7 @@ Không truyền `clientIp` (FE-09). Không cache theo thời gian (PO-4).
 | Gallery | `public/instance/gallery/` | theo cột |
 | `palm-outline`, `palms-about` | tài sản template | `alt=""` |
 
-**Cấu hình instance** (chỉ khi Q5-07, Q5-10 được duyệt; tương thích ngược, mọi trường mới là tùy chọn):
+**Cấu hình instance** (chỉ khi Q5-07, Q5-10 được duyệt; tương thích ngược, mọi trường mới là tùy chọn). Phần `gallery.json` và dòng "Gallery" của bảng trên đã thay bởi [ADR 026](../../decisions/026-pms-managed-hotel-gallery.md) (ảnh từ PMS, `/media/gallery/{imageId}`):
 
 - `HERO_SLOTS` thêm `about-story`, `contact-side`, `location-map`, `location-cta`.
 - `gallery.json` thêm `categories` (≤ 8; `id` chữ thường, `label.vi`, `label.en` ≤ 30) và `images[].category`. Ảnh trỏ danh mục không khai ⇒ tệp sai.

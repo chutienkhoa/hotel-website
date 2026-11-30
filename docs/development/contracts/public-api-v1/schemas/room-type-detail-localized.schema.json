@@ -31,6 +31,30 @@
           "items": {
             "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/image"
           }
+        },
+        "detailDescription": {
+          "type": "string",
+          "description": "The long description, \"\" when none was written. Optional so that an answer of a PMS without the field is still accepted."
+        },
+        "areaSqm": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Floor area in whole square metres, null when unset. Optional, as detailDescription."
+        },
+        "bedType": {
+          "type": "string",
+          "description": "Bed type as staff wrote it, \"\" when unset. Optional, as detailDescription."
+        },
+        "view": {
+          "type": "string",
+          "description": "View as staff wrote it, \"\" when unset. Optional, as detailDescription."
         }
       },
       "required": [

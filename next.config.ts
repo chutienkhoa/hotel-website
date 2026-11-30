@@ -12,10 +12,11 @@ const nextConfig: NextConfig = {
   // Ẩn nút chỉ báo của `next dev` (chữ N ở góc dưới bên trái). Lỗi biên dịch và lỗi chạy vẫn hiển thị.
   devIndicators: false,
   images: {
-    // Chỉ tối ưu ảnh cùng origin ở ba nơi này. Ảnh phòng có `?v=` thay đổi theo phiên bản nên không thể
+    // Chỉ tối ưu ảnh cùng origin ở bốn nơi này. Ảnh phòng và ảnh thư viện có `?v=` thay đổi theo phiên bản nên không thể
     // cố định `search`; route ảnh tự từ chối tham số lạ.
     localPatterns: [
       { pathname: '/media/room-types/**' },
+      { pathname: '/media/gallery/**' },
       { pathname: '/instance/**', search: '' },
       { pathname: '/images/**', search: '' },
     ],

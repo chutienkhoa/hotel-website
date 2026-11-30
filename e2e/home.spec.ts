@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import en from '../messages/en.json'
@@ -8,7 +8,7 @@ import { enqueue, resetMock, siteConfigScenario, useDemoData } from './support/m
 import type { MockRequest, MockScenario } from './support/mock-pms/server.mjs'
 
 // Trang chủ và hạ tầng SEO (FE-04) trên bản build production, PMS là mock từ fixture canonical hoặc dữ liệu
-// trình diễn. Ảnh instance (banner, gallery) là cấu hình của máy chạy test nên được đọc từ chính tệp đó.
+// trình diễn. Ảnh banner là cấu hình instance của máy chạy test; ảnh dải thư viện đến từ PMS (ADR 026).
 const HERO_TITLE = 'Chào mừng đến Sunrise Boutique Hotel'
 const HERO_TITLE_EN = 'Welcome to Sunrise Boutique Hotel'
 const IMAGE_ID = 'a1b2c3d4-0000-4000-8000-000000000001'
@@ -32,16 +32,6 @@ const json = (body: unknown): MockScenario => ({
 function contentScenario(changes: Record<string, unknown>): MockScenario {
   const base = fixture('website-content.localized-vi')
   return json({ ...base, content: { ...base.content, ...changes } })
-}
-
-/** Số ảnh dải gallery mà cấu hình instance của máy này cho phép hiển thị. */
-function instanceGallerySize(): number {
-  const directory = join(process.cwd(), 'public', 'instance', 'gallery')
-  if (!existsSync(join(directory, 'gallery.json'))) return 0
-  const manifest: { images: { file: string }[] } = JSON.parse(
-    readFileSync(join(directory, 'gallery.json'), 'utf8'),
-  )
-  return Math.min(4, manifest.images.filter((i) => existsSync(join(directory, i.file))).length)
 }
 
 async function pmsRequests(request: APIRequestContext): Promise<MockRequest[]> {
@@ -73,13 +63,12 @@ async function loadImages(page: Page) {
     .toBe(0)
 }
 
-/** Độ chói tương đối của chữ trắng kem (`--ds-on-image-eyebrow`, #fbf1e3): eyebrow và slogan. */
-const CREAM = 0.886
+type Region = { x: number; y: number; width: number; height: number }
 
-/** `light`: độ chói của màu chữ nằm trên vùng, mặc định là trắng. */
-type Region = { x: number; y: number; width: number; height: number; light?: number }
-
-/** Đọc điểm ảnh của ảnh chụp (giữ trong bộ nhớ, không ghi tệp): tương phản thấp nhất với chữ trắng. */
+/**
+ * Đọc điểm ảnh của ảnh chụp (giữ trong bộ nhớ, không ghi tệp): tương phản với chữ trắng mà 95% điểm ảnh của
+ * vùng đạt được (`typical`).
+ */
 function readRegions(page: Page, shot: Buffer, regions: Region[]) {
   return page.evaluate(
     async ({ data, regions }) => {
@@ -103,15 +92,17 @@ function readRegions(page: Page, shot: Buffer, regions: Region[]) {
           Math.max(1, Math.floor(region.width)),
           Math.max(1, Math.floor(region.height)),
         ).data
-        let contrast = 21
+        const contrasts: number[] = []
         for (let i = 0; i < pixels.length; i += 4) {
           const luminance =
             0.2126 * linear(pixels[i] ?? 0) +
             0.7152 * linear(pixels[i + 1] ?? 0) +
             0.0722 * linear(pixels[i + 2] ?? 0)
-          contrast = Math.min(contrast, ((region.light ?? 1) + 0.05) / (luminance + 0.05))
+          contrasts.push(1.05 / (luminance + 0.05))
         }
-        return { contrast, all: Array.from(pixels) }
+        contrasts.sort((a, b) => a - b)
+        const typical = contrasts[Math.floor(contrasts.length * 0.05)] ?? 0
+        return { typical, all: Array.from(pixels) }
       })
     },
     { data: shot.toString('base64'), regions },
@@ -144,12 +135,11 @@ test.describe('trang chủ', () => {
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(HERO_TITLE)
     await expect(section(page, 'home-rooms').locator('article')).toHaveCount(2)
-    const gallery = instanceGallerySize()
     expect(await sectionIds(page)).toEqual([
       'home-highlights',
       'home-rooms',
       'home-story',
-      ...(gallery > 0 ? ['home-gallery'] : []),
+      'home-gallery',
       'home-location',
     ])
     const highlights = section(page, 'home-highlights').getByRole('listitem')
@@ -159,7 +149,7 @@ test.describe('trang chủ', () => {
       'Bữa sáng kiểu địa phương',
     ])
     await expect(highlights.first().locator('p').nth(1)).toHaveText('Đi bộ vài bước là tới biển')
-    await expect(section(page, 'home-gallery').getByRole('listitem')).toHaveCount(gallery)
+    await expect(section(page, 'home-gallery').getByRole('listitem')).toHaveCount(3)
     await expect(
       page.getByRole('list', { name: vi.home.story.amenities }).getByRole('listitem'),
     ).toHaveCount(6)
@@ -178,9 +168,7 @@ test.describe('trang chủ', () => {
     await expect(link(en.home.rooms.viewAll)).toHaveAttribute('href', '/en/rooms')
     await expect(link('Deluxe Double')).toHaveAttribute('href', '/en/rooms/deluxe-double')
     await expect(link(en.home.story.cta)).toHaveAttribute('href', '/en/about')
-    if (instanceGallerySize() > 0) {
-      await expect(link(en.home.gallery.viewMore)).toHaveAttribute('href', '/en/gallery')
-    }
+    await expect(link(en.home.gallery.viewMore)).toHaveAttribute('href', '/en/gallery')
     const map = page.getByRole('link', { name: new RegExp(en.home.location.directions) })
     await expect(map).toHaveAttribute('href', 'https://maps.example/sunrise-boutique')
     await expect(map).toHaveAttribute('target', '_blank')
@@ -315,7 +303,7 @@ test.describe('trang chủ', () => {
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(HERO_TITLE)
     await expect(page.locator('main [aria-busy=true]')).toHaveCount(0)
-    expect(await sectionIds(page)).toEqual(instanceGallerySize() > 0 ? ['home-gallery'] : [])
+    expect(await sectionIds(page)).toEqual([])
     await expect(page.locator('main article')).toHaveCount(0)
   })
 
@@ -523,47 +511,42 @@ test.describe('trang chủ', () => {
   }
 
   for (const width of [320, 390, 768, 1280, 1440]) {
-    // Ảnh banner của máy chạy test, tiêu đề ngắn như nội dung đang công bố: mọi điểm ảnh sau chữ đạt ngưỡng.
-    test(`chữ trên ảnh banner đạt tương phản ở ${width}px`, async ({ page, request }) => {
+    // ADR 027: một lớp tối nhẹ giữ màu ảnh. Đây là mức sàn dễ đọc trên ảnh của máy chạy test (95% điểm ảnh sau
+    // chữ đạt 3:1), KHÔNG phải ngưỡng AA 4,5:1 cho chữ nhỏ; AA chưa đạt trên vùng ảnh sáng.
+    test(`chữ trên ảnh banner: một lớp tối nhẹ, giữ mức dễ đọc ở ${width}px`, async ({
+      page,
+      request,
+    }) => {
       await page.setViewportSize({ width, height: 900 })
       const title = 'Biển Xanh'
       const hero = await openHero(page, request, title, 'Nghỉ ngơi thư thái bên bờ biển.')
+      // Không còn lớp hình hộp sau từng đoạn chữ; lớp duy nhất đậm nhất 0,38.
+      const layers = await page.evaluate(() => ({
+        boxes: [...document.querySelectorAll('.mt-hero-copy, .mt-hero-copy > *')].filter(
+          (node) => getComputedStyle(node, '::before').content !== 'none',
+        ).length,
+        shade: getComputedStyle(document.querySelector('.mt-hero-shade') as Element)
+          .backgroundImage,
+      }))
+      expect(layers.boxes).toBe(0)
+      const alphas = [...layers.shade.matchAll(/rgba\(3, 15, 13, ([\d.]+)\)/g)].map((match) =>
+        Number(match[1]),
+      )
+      expect(Math.max(...alphas)).toBeLessThanOrEqual(0.38)
       await page.addStyleTag({ content: HIDE_HERO_TEXT })
       const heading = await lineBoxes(page, '.mt-hero h1')
       const text = await lineBoxes(page, '.mt-hero h1 + p')
-      const shot = await hero.screenshot({ scale: 'css' })
-      const results = await readRegions(page, shot, [...heading, ...text])
+      const results = await readRegions(page, await hero.screenshot({ scale: 'css' }), [
+        ...heading,
+        ...text,
+      ])
       results.forEach((result, index) => {
-        const need = index < heading.length ? 3 : 4.5
-        expect(result.contrast, `dòng ${index} @ ${width}`).toBeGreaterThanOrEqual(need)
-      })
-      // Lớp cục bộ không làm tối header và phần phải của ảnh.
-      const size = await hero.boundingBox()
-      const header = await page.locator('header').boundingBox()
-      const outside = [
-        // Phần có chữ menu; 12px đệm đáy header là nơi ranh giới lớp tối bắt đầu dưới 1280.
-        { x: 0, y: 0, width, height: (header?.height ?? 0) - 12 },
-        ...(width >= 1280
-          ? [{ x: width * 0.7, y: 0, width: width * 0.3, height: size?.height ?? 0 }]
-          : []),
-      ]
-      const withScrim = await readRegions(page, shot, outside)
-      await page.addStyleTag({
-        content: '.mt-hero-copy::before, .mt-hero-copy p::before { display: none !important }',
-      })
-      const without = await readRegions(page, await hero.screenshot({ scale: 'css' }), outside)
-      withScrim.forEach((region, index) => {
-        const other = without[index]?.all ?? []
-        const largest = region.all.reduce(
-          (max, value, at) => Math.max(max, Math.abs(value - (other[at] ?? 0))),
-          0,
-        )
-        expect(largest, `vùng ${index} @ ${width}`).toBeLessThanOrEqual(2)
+        expect(result.typical, `dòng ${index} @ ${width}`).toBeGreaterThanOrEqual(3)
       })
     })
 
-    // Bảo đảm với MỌI ảnh (đo trên nền trắng) và mọi độ dài: tiêu đề một hay nhiều dòng, mô tả ba dòng.
-    test(`chữ dài trên banner đạt tương phản trên ảnh trắng ở ${width}px`, async ({
+    // Mọi độ dài: tiêu đề một hay nhiều dòng, mô tả ba dòng.
+    test(`chữ dài trên banner: dưới header, trên thanh tìm phòng ở ${width}px`, async ({
       page,
       request,
     }) => {
@@ -577,26 +560,9 @@ test.describe('trang chủ', () => {
         long.slice(0, 80).trim(),
       ]) {
         const tagline = 'Nghỉ ngơi thư thái bên bờ biển. '.repeat(4).slice(0, 120).trim()
-        const hero = await openHero(page, request, title, tagline)
-        await page.addStyleTag({ content: `${WHITE_HERO} ${HIDE_HERO_TEXT}` })
-        const heading = await lineBoxes(page, '.mt-hero h1')
-        const cream = [
-          ...(await lineBoxes(page, '.mt-hero-eyebrow')),
-          ...(await lineBoxes(page, '.mt-hero-slogan-text')),
-        ].map((region) => ({ ...region, light: CREAM }))
-        const text = [...(await lineBoxes(page, '.mt-hero h1 + p')), ...cream]
-        const results = await readRegions(page, await hero.screenshot({ scale: 'css' }), [
-          ...heading,
-          ...text,
-        ])
-        results.forEach((result, index) => {
-          const need = index < heading.length ? 3 : 4.5
-          expect(result.contrast, `"${title}" dòng ${index} @ ${width}`).toBeGreaterThanOrEqual(
-            need,
-          )
-        })
+        await openHero(page, request, title, tagline)
         const [h1, dock, header] = await Promise.all(
-          ['.mt-hero h1', '.mt-hero-dock', 'header'].map((selector) =>
+          ['.mt-hero h1', '.mt-banner-dock > div', 'header'].map((selector) =>
             page.locator(selector).boundingBox(),
           ),
         )
@@ -604,7 +570,7 @@ test.describe('trang chủ', () => {
         expect(
           (h1?.y ?? 0) - (header?.height ?? 0),
           `"${title}" dưới header`,
-        ).toBeGreaterThanOrEqual(width >= 1280 ? 80 : 0)
+        ).toBeGreaterThanOrEqual(width >= 1280 ? 56 : 0)
         expect((dock?.y ?? 0) - ((copy?.y ?? 0) + (copy?.height ?? 0))).toBeGreaterThanOrEqual(0)
         expect(await overflow(page)).toBeLessThanOrEqual(0)
         await resetMock(request)
@@ -649,14 +615,15 @@ test.describe('trang chủ', () => {
       heroEyebrow: null,
       heroSlogan: null,
     })
-    expect(Math.round((await hero.boundingBox())?.height ?? 0)).toBe(572)
-    const dock = await page.locator('.mt-hero-dock').boundingBox()
+    const banner = await hero.boundingBox()
+    expect(Math.round(banner?.height ?? 0)).toBe(460)
+    const dock = await page.locator('.mt-banner-dock > div').boundingBox()
     const copy = await page.locator('.mt-hero-copy').boundingBox()
-    // Khối chữ ở giữa khoảng trống giữa header và thanh tìm phòng.
-    const above = (copy?.y ?? 0) - 76
-    const below = (dock?.y ?? 0) - ((copy?.y ?? 0) + (copy?.height ?? 0)) - 40
+    // Khối chữ ở giữa khoảng trống giữa hai phần đệm của banner (56px dưới header, 88px ở đáy).
+    const above = (copy?.y ?? 0) - 76 - 56
+    const below = (banner?.height ?? 0) - ((copy?.y ?? 0) + (copy?.height ?? 0)) - 88
     expect(Math.abs(above - below)).toBeLessThanOrEqual(1)
-    expect(Math.round(dock?.y ?? 0)).toBe(448)
+    expect(Math.round(dock?.y ?? 0)).toBe(412)
   })
 
   // Header trên ảnh banner: nền trong suốt, chỉ một gradient kem rất nhẹ tắt hẳn ngay dưới header.
@@ -818,7 +785,7 @@ test.describe('trang chủ', () => {
           const hero = document.querySelector('.mt-hero')
           const title = hero?.querySelector('h1')
           const text = title?.parentElement?.getBoundingClientRect()
-          const dock = hero?.lastElementChild?.getBoundingClientRect()
+          const dock = document.querySelector('.mt-banner-dock > div')?.getBoundingClientRect()
           const header = document.querySelector('header')?.getBoundingClientRect()
           if (!title || !text || !dock || !header) return undefined
           return {
@@ -875,7 +842,7 @@ test.describe('SEO', () => {
     })
   }
 
-  test('sitemap chỉ có trang công khai, không gọi PMS; robots trỏ đúng sitemap', async ({
+  test('sitemap chỉ có trang công khai đang tồn tại; robots trỏ đúng sitemap', async ({
     request,
   }) => {
     await enqueue(request, 'getSiteConfig', { kind: 'disconnect' })
@@ -883,11 +850,22 @@ test.describe('SEO', () => {
     expect(sitemap.status()).toBe(200)
     const xml = await sitemap.text()
     expect([...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1])).toEqual([
-      `${E2E_ORIGIN}/`,
-      `${E2E_ORIGIN}/en`,
+      // `/gallery`, `/about` có mặt vì PMS (mock) công bố ảnh thư viện và nội dung giới thiệu.
+      ...[
+        '',
+        '/rooms',
+        '/rooms/deluxe-double',
+        '/rooms/family-suite',
+        '/gallery',
+        '/about',
+      ].flatMap((path) => [`${E2E_ORIGIN}${path || '/'}`, `${E2E_ORIGIN}/en${path}`]),
     ])
-    expect(xml).not.toMatch(/booking|preview|rooms/)
-    expect(await pmsRequests(request)).toEqual([])
+    expect(xml).not.toMatch(/booking|preview|DBL-SEA/)
+    // Danh sách phòng và nội dung website, mỗi thứ một lời gọi.
+    expect((await pmsRequests(request)).map((call) => call.operation).sort()).toEqual([
+      'getWebsiteContent',
+      'listRoomTypes',
+    ])
     const robots = await (await request.get('/robots.txt')).text()
     expect(robots).toContain('Allow: /')
     expect(robots).toContain('Disallow: /api/')

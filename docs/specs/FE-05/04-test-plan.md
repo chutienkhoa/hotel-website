@@ -27,7 +27,7 @@ Mức: U = unit, C = component, E = E2E, T = kiểm tay.
 | TP5-08 | `RoomGallery`: mũi tên, ảnh nhỏ, nhãn đếm, bàn phím, thông báo; một ảnh, không ảnh | C, E | 06, 14 |
 | TP5-09 | `Tabs`: ngữ nghĩa, phím, ẩn tab Tiện nghi khi rỗng; nội dung có trong HTML server | C | 06, 14 |
 | TP5-10 | Thanh tìm phòng, khối kỳ lưu trú: mọi điều khiển vô hiệu, không form, không giá, không "Available"; liên kết liên hệ đúng bốn nhánh | C, E | 07 |
-| TP5-11 | Manifest gallery: danh mục tùy chọn, tương thích tệp cũ, danh mục không khai ⇒ sai; chip chỉ cho danh mục có ảnh; lọc; rỗng | U, C | 08 |
+| TP5-11 | Thư viện từ PMS (ADR 026): thứ tự, `alt` và `lang` dự phòng, danh mục có ảnh, `gallery` vắng; chip, lọc không gọi PMS; rỗng, gián đoạn, ảnh lỗi; route ảnh | U, C, E | 08 |
 | TP5-12 | Slot ảnh mới: tương thích tệp cũ; thiếu ảnh ⇒ bố cục dự phòng | U, C | 09 |
 | TP5-13 | About: 0–6 điểm nổi bật, thiếu từng nguồn, rỗng toàn bộ | U, C | 09 |
 | TP5-14 | Location, Contact: lọc `mapUrl`, điện thoại, email; thiếu từng trường; `website-content` lỗi ⇒ bản rút gọn; không `<form>`, không iframe hay script ngoài | U, C, E | 09, 11 |
@@ -86,3 +86,115 @@ Trên `develop`, base `734abea`, diff local; Node 24.22.3.
 | TP5-32 | trang chủ: `navigation.spec.ts` và `home.test.tsx`; About, Location, Contact chờ G5 |
 
 Test đã sửa: `routes.test.tsx` (ca "trang không dựng nội dung" thay bằng ca gián đoạn trong trang, thêm ca locale lạ); chú thích về tải trước ở `shell.spec.ts`, `home.spec.ts`; `playwright.config.ts` thêm spec. Không nới assertion nào khác.
+
+## 7. Kết quả nhóm Rooms (2026-11-29)
+
+Trên `develop`, base `43f398f`, diff local; Node 24.22.3.
+
+| Lệnh | Kết quả |
+| --- | --- |
+| `pnpm lint`, `typecheck`, `format:check` | đạt |
+| `pnpm test` | **1142/1142**, 37 tệp |
+| `pnpm test:e2e` | Lượt toàn bộ: 338/341; ba ca trượt thuộc `rooms.spec.ts` (breadcrumb tràn ngang ở 768 với tên không khoảng trắng; ảnh giả của test gallery). Sửa xong chạy lại `rooms.spec.ts`: **26/26** (Chromium, WebKit); không chạy lại toàn bộ |
+| `pnpm test:boundary`, `test:pms-build` | đạt |
+| `pnpm test:pms-live` | không chạy (chưa có chỉ thị) |
+
+**Trực tiếp trên localhost** (PMS cục bộ thật, chỉ đọc; `next dev` của PO, không khởi động lại): `/` và `/en` → danh mục → chi tiết → phòng khác → đổi ngôn ngữ, Back, Forward: 0 tải tài liệu ngoài hai lần mở, 0 tải trước, không lỗi console hay HTTP ≥ 400; slug lạ và sai mẫu trả 404; sitemap đủ bốn phòng ở hai ngôn ngữ; HTML không có `roomTypeCode`. Xem bố cục Chromium 390, 1440; WebKit 390, 768. Ảnh chụp tạm ngoài repo, đã xóa.
+
+**Chưa đạt hoặc còn mở**
+
+- Tương phản chữ trắng trên banner `/rooms` với ảnh instance hiện tại (đo theo điểm ảnh nền dưới dòng chữ, thấp nhất): eyebrow 3,9–4,2 (cần 4,5); tiêu đề 3,6 ở 390 và 768, 1,9–2,1 ở 1280, 1440 tại vài điểm sáng (cần 3); mô tả 3,9–4,4 (cần 4,5). **Không ghi là đạt**; Q5-16 chưa quyết. `shade: "strong"` trong `hero.json` là cách không sửa mã, chưa áp.
+- Giới hạn tần suất PMS (OPS-2): danh mục tốn 2 + N lời gọi, chi tiết 3, cộng một lời gọi mỗi ảnh chưa cache và bề rộng; mở dồn nhiều trang khi cache ảnh còn lạnh làm ảnh hiện khung thay thế hoặc trang báo gián đoạn khoảng một phút.
+- Chưa kiểm: Firefox, thiết bị thật, trình đọc màn hình.
+
+## 8. Kết quả thư viện ảnh quản lý ở PMS (2026-11-29)
+
+Chỉ thị và quyết định: [05 mục 9](05-tasks-and-readiness.md#9-thư-viện-ảnh-quản-lý-ở-pms-2026-11-29). PMS chạy trên bản sao tạm ngoài repo (không đụng ứng dụng đang chạy), PostgreSQL bằng Testcontainers.
+
+| Kiểm | Kết quả |
+| --- | --- |
+| `pnpm lint`, `typecheck`, `format:check`, `test` (website) | Đạt; 1163 test |
+| `pnpm test:e2e` (build production, PMS mock) | 373 đạt (Chromium, WebKit, kiểm không trình duyệt) |
+| PMS: `WebsiteGalleryIntegrationTest` (10), `WebsiteGalleryMigrationTest` (1), `WebsiteGalleryBrowserTest` (8, Chromium và WebKit) | Đạt |
+| PMS trình duyệt: `ResponsiveLayoutTest` (trang Cài đặt website, 32), `WebsiteSettingsBrowserTest` (42) | 32 đạt; 34 đạt, 8 lỗi ở trang Chính sách hủy và Xuất bản **giống hệt trên `HEAD` chưa sửa** |
+| PMS: 43 lớp website, API công khai, ảnh phòng, hợp đồng, message | 41 đạt; `MessageBundlesTest.shouldUseApprovedKeyFamilies` và `RoomTypeImageMigrationTest.shouldChangeNothingThatExisted` trượt **cả trên `HEAD` chưa sửa** |
+| `V101` trên bản khôi phục của database cục bộ (container tạm) | Khôi phục khớp số hàng; `V101` đạt; script gỡ đưa về đúng trạng thái trước |
+
+**Lỗi PO báo và đã sửa:** nút "Tải ảnh lên" bị hộp trắng đè lên. Hai ô chọn tệp chỉ ẩn bằng `.visually-hidden` nên vẫn nhận chiều cao, padding, viền của style `input` chung; đổi sang thuộc tính `hidden`. Test trình duyệt mới tái hiện lỗi rồi đạt (VI/EN; 1440, 768, 390, 320).
+
+**Trên máy PO (PMS `:8080`, website `:3000`, PO tự đăng nhập):** nút tải lên đạt ở VI/EN và ba bề rộng, mở hộp thoại chọn nhiều ảnh; nhập 6 danh mục, 12 ảnh qua PMS Admin, Lưu nháp, Xuất bản (v6). `/`, `/en`, `/gallery`, `/en/gallery`: đúng thứ tự và mô tả, trang chủ 4 ảnh đầu, chip 12/2/3/1/2/2/2 không gọi mạng, không tràn ngang ở 320–1440, không lỗi console hay API; `/rooms` và chi tiết phòng vẫn dùng ảnh loại phòng. Thay ảnh, xóa ảnh, sửa danh mục và khôi phục kiểm bằng test tự động, không thực hiện trên dữ liệu của PO. Ảnh chụp tạm đã xóa.
+
+**Chưa kiểm:** Firefox, thiết bị thật, trình đọc màn hình; triển khai Staging.
+
+## 9. Kết quả chuẩn banner ảnh (2026-11-29)
+
+Chỉ thị và quyết định: [ADR 027](../../decisions/027-photo-banner-standard.md). Trên `develop`, base `43f398f`, diff local; Node 24.22.3.
+
+| Kiểm | Kết quả |
+| --- | --- |
+| `pnpm lint`, `typecheck`, `format:check`, `test` | Đạt; 1168 test, 38 tệp |
+| `pnpm test:e2e` (build production, PMS mock) | 418 đạt, 1 bỏ qua có chủ ý (đọc phông qua DevTools chỉ chạy Chromium) |
+| `pnpm test:boundary` | Đạt |
+| `pnpm test:pms-build`, `test:pms-live` | Không chạy |
+| Localhost (PMS cục bộ thật, chỉ đọc) | Chromium `/`, `/en`, `/rooms`, `/gallery` ở 320–1440 và WebKit ở 390, 1440: đúng chiều cao, header trên ảnh, thanh tìm phòng không che chữ hay nội dung dưới, không tràn ngang; điều hướng giữa ba trang, Back, Forward: 1 tải tài liệu, 0 tải trước, không lỗi console hay HTTP |
+| Phông | Mọi chữ banner do Oooh Baby vẽ, gồm toàn bộ chữ Việt có dấu (dựng sẵn và tổ hợp), không rơi về phông hệ thống |
+
+**Lớp tối trang chủ** (đo tỉ lệ làm tối trung bình sau khối chữ): trước 60%, đỉnh 69% (`.mt-hero-shade` 0,42; thêm `.mt-hero-copy::before` 0,08–0,46, eyebrow 0,26, mô tả 0,22, slogan 0,26); sau 37%, đỉnh 38% (một lớp). Ảnh gốc `public/images/modern-tropical/hero/home.webp` không phải nguyên nhân; mảng mây tối phía trên bên trái là của ảnh.
+
+**Chưa đạt, không ghi là đạt** (điểm ảnh thấp nhất sau chữ, ảnh instance hiện tại, VI và EN; ngưỡng chữ nhỏ 4,5, tiêu đề 3)
+
+| Nơi | Số đo thấp nhất |
+| --- | --- |
+| Chữ trang chủ | eyebrow 2,4–3,7 (EN 1280: 6,8); tiêu đề 2,6–3,0 ở 768, 320; mô tả 2,9–4,5 ở 390–768; slogan 2,5–3,0 ở 320–390 |
+| Chữ Phòng, mobile | eyebrow 3,1–3,4; mô tả 4,0–4,4 |
+| Chữ Thư viện ảnh, mobile | eyebrow 3,1–3,9; tiêu đề 2,9; mô tả 3,0–3,9 |
+| Header | Bộ đổi ngôn ngữ 1,4–2,3 (Phòng, 768–1440), 4,2–4,3 (trang chủ); "Đặt phòng của tôi" 1,5–2,2; tên khách sạn 1,9 (Phòng, 320), 3,1–3,3 (Thư viện ảnh, desktop) |
+
+**PO nghiệm thu 2026-11-30** chuẩn banner với các mục trên còn mở; không mục nào được ghi là đạt. Chuyển [backlog FE-10](../frontend/01-implementation-roadmap.md#22-backlog-fe-10-tương-phản-và-khả-năng-tiếp-cận).
+
+Test đã đổi: bỏ kiểm tương phản 4,5:1 và ảnh trắng của banner trang chủ (thay bằng mức sàn 3:1 cho 95% điểm ảnh, một lớp tối đậm nhất 0,38); các ca bố cục theo chiều cao, header và `BannerDock` mới; ca phông theo ADR 027.
+
+Chưa kiểm: Firefox, thiết bị thật, trình đọc màn hình.
+
+## 10. Kết quả trang Giới thiệu (2026-11-30)
+
+Bản theo [ADR 028](../../decisions/028-pms-managed-about-page.md) ([05 mục 12](05-tasks-and-readiness.md#12-about-quản-lý-ở-pms-và-chỉnh-sát-mockup-2026-11-30)). Website `develop`, base `43f398f`; PMS `develop-v2`, base `4edf8ee8`; diff local.
+
+| Kiểm | Kết quả |
+| --- | --- |
+| Website `lint`, `typecheck`, `format:check`, `test`, `test:boundary` | Đạt; 1198 test, 40 tệp |
+| Website `test:e2e` (build production, PMS mock) | 452 đạt, 1 bỏ qua có chủ ý (đọc phông chỉ chạy Chromium) |
+| `test:pms-build`, `test:pms-live` | Không chạy |
+| PMS: tích hợp, migration, hợp đồng, bộ lọc công khai của website (19 lớp) | 184 test đạt |
+| PMS trình duyệt: `WebsiteAboutBrowserTest`, `WebsiteGalleryBrowserTest`, `ResponsiveLayoutTest` (trang cài đặt website) | 6, 8, 32 đạt |
+| PMS `WebsiteSettingsBrowserTest` | 34 đạt, **8 lỗi có sẵn** (trang Chính sách hủy và luồng Xuất bản), cùng dòng trên mã gốc `4edf8ee8` |
+| PMS cục bộ | Sao lưu và khôi phục thử trước `V102`; nâng cấp và hoàn tác thử trên bản khôi phục; `V102` đã áp. Dữ liệu demo VI/EN và hai ảnh nhập qua PMS Admin, xuất bản v10; không trường nào ngoài trang Giới thiệu đổi |
+| Localhost, dữ liệu PMS thật | `/about`, `/en/about`: Chromium 320–1440, WebKit 390 và 1440: không tràn ngang, không ảnh hỏng, không lỗi console hay HTTP. Trang chủ, Phòng, chi tiết phòng, Thư viện ảnh: chiều cao banner như đã nghiệm thu; chuyển trang 1 tải tài liệu, 0 tải trước |
+
+**So với M11 ở 1440** (mockup → trang, px)
+
+| Số đo | Mockup | Trang |
+| --- | --- | --- |
+| Cao dải câu chuyện / đặc trưng / dịch vụ / trích dẫn | 488 / 282 / 500 / 210 | 481 / 282 / 495 / 210 |
+| Ảnh câu chuyện (x, rộng × cao) | 647, 754 × 407 | 626, 742 × 400 |
+| Chữ ba cột (x) | 89, 552, 1011 | 90, 551, 1012 |
+| Ảnh dịch vụ (x, rộng × cao) | 53, 710 × 425 | 72, 700 × 419 |
+| Bước dòng cam kết | 40 | 41 |
+| Tâm trích dẫn, vạch ngang | 873, 83 | 873, 83 |
+
+**Khác biệt còn lại, chờ PO quyết** (không tự coi là đã chấp nhận)
+
+1. Lề: giữ khung nội dung chung (72 px, thẳng hàng header, banner, footer); mockup đặt lề khác nhau theo dải (câu chuyện 83 trái, 39 phải; ảnh dịch vụ 53). Vì vậy ảnh và chữ lệch 11–33 px, ảnh nhỏ hơn khoảng 1,5%.
+2. Tiêu đề Reddit Sans thay serif (ngoại lệ PO), nên chỗ xuống dòng khác; nội dung demo khác chữ mockup (đoạn một bốn dòng thay năm).
+3. Icon House, Layers, Heart của bộ icon website; nét vẽ khác nhẹ so với mockup.
+4. Mockup in đậm "the little things"; nội dung PMS là văn bản thuần.
+5. Eyebrow dùng màu nâu đã duyệt (đậm hơn mockup để đạt tương phản).
+6. Trích dẫn: phông viết tay, chữ đứng (ngoại lệ PO), nội dung là khẩu hiệu PMS; nền chuyển sang kem đều, mockup còn ánh xanh trời ở mép phải.
+7. Banner thấp hơn mockup (ADR 027, đã duyệt).
+8. Tablet, mobile không có mockup: một cột, ảnh trước chữ.
+
+### Tinh chỉnh chữ và icon (2026-11-30)
+
+Theo yêu cầu PO, cỡ chữ và icon trong thân trang theo [ADR 028](../../decisions/028-pms-managed-about-page.md), thay các số liên quan ở bảng trên: dải đặc trưng cao 219 (`en`) và 195 (`vi`), bước dòng cam kết 34. Chữ nhỏ hơn mockup là sai khác PO yêu cầu. Khung ảnh (742 × 400, 700 × 419), banner và trích dẫn không đổi; dải dịch vụ dời lên theo dải đặc trưng thấp hơn. Đo trên localhost với dữ liệu PMS thật, `vi` và `en`, 320–1440 (WebKit 390, 1440): đúng cỡ, không tràn ngang, không lỗi console hay HTTP. Test `about`, `content`, `home`: 269 đạt, 1 bỏ qua (chỉ Chromium); lint, typecheck, format và 1198 unit test đạt.
+
+**Chưa đạt, không ghi là đạt:** banner không đổi, các số đo tương phản đã ghi ở [backlog FE-10](../frontend/01-implementation-roadmap.md#22-backlog-fe-10-tương-phản-và-khả-năng-tiếp-cận) (F10-04, F10-05) vẫn còn. Chưa kiểm: Firefox, thiết bị thật, trình đọc màn hình.

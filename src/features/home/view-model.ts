@@ -1,19 +1,12 @@
 // View model công bố của trang chủ. Tệp thuần: không import lớp PMS; template chỉ nhận các kiểu này.
 
 import { fallbackLang, type Localization } from '@/features/localization/content'
+import type { RoomCardData } from '@/features/rooms/view-model'
+import type { GalleryImage } from '@/features/website-config/gallery-view'
 
-export type HomeImage = { src: string; alt: string }
+export type HomeImage = GalleryImage
 
-/** `lang`: chỉ có khi chữ đang là bản gốc tiếng Việt vì thiếu bản dịch cho ngôn ngữ trang. */
-export type RoomHighlight = {
-  slug: string
-  name: string
-  nameLang?: 'vi'
-  capacity: number
-  description?: string
-  descriptionLang?: 'vi'
-  image?: HomeImage
-}
+export type RoomHighlight = RoomCardData
 
 /** `ready` với danh sách rỗng: không có loại phòng nào công bố. */
 export type RoomsState = { kind: 'ready'; rooms: RoomHighlight[] } | { kind: 'error' }

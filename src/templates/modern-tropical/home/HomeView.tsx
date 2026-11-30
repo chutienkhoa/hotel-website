@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { HomeContent } from '@/features/home/view-model'
+import { BannerDock } from '../BannerDock'
 import { HeroBanner } from '../HeroBanner'
 import { GallerySection } from './GallerySection'
 import { HighlightsStrip } from './HighlightsStrip'
@@ -23,10 +24,12 @@ export function HomeView({ content, rooms }: { content: HomeContent; rooms: Reac
           slogan: content.hero.sloganLang,
         }}
         image={content.hero.image}
-        header="transparent"
         size="home"
-        dock={<SearchBar />}
+        overlap
       />
+      <BannerDock className="pb-6 xl:pb-8">
+        <SearchBar />
+      </BannerDock>
       <HighlightsStrip items={content.highlights} />
       {rooms}
       <StorySection

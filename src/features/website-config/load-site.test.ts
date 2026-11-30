@@ -33,7 +33,17 @@ describe('toSiteView', () => {
         email: 'hello@example.com',
         address: '1 Đường Biển, Nha Trang',
       },
+      cancellationText: fixture.cancellationPolicy?.text,
     })
+  })
+
+  it('chính sách hủy: chỉ văn bản; chưa công bố thì vắng; bản gốc mang lang="vi"', () => {
+    expect(toSiteView({ ...fixture, cancellationPolicy: null })?.cancellationText).toBeUndefined()
+    const english = toSiteView({
+      ...fixture,
+      localization: { locale: 'en', fallbackFields: ['cancellationPolicy.text'] },
+    })
+    expect(english?.cancellationTextLang).toBe('vi')
   })
 
   it('chuỗi rỗng hoặc chỉ khoảng trắng thành vắng', () => {

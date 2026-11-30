@@ -124,5 +124,98 @@
   },
   "content": {
     "legalFallback": "Chưa có bản dịch. Nội dung gốc được hiển thị bên dưới."
+  },
+  "amenities": {
+    "label": "Tiện nghi",
+    "wifi": "Wi-Fi",
+    "airConditioning": "Điều hòa",
+    "privateBathroom": "Phòng tắm riêng",
+    "breakfast": "Bữa sáng",
+    "balcony": "Ban công",
+    "tv": "TV",
+    "minibar": "Minibar",
+    "safe": "Két an toàn",
+    "hairDryer": "Máy sấy tóc",
+    "bathtub": "Bồn tắm",
+    "workDesk": "Bàn làm việc"
+  },
+  "rooms": {
+    "contactHotel": "Liên hệ khách sạn",
+    "catalog": {
+      "eyebrow": "Phòng của chúng tôi",
+      "title": "Tìm phòng của bạn",
+      "description": "Chọn loại phòng phù hợp cho kỳ nghỉ tại {hotel}.",
+      "count": "{count, plural, other {# loại phòng}}",
+      "viewDetails": "Xem chi tiết",
+      "empty": {
+        "title": "Khách sạn chưa công bố phòng",
+        "description": "Vui lòng liên hệ khách sạn để biết thêm thông tin."
+      }
+    },
+    "detail": {
+      "eyebrow": "Phòng của chúng tôi",
+      "metaDescription": "Thông tin {room} tại {hotel}.",
+      "occupancy": "Sức chứa",
+      "noPolicy": "Khách sạn chưa công bố điều khoản hủy.",
+      "tabs": {
+        "label": "Thông tin chi tiết",
+        "information": "Thông tin phòng",
+        "amenities": "Tiện nghi",
+        "policies": "Chính sách"
+      },
+      "bedType": "Loại giường",
+      "size": "Diện tích phòng",
+      "view": "Hướng nhìn"
+    },
+    "gallery": {
+      "label": "Ảnh phòng",
+      "previous": "Ảnh trước",
+      "next": "Ảnh sau",
+      "position": "{number} / {total}",
+      "status": "Ảnh {number} trên {total}",
+      "select": "Xem ảnh {number} trên {total}"
+    },
+    "stay": {
+      "title": "Kiểm tra kỳ lưu trú",
+      "submit": "Tiếp tục đặt phòng"
+    },
+    "more": {
+      "eyebrow": "Có thể bạn quan tâm",
+      "title": "Khám phá thêm phòng",
+      "viewAll": "Xem tất cả phòng"
+    },
+    "area": "{area, number} m²"
+  },
+  "gallery": {
+    "title": "Thư viện ảnh",
+    "description": "Hình ảnh tại {hotel}.",
+    "eyebrow": "Thư viện của chúng tôi",
+    "heading": "Một thoáng {hotel}",
+    "lead": "Không gian và khoảnh khắc tại {hotel}.",
+    "all": "Tất cả",
+    "filterLabel": "Lọc ảnh theo danh mục",
+    "count": "{count, plural, other {# ảnh}}",
+    "empty": {
+      "title": "Chưa có ảnh",
+      "description": "Vui lòng liên hệ khách sạn để biết thêm thông tin."
+    }
+  },
+  "about": {
+    "title": "Giới thiệu {hotel}",
+    "eyebrow": "Về chúng tôi",
+    "description": "Tìm hiểu về {hotel}.",
+    "story": {
+      "eyebrow": "Câu chuyện của chúng tôi"
+    },
+    "stay": {
+      "eyebrow": "Sự hiếu khách"
+    },
+    "empty": {
+      "title": "Khách sạn chưa công bố nội dung này",
+      "description": "Vui lòng liên hệ khách sạn để biết thêm thông tin."
+    },
+    "features": {
+      "title": "Đặc trưng khách sạn"
+    }
   }
 }

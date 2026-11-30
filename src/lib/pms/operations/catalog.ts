@@ -9,7 +9,7 @@ export type OperationDefinition = {
   timeoutMs: number
 }
 
-/** Kiểm kê DUY NHẤT của 14 operation công khai (FE-02/03 mục 1). */
+/** Kiểm kê DUY NHẤT của 15 operation công khai (FE-02/03 mục 1; ảnh thư viện: ADR 026). */
 export const OPERATIONS = {
   getSiteConfig: {
     method: 'GET',
@@ -44,6 +44,12 @@ export const OPERATIONS = {
   getRoomTypeImage: {
     method: 'GET',
     path: '/room-types/{slug}/images/{imageId}',
+    successStatus: 200,
+    timeoutMs: TIMEOUT_MS.image,
+  },
+  getGalleryImage: {
+    method: 'GET',
+    path: '/gallery/images/{imageId}',
     successStatus: 200,
     timeoutMs: TIMEOUT_MS.image,
   },

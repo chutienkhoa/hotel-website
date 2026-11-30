@@ -23,6 +23,8 @@ export interface WebsiteContentLocalizedResponse {
         locale: 'en'
         fallbackFields: string[]
       }
+  gallery?: PublishedGallery
+  about?: PublishedAbout
 }
 /**
  * UI-01..UI-03: the published presentation text in one language. Every field is always present.
@@ -139,4 +141,76 @@ export interface HotelAmenity {
 export interface HighlightDetail {
   icon: string | null
   description: string | null
+}
+/**
+ * FE-05 (hotel-website ADR 026): the published hotel photo gallery in one language, both lists in display order. Only in the answer asked for with include=gallery. A category without a photo is listed too; the website leaves its filter out. PMS limits: 8 categories, 48 photos.
+ */
+export interface PublishedGallery {
+  categories: GalleryCategory[]
+  images: GalleryImage[]
+}
+export interface GalleryCategory {
+  id: string
+  name: string
+}
+/**
+ * The bytes behind an imageId never change: replacing a photo gives a new imageId. No URL, file name or storage key.
+ */
+export interface GalleryImage {
+  imageId: string
+  contentVersion: number
+  categoryId: string | null
+  altText: string
+  width: number
+  height: number
+}
+/**
+ * FE-05 (hotel-website ADR 028): the published About page in one language. Only in the answer asked for with include=about. A text or photo that is not written is null; an unwritten characteristic or commitment is left out.
+ */
+export interface PublishedAbout {
+  story: AboutStory
+  /**
+   * @maxItems 3
+   */
+  features:
+    [] | [AboutFeature] | [AboutFeature, AboutFeature] | [AboutFeature, AboutFeature, AboutFeature]
+  hospitality: AboutHospitality
+}
+export interface AboutStory {
+  title: string | null
+  body: string | null
+  image: AboutPhoto | null
+}
+/**
+ * A photo of the About page. Its bytes are read like a gallery photo (GET /gallery/images/{imageId}) and never change behind an imageId.
+ */
+export interface AboutPhoto {
+  imageId: string
+  contentVersion: number
+  altText: string
+  width: number
+  height: number
+}
+export interface AboutFeature {
+  icon: string | null
+  title: string
+  description: string | null
+}
+export interface AboutHospitality {
+  title: string | null
+  body: string | null
+  image: AboutPhoto | null
+  /**
+   * @maxItems 8
+   */
+  commitments:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
 }

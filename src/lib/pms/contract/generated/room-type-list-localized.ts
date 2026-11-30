@@ -13,6 +13,10 @@ export interface RoomTypeListLocalized {
     name: string
     capacity: number
     coverImage: Image | null
+    /**
+     * Floor area in whole square metres, null when unset. Optional so that an answer of a PMS without the field is still accepted.
+     */
+    areaSqm?: number | null
   }[]
   localization: {
     locale: 'vi' | 'en'

@@ -19,12 +19,17 @@
         "width": 1600,
         "height": 1067
       }
-    ]
+    ],
+    "detailDescription": "Không gian thoáng sáng với giường rộng, bàn nhỏ bên cửa sổ và ban công nhìn ra biển. Nội thất gỗ tông ấm tạo cảm giác thư thái.",
+    "areaSqm": 32,
+    "bedType": "1 King bed",
+    "view": "Sea view"
   },
   "localization": {
     "locale": "en",
     "fallbackFields": [
-      "roomType.description"
+      "roomType.description",
+      "roomType.detailDescription"
     ]
   }
 }

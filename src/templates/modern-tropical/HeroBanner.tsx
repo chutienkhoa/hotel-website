@@ -1,11 +1,11 @@
 import Image from 'next/image'
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties } from 'react'
 
 export type HeroProps = {
   title: string
   eyebrow?: string
   description?: string
-  /** Chữ viết tay trang trí dưới mô tả (UI-01), giữ xuống dòng; vắng thì không dựng gì. */
+  /** Dòng trang trí nghiêng dưới mô tả (UI-01), giữ xuống dòng; vắng thì không dựng gì. */
   slogan?: string
   /** `vi` cho chữ đang là bản gốc vì thiếu bản dịch (UI-02). */
   lang?: { title?: 'vi'; eyebrow?: 'vi'; description?: 'vi'; slogan?: 'vi' }
@@ -17,61 +17,27 @@ export type HeroProps = {
     focusY?: number
     mobileFocusX?: number
   }
-  /** Hình thức header của màn hình theo mockup (U-4). */
-  header: 'solid' | 'transparent' | 'overlay'
-  /**
-   * Chiều cao theo ảnh chuẩn của màn: `home` M01, `about` M11, `contact` M13, `location` M12, `page` M10,
-   * `rooms` M02, `compact` M07 (cùng chiều cao, khác cỡ chữ).
-   */
-  size: keyof typeof TITLE
-  /** Khối đặt ở đáy banner, dưới vùng chữ (thanh tìm phòng của trang chủ, M01). Không bao giờ đè lên chữ. */
-  dock?: ReactNode
+  /** `home` theo M01; mọi trang khác dùng `page`: một chiều cao và một vị trí khối chữ (ADR 027). */
+  size: 'home' | 'page'
+  /** Trang đặt `BannerDock` chồng lên mép dưới banner: đệm dưới khối chữ chừa phần bị che. */
+  overlap?: boolean
 }
 
-const HERO_TITLE = 'text-[40px] md:text-[56px] xl:text-[84px]'
-const PAGE_TITLE = 'text-4xl md:text-[56px] xl:text-[80px]'
-// Tiêu đề trang chủ do nhân viên nhập (PMS cho tới 80 ký tự): dài hơn mockup thì dùng cỡ nhỏ hơn, để chữ
-// không chạm header và khối tìm phòng. Mỗi bậc: [số ký tự vượt quá, lớp cỡ chữ], bậc dài nhất trước.
-const LONG_HOME_TITLES: [number, string][] = [
-  [48, 'text-[28px] md:text-[36px] xl:text-[44px]'],
-  [24, 'text-[32px] md:text-[44px] xl:text-[56px]'],
-  // Từ khoảng 19 ký tự, cỡ 84 không còn vừa một dòng; chỉ thu ở desktop.
-  [18, 'text-[40px] md:text-[56px] xl:text-[64px]'],
-]
+// Tiêu đề trang chủ do nhân viên nhập (PMS cho tới 80 ký tự): dài hơn mức này thì dùng cỡ của các trang khác,
+// để chữ không chiếm quá nhiều ảnh và không chạm header hay khối tìm phòng.
+const LONG_HOME_TITLE = 48
 
-function homeTitle(title: string): string {
-  const length = [...title].length
-  return LONG_HOME_TITLES.find(([after]) => length > after)?.[1] ?? TITLE.home
+// Bề rộng khối mô tả từ 1280: M01 hẹp (hai dòng), trang khác đủ rộng cho một câu một dòng.
+// Phông, cỡ chữ và chiều cao banner đặt ở `theme.css` (ADR 027), không đặt ở đây.
+const DESCRIPTION_WIDTH: Record<HeroProps['size'], string> = {
+  home: 'xl:max-w-92',
+  page: 'xl:max-w-xl',
 }
 
-const TITLE = {
-  home: HERO_TITLE,
-  // M11 và M07 có tiêu đề nhỏ hơn các banner trang khác.
-  about: 'text-4xl md:text-[52px] xl:text-[74px]',
-  contact: PAGE_TITLE,
-  location: PAGE_TITLE,
-  page: PAGE_TITLE,
-  rooms: 'text-[30px] md:text-[40px] xl:text-[68px]',
-  compact: 'text-[30px] md:text-[40px] xl:text-[50px]',
-}
-
-// Giãn chữ eyebrow từ 1280: khớp bề rộng dòng chữ trên mockup của từng màn (cỡ chữ dùng chung).
-// Dưới 1280 dùng 0,18em.
-const TRACKING: Record<keyof typeof TITLE, string> = {
-  home: 'xl:tracking-[0.42em]',
-  about: 'xl:tracking-[0.43em]',
-  contact: 'xl:tracking-[0.37em]',
-  location: 'xl:tracking-[0.48em]',
-  page: 'xl:tracking-[0.6em]',
-  rooms: 'xl:tracking-[0.31em]',
-  compact: 'xl:tracking-[0.18em]',
-}
-
-// Đoạn mô tả từ 1280: mặc định như M10…M13; M01 hẹp hơn (hai dòng); M07 nhỏ hơn; M02 một dòng rộng.
-const DESCRIPTION: Partial<Record<keyof typeof TITLE, string>> = {
-  home: 'xl:max-w-92 xl:text-[21px]',
-  rooms: 'xl:max-w-xl xl:text-lg',
-  compact: 'xl:max-w-112 xl:text-[17px]',
+// Khoảng cách từ eyebrow tới tiêu đề; trang chủ giữ khoảng cách đã nghiệm thu (UI-01).
+const TITLE_GAP: Record<HeroProps['size'], string> = {
+  home: 'mt-2 xl:mt-4',
+  page: 'mt-1 md:mt-2 xl:mt-4',
 }
 
 /** Chỉ đặt biến khi instance khai báo; `theme.css` quyết định biến nào áp dụng ở bề rộng nào. */
@@ -89,12 +55,13 @@ export function HeroBanner({
   slogan,
   lang,
   image,
-  header,
   size,
-  dock,
+  overlap,
 }: HeroProps) {
-  const lowBanner = size === 'rooms' || size === 'compact'
-  const titleSize = size === 'home' ? homeTitle(title) : TITLE[size]
+  const longTitle = size === 'home' && [...title].length > LONG_HOME_TITLE
+  // Banner có ảnh: ảnh bắt đầu từ mép trên và header trong suốt nằm trên ảnh (ADR 027). Trang chủ luôn như
+  // vậy; trang khác chưa có ảnh thì giữ header nền kem.
+  const header = image || size === 'home' ? 'transparent' : 'solid'
   return (
     <section
       className={`mt-hero mt-hero-${size}`}
@@ -102,7 +69,7 @@ export function HeroBanner({
       data-header-wash={image?.headerWash ? 'true' : undefined}
       data-shade={image?.strongShade ? 'strong' : undefined}
       data-has-image={image ? 'true' : 'false'}
-      data-docked={dock ? 'true' : undefined}
+      data-overlap={overlap ? 'true' : undefined}
     >
       {image ? (
         <>
@@ -120,28 +87,27 @@ export function HeroBanner({
           <div aria-hidden className="mt-hero-shade" />
         </>
       ) : null}
-      <div
-        className={`mt-hero-body relative mx-auto w-full max-w-[1440px] px-4 md:px-8 min-[90rem]:px-18 ${dock ? 'my-auto py-6 xl:pt-0 xl:pb-10' : 'py-8'}`}
-      >
+      <div className="mt-hero-body relative mx-auto w-full max-w-[1440px] px-4 py-8 md:px-8 min-[90rem]:px-18">
         <div className="mt-hero-copy max-w-3xl">
           {eyebrow ? (
             <p
               lang={lang?.eyebrow}
-              className={`mt-hero-eyebrow text-[13px] font-semibold tracking-[0.18em] break-words uppercase xl:text-sm ${TRACKING[size]} ${image ? 'text-on-image-eyebrow' : 'text-eyebrow'}`}
+              className={`mt-hero-eyebrow text-balance break-words ${image ? 'text-on-image-eyebrow' : 'text-eyebrow'}`}
             >
               {eyebrow}
             </p>
           ) : null}
           <h1
             lang={lang?.title}
-            className={`${titleSize} leading-[1.15] text-balance break-words ${eyebrow ? (lowBanner ? 'mt-1' : 'mt-2 xl:mt-4') : ''} ${image ? 'text-on-image' : ''}`}
+            data-long={longTitle ? 'true' : undefined}
+            className={`mt-hero-title text-balance break-words ${eyebrow ? TITLE_GAP[size] : ''} ${image ? 'text-on-image' : ''}`}
           >
             {title}
           </h1>
           {description ? (
             <p
               lang={lang?.description}
-              className={`mt-hero-description mt-1 max-w-sm text-base leading-normal md:text-lg md:leading-normal ${DESCRIPTION[size] ?? 'xl:max-w-112 xl:text-[21px]'} xl:leading-normal ${image ? 'text-on-image' : 'text-muted'}`}
+              className={`mt-hero-description mt-1 max-w-sm text-balance break-words ${DESCRIPTION_WIDTH[size]} ${image ? 'text-on-image' : 'text-muted'}`}
             >
               {description}
             </p>
@@ -157,11 +123,6 @@ export function HeroBanner({
           ) : null}
         </div>
       </div>
-      {dock ? (
-        <div className="mt-hero-dock relative mx-auto w-full max-w-[1440px] px-4 pb-4 md:px-8 md:pb-6 xl:pb-4">
-          {dock}
-        </div>
-      ) : null}
     </section>
   )
 }

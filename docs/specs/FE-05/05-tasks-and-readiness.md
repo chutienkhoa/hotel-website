@@ -92,3 +92,89 @@ Khi PO duyệt, bản chấp nhận chính thức ghi ở `docs/specs/GOV-05/` n
 ## 5. Bàn giao (khi triển khai xong, cho Codex)
 
 Ghi: phạm vi và AC-F5-01…21; base `734abea` và diff local; tệp chính; lệnh và kết quả; màn hình, trạng thái, viewport, browser đã xem; hợp đồng đã đối chiếu, phần nào chỉ kiểm bằng mock.
+
+## 6. Nhóm Rooms (2026-11-29)
+
+**Chỉ thị PO:** UI-01…UI-03 đã nghiệm thu, nhóm GN được chấp nhận, tiếp tục FE-05, chỉ hai màn Rooms Catalog (P1) và Room Detail (P2). Đây không phải bản chấp nhận Cổng 3 cho các trang còn lại (G4…G6 chưa bắt đầu).
+
+| Câu hỏi | Áp dụng | Nguồn |
+| --- | --- | --- |
+| Q5-01, Q5-02 | Danh mục không có mockup riêng: banner và thanh tìm phòng theo M02, **thẻ phòng của trang chủ** (lưới 3 / 2 / 1 cột), thay "hàng ngang" của [01 mục 6](01-business-spec.md#p1--danh-mục-phòng-rooms-không-có-mockup-riêng-q5-01-q5-02) | Chỉ thị PO |
+| Q5-03 | **A**: giữ thanh tìm phòng và khối "Check Your Stay", vô hiệu, kèm "Liên hệ khách sạn" | PO trả lời 2026-11-29 |
+| Q5-05 | Không giá, m², giường, hướng nhìn; chỉ Wi-Fi, Điều hòa | Chỉ thị PO (không tự tạo giá) |
+| Q5-06, Q5-14, Q5-15 | Theo phương án A, **chờ PO xác nhận khi nghiệm thu** | Đề xuất M0 |
+
+**Khác đặc tả M0:** không dựng lá cọ trang trí góc trái của M02 (ảnh nền đặc, ở bố cục lưới sẽ lộ mép sau thẻ); thẻ danh mục thêm hàng tiện nghi; sitemap thêm `/rooms` và từng phòng (một lời gọi `room-types`).
+
+**Kết quả và việc còn mở:** [04 mục 7](04-test-plan.md#7-kết-quả-nhóm-rooms-2026-11-29).
+
+## 7. Hoàn thiện Room Detail theo phản hồi PO (2026-11-29)
+
+**Chỉ thị PO:** bổ sung thông tin loại phòng (PMS và website), tinh chỉnh theo M03, nhập dữ liệu cho bốn loại phòng trên PMS cục bộ. Thay đối với đặc tả M0 và mục 6: Q5-05 (diện tích, giường, hướng nhìn, thêm tiện nghi nay **có nguồn**; vẫn không giá) và Q5-06 (hai mô tả riêng, tab không lặp mô tả ngắn).
+
+| Hạng mục | Nội dung |
+| --- | --- |
+| PMS | `V100`: `room_type` thêm `detail_description(_en)`, `area_sqm`, `bed_type(_en)`, `room_view(_en)`; nhập ở tab Website của loại phòng; danh mục tiện nghi 11 khóa; hợp đồng PMS-0034 mục 3.5. `description` hiện có là mô tả ngắn |
+| Website | Đọc trường mới (tùy chọn trong schema); lưới cạnh gallery tối đa 6 ô, hướng nhìn chiếm một ô khi còn chỗ; đường phân cách dưới header đặc; khối đặt và thẻ phòng khác viền nhẹ, bỏ bóng; ảnh nhỏ chia đều khi 3–5 ảnh |
+| Phát hành | **Website trước, PMS sau** (website cũ từ chối thuộc tính lạ) |
+| Dữ liệu PMS cục bộ | Mô tả VI/EN, diện tích, giường, hướng nhìn và tiện nghi thêm là **dữ liệu demo** PO đã chọn dùng để nghiệm thu; không phải số liệu thật của khách sạn |
+
+## 8. Nghiệm thu Rooms, nhóm Gallery (2026-11-29)
+
+**PO đã nghiệm thu Rooms Catalog và Room Detail: ACCEPTED** (gồm mục 6, 7 và sửa thanh cuộn của tab). Các chỗ "chờ PO nghiệm thu" ở mục 6 coi như đã đóng.
+
+**Gallery** (`/gallery`, `/en/gallery`) theo M10, đã triển khai, chờ PO nghiệm thu.
+
+| Câu hỏi | Áp dụng | Nguồn |
+| --- | --- | --- |
+| Q5-07 | Chip theo danh mục của `gallery.json`; ba ảnh phòng đã chuẩn bị nằm trong Hotel Gallery của instance ([ADR 025](../../decisions/025-gallery-categories-and-room-photos.md)) | PO trả lời 2026-11-29 |
+| Q5-08 | Không làm trình xem ảnh lớn | Chỉ thị "không bổ sung chức năng ngoài phạm vi" |
+| Q5-14, Q5-15 | Theo phương án A: thư viện rỗng vẫn mở, `noindex`; chuỗi theo [01 mục 10](01-business-spec.md#10-chuỗi-giao-diện-đề-xuất-q5-15) | Đề xuất M0, chờ PO xác nhận khi nghiệm thu |
+
+Cấu hình instance cục bộ (không commit): `gallery.json` thêm sáu danh mục, 12 ảnh theo thứ tự M10 và danh sách `home` giữ đúng bốn ảnh trang chủ đang dùng; ảnh nối bằng liên kết tượng trưng tới ảnh đã chuẩn bị. Không đổi PMS, hợp đồng, database.
+
+## 9. Thư viện ảnh quản lý ở PMS (2026-11-29)
+
+**Chỉ thị PO:** "FE-05 Extension – Hotel Gallery Management via PMS Admin" (giao diện Gallery đã duyệt, đổi nguồn). Quyết định: [ADR 026](../../decisions/026-pms-managed-hotel-gallery.md). Thay mục 8 về nguồn ảnh: `gallery.json` không còn được đọc.
+
+**Câu trả lời PO cùng ngày:** giới hạn 48 ảnh, 8 danh mục, 5 MB; thêm nút "Khôi phục bản đã xuất bản" (giữ "Bỏ thay đổi"); hạn mức riêng 300/phút cho đọc ảnh.
+
+| Repo | Thay đổi |
+| --- | --- |
+| PMS (`hotel`) | `V101`: bảng `website_gallery_image`, cột `gallery` của `website_content`, `website_publication`; thẻ "Thư viện ảnh" ở Cài đặt website; upload, thumbnail, xem lớn; draft, khôi phục, xuất bản; `include=gallery`, `GET /gallery/images/{imageId}`; hạn mức ảnh |
+| Website | Đọc thư viện cùng `website-content`; route `/media/gallery/{imageId}`; trang chủ và `/gallery` cùng nguồn; khung chờ `/gallery`; sitemap; bỏ đọc `gallery.json` |
+
+**Thay đổi lời gọi PMS:** trang chủ không thêm lời gọi đọc dữ liệu; `/gallery` thêm một (`website-content`); sitemap thêm một. Mỗi ảnh và kích thước chưa cache thêm một lời gọi ảnh, tính ở hạn mức ảnh.
+
+Kết quả kiểm thử: [04 mục 8](04-test-plan.md#8-kết-quả-thư-viện-ảnh-quản-lý-ở-pms-2026-11-29).
+
+**Dữ liệu demo cục bộ:** đã nhập qua PMS Admin và xuất bản (v6), **chờ PO nghiệm thu**. Lỗi giao diện nút "Tải ảnh lên" (PO báo cùng ngày) gộp vào task này và đã sửa. `public/instance/gallery/` còn trên máy nhưng không còn được đọc.
+
+## 10. Chuẩn banner ảnh (2026-11-29)
+
+**Chỉ thị PO:** chữ viết tay trên banner, giảm cỡ chữ; bổ sung cùng ngày: chiều cao banner Phòng bằng Thư viện ảnh, header trên ảnh ở mọi trang có banner, banner trang chủ thấp hơn với thanh tìm phòng chồng lên đáy, giảm lớp phủ tối trang chủ. Quyết định: [ADR 027](../../decisions/027-photo-banner-standard.md). Chỉ đổi trình bày website; không đổi PMS, hợp đồng, database.
+
+Thành phần: `HeroBanner`, `BannerDock`, `PageBannerSkeleton` (mới), `theme.css`, khung chờ trang chủ, danh mục và thư viện (khung chờ thư viện trước đó sai chiều cao). Kết quả và chỗ chưa đạt: [04 mục 9](04-test-plan.md#9-kết-quả-chuẩn-banner-ảnh-2026-11-29).
+
+**PO ACCEPTED ngày 2026-11-30:** giữ nguyên chữ, bố cục, chiều cao và lớp phủ; không tăng lớp tối; giữ vị trí thanh tìm phòng ở mobile và tablet (chồng 24 px); trang làm sau áp chuẩn ADR 027; header nền kem của Room Detail giữ nguyên. Chỗ chưa đạt AA chuyển [backlog FE-10](../frontend/01-implementation-roadmap.md#22-backlog-fe-10-tương-phản-và-khả-năng-tiếp-cận), không ghi là đạt. Không Codex review thêm cho đợt này.
+
+## 11. Trang Giới thiệu, bản đầu (2026-11-30) — đã thay bởi mục 12
+
+**Chỉ thị PO:** tiếp tục FE-05 với About theo mockup đã duyệt. PO chọn Q5-09 A, Q5-10 A; bản triển khai dùng giới thiệu ngắn, điểm nổi bật và cover loại phòng. PO **không nghiệm thu** và yêu cầu mục 12. Dữ liệu demo đã thêm khi đó còn lại trên PMS cục bộ: eyebrow trang chủ viết hoa đầu câu (giữ theo yêu cầu PO) và điểm nổi bật 5, 6 (không còn chỗ nào hiển thị; PO quyết giữ hay xóa).
+
+## 12. About quản lý ở PMS và chỉnh sát mockup (2026-11-30)
+
+**Chỉ thị PO:** "FE-05 Extension – Hoàn thiện About Page và About Management trong PMS", sau đó "FE-05 About Page – Strict Design Fidelity Correction". Quyết định: [ADR 028](../../decisions/028-pms-managed-about-page.md). Chỉ About và About Management; chưa sang Vị trí, Liên hệ, chính sách.
+
+| Repo | Thay đổi |
+| --- | --- |
+| PMS (`hotel`) | `V102` (`about_page`); mục "Giới thiệu" ở Cài đặt website (ba nhóm, VI/EN, upload ảnh, cam kết thêm/xóa/sắp xếp, Lưu nháp, Bỏ thay đổi, Xuất bản); đọc công khai `include=about`; ảnh trang Giới thiệu theo vòng đời ảnh thư viện; icon `HOUSE`, `DESIGN`, `HEART`; đặc tả `docs/specs/PMS-0034-website-about-2026-11-30.md` của repo PMS |
+| Website | Hợp đồng và kiểu sinh; `getAboutContent`; `features/content`; bốn dải theo M11; icon mới; trích dẫn phông viết tay; bỏ lời gọi `room-types` và slot `about-story`; sitemap một lời gọi `include=gallery,about` |
+
+**Giới hạn do PO chưa nêu, Claude đặt (chờ PO xác nhận):** tiêu đề 80; câu chuyện 2.000; đặc trưng 40 / 160; giới thiệu dịch vụ 600; cam kết ≤ 8, mỗi mục 80; ảnh đã chọn cần mô tả tiếng Việt.
+
+**Lời gọi PMS:** `/about` hai lời gọi (`site-config`, `website-content`), cộng ảnh chưa cache.
+
+**Phát hành:** PMS (`V102`) trước, nhập và xuất bản nội dung, rồi website.
+
+Kết quả kiểm thử và khác biệt còn lại so với M11: [04 mục 10](04-test-plan.md#10-kết-quả-trang-giới-thiệu-2026-11-30).

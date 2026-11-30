@@ -8,6 +8,9 @@ import {
   ConciergeBell,
   Dumbbell,
   Flower2,
+  Heart,
+  House,
+  Layers,
   Leaf,
   MapPin,
   Martini,
@@ -49,6 +52,9 @@ const ICONS: Record<string, LucideIcon> = {
   PET: PawPrint,
   LOCATION: MapPin,
   BED: BedDouble,
+  HOUSE: House,
+  DESIGN: Layers,
+  HEART: Heart,
 }
 
 export function amenityIcon(key: string): LucideIcon {

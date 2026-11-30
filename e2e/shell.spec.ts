@@ -90,7 +90,7 @@ test.describe('vỏ website trên bản build production', () => {
 
   test('đường dẫn chưa có trang trả 404 trong vỏ, đúng ngôn ngữ', async ({ page, request }) => {
     expect((await request.get('/fr', { maxRedirects: 0 })).status()).toBe(404)
-    const response = await page.goto('/en/rooms')
+    const response = await page.goto('/en/location')
     expect(response?.status()).toBe(404)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(en.states.notFound.title)
     await expect(page.locator('footer')).toBeVisible()
@@ -302,11 +302,21 @@ test.describe('vỏ website trên bản build production', () => {
     }
   }
 
-  test('header theo màn hình: trong suốt ở trang chủ, đặc ở trang khác', async ({ page }) => {
-    await page.goto('/')
-    await expect(page.locator('header.mt-header')).toHaveCSS('position', 'absolute')
-    await expect(page.locator('header.mt-header')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
-    await page.goto('/rooms')
+  test('header theo màn hình: trong suốt trên banner, nền kem ở trang không banner', async ({
+    page,
+  }) => {
+    for (const path of ['/', '/rooms', '/gallery', '/about']) {
+      await page.goto(path)
+      const hero = page.locator('main .mt-hero')
+      await expect(hero).toBeVisible()
+      test.skip((await hero.getAttribute('data-has-image')) !== 'true', 'máy không có ảnh banner')
+      await expect(page.locator('header.mt-header')).toHaveCSS('position', 'absolute')
+      await expect(page.locator('header.mt-header')).toHaveCSS(
+        'background-color',
+        'rgba(0, 0, 0, 0)',
+      )
+    }
+    await page.goto('/location')
     await expect(page.locator('header.mt-header')).toHaveCSS('position', 'relative')
     await expect(page.locator('header.mt-header')).toHaveCSS(
       'background-color',
@@ -350,8 +360,8 @@ test.describe('vỏ website trên bản build production', () => {
           ...new Set(
             [...document.querySelectorAll('body, body *')]
               .filter((node) => !['SCRIPT', 'STYLE', 'TEMPLATE'].includes(node.tagName))
-              // Ngoại lệ duy nhất (UI-01): chữ viết tay của Hero Slogan.
-              .filter((node) => !node.closest('.mt-hero-slogan'))
+              // Ngoại lệ duy nhất (ADR 027): chữ giới thiệu trên banner dùng phông viết tay.
+              .filter((node) => !node.closest('.mt-hero-copy'))
               .map((node) => getComputedStyle(node).fontFamily),
           ),
         ],
@@ -359,9 +369,9 @@ test.describe('vỏ website trên bản build production', () => {
     })
     expect(used.menu).toBe(fonts.bodyFamily)
     expect(used.all).toEqual([used.menu])
-    // Slogan dùng phông viết tay đóng gói cục bộ, đủ dấu tiếng Việt; phông đó không xuất hiện ở nơi khác.
+    // Chữ banner dùng phông viết tay đóng gói cục bộ, đủ dấu tiếng Việt; phông đó không xuất hiện ở nơi khác.
     const script = await page.evaluate(async () => {
-      const node = document.querySelector('.mt-hero-slogan')
+      const node = document.querySelector('.mt-hero-copy')
       const family = node ? getComputedStyle(node).fontFamily : ''
       const loaded = await document.fonts.load(`400 24px ${family}`, 'Kỳ nghỉ rạng rỡ ặ ữ Good')
       return { family, loaded: loaded.length }
@@ -374,13 +384,13 @@ test.describe('vỏ website trên bản build production', () => {
   test('phản hồi không chứa khóa bí mật mẫu; trang không tồn tại đặt noindex', async ({
     request,
   }) => {
-    for (const path of ['/', '/rooms']) {
+    for (const path of ['/', '/location']) {
       const response = await request.get(path)
       const headers = JSON.stringify(response.headersArray())
       const body = await response.text()
       expect(headers).not.toContain(SECRET_SENTINEL)
       expect(body).not.toContain(SECRET_SENTINEL)
-      if (path === '/rooms') expect(body).toMatch(/<meta name="robots" content="noindex/)
+      if (path === '/location') expect(body).toMatch(/<meta name="robots" content="noindex/)
     }
   })
 })

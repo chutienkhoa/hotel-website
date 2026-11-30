@@ -30,20 +30,37 @@ export type RoomTypeImage =
  * cho trình duyệt (`public, max-age=31536000, immutable`, URL có `v=contentVersion`) do route ảnh đặt
  * (`features/rooms/image-proxy.ts`, FE-04).
  */
-export async function getRoomTypeImage(
+export function getRoomTypeImage(
   request: RoomTypeImageRequest,
   context: PmsRequestContext = {},
 ): Promise<PmsResult<RoomTypeImage>> {
-  const { slug, imageId, variant, ifNoneMatch } = request
-  const invalidFields: string[] = []
-  if (!isRoomTypeSlug(slug)) invalidFields.push('slug')
+  const { slug } = request
+  return readPublicImage(
+    'getRoomTypeImage',
+    { slug, imageId: request.imageId },
+    request,
+    isRoomTypeSlug(slug) ? [] : ['slug'],
+    context,
+  )
+}
+
+/** Phần chung của hai đọc ảnh công khai (ảnh loại phòng và ảnh thư viện): cùng biến thể, cùng quy tắc cache. */
+export async function readPublicImage(
+  operation: 'getRoomTypeImage' | 'getGalleryImage',
+  pathParams: Record<string, string>,
+  request: { imageId: string; variant: ImageVariant; ifNoneMatch?: string },
+  invalidPathFields: string[],
+  context: PmsRequestContext,
+): Promise<PmsResult<RoomTypeImage>> {
+  const { imageId, variant, ifNoneMatch } = request
+  const invalidFields = [...invalidPathFields]
   if (!isImageId(imageId)) invalidFields.push('imageId')
   if (!IMAGE_VARIANTS.includes(variant)) invalidFields.push('variant')
 
   const outcome = await callImage(
     {
-      operation: 'getRoomTypeImage',
-      pathParams: { slug, imageId },
+      operation,
+      pathParams,
       query: { variant },
       headers: ifNoneMatch === undefined ? {} : { ifNoneMatch },
       acceptNotModified: ifNoneMatch !== undefined,

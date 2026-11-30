@@ -3,7 +3,10 @@
 
 import { routing } from '../../i18n/routing'
 
-/** Trang công khai ĐANG TỒN TẠI (đường dẫn không tiền tố locale). Task thêm trang thì thêm vào đây. */
+/**
+ * Trang công khai ĐANG TỒN TẠI và luôn lập chỉ mục được (đường dẫn không tiền tố locale). Task thêm trang tĩnh
+ * thì thêm vào đây; trang phụ thuộc dữ liệu PMS (phòng) được `sitemap.ts` thêm khi đọc được.
+ */
 export const PUBLIC_PATHS = ['/'] as const
 
 /** Tiền tố giao dịch và dữ liệu khách: không lập chỉ mục, không bao giờ vào sitemap. */

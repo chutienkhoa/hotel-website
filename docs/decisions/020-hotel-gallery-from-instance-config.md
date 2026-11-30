@@ -1,6 +1,8 @@
 # ADR 020 — Hotel Gallery lấy từ cấu hình instance
 
-**Trạng thái** — **Đã chốt** theo quyết định Product Owner ngày 2026-11-28 (chỉ thị "FE-04 — M0 Decisions & Implementation Authorization", Q4-05). **Thay** quy tắc "Gallery chỉ từ PMS, dùng ảnh loại phòng" ở [client-specs](../specs/client-specs.md) 1.1 và 3.1, quyết định D5-02 và phần Gallery của `DV-24` bản trước. Phần ảnh phòng của các quy tắc đó **không đổi**.
+> **Đã thay một phần ngày 2026-11-29 bởi [ADR 026](026-pms-managed-hotel-gallery.md):** Hotel Gallery nay quản lý và xuất bản ở PMS; website không còn đọc `gallery.json` (quyết định 1, 3, 4). Quyết định 2 (ảnh phòng chỉ từ PMS loại phòng cho trang phòng) vẫn giữ.
+
+**Trạng thái** — **Đã chốt** theo quyết định Product Owner ngày 2026-11-28 (chỉ thị "FE-04 — M0 Decisions & Implementation Authorization", Q4-05). **Thay** quy tắc "Gallery chỉ từ PMS, dùng ảnh loại phòng" ở [client-specs](../specs/client-specs.md) 1.1 và 3.1, quyết định D5-02 và phần Gallery của `DV-24` bản trước. Phần ảnh phòng của các quy tắc đó **không đổi**. Bổ sung cho trang Thư viện ảnh: [ADR 025](025-gallery-categories-and-room-photos.md).
 
 ## Bối cảnh
 

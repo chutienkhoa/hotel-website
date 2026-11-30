@@ -21,6 +21,8 @@ export function publishedRead<N extends PublishedContract>(
   operation: OperationName,
   contract: N,
   pathOf: (segment: string) => { pathParams?: Record<string, string>; invalidFields?: string[] },
+  /** Tham số cố định của lần đọc, gửi cùng `locale`. */
+  query: Record<string, string> = {},
 ) {
   function isStored(data: unknown): data is ContractTypes[N] {
     return checkContract(contract, data).ok
@@ -38,7 +40,7 @@ export function publishedRead<N extends PublishedContract>(
           {
             operation,
             ...pathOf(segment),
-            query: { locale },
+            query: { locale, ...query },
             headers: ifNoneMatch === undefined ? {} : { ifNoneMatch },
             acceptNotModified: ifNoneMatch !== undefined,
           },

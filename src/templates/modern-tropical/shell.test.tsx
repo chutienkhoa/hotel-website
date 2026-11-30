@@ -196,11 +196,22 @@ describe('menu mobile', () => {
   })
 })
 
-describe('HeroBanner (K-20, U-4)', () => {
+describe('HeroBanner (K-20, U-4, ADR 027)', () => {
+  const headerOf = (size: 'home' | 'page', image?: { src: string }) =>
+    renderIntl(<HeroBanner title="Tiêu đề" size={size} image={image} />)
+      .container.querySelector('section')
+      ?.getAttribute('data-header')
+
+  it('header trong suốt trên mọi banner có ảnh và trên trang chủ; trang con chưa có ảnh giữ nền kem', () => {
+    const image = { src: '/instance/hero/gallery.jpg' }
+    expect(headerOf('home', image)).toBe('transparent')
+    expect(headerOf('home')).toBe('transparent')
+    expect(headerOf('page', image)).toBe('transparent')
+    expect(headerOf('page')).toBe('solid')
+  })
+
   it('không ảnh: một h1, chữ tối, không lớp tối', () => {
-    const { container } = renderIntl(
-      <HeroBanner title="Tiêu đề" header="solid" size="page" eyebrow="Mục" />,
-    )
+    const { container } = renderIntl(<HeroBanner title="Tiêu đề" size="page" eyebrow="Mục" />)
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Tiêu đề')
     const section = container.querySelector('section')
     expect(section?.getAttribute('data-header')).toBe('solid')
@@ -213,7 +224,6 @@ describe('HeroBanner (K-20, U-4)', () => {
     const { container } = renderIntl(
       <HeroBanner
         title="Tiêu đề"
-        header="transparent"
         size="home"
         image={{ src: '/instance/hero/home.jpg', headerWash: true }}
       />,
@@ -222,6 +232,65 @@ describe('HeroBanner (K-20, U-4)', () => {
     expect(container.querySelector('.mt-hero-shade')).not.toBeNull()
     expect(container.querySelector('section')?.getAttribute('data-header-wash')).toBe('true')
     expect(container.querySelector('section')?.getAttribute('data-shade')).toBeNull()
+  })
+})
+
+describe('chữ giới thiệu trên banner (ADR 027)', () => {
+  const css = readFileSync('src/templates/modern-tropical/theme.css', 'utf8')
+
+  it('một biến thể chung: component không đặt phông, cỡ, trọng lượng, giãn chữ hay in hoa', () => {
+    for (const size of ['home', 'page'] as const) {
+      const { container, unmount } = renderIntl(
+        <HeroBanner
+          title="Tiêu đề"
+          eyebrow="Mục"
+          description="Mô tả"
+          slogan="Khẩu hiệu"
+          size={size}
+        />,
+      )
+      const classes = [...container.querySelectorAll('.mt-hero-copy, .mt-hero-copy *')]
+        .map((node) => node.getAttribute('class') ?? '')
+        .join(' ')
+      expect(classes, size).not.toMatch(
+        /(?:^|[\s:])(?:text-(?:\[|xs|sm|base|lg|\dxl|xl)|font-|tracking-|leading-|uppercase)/,
+      )
+      unmount()
+    }
+  })
+
+  it('khối chữ dùng phông viết tay, không giả đậm; tiêu đề weight 400, không giãn chữ', () => {
+    expect(css).toMatch(
+      /\.mt-hero-copy \{\s*font-family: var\(--ds-font-script\);\s*font-synthesis: none;/,
+    )
+    const title = /\.mt-hero-copy > \.mt-hero-title \{([^}]*)\}/.exec(css)?.[1]
+    expect(title).toContain('font-weight: 400;')
+    expect(title).toContain('letter-spacing: normal;')
+  })
+
+  it('trang con dùng chung chiều cao của Thư viện ảnh; trang chủ có chiều cao riêng', () => {
+    const values = (pattern: string) =>
+      [...css.matchAll(new RegExp(`${pattern}: (\\d+)px;`, 'g'))].map((match) => Number(match[1]))
+    expect(values('--ds-page-banner-height')).toEqual([192, 240, 318])
+    expect(values('--ds-home-banner-height')).toEqual([344, 376, 460])
+    expect(css).toContain('--mt-hero-height: var(--ds-page-banner-height);')
+  })
+
+  it('trang chủ: một lớp tối nhẹ, không lớp hình hộp sau từng đoạn chữ', () => {
+    expect(css).toContain('--ds-home-shade: rgb(3 15 13 / 0.38);')
+    expect(css).not.toMatch(/mt-hero-(?:copy|eyebrow|description|slogan)::before|hero-scrim/)
+    expect(css).toContain(".mt-hero-home:not([data-shade='strong']) .mt-hero-shade {")
+  })
+
+  it('cỡ theo mobile, tablet, desktop như PO duyệt', () => {
+    const values = (name: string) =>
+      [...css.matchAll(new RegExp(`--ds-banner-${name}-size: (\\d+)px;`, 'g'))].map((match) =>
+        Number(match[1]),
+      )
+    expect(values('eyebrow')).toEqual([18, 20, 22])
+    expect(values('title')).toEqual([32, 38, 44])
+    expect(values('home-title')).toEqual([36, 44, 52])
+    expect(values('description')).toEqual([18, 20, 22])
   })
 })
 
@@ -258,8 +327,7 @@ describe('khung cắt của ảnh banner', () => {
     renderIntl(
       <HeroBanner
         title="Tiêu đề"
-        header="overlay"
-        size="location"
+        size="page"
         image={{ src: '/instance/hero/location.webp', ...focus }}
       />,
     ).container.querySelector('img')
@@ -291,7 +359,6 @@ describe('lớp tối đậm cho ảnh sáng (DV-14)', () => {
     const { container } = renderIntl(
       <HeroBanner
         title="Tiêu đề"
-        header="solid"
         size="page"
         image={{ src: '/instance/hero/gallery.jpg', strongShade: true }}
       />,

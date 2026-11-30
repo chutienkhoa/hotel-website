@@ -1,7 +1,10 @@
 import type { TemplateModule } from '../types'
+import { about } from './about'
 import { fontVariables } from './fonts'
+import { gallery } from './gallery'
 import { HeroBanner } from './HeroBanner'
 import { home } from './home'
+import { rooms } from './rooms'
 import { Shell } from './Shell'
 import { Unavailable } from './Unavailable'
 
@@ -13,4 +16,7 @@ export const modernTropical: TemplateModule = {
   HeroBanner,
   Unavailable,
   home,
+  rooms,
+  gallery,
+  about,
 }

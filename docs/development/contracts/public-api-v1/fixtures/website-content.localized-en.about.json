@@ -1,0 +1,128 @@
+{
+  "contentVersion": 3,
+  "templateCode": "modern-tropical",
+  "publishedAt": "2026-11-14T10:00:00Z",
+  "content": {
+    "tagline": "A seaside retreat",
+    "aboutText": "A small boutique hotel a few steps from the beach, welcoming families and couples.",
+    "heroTitle": "Welcome to Sunrise Boutique Hotel",
+    "heroCtaLabel": "Book now",
+    "highlights": [
+      "50 m from the beach",
+      "Outdoor pool",
+      "Bữa sáng kiểu địa phương"
+    ],
+    "highlightDetails": [
+      {
+        "icon": "BEACH",
+        "description": "Just a short walk away"
+      },
+      {
+        "icon": "POOL",
+        "description": "Open all day"
+      },
+      {
+        "icon": null,
+        "description": "Món địa phương mỗi sáng"
+      }
+    ],
+    "mapUrl": "https://maps.example/sunrise-boutique",
+    "receptionHours": "Reception open 24/7",
+    "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+    "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+    "displayDomain": "sunrise.example",
+    "heroEyebrow": "A peaceful escape in",
+    "heroSlogan": "Good Stays\nBrighter Days",
+    "amenities": [
+      {
+        "icon": "BEACH",
+        "title": "Beach Nearby",
+        "description": "A short walk to the sea"
+      },
+      {
+        "icon": "MOTORBIKE",
+        "title": "Motorbike Rental",
+        "description": "Explore freely"
+      },
+      {
+        "icon": "WIFI",
+        "title": "Free Wi-Fi",
+        "description": "Stay connected"
+      },
+      {
+        "icon": "BREAKFAST",
+        "title": "Breakfast",
+        "description": "Start your day right"
+      },
+      {
+        "icon": "GARDEN",
+        "title": "Garden Area",
+        "description": "Relax in nature"
+      },
+      {
+        "icon": "CAR",
+        "title": "Xe điện",
+        "description": null
+      }
+    ]
+  },
+  "localization": {
+    "locale": "en",
+    "fallbackFields": [
+      "highlights[2]",
+      "highlightDetails[2].description",
+      "privacyText",
+      "termsText",
+      "amenities[5].title",
+      "about.hospitality.image.altText",
+      "about.hospitality.commitments[3]"
+    ]
+  },
+  "about": {
+    "story": {
+      "title": "A home by the sea",
+      "body": "The hotel was built as a peaceful retreat close to the beach.\n\nWe keep the spaces bright, airy and welcoming.",
+      "image": {
+        "imageId": "d1e2f3a4-0000-4000-8000-000000000001",
+        "contentVersion": 1,
+        "altText": "Pool between the house and the palm trees",
+        "width": 1600,
+        "height": 855
+      }
+    },
+    "features": [
+      {
+        "icon": "HOUSE",
+        "title": "The House",
+        "description": "Cosy and private, ideal for couples and families."
+      },
+      {
+        "icon": "DESIGN",
+        "title": "The Design",
+        "description": "Modern and natural, in warm colours."
+      },
+      {
+        "icon": null,
+        "title": "The Experience",
+        "description": null
+      }
+    ],
+    "hospitality": {
+      "title": "A Stay to Remember",
+      "body": "We care about the little things.",
+      "image": {
+        "imageId": "d1e2f3a4-0000-4000-8000-000000000002",
+        "contentVersion": 1,
+        "altText": "Phòng ngủ nhìn ra vườn",
+        "width": 1200,
+        "height": 900
+      },
+      "commitments": [
+        "Friendly and attentive service",
+        "Clean and well-equipped rooms",
+        "A peaceful setting",
+        "Thuận tiện khám phá"
+      ]
+    }
+  }
+}

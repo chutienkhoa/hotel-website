@@ -19,7 +19,14 @@ function configure(origin: string) {
   resetServerConfigForTests()
 }
 
+const pms = vi.hoisted(() => ({ listRoomTypes: vi.fn() }))
+const content = vi.hoisted(() => ({ loadContentPaths: vi.fn() }))
+vi.mock('@/features/content/load-content', () => content)
+vi.mock('@/lib/pms', () => pms)
+vi.mock('next/server', () => ({ connection: vi.fn() }))
+
 afterEach(() => {
+  vi.resetAllMocks()
   vi.unstubAllEnvs()
   resetServerConfigForTests()
 })
@@ -93,20 +100,49 @@ describe('publicPageMetadata', () => {
 })
 
 describe('sitemap và robots', () => {
-  it('sitemap chỉ gồm trang công khai đang tồn tại, theo canonical origin', () => {
+  it('sitemap chỉ gồm trang công khai đang tồn tại, theo canonical origin', async () => {
     configure('https://hotel.example')
-    const entries = sitemap()
+    content.loadContentPaths.mockResolvedValue(['/gallery', '/about'])
+    pms.listRoomTypes.mockResolvedValue({
+      ok: true,
+      data: { roomTypes: [{ slug: 'phong-doi', roomTypeCode: 'MA-NOI-BO' }] },
+    })
+    const entries = await sitemap()
     expect(entries.map((entry) => entry.url)).toEqual([
       'https://hotel.example/',
       'https://hotel.example/en',
+      'https://hotel.example/rooms',
+      'https://hotel.example/en/rooms',
+      'https://hotel.example/rooms/phong-doi',
+      'https://hotel.example/en/rooms/phong-doi',
+      'https://hotel.example/gallery',
+      'https://hotel.example/en/gallery',
+      'https://hotel.example/about',
+      'https://hotel.example/en/about',
     ])
     expect(entries[0]?.alternates?.languages).toEqual({
       vi: 'https://hotel.example/',
       en: 'https://hotel.example/en',
       'x-default': 'https://hotel.example/',
     })
-    expect(JSON.stringify(entries)).not.toMatch(/booking|preview|lastModified/)
+    expect(JSON.stringify(entries)).not.toMatch(/booking|preview|lastModified|MA-NOI-BO/)
   })
+
+  it.each([
+    { ok: false, failure: { kind: 'transport', reason: 'timeout' } },
+    { ok: true, data: { roomTypes: [] } },
+  ])(
+    'không đọc được hoặc không có phòng, không có nội dung ⇒ chỉ còn trang chủ: %o',
+    async (result) => {
+      configure('https://hotel.example')
+      content.loadContentPaths.mockResolvedValue([])
+      pms.listRoomTypes.mockResolvedValue(result)
+      expect((await sitemap()).map((entry) => entry.url)).toEqual([
+        'https://hotel.example/',
+        'https://hotel.example/en',
+      ])
+    },
+  )
 
   it('robots cho phép trang công khai, chặn /api/, trỏ sitemap tuyệt đối', () => {
     configure('https://hotel.example')

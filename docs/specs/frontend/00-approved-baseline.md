@@ -21,6 +21,10 @@
 
 > **Cập nhật FE-04 (2026-11-29).** Chữ: một phông Reddit Sans (phông thanh menu) cho toàn template, không serif, kể cả khi mockup vẽ serif ([ADR 021](../../decisions/021-single-menu-font.md)). Mép ảnh giữ nguyên bản, không thêm hiệu ứng làm mềm giữa các mục. Banner trang chủ ([ADR 022](../../decisions/022-homepage-banner-header-and-overlay.md)): header gradient kem 14%, lớp tối cục bộ sau chữ, bậc cỡ tiêu đề dài; tương phản header chưa đạt AA ở một số mục (backlog).
 
+> **Cập nhật 2026-11-29, nghiệm thu UI-01…UI-03 và nhóm GN.** PO đã nghiệm thu UI-01, UI-02, UI-03 và chỉnh sửa PMS Admin, bỏ qua Codex review cho đợt đó; PMS đã deploy Staging, Website Settings đã cấu hình và xuất bản. Nội dung công bố song ngữ theo [ADR 023](../../decisions/023-bilingual-published-content.md) (thay phần "nguyên văn" của Q-01); phông viết tay chỉ cho Slogan theo [ADR 024](../../decisions/024-hero-slogan-script-font.md); quy tắc điều hướng của nhóm GN (FE-05) đã được chấp nhận.
+
+> **Cập nhật 2026-11-29, chuẩn banner ảnh** ([ADR 027](../../decisions/027-photo-banner-standard.md)): chữ giới thiệu trên banner dùng phông viết tay với bảng cỡ mới; header trong suốt trên ảnh ở mọi trang có banner; trang con chung chiều cao theo Thư viện ảnh; banner trang chủ thấp hơn, một lớp tối nhẹ, chữ trên ảnh trang chủ chưa đạt AA ở vùng sáng. **PO đã nghiệm thu ngày 2026-11-30**; mục chưa đạt AA thuộc [backlog FE-10](01-implementation-roadmap.md#22-backlog-fe-10-tương-phản-và-khả-năng-tiếp-cận). Thay các câu về phông chỉ cho Slogan, bậc cỡ tiêu đề và lớp tối cục bộ ở trên.
+
 ## 1. Tình trạng repo (bằng chứng) — lúc lập baseline, trước FE-01
 
 | Hạng mục | Kết quả |

@@ -1,6 +1,6 @@
 # UI-01, UI-02, UI-03 — Việc cần làm và độ sẵn sàng
 
-**Ngày:** 2026-11-29 · **Trạng thái:** M0–M4 đã triển khai và tự kiểm, **chờ PO nghiệm thu**. Chưa stage, commit, push.
+**Ngày:** 2026-11-29 · **Trạng thái:** **PO đã nghiệm thu 2026-11-29** (UI-01, UI-02, UI-03 và chỉnh sửa PMS Admin), bỏ qua Codex review cho đợt này; PMS đã deploy Staging, Website Settings đã cấu hình và xuất bản. Các mục dưới giữ hiện trạng lúc bàn giao.
 
 ## 1. Độ sẵn sàng
 
@@ -8,7 +8,7 @@
 | --- | --- |
 | Phân tích hai repo, rà trường công khai, phông, thiết kế | Xong |
 | Quyết định | Áp dụng phương án A, chờ PO xác nhận khi nghiệm thu ([06 mục 2](06-reconciliation-and-open-questions.md#2-bảng-quyết-định)) |
-| Điều kiện còn mở | Chờ PO nghiệm thu trên localhost ([mục 5.3](#53-nghiệm-thu-trên-localhost-2026-11-29-thay-bản-demo-giả-lập)) |
+| Điều kiện còn mở | Không còn cho nghiệm thu; backlog ở [06 mục 3](06-reconciliation-and-open-questions.md#3-backlog-đề-xuất) |
 
 ### Trạng thái working tree lúc bắt đầu M0
 
@@ -92,7 +92,6 @@ Backup database (chỉ ở máy local, git bỏ qua): `hotel/var/db-backups/` g�
 
 ### 5.4 Còn mở
 
-- PO nghiệm thu; xác nhận ML-Q01…Q05, Q07, ML-D1…D6 (đang áp dụng A).
-- Sau nghiệm thu: ADR, baseline, `build-template`, `client-specs` ([02 mục 6](02-technical-design.md#6-tài-liệu-sau-khi-po-nghiệm-thu)).
+- Đã đóng 2026-11-29: PO nghiệm thu (gồm ML-Q01…Q05, Q07, ML-D1…D6 theo A); ADR 023, 024, baseline, `build-template`, `client-specs`, quy tắc frontend đã cập nhật.
 - Hoãn theo ML-Q05 và [backlog](06-reconciliation-and-open-questions.md#3-backlog-đề-xuất).
-- Review độc lập của Codex; commit, push, PR theo chỉ thị của PO.
+- Codex review: PO cho bỏ qua. Commit, push, PR theo chỉ thị của PO.

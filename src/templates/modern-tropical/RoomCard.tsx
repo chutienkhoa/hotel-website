@@ -20,6 +20,7 @@ export function RoomCard({
   description,
   descriptionLang,
   footer,
+  eagerImage,
 }: {
   name: string
   /** `vi`: chữ đang là bản gốc vì thiếu bản dịch (UI-02). */
@@ -31,6 +32,8 @@ export function RoomCard({
   /** Một dòng; dài hơn thì cắt bằng dấu ba chấm (DV-21). */
   description?: string
   footer?: ReactNode
+  /** Ảnh nằm trên màn hình đầu (thẻ đầu danh mục): tải ngay. */
+  eagerImage?: boolean
 }) {
   const t = useTranslations('ui')
   return (
@@ -41,6 +44,7 @@ export function RoomCard({
           alt={image?.alt ?? ''}
           sizes="(min-width: 80rem) 420px, (min-width: 48rem) 50vw, 100vw"
           className="aspect-[1.92/1]"
+          eager={eagerImage}
         />
         <p className="absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-control bg-image-badge px-3 py-1.5 text-sm text-on-image">
           <User aria-hidden className="size-4" />

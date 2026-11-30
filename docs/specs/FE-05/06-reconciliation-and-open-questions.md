@@ -36,7 +36,7 @@ Chỉ ghi nhận; không tài liệu, Issue, mockup nào ngoài thư mục này 
 | V5-04 | M03 | Tab "Room Information" gồm mô tả và sức chứa; bỏ giường, diện tích, hướng nhìn; ảnh rộng lấy từ gallery; mô tả xuất hiện hai chỗ | `DV-29` | Nhỏ | Q5-06 |
 | V5-05 | M03 | Phòng khác bỏ m², giá | `DV-20`, `DV-30` | Nhỏ | Q5-05 |
 | V5-06 | M10 | Chip theo danh mục của instance (có thể ít hơn hoặc ẩn), không có "Rooms" nếu instance không khai; chữ trung tính | `DV-37` sửa | Nhỏ; Lớn khi ẩn chip | Q5-07 |
-| V5-07 | M11 | Ba cột chỉ có tiêu đề (điểm nổi bật 1–3), một kiểu icon trang trí; dải "A Stay to Remember" không đoạn văn, ẩn khi thiếu; ảnh phòng từ PMS | `DV-38` | Nhỏ; Lớn khi dữ liệu ít | Q5-09, 10 |
+| V5-07 (đã thay) | M11 | Đã thay bởi [ADR 028](../../decisions/028-pms-managed-about-page.md); sai khác còn lại ở [04 mục 10](04-test-plan.md#10-kết-quả-trang-giới-thiệu-2026-11-30) | `DV-38` | Nhỏ; Lớn khi dữ liệu ít | Q5-09, 10 |
 | V5-08 | M12 | Ảnh bản đồ tĩnh hoặc khung mở bản đồ; bỏ khoảng cách, "How to Get", "Nearby Attractions", câu mô tả; trang ngắn hơn rõ | `DV-39` | **Lớn** | Q5-11 |
 | V5-09 | M13 | Thẻ hành động thay form; ẩn dải 4 cam kết | `DV-40` (bản đề xuất mới ẩn dải) | **Lớn** | Q5-12 |
 | V5-10 | — | Mẫu trang văn bản cho ba trang chính sách | thiết kế mới | Lớn | Q5-13 |
@@ -48,7 +48,7 @@ Chỉ ghi nhận; không tài liệu, Issue, mockup nào ngoài thư mục này 
 
 Bảng duy nhất. "A" là phương án đề xuất và đã được viết vào đặc tả.
 
-**Đã quyết 2026-11-29:** Q5-17…Q5-20 theo phương án A. Chỉ thị: "PO chấp nhận Q5-17, Q5-18, Q5-19 và Q5-20. Cho phép triển khai nhóm GN (Navigation Foundation) trước các nhóm chức năng khác của FE-05." Trả lời Q5-20: Google Chrome trên macOS, `localhost:3000`, click các mục menu. **Q5-01…Q5-16 vẫn chờ.**
+**Đã quyết 2026-11-29:** Q5-17…Q5-20 theo phương án A. Chỉ thị: "PO chấp nhận Q5-17, Q5-18, Q5-19 và Q5-20. Cho phép triển khai nhóm GN (Navigation Foundation) trước các nhóm chức năng khác của FE-05." Trả lời Q5-20: Google Chrome trên macOS, `localhost:3000`, click các mục menu. **Nhóm Rooms:** quyết định và phương án đang áp dụng ghi ở [05 mục 6](05-tasks-and-readiness.md#6-nhóm-rooms-2026-11-29). Q5-07, Q5-08 đã đóng cho Gallery ([05 mục 8](05-tasks-and-readiness.md#8-nghiệm-thu-rooms-nhóm-gallery-2026-11-29)); nguồn ảnh của Q5-07 sau đó chuyển sang PMS ([ADR 026](../../decisions/026-pms-managed-hotel-gallery.md)). **Q5-09, Q5-10** được chọn A rồi **thay bằng nội dung quản lý ở PMS** cùng ngày 2026-11-30 ([ADR 028](../../decisions/028-pms-managed-about-page.md)); B5-3 theo đó đã làm. Q5-11…Q5-13 vẫn chờ.
 
 | ID | Câu hỏi | Đề xuất (A) | Phương án khác | Chặn |
 | --- | --- | --- | --- | --- |
@@ -60,8 +60,8 @@ Bảng duy nhất. "A" là phương án đề xuất và đã được viết v�
 | **Q5-06** | M03 có hai đoạn mô tả, PMS chỉ có một | **Khối trên 4 dòng, tab hiện đầy đủ** (mô tả ngắn sẽ lặp, đúng bố cục mockup) | B: mô tả chỉ ở tab · C: chỉ ở khối trên | G3 |
 | **Q5-07** | Nguồn trang Gallery và chip (ADR 020 giao Cổng 3) | **Chỉ Hotel Gallery**; chip theo danh mục khai trong `gallery.json` (tùy chọn, hai ngôn ngữ); cần sửa định dạng ở ADR 020. Không có ảnh phòng | B: A cộng ảnh phòng PMS dưới chip "Phòng" (gần M10 hơn; thêm 1 + N lời gọi và một lời gọi mỗi ảnh chưa cache) · C: chỉ Hotel Gallery, bỏ chip | G4 |
 | **Q5-08** | Xem ảnh lớn ở Gallery? | **Không làm** (M10 không có); backlog | B: hộp thoại xem ảnh, trước/sau (thiết kế mới) | G4 |
-| **Q5-09** | Ánh xạ trang About vào ba trường PMS | **Giữ các dải của M11:** câu chuyện = `aboutText`; ba cột = điểm nổi bật 1–3; "A Stay to Remember" = mục 4–6; trích dẫn = `tagline`; thiếu thì ẩn dải. Lưu ý: ở Cổng 2 PO không cho dùng điểm nổi bật dư làm **tiện nghi**; ở đây chúng vẫn được trình bày là điểm nổi bật | B: chỉ câu chuyện, một dải mọi điểm nổi bật, trích dẫn · C: PMS thêm nội dung About có cấu trúc trước | G5 |
-| **Q5-10** | Ảnh khối nội dung | **Thêm slot instance** `about-story`, `contact-side`, `location-map`, `location-cta`; ảnh phòng ở About lấy **cover loại phòng đầu từ PMS** | B: thêm slot `about-stay` (chỉ ảnh không phải phòng) · C: không thêm slot, bỏ các ảnh này | G5 |
+| **Q5-09** (đã thay, ADR 028) | Ánh xạ trang About vào ba trường PMS | **Giữ các dải của M11:** câu chuyện = `aboutText`; ba cột = điểm nổi bật 1–3; "A Stay to Remember" = mục 4–6; trích dẫn = `tagline`; thiếu thì ẩn dải. Lưu ý: ở Cổng 2 PO không cho dùng điểm nổi bật dư làm **tiện nghi**; ở đây chúng vẫn được trình bày là điểm nổi bật | B: chỉ câu chuyện, một dải mọi điểm nổi bật, trích dẫn · C: PMS thêm nội dung About có cấu trúc trước | G5 |
+| **Q5-10** (đã thay, ADR 028) | Ảnh khối nội dung | **Thêm slot instance** `about-story`, `contact-side`, `location-map`, `location-cta`; ảnh phòng ở About lấy **cover loại phòng đầu từ PMS** | B: thêm slot `about-stay` (chỉ ảnh không phải phòng) · C: không thêm slot, bỏ các ảnh này | G5 |
 | **Q5-11** | Trang Location | **Ảnh bản đồ tĩnh** của instance (tùy chọn) mở `mapUrl`; **bỏ** đường đi và điểm tham quan; giữ dải kêu gọi cuối; backlog PMS | B: nội dung hướng dẫn từ cấu hình instance (mở rộng ngoại lệ chỉ-ảnh của client-specs 1.1, cần ADR) · C: nhúng bản đồ bên thứ ba (cần rà CSP, quyền riêng tư, FE-09) | G5 |
 | **Q5-12** | Trang Contact | **Thẻ hành động** (gọi, email, chỉ đường) thay form; **ẩn** dải 4 cam kết | B: `DV-40` cũ: giữ dải với câu trung tính do PO duyệt · C: bỏ cả cột phải | G5 |
 | **Q5-13** | Thiết kế ba trang chính sách | **Mẫu văn bản**: header đặc, không banner, breadcrumb, H1, nguyên văn, không ngày cập nhật | B: thêm banner ảnh · C: chờ mockup | G6 |
@@ -79,7 +79,7 @@ Bảng duy nhất. "A" là phương án đề xuất và đã được viết v�
 | --- | --- | --- |
 | B5-1 | Diện tích, loại giường, hướng nhìn; mở rộng danh mục tiện nghi và PO duyệt danh sách | PMS, hợp đồng |
 | B5-2 | Giá tham khảo ở danh mục (cần quyết định nghiệp vụ, phù hợp ADR 017) | PO, PMS |
-| B5-3 | Nội dung About có cấu trúc | PMS, hợp đồng |
+| B5-3 (đã làm, ADR 028) | Nội dung About có cấu trúc | PMS, hợp đồng |
 | B5-4 | Hướng dẫn đường đi, điểm tham quan | PMS, hợp đồng |
 | B5-5 | Gửi yêu cầu liên hệ (API, chống lạm dụng, xử lý PII) | PO, PMS |
 | B5-6 | Trình xem ảnh lớn | Website |

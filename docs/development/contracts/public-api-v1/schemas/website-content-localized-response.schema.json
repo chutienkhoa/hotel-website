@@ -17,6 +17,12 @@
     },
     "localization": {
       "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/localization"
+    },
+    "gallery": {
+      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/publishedGallery"
+    },
+    "about": {
+      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/publishedAbout"
     }
   },
   "required": [

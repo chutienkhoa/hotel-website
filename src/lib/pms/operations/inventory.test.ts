@@ -15,6 +15,7 @@ import {
   cancelManageBooking,
   createQuote,
   exchangeManageToken,
+  getGalleryImage,
   getManageBooking,
   getRoomType,
   getRoomTypeImage,
@@ -30,7 +31,7 @@ import {
 } from '../index'
 import { OPERATIONS, type OperationName } from './catalog'
 
-// Kiểm kê 14 operation: method, đường dẫn, query, đúng tập header, body, timeout, status (TP-F2-06, 09).
+// Kiểm kê 15 operation: method, đường dẫn, query, đúng tập header, body, timeout, status (TP-F2-06, 09).
 
 const KEY = 'inventory-idempotency-key-0001'
 const SESSION = 'inventory-manage-session-token-0001'
@@ -65,7 +66,7 @@ const INVENTORY: Expectation[] = [
     run: (context) => getWebsiteContent('vi', context),
     method: 'GET',
     path: '/website-content',
-    query: { locale: 'vi' },
+    query: { locale: 'vi', include: 'gallery' },
     timeout: 5_000,
     status: 200,
   },
@@ -103,6 +104,20 @@ const INVENTORY: Expectation[] = [
       getRoomTypeImage({ slug: 'deluxe-room', imageId: IMAGE_ID, variant: 'card' }, context),
     method: 'GET',
     path: `/room-types/deluxe-room/images/${IMAGE_ID}`,
+    query: { variant: 'card' },
+    accept: 'image/webp',
+    timeout: 15_000,
+    status: 200,
+  },
+  {
+    operation: 'getGalleryImage',
+    run: async (context) => {
+      const result = await getGalleryImage({ imageId: IMAGE_ID, variant: 'card' }, context)
+      if (result.ok && result.data.status === 200) await result.data.body.cancel()
+      return result
+    },
+    method: 'GET',
+    path: `/gallery/images/${IMAGE_ID}`,
     query: { variant: 'card' },
     accept: 'image/webp',
     timeout: 15_000,
@@ -217,8 +232,8 @@ afterAll(async () => {
 })
 
 describe('kiểm kê operation', () => {
-  it('đúng 14 operation, bằng kiểm kê của hợp đồng', () => {
-    expect(Object.keys(OPERATIONS)).toHaveLength(14)
+  it('đúng 15 operation, bằng kiểm kê của hợp đồng', () => {
+    expect(Object.keys(OPERATIONS)).toHaveLength(15)
     expect(INVENTORY.map((item) => item.operation).sort()).toEqual(Object.keys(OPERATIONS).sort())
   })
 

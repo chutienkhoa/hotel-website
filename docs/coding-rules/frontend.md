@@ -13,7 +13,7 @@ Tham chiếu [Server và Client Components](https://nextjs.org/docs/app/getting-
 ## Cấu hình và i18n (từ FE-01)
 
 - Đọc cấu hình ứng dụng chỉ qua `getServerConfig()` (`src/lib/config/server.ts`, `server-only`). Không đọc `process.env` ở nơi khác (ESLint chặn). Không dùng `NEXT_PUBLIC_*` cho giá trị theo môi trường hay bí mật vì Next.js inline chúng lúc build. Thông báo lỗi cấu hình chỉ nêu tên biến và quy tắc. Chi tiết: [biến môi trường](../development/environment-variables.md).
-- Chuỗi UI tĩnh luôn lấy từ `messages/{vi,en}.json` qua `next-intl`; khóa có kiểu, hai tệp phải đủ khóa như nhau. Đường dẫn nội bộ dùng `Link` của `src/i18n/navigation.ts`, mặc định không tải trước ([nguyên tắc điều hướng](../../AGENTS.md#điều-hướng-giữa-các-trang-bắt-buộc)). Nội dung khách sạn từ PMS hiển thị nguyên văn, không tự dịch. Thông báo lỗi PMS ánh xạ theo `code`, không hiển thị `message` thô.
+- Chuỗi UI tĩnh luôn lấy từ `messages/{vi,en}.json` qua `next-intl`; khóa có kiểu, hai tệp phải đủ khóa như nhau. Đường dẫn nội bộ dùng `Link` của `src/i18n/navigation.ts`, mặc định không tải trước ([nguyên tắc điều hướng](../../AGENTS.md#điều-hướng-giữa-các-trang-bắt-buộc)). Nội dung khách sạn đọc theo locale từ PMS và hiển thị nguyên văn, không tự dịch; thiếu bản dịch thì theo [ADR 023](../decisions/023-bilingual-published-content.md). Thông báo lỗi PMS ánh xạ theo `code`, không hiển thị `message` thô.
 - Locale mặc định `vi` không có tiền tố URL, `en` ở `/en`. Không dò ngôn ngữ từ trình duyệt.
 - `cacheComponents` của Next.js không bật (quyết định Q-04). Dữ liệu giao dịch vẫn `no-store`; bật cơ chế cache mới cần ADR riêng.
 
@@ -89,9 +89,10 @@ Tham chiếu [kiểm thử ứng dụng Next.js](https://nextjs.org/docs/app/gui
 ### Chuẩn hình thức
 
 - Giữ: bố cục, thứ tự mục, header, footer, điều hướng, bố cục banner, màu, phân cấp và kiểu chữ (phông theo gạch đầu dòng dưới), nút, thẻ phòng, vị trí và tỉ lệ ảnh, viền, bóng, bo góc, căn lề, khoảng cách, tỉ lệ, icon, họa tiết trang trí và nhận diện Modern Tropical. Không thay bằng mẫu website khách sạn chung.
-- **Phông** ([ADR 021](../decisions/021-single-menu-font.md), thay kiểu chữ trên mockup): một phông của thanh menu cho toàn template, khai ở token chung, không serif, không đặt phông ở từng component.
+- **Phông** ([ADR 021](../decisions/021-single-menu-font.md), thay kiểu chữ trên mockup): một phông của thanh menu cho toàn template, khai ở token chung, không serif, không đặt phông ở từng component. Ngoại lệ: chữ giới thiệu trên banner ảnh.
+- **Banner ảnh** ([ADR 027](../decisions/027-photo-banner-standard.md)): chữ viết tay theo bảng cỡ; header trong suốt trên ảnh như trang chủ; trang con chung chiều cao và vị trí khối chữ. Dùng `HeroBanner` và `PageBannerSkeleton`, không khai riêng ở trang. Ngoài banner, phông viết tay chỉ dùng cho trích dẫn cuối trang Giới thiệu ([ADR 028](../decisions/028-pms-managed-about-page.md)).
 - Mép ảnh giữ nguyên bản; không tự thêm hiệu ứng làm mềm mép hay chuyển tiếp giữa các mục.
-- **Banner trang chủ** ([ADR 022](../decisions/022-homepage-banner-header-and-overlay.md)): header gradient kem đậm nhất 14%, không tăng; lớp tối chỉ cục bộ sau khối chữ, ranh giới chuyển mềm; không blur, quầng sáng, `text-shadow` hay viền chữ. Không ghi tương phản là đạt khi đo chưa đạt.
+- **Lớp tối và header trên banner** ([ADR 022](../decisions/022-homepage-banner-header-and-overlay.md), [ADR 027](../decisions/027-photo-banner-standard.md)): header gradient kem đậm nhất 14%, không tăng; trang chủ một lớp tối nhẹ đậm nhất 0,38, không lớp hình hộp sau chữ; không blur, quầng sáng, `text-shadow` hay viền chữ. Không ghi tương phản là đạt khi đo chưa đạt.
 - Token và phông là công cụ triển khai, không thay mockup. Nếu chúng tạo diện mạo khác đáng kể, sửa phần triển khai. Giá trị không xác định chính xác dùng xấp xỉ gần nhất và ghi độ không chắc ([GOV-05/03](../specs/GOV-05/03-design-system-baseline.md)).
 - Chuẩn hình thức không thay đối chiếu nghiệp vụ và duyệt màn hình ([ADR 012](../decisions/012-mockup-gate.md), [ADR 019](../decisions/019-website-visual-baseline-and-staged-mockup-gates.md)): task UI chỉ bắt đầu khi cổng GOV-05 tương ứng được chấp nhận.
 - Trang trưng bày component dựng riêng cho test không phải trang website được duyệt.

@@ -579,7 +579,7 @@
               "type": "array",
               "items": {
                 "type": "string",
-                "pattern": "^(tagline|aboutText|heroTitle|heroEyebrow|heroSlogan|heroCtaLabel|receptionHours|privacyText|termsText|highlights\\[[0-9]+\\]|highlightDetails\\[[0-9]+\\]\\.description|amenities\\[[0-9]+\\]\\.(title|description)|cancellationPolicy\\.text|roomType\\.(name|description))$"
+                "pattern": "^(tagline|aboutText|heroTitle|heroEyebrow|heroSlogan|heroCtaLabel|receptionHours|privacyText|termsText|highlights\\[[0-9]+\\]|highlightDetails\\[[0-9]+\\]\\.description|amenities\\[[0-9]+\\]\\.(title|description)|cancellationPolicy\\.text|roomType\\.(name|description|detailDescription|bedType|view)|gallery\\.categories\\[[0-9]+\\]\\.name|gallery\\.images\\[[0-9]+\\]\\.altText|about\\.story\\.(title|body|image\\.altText)|about\\.features\\[[0-9]+\\]\\.(title|description)|about\\.hospitality\\.(title|body|image\\.altText|commitments\\[[0-9]+\\]))$"
               }
             }
           },
@@ -787,6 +787,245 @@
         "heroEyebrow",
         "heroSlogan",
         "amenities"
+      ],
+      "additionalProperties": false
+    },
+    "galleryCategory": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]{1,36}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "galleryImage": {
+      "type": "object",
+      "description": "The bytes behind an imageId never change: replacing a photo gives a new imageId. No URL, file name or storage key.",
+      "properties": {
+        "imageId": {
+          "$ref": "#/$defs/uuid"
+        },
+        "contentVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "categoryId": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,36}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "altText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "imageId",
+        "contentVersion",
+        "categoryId",
+        "altText",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "publishedGallery": {
+      "type": "object",
+      "description": "FE-05 (hotel-website ADR 026): the published hotel photo gallery in one language, both lists in display order. Only in the answer asked for with include=gallery. A category without a photo is listed too; the website leaves its filter out. PMS limits: 8 categories, 48 photos.",
+      "properties": {
+        "categories": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/galleryCategory"
+          }
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/galleryImage"
+          }
+        }
+      },
+      "required": [
+        "categories",
+        "images"
+      ],
+      "additionalProperties": false
+    },
+    "aboutPhoto": {
+      "type": "object",
+      "description": "A photo of the About page. Its bytes are read like a gallery photo (GET /gallery/images/{imageId}) and never change behind an imageId.",
+      "properties": {
+        "imageId": {
+          "$ref": "#/$defs/uuid"
+        },
+        "contentVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "altText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "imageId",
+        "contentVersion",
+        "altText",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "aboutStory": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "body": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "image": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/aboutPhoto"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "title",
+        "body",
+        "image"
+      ],
+      "additionalProperties": false
+    },
+    "aboutFeature": {
+      "type": "object",
+      "properties": {
+        "icon": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "$ref": "#/$defs/nullableText"
+        }
+      },
+      "required": [
+        "icon",
+        "title",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "aboutHospitality": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "body": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "image": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/aboutPhoto"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "commitments": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "title",
+        "body",
+        "image",
+        "commitments"
+      ],
+      "additionalProperties": false
+    },
+    "publishedAbout": {
+      "type": "object",
+      "description": "FE-05 (hotel-website ADR 028): the published About page in one language. Only in the answer asked for with include=about. A text or photo that is not written is null; an unwritten characteristic or commitment is left out.",
+      "properties": {
+        "story": {
+          "$ref": "#/$defs/aboutStory"
+        },
+        "features": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/aboutFeature"
+          }
+        },
+        "hospitality": {
+          "$ref": "#/$defs/aboutHospitality"
+        }
+      },
+      "required": [
+        "story",
+        "features",
+        "hospitality"
       ],
       "additionalProperties": false
     }

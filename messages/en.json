@@ -124,5 +124,98 @@
   },
   "content": {
     "legalFallback": "An English version is not available yet. The original text is shown below."
+  },
+  "amenities": {
+    "label": "Amenities",
+    "wifi": "Wi-Fi",
+    "airConditioning": "Air conditioning",
+    "privateBathroom": "Private bathroom",
+    "breakfast": "Breakfast",
+    "balcony": "Balcony",
+    "tv": "TV",
+    "minibar": "Minibar",
+    "safe": "Safe",
+    "hairDryer": "Hair dryer",
+    "bathtub": "Bathtub",
+    "workDesk": "Work desk"
+  },
+  "rooms": {
+    "contactHotel": "Contact the hotel",
+    "catalog": {
+      "eyebrow": "Our Rooms",
+      "title": "Find Your Room",
+      "description": "Choose the right room for your stay at {hotel}.",
+      "count": "{count, plural, one {# room type} other {# room types}}",
+      "viewDetails": "View details",
+      "empty": {
+        "title": "No rooms are published yet",
+        "description": "Please contact the hotel for more information."
+      }
+    },
+    "detail": {
+      "eyebrow": "Our Rooms",
+      "metaDescription": "Details of {room} at {hotel}.",
+      "occupancy": "Occupancy",
+      "noPolicy": "The hotel has not published cancellation terms yet.",
+      "tabs": {
+        "label": "Room details",
+        "information": "Room Information",
+        "amenities": "Amenities",
+        "policies": "Policies"
+      },
+      "bedType": "Bed type",
+      "size": "Room size",
+      "view": "View"
+    },
+    "gallery": {
+      "label": "Room photos",
+      "previous": "Previous photo",
+      "next": "Next photo",
+      "position": "{number} / {total}",
+      "status": "Photo {number} of {total}",
+      "select": "View photo {number} of {total}"
+    },
+    "stay": {
+      "title": "Check Your Stay",
+      "submit": "Continue to Booking"
+    },
+    "more": {
+      "eyebrow": "You May Also Like",
+      "title": "Explore More Rooms",
+      "viewAll": "View All Rooms"
+    },
+    "area": "{area, number} m²"
+  },
+  "gallery": {
+    "title": "Gallery",
+    "description": "Photos from {hotel}.",
+    "eyebrow": "Our Gallery",
+    "heading": "A Glimpse of {hotel}",
+    "lead": "Spaces and moments at {hotel}.",
+    "all": "All",
+    "filterLabel": "Filter photos by category",
+    "count": "{count, plural, one {# photo} other {# photos}}",
+    "empty": {
+      "title": "No photos yet",
+      "description": "Please contact the hotel for more information."
+    }
+  },
+  "about": {
+    "title": "About {hotel}",
+    "eyebrow": "About Us",
+    "description": "Get to know {hotel}.",
+    "story": {
+      "eyebrow": "Our Story"
+    },
+    "stay": {
+      "eyebrow": "Our Hospitality"
+    },
+    "empty": {
+      "title": "The hotel has not published this content yet",
+      "description": "Please contact the hotel for more information."
+    },
+    "features": {
+      "title": "Hotel characteristics"
+    }
   }
 }

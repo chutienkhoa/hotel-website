@@ -268,7 +268,7 @@ Thay trạng thái ở mục 12–16 cho các hạng mục dưới đây.
 | Cổng 2 | **Chấp nhận** ([bản ghi](../GOV-05/09-gate-2-acceptance-record.md)); Cổng 3–6 chưa |
 | **FE-04** (`hotel-website#5`) | Final Closeout đã làm (2026-11-29; [ADR 021](../../decisions/021-single-menu-font.md), [ADR 022](../../decisions/022-homepage-banner-header-and-overlay.md)), chờ PO nghiệm thu; AC-F4-12 chưa đạt ở chữ header (B-9); chưa commit ([FE-04/05](../FE-04/05-tasks-and-readiness.md)) |
 | Chuyển phạm vi | Route ảnh phòng cùng origin chuyển từ FE-05 sang **FE-04** (đã làm). FE-05 dùng lại (`features/rooms/image-url.ts`, biến thể `detail`, `hero`), không làm lại. FE-05 thêm trang của mình vào `features/seo/public-routes.ts` |
-| Hotel Gallery | Nguồn là cấu hình instance ([ADR 020](../../decisions/020-hotel-gallery-from-instance-config.md)); trang Gallery của FE-05 dùng cùng nguồn |
+| Hotel Gallery | Nguồn là cấu hình instance ([ADR 020](../../decisions/020-hotel-gallery-from-instance-config.md)); trang Gallery của FE-05 dùng cùng nguồn. Đã thay ở mục 20 |
 | **Chặn phát hành production** | Giới hạn tần suất PMS (OPS-2): một lượt mở trang chủ dùng 15–18 lời gọi trên bộ đếm chung 60/phút ([FE-04/03 mục 5](../FE-04/03-api-integration.md#5-ngân-sách-lời-gọi-và-giới-hạn-tần-suất)); xử lý ở FE-09, kiểm chứng ở FE-11. Thêm: trang đích FE-05…FE-08 chưa có; cổng kiểm published content và `bookingEnabled` ([hướng dẫn triển khai mục 2.1](../../deployment/deployment-guide.md#21-cổng-kiểm-bắt-buộc-trước-phát-hành)) |
 | Backlog mới | PMS Hotel Amenities; PMS Hotel Gallery; HTTP 503 khi gián đoạn ([FE-04/06 mục 4](../FE-04/06-reconciliation-and-open-questions.md#4-backlog)) |
 | Task kế tiếp | FE-05 cần Cổng 3 và chỉ thị riêng; **chưa bắt đầu** |
@@ -284,3 +284,52 @@ Thay trạng thái ở mục 12–16 cho các hạng mục dưới đây.
 | Thay đổi đối với phần đã chốt | Q-01 "nội dung PMS nguyên văn", V4-02 và phần ẩn lưới của `DV-23` được thay; cập nhật baseline, ADR, skill **sau nghiệm thu** |
 | Triển khai | PMS trước, website sau |
 
+## 19. Nghiệm thu UI-01…UI-03, nhóm Rooms của FE-05 (2026-11-29)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| UI-01, UI-02, UI-03, chỉnh sửa PMS Admin | **PO đã nghiệm thu**; bỏ qua Codex review cho đợt này. PMS đã deploy Staging, Website Settings đã cấu hình và xuất bản. Thay trạng thái ở mục 18 |
+| FE-05 nhóm GN | **Được chấp nhận** |
+| FE-05 Rooms (`/rooms`, `/rooms/{slug}`) | **PO đã nghiệm thu: ACCEPTED** (gồm PMS `V100`; [FE-05/05 mục 6…8](../FE-05/05-tasks-and-readiness.md#8-nghiệm-thu-rooms-nhóm-gallery-2026-11-29)); chưa commit ở lượt này |
+| FE-05 Gallery (`/gallery`) | Đã triển khai theo chỉ thị riêng, **chờ PO nghiệm thu** ([ADR 025](../../decisions/025-gallery-categories-and-room-photos.md)) |
+| FE-05 còn lại | About, Location, Contact, chính sách: **chưa bắt đầu**, cần chỉ thị riêng |
+
+## 20. Thư viện ảnh quản lý ở PMS (2026-11-29)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Phạm vi | Hotel Gallery chuyển từ `gallery.json` sang nội dung website của PMS ([ADR 026](../../decisions/026-pms-managed-hotel-gallery.md), [FE-05/05 mục 9](../FE-05/05-tasks-and-readiness.md#9-thư-viện-ảnh-quản-lý-ở-pms-2026-11-29)). Thay mục 17 (nguồn Hotel Gallery) và backlog "PMS Hotel Gallery" |
+| Trạng thái | Đã triển khai, **chờ PO nghiệm thu**; chưa commit |
+| Phát hành | PMS (`V101`) trước, tải ảnh và xuất bản, rồi website; thứ tự ngược lại không làm website lỗi nhưng thư viện trống |
+| Kế tiếp | About, Location, Contact, chính sách: chờ nghiệm thu mục này và chỉ thị riêng |
+
+## 21. Chuẩn banner ảnh (2026-11-29)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Phạm vi | Chữ, header, chiều cao và lớp tối của banner ảnh ([ADR 027](../../decisions/027-photo-banner-standard.md), [FE-05/05 mục 10](../FE-05/05-tasks-and-readiness.md#10-chuẩn-banner-ảnh-2026-11-29)) |
+| Trạng thái | **PO ACCEPTED ngày 2026-11-30**; chưa commit |
+| Trang làm sau | Giới thiệu, Vị trí, Liên hệ, Đặt phòng của tôi dùng `HeroBanner size="page"`, đúng ADR 027; cấu hình cục bộ `contact` còn bật `headerWash`, bỏ khi triển khai trang Liên hệ |
+
+## 22. Backlog FE-10: tương phản và khả năng tiếp cận
+
+Chỉ thị PO ngày 2026-11-30: các chỗ chưa đạt AA được ghi vào FE-10 (`hotel-website#11`); **không tiêu chí nào trong bảng được ghi là đạt**. PO giữ nguyên chữ, bố cục và lớp phủ hiện tại, không tăng lớp tối; cách xử lý cần PO quyết định. Chưa sửa Issue trên GitHub. Số đo là điểm ảnh thấp nhất sau chữ trên ảnh của máy cục bộ (ngưỡng chữ nhỏ 4,5, tiêu đề lớn 3), tùy ảnh của từng instance.
+
+| ID | Chỗ chưa đạt | Số đo | Nguồn |
+| --- | --- | --- | --- |
+| F10-01 | Chữ banner trang chủ | eyebrow 2,4–3,7; tiêu đề 2,6–3,0; mô tả 2,9–4,5; slogan 2,5–3,0 | [FE-05/04 mục 9](../FE-05/04-test-plan.md#9-kết-quả-chuẩn-banner-ảnh-2026-11-29) |
+| F10-02 | Chữ banner Phòng, mobile | eyebrow 3,1–3,4; mô tả 4,0–4,4 | như trên |
+| F10-03 | Chữ banner Thư viện ảnh, mobile | eyebrow 3,1–3,9; tiêu đề 2,9; mô tả 3,0–3,9 | như trên |
+| F10-04 | Chữ banner Giới thiệu, mobile | eyebrow 3,3–3,4; tiêu đề 2,9–3,1; mô tả 2,9–4,0 | [FE-05/04 mục 10](../FE-05/04-test-plan.md#10-kết-quả-trang-giới-thiệu-2026-11-30) |
+| F10-05 | Header trên ảnh | Bộ đổi ngôn ngữ 1,4–2,3 (Phòng), 4,2–4,3 (trang chủ), 1,5–1,6 (Giới thiệu, 1440); "Đặt phòng của tôi" 1,5–2,2; tên khách sạn 1,9 (Phòng, 320), 3,1–3,3 (Thư viện ảnh), 1,1–2,3 (Giới thiệu, desktop, trên tán cọ) | FE-05/04 mục 9, 10; thay [FE-04/06 B-9](../FE-04/06-reconciliation-and-open-questions.md#4-backlog) |
+| F10-06 | Không còn test bảo đảm chữ banner trang chủ trên ảnh trắng (ADR 022); chỉ còn mức sàn 3:1 cho 95% điểm ảnh sau tiêu đề và mô tả | — | [ADR 027](../../decisions/027-photo-banner-standard.md) |
+| F10-07 | Chưa kiểm Firefox, thiết bị thật, trình đọc màn hình | — | FE-05/04 |
+
+## 23. Trang Giới thiệu của FE-05 và About Management (2026-11-30)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Phạm vi | `/about`, `/en/about` sát M11 và mục "Giới thiệu" ở PMS ([ADR 028](../../decisions/028-pms-managed-about-page.md), [FE-05/05 mục 12](../FE-05/05-tasks-and-readiness.md#12-about-quản-lý-ở-pms-và-chỉnh-sát-mockup-2026-11-30)) |
+| Trạng thái | Đã triển khai, **chờ PO nghiệm thu**; chưa commit |
+| Phát hành | PMS `V102` trước, website sau |
+| Kế tiếp | Vị trí, Liên hệ, chính sách: chờ nghiệm thu Giới thiệu và chỉ thị riêng |

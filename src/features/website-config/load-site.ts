@@ -24,6 +24,8 @@ export function toSiteView(config: SiteConfigLocalized): SiteView | undefined {
       email: optional(config.contact.email),
       address: optional(config.contact.address),
     },
+    cancellationText: optional(config.cancellationPolicy?.text ?? ''),
+    cancellationTextLang: fallbackLang(config.localization, 'cancellationPolicy.text'),
   }
 }
 

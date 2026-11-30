@@ -249,21 +249,22 @@ describe('phòng nổi bật', () => {
   })
 })
 
-describe('cỡ tiêu đề banner trang chủ', () => {
-  const classOf = (title: string) => {
-    renderIntl(<HeroBanner title={title} header="transparent" size="home" />)
-    return screen.getByRole('heading', { name: title }).className
+describe('cỡ tiêu đề banner trang chủ (ADR 027)', () => {
+  const heading = (title: string, size: 'home' | 'page') => {
+    renderIntl(<HeroBanner title={title} size={size} />)
+    return screen.getByRole('heading', { name: title })
   }
 
   it.each([
-    [18, 'xl:text-[84px]'],
-    [19, 'xl:text-[64px]'],
-    [24, 'xl:text-[64px]'],
-    [25, 'xl:text-[56px]'],
-    [48, 'xl:text-[56px]'],
-    [49, 'xl:text-[44px]'],
-    [80, 'xl:text-[44px]'],
-  ])('tiêu đề %i ký tự dùng %s', (length, size) => {
-    expect(classOf('ữ'.repeat(length))).toContain(size)
+    [18, null],
+    [48, null],
+    [49, 'true'],
+    [80, 'true'],
+  ])('tiêu đề %i ký tự: data-long = %s', (length, long) => {
+    expect(heading('ữ'.repeat(length), 'home').getAttribute('data-long')).toBe(long)
+  })
+
+  it('trang khác đã dùng cỡ nhỏ nên không đánh dấu', () => {
+    expect(heading('ữ'.repeat(80), 'page').hasAttribute('data-long')).toBe(false)
   })
 })

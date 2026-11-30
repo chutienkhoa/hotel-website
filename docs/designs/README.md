@@ -14,6 +14,8 @@ Thư mục này lưu hình ảnh dùng để thiết kế giao diện công khai
 
 Header trên ảnh banner và lớp tối sau chữ của trang chủ theo [ADR 022](../decisions/022-homepage-banner-header-and-overlay.md).
 
+**Điều chỉnh PO duyệt 2026-11-29** ([ADR 027](../decisions/027-photo-banner-standard.md)): mọi banner ảnh dùng chữ viết tay và header trên ảnh như trang chủ; các trang con chung một chiều cao; banner trang chủ thấp hơn với thanh tìm phòng chồng lên đáy và một lớp tối nhẹ. Thay phần chữ, chiều cao và header của banner trong các ảnh dưới đây. Không sửa ảnh gốc.
+
 **Chỉ thị PO 2026-11-27.** Đúng 12 tệp dưới đây trong `mockups/` (tiền tố `PMS-0034-`) là thiết kế được duyệt và là chuẩn hình thức có thẩm quyền của website:
 
 | Tệp | Màn hình |
@@ -58,7 +60,7 @@ Ghép theo nội dung ảnh đối chiếu với mockup (M01…M13 theo [danh m�
 | `rooms/balcony-pair`, `rooms/bathroom-vanity`, `rooms/bathroom-shower` | M03 ảnh ban công rộng và ảnh nhỏ 3; ảnh nhỏ 4; ảnh nhỏ 5 |
 | `rooms/booking-summary` | M04 tóm tắt đặt phòng |
 | `rooms/double-front`, `rooms/balcony-single`, `rooms/family-twin` | M10 ảnh 2, 7, 8 |
-| `rooms/double-alternate` | M11 "A Stay to Remember"; M01 dải ảnh 2 |
+| `rooms/double-alternate` | M11 "A Stay to Remember" (ảnh demo nhập qua PMS Admin, [ADR 028](../decisions/028-pms-managed-about-page.md)); M01 dải ảnh 2 |
 | `resort/pool-courtyard`, `garden-path`, `dining`, `ocean-pool-loungers` | M10 ảnh 1, 3, 4, 6; `dining` còn ở M01 dải ảnh 3 |
 | `resort/villa-dusk`, `frangipani`, `breakfast` | M10 ảnh 9, 10, 12 |
 | `resort/pool-story`, `resort/pool-contact` | M11 "A Home in Phu Quoc" và M01 dải ảnh 1; M13 ảnh hồ bơi |
@@ -72,7 +74,7 @@ Ghép theo nội dung ảnh đối chiếu với mockup (M01…M13 theo [danh m�
 
 Chưa có ảnh khớp hẳn: M01 dải ảnh 4 (gần nhất `destination/beach-sunset`), M03 ảnh nhỏ 2 (gần nhất `rooms/double-alternate`), lá ở góc dưới M04 và mép phải M05, chữ viết tay ở banner M01, bản đồ M12.
 
-**Cách dùng.** Ảnh banner, ảnh khối nội dung (`DV-16`) và **Hotel Gallery** ([ADR 020](../decisions/020-hotel-gallery-from-instance-config.md), từ 2026-11-28) là tài sản của instance. Ảnh phòng chỉ lấy từ PMS: ảnh trong `rooms/` chỉ dùng làm dữ liệu giả lập, không gắn cứng vào template. Ảnh trang trí của template (ví dụ `decoration/palms-home`) do template tham chiếu.
+**Cách dùng.** Ảnh banner và ảnh khối nội dung (`DV-16`) là tài sản của instance. **Hotel Gallery** do khách sạn quản lý ở PMS ([ADR 026](../decisions/026-pms-managed-hotel-gallery.md), từ 2026-11-29); các ảnh M10 trong bảng trên chỉ dùng để nhập dữ liệu demo qua PMS Admin và làm dữ liệu giả lập. Ảnh phòng của trang phòng chỉ lấy từ PMS: ảnh trong `rooms/` không gắn cứng vào template. Ảnh trang trí của template (ví dụ `decoration/palms-home`) do template tham chiếu.
 
 ### Cấu hình ảnh của instance
 
@@ -81,9 +83,8 @@ Thư mục `public/instance/` không được commit. Máy phát triển nối �
 | Tệp mô tả | Nội dung |
 | --- | --- |
 | `public/instance/hero/hero.json` | Mỗi vị trí một ảnh: `home`, `home-location` (khối vị trí trang chủ), `rooms`, `gallery`, `about`, `location`, `contact`, `booking`, `manage-booking`; mỗi mục có `file` và tùy chọn `headerWash`, `shade`, `focusY`, `mobileFocusX` |
-| `public/instance/gallery/gallery.json` | `{ "images": [ { "file": "pool.webp", "alt": { "vi": "…", "en": "…" } } ] }`; thứ tự trong tệp là thứ tự hiển thị; trang chủ dùng 4 ảnh đầu; `alt` bắt buộc cả hai ngôn ngữ |
 
-Tên tệp phẳng (chữ thường, số, dấu gạch; `jpg`, `png`, `webp`). Tệp mô tả sai thì bỏ cả tệp và ghi cảnh báo; ảnh thiếu thì bỏ riêng ảnh đó.
+Tên tệp phẳng (chữ thường, số, dấu gạch; `jpg`, `png`, `webp`). Tệp mô tả sai thì bỏ cả tệp và ghi cảnh báo; ảnh thiếu thì bỏ riêng ảnh đó. `public/instance/gallery/` không còn được đọc.
 
 ## Ảnh chụp khi kiểm tra
 

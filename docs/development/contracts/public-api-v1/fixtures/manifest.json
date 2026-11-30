@@ -450,5 +450,25 @@
     "fixture": "fixtures/website-content.localized-vi.sparse.json",
     "schema": "schemas/website-content-localized-response.schema.json",
     "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/website-content.localized-vi.gallery.json",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/website-content.localized-en.gallery.json",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/website-content.localized-vi.about.json",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/website-content.localized-en.about.json",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "httpStatus": 200
   }
 ]

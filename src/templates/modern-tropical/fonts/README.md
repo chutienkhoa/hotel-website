@@ -16,9 +16,9 @@ Ba tệp Newsreader không còn được nạp nên không vào bản build; gi�
 | `reddit-sans-latin-ext.woff2` | 400 700 | 34192 | `991445f84434a9dc0a77a29fdfe2febf77b2297e03afca6128daa709d28a23de` | https://fonts.gstatic.com/s/redditsans/v6/EYq3maFOxq1T_-ETdN7EKQNle5a92XNFepo.woff2 |
 | `reddit-sans-latin.woff2` | 400 700 | 41744 | `fc15ffcd4a73f7b956056db4dd21f3d7fe8b9f783f8a28c5074d656359db09f3` | https://fonts.gstatic.com/s/redditsans/v6/EYq3maFOxq1T_-ETdN7EKQNre5a92XNF.woff2 |
 
-## Chữ viết tay của Hero Slogan (UI-01, 2026-11-29)
+## Chữ viết tay trên banner ảnh (UI-01 và ADR 027, 2026-11-29)
 
-[Oooh Baby](OFL-ooohbaby.txt) 400 (Robert Leuschke, SIL OFL 1.1), Google Fonts, tải ngày 2026-11-29, không chỉnh sửa. **Chỉ** class `mt-hero-slogan` dùng (token `--ds-font-script`); mọi chữ khác vẫn là Reddit Sans (ADR 021). Chọn theo độ giống vùng chữ trên mockup trang chủ trong số các phông viết tay có bộ chữ tiếng Việt; Caveat không có bộ chữ này ([UI-01-02/02 mục 5.3](../../../../docs/specs/UI-01-02/02-technical-design.md#53-phông-slogan-ml-d2)).
+[Oooh Baby](OFL-ooohbaby.txt) 400 (Robert Leuschke, SIL OFL 1.1), Google Fonts, tải ngày 2026-11-29, không chỉnh sửa. **Chỉ** khối chữ giới thiệu trên banner (`mt-hero-copy`) và trích dẫn cuối trang Giới thiệu (`mt-quote-text`, [ADR 028](../../../../docs/decisions/028-pms-managed-about-page.md)) dùng (token `--ds-font-script`); mọi chữ khác vẫn là Reddit Sans (ADR 021). Subset `vietnamese` và `latin` được preload ([ADR 027](../../../../docs/decisions/027-photo-banner-standard.md)). Chọn theo độ giống vùng chữ trên mockup trang chủ trong số các phông viết tay có bộ chữ tiếng Việt; Caveat không có bộ chữ này ([UI-01-02/02 mục 5.3](../../../../docs/specs/UI-01-02/02-technical-design.md#53-phông-slogan-ml-d2)).
 
 | Tệp | Byte | SHA-256 | Nguồn |
 | --- | --- | --- | --- |

@@ -65,7 +65,7 @@ const conditionalHeader = (index: number) => mock.requests[index]?.headers['if-n
 
 const PUBLISHED = [
   ['getSiteConfig', () => getSiteConfig('vi'), 'site-config.localized-vi'],
-  ['getWebsiteContent', () => getWebsiteContent('vi'), 'website-content.localized-vi'],
+  ['getWebsiteContent', () => getWebsiteContent('vi'), 'website-content.localized-vi.gallery'],
   ['listRoomTypes', () => listRoomTypes('vi'), 'room-types.localized-vi'],
   ['getRoomType', () => getRoomType('deluxe-room', 'vi'), 'room-type-detail.localized-vi'],
 ] as const
@@ -151,8 +151,8 @@ describe('bản lưu theo từng tài nguyên', () => {
     const vietnamese = await getWebsiteContent('vi')
     const english = await getWebsiteContent('en')
     expect(mock.requests.map((request) => request.query)).toEqual([
-      { locale: 'vi' },
-      { locale: 'en' },
+      { locale: 'vi', include: 'gallery' },
+      { locale: 'en', include: 'gallery' },
     ])
     expect(conditionalHeader(1)).toBeUndefined()
     expect(vietnamese.ok && english.ok && vietnamese.meta.etag).not.toBe(
@@ -163,11 +163,11 @@ describe('bản lưu theo từng tài nguyên', () => {
     expect(conditionalHeader(3)).toBe(vietnamese.ok ? vietnamese.meta.etag : 'x')
     expect(again[0]).toMatchObject({
       meta: { status: 304 },
-      data: fixture('website-content.localized-en'),
+      data: fixture('website-content.localized-en.gallery'),
     })
     expect(again[1]).toMatchObject({
       meta: { status: 304 },
-      data: fixture('website-content.localized-vi'),
+      data: fixture('website-content.localized-vi.gallery'),
     })
   })
 

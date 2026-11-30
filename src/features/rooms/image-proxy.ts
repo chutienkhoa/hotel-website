@@ -1,5 +1,12 @@
 import 'server-only'
-import { getRoomTypeImage, IMAGE_VARIANTS, type PmsFailure } from '@/lib/pms'
+import {
+  getRoomTypeImage,
+  IMAGE_VARIANTS,
+  type ImageVariant,
+  type PmsFailure,
+  type PmsResult,
+  type RoomTypeImage,
+} from '@/lib/pms'
 
 /**
  * Phục vụ ảnh phòng cùng origin (hợp đồng PMS 3.2): khóa dịch vụ không rời server, không redirect sang
@@ -28,9 +35,22 @@ function responseFor(failure: PmsFailure): Response {
   return failed(502)
 }
 
-export async function serveRoomImage(
+export function serveRoomImage(
   request: Request,
   params: { slug: string; imageId: string },
+): Promise<Response> {
+  return servePublicImage(request, (image, options) =>
+    getRoomTypeImage({ slug: params.slug, imageId: params.imageId, ...image }, options),
+  )
+}
+
+/** Phần chung của các route ảnh cùng origin: kiểm tham số, gọi PMS qua adapter, đặt header cache. */
+export async function servePublicImage(
+  request: Request,
+  load: (
+    image: { variant: ImageVariant; ifNoneMatch?: string },
+    options: { signal: AbortSignal },
+  ) => Promise<PmsResult<RoomTypeImage>>,
 ): Promise<Response> {
   const query = new URL(request.url).searchParams
   const names = [...query.keys()]
@@ -43,10 +63,8 @@ export async function serveRoomImage(
   if (!valid) return failed(404)
 
   const ifNoneMatch = request.headers.get('if-none-match') ?? undefined
-  const result = await getRoomTypeImage(
+  const result = await load(
     {
-      slug: params.slug,
-      imageId: params.imageId,
       variant,
       ...(ifNoneMatch && SINGLE_ETAG.test(ifNoneMatch) ? { ifNoneMatch } : {}),
     },

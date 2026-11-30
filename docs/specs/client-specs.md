@@ -1,6 +1,6 @@
 # Hotel Website & Direct Booking — Client Specification V2A
 
-**Status:** Business scope approved · 2026-11-10 · Sửa đổi được PO chấp nhận 2026-11-27 (ảnh hero theo instance, logo/favicon, About, Manage Booking, ADR 019) và 2026-11-28 (Hotel Gallery theo instance, ADR 020; Cổng 2)  
+**Status:** Business scope approved · 2026-11-10 · Sửa đổi được PO chấp nhận 2026-11-27 (ảnh hero theo instance, logo/favicon, About, Manage Booking, ADR 019) và 2026-11-28 (Hotel Gallery theo instance, ADR 020; Cổng 2) · 2026-11-29 (Hotel Gallery quản lý và xuất bản ở PMS, ADR 026)  
 **Issue:** #30 / PMS-0034  
 **Primary repository:** `hotel-website`  
 **Backend of record:** `hotel-system` (Spring Boot PMS)
@@ -31,7 +31,7 @@ Nguyên tắc:
 
 1. **PMS là nguồn dữ liệu và business logic duy nhất:** PostgreSQL; tính giá; kiểm tra availability/capacity; xác nhận booking và chống overbooking; vòng đời reservation; xác thực Manage Booking và xử lý cancellation; REST API cho website.
 2. **Website không tự quyết định nghiệp vụ:** không truy cập PostgreSQL trực tiếp, không tự tính giá cuối cùng, availability hoặc trạng thái booking. Giá, tồn phòng, chế độ và kết quả hiển thị đều lấy từ phản hồi PMS.
-3. **Cấu hình chỉ đi một chiều:** nhân viên thay đổi trong PMS Admin; website nhận nội dung đã **published** qua REST. Website không có đường ghi cấu hình khách sạn. Ngoại lệ về nguồn, không về chiều ghi: **ảnh cấp khách sạn (hero, ảnh khối nội dung, Hotel Gallery) là tài sản tĩnh của từng instance**, quản lý khi triển khai, không qua REST (hợp đồng không có ảnh cấp khách sạn; [ADR 020](../decisions/020-hotel-gallery-from-instance-config.md)); ảnh phòng chỉ từ PMS.
+3. **Cấu hình chỉ đi một chiều:** nhân viên thay đổi trong PMS Admin; website nhận nội dung đã **published** qua REST. Website không có đường ghi cấu hình khách sạn. Ngoại lệ về nguồn, không về chiều ghi: **ảnh hero và ảnh khối nội dung là tài sản tĩnh của từng instance**, quản lý khi triển khai, không qua REST. **Hotel Gallery** soạn và xuất bản ở PMS Admin, website đọc qua REST ([ADR 026](../decisions/026-pms-managed-hotel-gallery.md)); ảnh phòng quản lý ở từng loại phòng.
 4. **Triển khai độc lập, một instance cho một khách sạn:** hai repository phát hành riêng; V2A chưa có multi-tenant.
 5. **Không phát minh hợp đồng:** endpoint, schema và trạng thái reservation chỉ được dùng khi đã xác nhận với PMS (mục 12). Tài liệu này không định nghĩa chúng.
 
@@ -41,6 +41,7 @@ Nguyên tắc:
 | --- | --- |
 | Room Catalog | Nhân viên chọn Room Type nào được bán trên website và sắp xếp thứ tự hiển thị, thao tác trong PMS Admin |
 | Gallery | Ảnh theo **Room Type**, một cover và nhiều ảnh có thứ tự; không theo Room vật lý |
+| Hotel Gallery | Danh mục và ảnh cấp khách sạn quản lý trong PMS Admin, xuất bản cùng Website Settings; trang chủ và trang Thư viện ảnh dùng chung ([ADR 026](../decisions/026-pms-managed-hotel-gallery.md)) |
 | Capacity | `adults + children` cùng tính vào sức chứa; không có giá trẻ em riêng |
 | Guest allocation | Khách chỉ nhập tổng adults/children; PMS kiểm tra phân bổ hợp lệ vào phòng đã chọn |
 | Multi-room | Một reservation chứa nhiều Room Type, mỗi loại có quantity; chung check-in/check-out |
@@ -56,13 +57,13 @@ Nguyên tắc:
 
 ### 3.1 Các trang public
 
-1. **Homepage:** tên khách sạn và tagline (logo từ PMS không thuộc V2A), ảnh hero tĩnh theo instance (tùy chọn), giới thiệu, điểm nổi bật, CTA tìm phòng, room highlights, tiện nghi, gallery, vị trí/liên hệ. Gallery cấp khách sạn lấy từ cấu hình instance ([ADR 020](../decisions/020-hotel-gallery-from-instance-config.md)); tiện nghi cấp khách sạn chưa có nguồn nên khối tiện nghi ẩn (backlog PMS; [Cổng 2](GOV-05/09-gate-2-acceptance-record.md)).
+1. **Homepage:** tên khách sạn và tagline (logo từ PMS không thuộc V2A), ảnh hero tĩnh theo instance (tùy chọn), giới thiệu, điểm nổi bật, CTA tìm phòng, room highlights, tiện nghi, gallery, vị trí/liên hệ. Gallery cấp khách sạn là bốn ảnh đầu của thư viện đã xuất bản ở PMS ([ADR 026](../decisions/026-pms-managed-hotel-gallery.md)); tiện nghi cấp khách sạn lấy từ Website Content của PMS, trang chủ hiện tối đa 6 mục ([UI-03](UI-01-02/01-business-spec.md#7a-tiện-ích-khách-sạn-và-khối-about-ui-03)).
 2. **Room Catalog:** danh sách Room Type được công bố, thứ tự cấu hình, ảnh cover, mô tả, tiện nghi, sức chứa, giá tham khảo khi có dữ liệu hợp lệ; tìm theo ngày/số khách.
 3. **Room Type Detail:** gallery, mô tả, sức chứa, tiện nghi, chính sách và CTA đặt phòng. URL/slug ổn định, không tiết lộ Room Type chưa công bố.
 4. **Search / Select Rooms:** check-in, check-out, adults, children; kết quả giá và tồn phòng theo tiêu chí; quantity theo từng Room Type.
 5. **Guest Info → Review & Confirm → Booking Result:** thông tin liên hệ, tổng hợp chi tiết, giá từ PMS, chính sách, nút xác nhận theo booking mode.
 6. **Manage Booking** (`/manage-booking`, mục menu "My Booking"): yêu cầu truy cập bằng mã đặt phòng + email; xác thực bằng liên kết/token email; xem thông tin và hủy nếu đủ điều kiện.
-7. **Gallery, About, Location, Contact** là các trang riêng: Gallery dùng Hotel Gallery của instance ([ADR 020](../decisions/020-hotel-gallery-from-instance-config.md); có trộn thêm ảnh loại phòng hay không do Cổng 3 quyết); chỉ hiển thị nội dung đã công bố; ẩn section không có dữ liệu tùy chọn.
+7. **Gallery, About, Location, Contact** là các trang riêng: Gallery dùng Hotel Gallery đã xuất bản ở PMS, lọc theo danh mục của khách sạn ([ADR 026](../decisions/026-pms-managed-hotel-gallery.md)); chỉ hiển thị nội dung đã công bố; ẩn section không có dữ liệu tùy chọn.
 8. **Privacy / Terms / Cancellation Policy:** nội dung chính sách công bố theo cấu hình và yêu cầu pháp lý của khách sạn.
 
 ### 3.2 Modern Tropical
@@ -166,7 +167,7 @@ Chỉ nội dung **published** được public API trả về. Preview phải c�
 - Mỗi instance có subdomain mặc định, ví dụ `hotelabc.pmshotelvietnam.com`; có thể gắn custom domain sau khi xác minh quyền kiểm soát và DNS/TLS. Custom domain active → canonical về domain chính; alias redirect phù hợp, fallback subdomain vẫn có lối vận hành an toàn.
 - Caddy/HTTPS, HSTS khi phù hợp, không cấp nhầm chứng chỉ hoặc trỏ nhầm instance. Không dùng hostname để giải quyết tenant động trong V2A.
 - SEO: metadata/title/description, canonical, sitemap, robots, Open Graph cho trang public; `noindex` preview, manage booking và bước checkout chứa thông tin cá nhân.
-- Nội dung hỗ trợ locale theo cấu hình đã xác minh; không tự giả định ngôn ngữ/tiền tệ mặc định. Hiển thị currency do PMS trả.
+- Giao diện và nội dung công bố hỗ trợ VI (mặc định) và EN; thiếu bản dịch thì hiện bản gốc theo từng trường, văn bản pháp lý kèm thông báo ([ADR 023](../decisions/023-bilingual-published-content.md)). Không tự giả định tiền tệ mặc định. Hiển thị currency do PMS trả.
 - Draft/published: chỉnh nội dung không tự công bố; preview có xác thực, publish có quyền và audit. Quy tắc cache invalidation sau publish phải được thiết kế.
 
 ## 10. Email, Security & Operations

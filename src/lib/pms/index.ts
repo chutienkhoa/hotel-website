@@ -20,6 +20,7 @@ export {
   type CancellationOutcome,
 } from './operations/manage-booking'
 export { createQuote } from './operations/quote'
+export { getGalleryImage, type GalleryImageRequest } from './operations/gallery-image'
 export {
   getRoomTypeImage,
   IMAGE_VARIANTS,
@@ -29,7 +30,12 @@ export {
 } from './operations/room-type-image'
 export { getRoomType, listRoomTypes } from './operations/room-types'
 export { getSiteConfig } from './operations/site-config'
-export { getWebsiteContent, getWebsiteContentPreview } from './operations/website-content'
+export {
+  getAboutContent,
+  getFullWebsiteContent,
+  getWebsiteContent,
+  getWebsiteContentPreview,
+} from './operations/website-content'
 export { newIdempotencyKey } from './idempotency'
 export { PmsStreamError } from './transport/send'
 export type { ErrorCategory, ErrorCode, ErrorDetails, NextStep } from './errors'

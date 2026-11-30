@@ -29,6 +29,18 @@
                 "type": "null"
               }
             ]
+          },
+          "areaSqm": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Floor area in whole square metres, null when unset. Optional so that an answer of a PMS without the field is still accepted."
           }
         },
         "required": [

@@ -13,14 +13,16 @@
         "contentVersion": 2,
         "width": 1600,
         "height": 1067
-      }
+      },
+      "areaSqm": 32
     },
     {
       "roomTypeCode": "DELUXE-OCEAN-VIEW-KING-BALCONY-SUITE-001",
       "slug": "family-suite",
       "name": "Family Suite",
       "capacity": 4,
-      "coverImage": null
+      "coverImage": null,
+      "areaSqm": null
     }
   ],
   "localization": {

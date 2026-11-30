@@ -1,5 +1,7 @@
 # ADR 022 — Banner trang chủ: header, lớp tối sau chữ và tiêu đề dài
 
+> **Sửa đổi 2026-11-29 ([ADR 027](027-photo-banner-standard.md)):** header trong suốt và ranh giới lớp tối (quyết định 1, 4) áp cho mọi banner ảnh, trang chủ chuyển dài hơn; **lớp tối cục bộ (quyết định 3) thay bằng một gradient nhẹ** theo yêu cầu PO, nên ngưỡng tương phản của quyết định đó không còn đạt (chờ PO xác nhận); bậc cỡ tiêu đề và khoảng cách 80 px (quyết định 5) được thay.
+
 **Trạng thái** — **Đã chốt** theo quyết định Product Owner ngày 2026-11-29 (chỉ thị "FE-04 — Final Header Adjustment" và "FE-04 — Final Closeout"). **Thay** phần lớp sáng sau header của `DV-14` và mục V-10 của [bản chấp nhận Cổng 1](../specs/GOV-05/07-gate-1-acceptance-record.md) đối với header trong suốt trên ảnh. [GOV-05/06 mục 8](../specs/GOV-05/06-gate-1-design-specification.md#8-header-footer-điều-hướng-ngôn-ngữ), [ADR 021](021-single-menu-font.md)
 
 ## Bối cảnh

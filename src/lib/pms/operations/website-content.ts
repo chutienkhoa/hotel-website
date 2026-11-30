@@ -5,18 +5,47 @@ import type { ContentLocale, PmsRequestContext, PmsResult } from '../result'
 import { callJson, toResult } from './execute'
 import { publishedRead } from './published'
 
-const readPublished = publishedRead(
-  'getWebsiteContent',
-  'website-content-localized-response',
-  () => ({}),
-)
+// `include` thêm phần nội dung vào cùng một lời gọi: thư viện ảnh (ADR 026), trang Giới thiệu (ADR 028). Mỗi tổ
+// hợp có bản lưu `ETag` riêng (khóa theo giá trị `include`). PMS chưa có trang Giới thiệu từ chối
+// `include=about`: triển khai PMS trước website.
+const published = (include: 'gallery' | 'about' | 'gallery,about') => {
+  const read = publishedRead(
+    'getWebsiteContent',
+    'website-content-localized-response',
+    () => ({}),
+    { include },
+  )
+  return (locale: ContentLocale, context?: PmsRequestContext) => read(locale, include, context)
+}
+const readWithGallery = published('gallery')
+const readWithAbout = published('about')
+const readWithAll = published('gallery,about')
 
-/** `GET /website-content?locale=`: bản đang công bố. Chưa xuất bản: `pms-error` `NOT_FOUND`. */
+/**
+ * `GET /website-content?locale=&include=gallery`: bản đang công bố kèm thư viện ảnh. Chưa xuất bản:
+ * `pms-error` `NOT_FOUND`.
+ */
 export function getWebsiteContent(
   locale: ContentLocale,
   context?: PmsRequestContext,
 ): Promise<PmsResult<WebsiteContentLocalizedResponse>> {
-  return readPublished(locale, '', context)
+  return readWithGallery(locale, context)
+}
+
+/** `include=about`: bản đang công bố kèm nội dung trang Giới thiệu. */
+export function getAboutContent(
+  locale: ContentLocale,
+  context?: PmsRequestContext,
+): Promise<PmsResult<WebsiteContentLocalizedResponse>> {
+  return readWithAbout(locale, context)
+}
+
+/** `include=gallery,about`: một lời gọi cho nơi cần cả hai (sitemap). */
+export function getFullWebsiteContent(
+  locale: ContentLocale,
+  context?: PmsRequestContext,
+): Promise<PmsResult<WebsiteContentLocalizedResponse>> {
+  return readWithAll(locale, context)
 }
 
 /**

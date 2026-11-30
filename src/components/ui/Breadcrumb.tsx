@@ -16,7 +16,7 @@ export function Breadcrumb({ items }: { items: readonly Crumb[] }) {
           return (
             <li
               key={`${index}-${item.label}`}
-              className={`${parent ? 'flex' : 'hidden sm:flex'} items-center gap-2`}
+              className={`${parent ? 'flex' : 'hidden sm:flex'} min-w-0 items-center gap-2`}
             >
               {item.href && !last ? (
                 <Link
@@ -26,7 +26,10 @@ export function Breadcrumb({ items }: { items: readonly Crumb[] }) {
                   {item.label}
                 </Link>
               ) : (
-                <span aria-current={last ? 'page' : undefined} className="font-semibold">
+                <span
+                  aria-current={last ? 'page' : undefined}
+                  className="min-w-0 font-semibold break-words"
+                >
                   {item.label}
                 </span>
               )}

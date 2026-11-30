@@ -18,6 +18,7 @@
 | `GET /room-types` | — | `room-type-list` | 200 | `room-types.ok` |
 | `GET /room-types/{slug}` | — | `room-type-detail` | 200 | `room-type-detail.ok` |
 | `GET /room-types/{slug}/images/{imageId}` | — | byte ảnh (không phải JSON; qua proxy Next.js, mục 3.2 của hợp đồng) | 200 | — |
+| `GET /gallery/images/{imageId}` | — | byte ảnh thư viện khách sạn (mục "Thư viện ảnh khách sạn") | 200 | — |
 | `POST /availability/search` | `availability-search-request` | `availability-search-response` | 200 | `availability-search.request`, `availability-search.ok` |
 | `POST /quotes` | `quote-request` | `quote-response` (có `deposit`, BE-17) | 201 | `quote.request`, `quote.request.v1-code-compat`, `quote.request.code-boundaries`, `quote.ok` (chưa cấu hình cọc: `type = NONE`), `quote.ok.deposit-required` (30%, bắt buộc), `quote.ok.mode-request` (chế độ Request: giữ chính sách nhưng `required = false`) |
 | `POST /bookings` | `booking-submit-request` (thêm `acceptedDepositPolicyRevision`, bắt buộc) | `booking-submit-response` (`CONFIRMED` có thể mang `deposit`) | **201 cho cả `CONFIRMED` và `PENDING_APPROVAL`** (M3) | `booking-submit.request`, `booking-submit.request-mode-request`, `booking-submit.confirmed` (không có khối `deposit`: dạng câu trả lời đã lưu trước BE-17), `booking-submit.confirmed.deposit-none`, `booking-submit.confirmed.deposit-awaiting`, `booking-submit.confirmed.deposit-grace`, `booking-submit.pending-approval` |
@@ -128,6 +129,20 @@ Mục tiêu: đưa hợp đồng canonical về khớp triển khai backend V2A 
 - Fixture `*.localized-*` (11), `manifest.json` 88 dòng, negative control 100 mục (`NC-82`…`NC-100`), 25 schema.
 - `ETag` của website-content: `"website-content-v{n}-{locale}"`. Website chỉ dùng hình dạng bản địa hóa.
 
+## Thông tin loại phòng (FE-05, 2026-11-29)
+
+Chỉ ở đọc có `locale`; cần PMS có migration `V100`. `room-type-detail-localized` thêm `detailDescription`, `areaSqm` (số nguyên hoặc `null`), `bedType`, `view`; `room-type-list-localized` thêm `areaSqm`; `fallbackFields` thêm `roomType.(detailDescription|bedType|view)`. Các trường mới **tùy chọn trong schema** để website mới vẫn nhận phản hồi của PMS cũ. Tiện nghi phòng vẫn là mảng khóa mở: website bỏ qua khóa không biết. **Phát hành website trước, PMS sau:** website bản cũ có `additionalProperties: false` nên sẽ từ chối phản hồi của PMS mới.
+
+## Thư viện ảnh khách sạn (ADR 026, 2026-11-29)
+
+Cần PMS có migration `V101`. Quyết định: [ADR 026](../../../decisions/026-pms-managed-hotel-gallery.md).
+
+- **`GET /website-content?locale=vi|en&include=gallery`:** như đọc theo ngôn ngữ, thêm `gallery { categories: [{ id, name }], images: [{ imageId, contentVersion, categoryId, altText, width, height }] }`, cả hai theo thứ tự hiển thị; `categoryId` có thể `null`; danh mục không có ảnh vẫn được liệt kê. `fallbackFields` thêm `gallery.categories[i].name`, `gallery.images[i].altText`. `ETag`: `"website-content-v{n}-{locale}-gallery"`. `include` khác `gallery`, lặp hoặc thiếu `locale`: `400 INVALID_INPUT` (`fields` gồm `include`).
+- **`GET /gallery/images/{imageId}?variant=card|detail|hero`:** byte WebP của ảnh trong **bản đang công bố**; ảnh khác (chỉ trong nháp, đã gỡ, không tồn tại) là cùng một `404 NOT_FOUND`. `ETag`, `Cache-Control: private, no-cache` và `nosniff` như ảnh phòng. Byte sau một `imageId` không đổi; thay ảnh là `imageId` mới.
+- **Tương thích:** không gửi `include` thì phản hồi, `ETag` như trước; `gallery` là tùy chọn trong schema. PMS cũ bỏ qua `include`. Hai thứ tự phát hành đều không gián đoạn.
+- Xem trước bản nháp chưa gồm thư viện. Giới hạn của PMS: 8 danh mục, 48 ảnh; đọc ảnh công khai có hạn mức riêng 300/phút mỗi địa chỉ khách.
+- Fixture `website-content.localized-{vi,en}.gallery`, `manifest.json` 90 dòng, negative control 105 mục (`NC-101`…`NC-105`).
+
 ## Giới hạn
 
 - Chưa phải OpenAPI hoàn chỉnh (không có `paths`, header, mã trạng thái theo operation ngoài `manifest.json`). Cần OpenAPI YAML hay không là quyết định mở của GOV-04; công cụ hợp lệ hóa YAML không có sẵn trong môi trường đã dùng.
@@ -136,3 +151,13 @@ Mục tiêu: đưa hợp đồng canonical về khớp triển khai backend V2A 
 - `reservationReference` là mã công khai riêng (PO-Q6 đã duyệt): Crockford base32 10 ký tự, không tuần tự, không phải UUID nội bộ hay `reservation_number`, và một mình không cấp quyền quản lý. Không fixture nào chứa UUID/số của reservation.
 - Schema không diễn đạt được các ràng buộc chéo trường sau (PMS thực thi): `quote.deposit.currency` bằng `quote.currency`; `requiredAmount` đúng bằng chính sách áp lên tổng quote; `deposit.graceEndsAt = depositDeadlineAt + graceMinutes`; `state` của `deposit` khớp thời điểm trả lời. Website không tự tính lại các giá trị này: hiển thị đúng những gì PMS trả.
 - Thời điểm trong khối cọc của `POST /bookings` và `GET /manage-booking/detail` là UTC (hậu tố `Z`) kèm `timeZone` IANA của khách sạn để hiển thị; đặc tả BE-17/03 mục 1 từng ghi offset `+07:00` nhưng triển khai và quyết định đã nghiệm thu là UTC (BE-17/06 mục 9, dòng 4).
+
+## Trang Giới thiệu (FE-05, 2026-11-30)
+
+Cần PMS có migration `V102`. Quyết định: [ADR 028](../../../decisions/028-pms-managed-about-page.md).
+
+- **`GET /website-content?locale=vi|en&include=about`** (hoặc `include=gallery,about`): như đọc theo ngôn ngữ, thêm `about { story { title, body, image }, features[{ icon, title, description }], hospitality { title, body, image, commitments[] } }`. `image` là `{ imageId, contentVersion, altText, width, height }` hoặc `null`; chữ chưa nhập là `null`; đặc trưng, cam kết chưa nhập không có trong danh sách (tối đa 3 và 8). `fallbackFields` thêm `about.story.title|body|image.altText`, `about.features[i].title|description`, `about.hospitality.title|body|image.altText`, `about.hospitality.commitments[i]`. `ETag` thêm hậu tố theo phần được xin.
+- **Ảnh:** đọc bằng `GET /gallery/images/{imageId}` khi bản đang công bố dùng ảnh đó (thư viện hoặc trang Giới thiệu).
+- **`include`** chỉ nhận đúng `gallery`, `about` hoặc `gallery,about`, một lần, kèm `locale`; khác thì `400 INVALID_INPUT`.
+- **Tương thích:** không xin `about` thì phản hồi và `ETag` như trước. PMS cũ **từ chối** `include=about`: triển khai PMS trước, website sau.
+- Fixture `website-content.localized-{vi,en}.about`, `manifest.json` 92 dòng, negative control 110 mục (`NC-106`…`NC-110`).

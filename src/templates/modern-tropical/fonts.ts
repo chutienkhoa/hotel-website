@@ -53,14 +53,15 @@ const bodyLatin = localFont({
   ],
 })
 
-// Chữ viết tay của Hero Slogan (UI-01), ngoại lệ duy nhất của ADR 021. Không preload: chỉ trang có slogan mới tải,
-// và trình duyệt chỉ tải subset có ký tự cần dùng.
+// Chữ viết tay của chữ giới thiệu trên banner (ADR 027) và trích dẫn cuối trang Giới thiệu (ADR 028), các ngoại
+// lệ của ADR 021. Tiêu đề trang dùng phông
+// này nên preload hai subset của nội dung Việt và Anh; trình duyệt chỉ tải thêm `latin-ext` khi có ký tự cần dùng.
 const scriptVietnamese = localFont({
   src: './fonts/oooh-baby-vietnamese.woff2',
   weight: '400',
   style: 'normal',
   display: 'swap',
-  preload: false,
+  preload: true,
   adjustFontFallback: false,
   declarations: [
     {
@@ -92,7 +93,7 @@ const scriptLatin = localFont({
   weight: '400',
   style: 'normal',
   display: 'swap',
-  preload: false,
+  preload: true,
   adjustFontFallback: false,
   declarations: [
     {

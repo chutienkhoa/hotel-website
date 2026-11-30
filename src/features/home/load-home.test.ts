@@ -12,11 +12,8 @@ const pms = vi.hoisted(() => ({
   getRoomType: vi.fn(),
 }))
 vi.mock('@/lib/pms', () => pms)
-const images = vi.hoisted(() => ({ heroImage: vi.fn(), galleryImages: vi.fn() }))
+const images = vi.hoisted(() => ({ heroImage: vi.fn() }))
 vi.mock('@/features/website-config/hero-images', () => ({ heroImage: images.heroImage }))
-vi.mock('@/features/website-config/gallery-images', () => ({
-  galleryImages: images.galleryImages,
-}))
 
 const fixture = (name: string) =>
   JSON.parse(
@@ -48,18 +45,18 @@ const site: SiteView = {
 
 beforeEach(() => {
   vi.resetAllMocks()
-  images.galleryImages.mockReturnValue([])
 })
 
 describe('loadHome', () => {
-  it('ghép nội dung công bố với ảnh của instance theo locale', async () => {
+  it('ghép nội dung công bố với ảnh banner của instance theo locale', async () => {
     pms.getWebsiteContent.mockResolvedValue(ok(fixture('website-content.localized-en')))
     images.heroImage.mockImplementation((slot: string) =>
       slot === 'home' ? { src: '/instance/hero/home.webp' } : { src: '/instance/hero/coast.webp' },
     )
     const state = await loadHome(site, 'en')
     expect(pms.getWebsiteContent).toHaveBeenCalledWith('en')
-    expect(images.galleryImages).toHaveBeenCalledWith('en')
+    // PMS chưa trả thư viện (bản cũ) thì dải ảnh ẩn; không có ảnh thay thế.
+    expect(state.kind === 'ready' && state.content.gallery).toEqual([])
     expect(images.heroImage.mock.calls.map(([slot]) => slot).sort()).toEqual([
       'home',
       'home-location',
@@ -70,6 +67,29 @@ describe('loadHome', () => {
         hero: { image: { src: '/instance/hero/home.webp' } },
         location: { address: 'Địa chỉ A', imageSrc: '/instance/hero/coast.webp' },
       },
+    })
+  })
+
+  it('dải ảnh lấy bốn ảnh đầu của thư viện đã xuất bản, đúng thứ tự', async () => {
+    const content = fixture('website-content.localized-en.gallery')
+    const [first] = content.gallery.images
+    content.gallery.images = [1, 2, 3, 4, 5].map((n) => ({
+      ...first,
+      imageId: `b2c3d4e5-0000-4000-8000-00000000000${n}`,
+      altText: `Photo ${n}`,
+    }))
+    content.localization.fallbackFields = ['gallery.images[1].altText']
+    pms.getWebsiteContent.mockResolvedValue(ok(content))
+    const state = await loadHome(site, 'en')
+    expect(state.kind === 'ready' && state.content.gallery.map((image) => image.alt)).toEqual([
+      'Photo 1',
+      'Photo 2',
+      'Photo 3',
+      'Photo 4',
+    ])
+    expect(state.kind === 'ready' && state.content.gallery[1]).toMatchObject({
+      src: '/media/gallery/b2c3d4e5-0000-4000-8000-000000000002?v=1&variant=detail',
+      lang: 'vi',
     })
   })
 

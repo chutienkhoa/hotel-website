@@ -1,9 +1,9 @@
 # UI-01, UI-02, UI-03 — Hero, nội dung đa ngôn ngữ và tiện ích khách sạn: đặc tả nghiệp vụ
 
-**Ngày:** 2026-11-29 · **Trạng thái:** M0–M4 đã triển khai, **chờ PO nghiệm thu** ([kết quả](05-tasks-and-readiness.md#5-bàn-giao)). Phương án A của [bảng quyết định](06-reconciliation-and-open-questions.md#2-bảng-quyết-định) được **áp dụng, chờ PO xác nhận khi nghiệm thu**.
+**Ngày:** 2026-11-29 · **Trạng thái:** **PO đã nghiệm thu 2026-11-29** ([kết quả](05-tasks-and-readiness.md#5-bàn-giao)), gồm phương án A của [bảng quyết định](06-reconciliation-and-open-questions.md#2-bảng-quyết-định) ([ADR 023](../../decisions/023-bilingual-published-content.md), [ADR 024](../../decisions/024-hero-slogan-script-font.md)).
 **Bộ tài liệu:** 01 nghiệp vụ · [02 thiết kế](02-technical-design.md) · [03 tích hợp API](03-api-integration.md) · [04 kiểm thử](04-test-plan.md) · [05 việc và sẵn sàng](05-tasks-and-readiness.md) · [06 đối chiếu và câu hỏi](06-reconciliation-and-open-questions.md)
 
-Các hành vi ở mục 3–7a ghi theo phương án A. Phương án A chưa phải quyết định đã chốt của PO, trừ yêu cầu ở mục 1.
+Các hành vi ở mục 3–7a ghi theo phương án A, đã chốt khi PO nghiệm thu.
 
 ## 1. Yêu cầu của PO (ghi nguyên nội dung, 2026-11-29)
 

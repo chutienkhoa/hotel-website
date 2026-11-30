@@ -20,6 +20,7 @@ import {
   cancelManageBooking,
   createQuote,
   exchangeManageToken,
+  getGalleryImage,
   getManageBooking,
   getRoomType,
   getRoomTypeImage,
@@ -71,6 +72,17 @@ const OPERATIONS: [string, () => Promise<unknown>][] = [
     async () => {
       const result = await getRoomTypeImage({
         slug: 'deluxe-room',
+        imageId: '6b1f0f8e-3c1a-4b57-9d2a-1f6a0c2b9e11',
+        variant: 'card',
+      })
+      if (result.ok && result.data.status === 200) await result.data.body.cancel()
+      return result.ok ? 'ok' : result
+    },
+  ],
+  [
+    'getGalleryImage',
+    async () => {
+      const result = await getGalleryImage({
         imageId: '6b1f0f8e-3c1a-4b57-9d2a-1f6a0c2b9e11',
         variant: 'card',
       })
@@ -151,8 +163,8 @@ afterAll(async () => {
 describe('TP-F2-70: log và lỗi', () => {
   const values = Object.entries(MARKERS)
 
-  it('đã chạy đủ 14 operation qua mọi kịch bản và có log cho từng lời gọi', () => {
-    expect(OPERATIONS).toHaveLength(14)
+  it('đã chạy đủ 15 operation qua mọi kịch bản và có log cho từng lời gọi', () => {
+    expect(OPERATIONS).toHaveLength(15)
     expect(sent.length).toBeGreaterThanOrEqual(OPERATIONS.length * (SCENARIOS.length - 1))
     expect(logs.length).toBeGreaterThanOrEqual(OPERATIONS.length * (SCENARIOS.length + 1))
   })

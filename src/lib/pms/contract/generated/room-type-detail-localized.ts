@@ -15,6 +15,22 @@ export interface RoomTypeDetailLocalized {
     capacity: number
     amenities: string[]
     gallery: Image[]
+    /**
+     * The long description, "" when none was written. Optional so that an answer of a PMS without the field is still accepted.
+     */
+    detailDescription?: string
+    /**
+     * Floor area in whole square metres, null when unset. Optional, as detailDescription.
+     */
+    areaSqm?: number | null
+    /**
+     * Bed type as staff wrote it, "" when unset. Optional, as detailDescription.
+     */
+    bedType?: string
+    /**
+     * View as staff wrote it, "" when unset. Optional, as detailDescription.
+     */
+    view?: string
   }
   /**
    * UI-02: the language of a localized answer and the fields served from the Vietnamese original because the translation is empty. Always empty for vi.

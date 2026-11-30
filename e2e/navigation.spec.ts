@@ -120,9 +120,12 @@ test.describe('chuyển trang client-side', () => {
       await footer.getByRole('link', { name: 'Sunrise Boutique Hotel' }).click()
       await expectClientNavigation(page, home)
 
-      await mainNav.locator(`a[href="${path('/gallery')}"]`).click()
+      // Nút của trang chưa dựng (404 trong vỏ).
+      await mainNav.locator(`a[href="${path('/location')}"]`).click()
       await page.locator('main').getByRole('link', { name: messages.states.viewRooms }).click()
       await expectClientNavigation(page, path('/rooms'))
+      await mainNav.locator(`a[href="${path('/location')}"]`).click()
+      await expectClientNavigation(page, path('/location'))
       await page.locator('main').getByRole('link', { name: messages.states.backHome }).click()
       await expectClientNavigation(page, home)
 
@@ -189,8 +192,14 @@ test.describe('không tải trước (PMS giới hạn tần suất)', () => {
     // Trang chủ: cấu hình, nội dung, danh sách phòng và chi tiết từng phòng của fixture (2).
     { path: '/', limit: 5 },
     { path: '/en', limit: 5 },
+    // Danh mục: cấu hình, danh sách và chi tiết từng phòng của fixture (2).
+    { path: '/rooms', limit: 4 },
+    // Chi tiết: cấu hình, chi tiết phòng và danh sách phòng khác.
+    { path: '/rooms/deluxe-double', limit: 3 },
+    // Giới thiệu: cấu hình và nội dung.
+    { path: '/about', limit: 2 },
     // Trang chưa dựng: chỉ cấu hình của vỏ.
-    { path: '/rooms', limit: 2 },
+    { path: '/location', limit: 2 },
   ]) {
     test(`mở ${path}, cuộn, rê chuột: không request tải trước`, async ({ page, request }) => {
       await page.setViewportSize(DESKTOP)
@@ -202,10 +211,8 @@ test.describe('không tải trước (PMS giới hạn tần suất)', () => {
       }
       await page.waitForTimeout(800)
       expect(seen.prefetches).toEqual([])
-      // Ảnh phòng chưa cache thêm lời gọi `getRoomTypeImage`, tính riêng.
-      const calls = (await pmsCalls(request)).filter(
-        (call) => call.operation !== 'getRoomTypeImage',
-      )
+      // Ảnh chưa cache thêm lời gọi đọc ảnh (phòng, thư viện), tính riêng.
+      const calls = (await pmsCalls(request)).filter((call) => !call.operation?.endsWith('Image'))
       expect(calls.length).toBeLessThanOrEqual(limit)
     })
   }
@@ -215,7 +222,7 @@ test.describe('không tải trước (PMS giới hạn tần suất)', () => {
     request,
   }) => {
     await page.setViewportSize(DESKTOP)
-    await open(page, '/rooms')
+    await open(page, '/location')
     await resetMock(request)
     await page.locator('footer a[href="/privacy"]').click()
     await expect(page).toHaveURL(/\/privacy$/)
@@ -274,15 +281,15 @@ test.describe('đổi ngôn ngữ', () => {
     page,
   }) => {
     await page.setViewportSize(DESKTOP)
-    await open(page, '/rooms/single-room?adults=2')
+    await open(page, '/location/anh?adults=2')
     const paths: string[] = []
     page.on('request', (request) => paths.push(new URL(request.url()).pathname))
     const seen = watch(page)
     await footerLanguage(page, 'en').click()
-    await expect(page).toHaveURL(/\/en\/rooms\/single-room\?adults=2$/)
+    await expect(page).toHaveURL(/\/en\/location\/anh\?adults=2$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(en.states.notFound.title)
     await footerLanguage(page, 'vi').click()
-    await expect(page).toHaveURL(/localhost:\d+\/rooms\/single-room\?adults=2$/)
+    await expect(page).toHaveURL(/localhost:\d+\/location\/anh\?adults=2$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(vi.states.notFound.title)
     expect(paths.filter((path) => path === '/vi' || path.startsWith('/vi/'))).toEqual([])
     expect(seen.documents).toEqual([])
@@ -369,7 +376,7 @@ test.describe('PMS lỗi trong lúc chuyển trang', () => {
       request,
     }) => {
       await page.setViewportSize(DESKTOP)
-      await open(page, '/rooms')
+      await open(page, '/about')
       await markShell(page)
       for (const operation of operations) await enqueue(request, operation, rateLimited)
       await desktopHome(page).click()
@@ -394,28 +401,42 @@ test.describe('PMS lỗi trong lúc chuyển trang', () => {
     request,
   }) => {
     await page.setViewportSize(DESKTOP)
-    await open(page, '/rooms')
+    await open(page, '/about')
     await enqueue(request, 'getSiteConfig', rateLimited)
     await footerLanguage(page, 'en').click()
-    await expect(page).toHaveURL(/\/en\/rooms$/)
+    await expect(page).toHaveURL(/\/en\/about$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(en.states.unavailable.title)
     await expect(page.getByRole('link', { name: en.states.retry })).toBeVisible()
   })
 
   test('mở trực tiếp đường dẫn không tồn tại vẫn trả HTTP 404', async ({ request }) => {
-    for (const path of ['/rooms', '/en/khong-co-trang']) {
+    for (const path of ['/location', '/en/khong-co-trang']) {
       expect((await request.get(path)).status()).toBe(404)
     }
   })
 })
 
-test.describe('header lúc tải trang chủ', () => {
-  for (const size of [MOBILE, DESKTOP]) {
-    test(`khung chờ và trang cùng kiểu header ở ${size.width}px`, async ({ page, request }) => {
+test.describe('header lúc tải trang có banner', () => {
+  const cases = [MOBILE, DESKTOP].flatMap((size) =>
+    (
+      [
+        ['/', 'getWebsiteContent'],
+        ['/rooms', 'listRoomTypes'],
+        ['/gallery', 'getWebsiteContent'],
+        ['/about', 'getWebsiteContent'],
+      ] as const
+    ).map(([target, slow]) => ({ size, target, slow })),
+  )
+  for (const { size, target, slow } of cases) {
+    test(`${target}: khung chờ và trang cùng kiểu header ở ${size.width}px`, async ({
+      page,
+      request,
+    }) => {
       await page.setViewportSize(size)
-      await open(page, '/rooms')
+      // Xuất phát từ trang không banner để chỉ ghi header của trang đích.
+      await open(page, '/location')
       await enqueue(request, 'getSiteConfig', siteConfigScenario({}), 20)
-      await enqueue(request, 'getWebsiteContent', { kind: 'delay', ms: 2000 }, 1)
+      await enqueue(request, slow, { kind: 'delay', ms: 2000 }, 1)
       // Ghi lại mọi kiểu header trong suốt lượt chuyển trang.
       await page.evaluate(() => {
         const seen: string[] = []
@@ -436,9 +457,13 @@ test.describe('header lúc tải trang chủ', () => {
       })
       if (size.width < 1280) {
         await menuOpener(page, vi).click()
-        await page.getByRole('dialog').getByRole('navigation').locator('a[href="/"]').click()
+        await page
+          .getByRole('dialog')
+          .getByRole('navigation')
+          .locator(`a[href="${target}"]`)
+          .click()
       } else {
-        await desktopHome(page).click()
+        await page.locator(`header nav a[href="${target}"]`).filter({ visible: true }).click()
       }
       await expect(page.locator('main .mt-hero h1')).toBeVisible()
       const seen = await page.evaluate(

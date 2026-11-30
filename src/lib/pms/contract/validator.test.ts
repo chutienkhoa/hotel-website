@@ -121,9 +121,9 @@ describe('fixture, negative control, corpus', () => {
   const rows = manifest()
   const controls = negativeControls()
 
-  it('manifest có 88 dòng, negative control có 100 mục, corpus có 26 mục', () => {
-    expect(rows).toHaveLength(88)
-    expect(controls).toHaveLength(100)
+  it('manifest có 92 dòng, negative control có 110 mục, corpus có 26 mục', () => {
+    expect(rows).toHaveLength(92)
+    expect(controls).toHaveLength(110)
     expect(roomTypeCodeCorpus()).toHaveLength(26)
   })
 
