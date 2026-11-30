@@ -324,8 +324,7 @@ test('nội dung công bố lỗi: liên hệ, thẻ trực tiếp, "Thử lại
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
 })
 
-// Không có JavaScript, trang con có khung chờ chỉ hiện khung chờ (nội dung stream cần script để đưa vào `main`),
-// nên chỉ kiểm HTML máy chủ trả về: biểu mẫu không thể tự gửi dữ liệu khách.
+// Không có JavaScript: trang hiện đủ từ HTML máy chủ trả về, và biểu mẫu không thể tự gửi dữ liệu khách.
 test('tắt JavaScript: biểu mẫu từ máy chủ dùng POST và nút gửi không bật', async ({
   browser,
   request,
@@ -335,6 +334,7 @@ test('tắt JavaScript: biểu mẫu từ máy chủ dùng POST và nút gửi k
   const page = await context.newPage()
   await page.goto('/contact')
   const form = page.locator('form[aria-labelledby="contact-form"]')
+  await expect(form).toBeVisible()
   await expect(form).toHaveAttribute('method', 'post')
   await expect(form.locator('button[type="submit"]')).toBeDisabled()
   await context.close()

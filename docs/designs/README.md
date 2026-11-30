@@ -82,7 +82,7 @@ Thư mục `public/instance/` không được commit. Máy phát triển nối �
 
 | Tệp mô tả | Nội dung |
 | --- | --- |
-| `public/instance/hero/hero.json` | Mỗi vị trí một ảnh: `home`, `home-location` (khối vị trí trang chủ), `rooms`, `gallery`, `about`, `location`, `contact`, `booking`, `manage-booking`; mỗi mục có `file` và tùy chọn `headerWash`, `shade`, `focusY`, `mobileFocusX` |
+| `public/instance/hero/hero.json` | Mỗi vị trí một ảnh: `home`, `home-location` (khối vị trí trang chủ), `rooms`, `gallery`, `about`, `location`, `contact`, `booking`, `manage-booking`; mỗi mục có `file` và tùy chọn `headerWash` (không còn tác dụng từ 2026-11-30, ADR 027), `shade`, `focusY`, `mobileFocusX` |
 
 Tên tệp phẳng (chữ thường, số, dấu gạch; `jpg`, `png`, `webp`). Tệp mô tả sai thì bỏ cả tệp và ghi cảnh báo; ảnh thiếu thì bỏ riêng ảnh đó. `public/instance/gallery/` không còn được đọc.
 

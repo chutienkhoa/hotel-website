@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { bookingAction, type SiteView } from '@/features/website-config/view-model'
 import { Footer } from './Footer'
 import { Header } from './Header'
+import { NavigationSpinner } from './NavigationSpinner'
 
 export function Shell({ site, children }: { site: SiteView; children: ReactNode }) {
   const t = useTranslations('shell')
@@ -19,6 +20,7 @@ export function Shell({ site, children }: { site: SiteView; children: ReactNode 
         {children}
       </main>
       <Footer site={site} />
+      <NavigationSpinner />
     </div>
   )
 }

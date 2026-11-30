@@ -92,7 +92,7 @@ export function MobileMenu({ hotelName, action }: { hotelName: string; action: B
           </nav>
           <div className="mt-auto pt-8">
             <div className="flex justify-center md:hidden">
-              <LanguageSwitcher variant="inline" onSameLocale={close} />
+              <LanguageSwitcher variant="inline" onSelect={close} />
             </div>
             <BookingLink action={action} size="lg" onClick={close} className="mt-3 w-full" />
           </div>

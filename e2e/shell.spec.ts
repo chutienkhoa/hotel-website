@@ -317,7 +317,7 @@ test.describe('vỏ website trên bản build production', () => {
       await expect(page.locator('header.mt-header')).toHaveCSS('position', 'absolute')
       await expect(page.locator('header.mt-header')).toHaveCSS(
         'background-color',
-        'rgba(0, 0, 0, 0)',
+        'rgba(255, 255, 255, 0.15)',
       )
     }
     await page.goto('/privacy')

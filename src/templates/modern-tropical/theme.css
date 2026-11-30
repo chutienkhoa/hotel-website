@@ -66,14 +66,9 @@
   --ds-home-shade-soft: rgb(3 15 13 / 0.32);
   --ds-home-shade-mid: rgb(3 15 13 / 0.21);
   --ds-home-shade-faint: rgb(3 15 13 / 0.08);
-  --ds-header-wash: rgb(251 247 241 / 0.78);
-  --ds-header-wash-faint: rgb(251 247 241 / 0.6);
-  --ds-header-wash-none: rgb(251 247 241 / 0);
-  /* Lớp sáng rất nhẹ sau header trong suốt trên ảnh: đậm nhất 14% ở mép trên, hết ngay dưới header. */
-  --ds-header-scrim: rgb(251 247 241 / 0.14);
-  --ds-header-scrim-mid: rgb(251 247 241 / 0.1);
-  --ds-header-scrim-faint: rgb(251 247 241 / 0.04);
-  --ds-header-scrim-none: rgb(251 247 241 / 0);
+  /* Lớp phủ của header nằm trên banner (PO 2026-11-30): trắng 15%, làm mờ rất nhẹ ảnh phía sau. */
+  --ds-header-overlay: rgba(255, 255, 255, 0.15);
+  --ds-header-blur: 1px;
   --ds-image-badge: rgb(3 15 13 / 0.62);
 
   --ds-radius-control: 8px;
@@ -131,7 +126,7 @@
   }
 }
 
-/* Header nền kem hoặc trong suốt: `HeroBanner` (hoặc khung chờ) khai `data-header` trên banner của trang. */
+/* Header nền kem hoặc nằm trên ảnh: `HeroBanner` khai `data-header` trên banner của trang. */
 .mt-header {
   position: relative;
   z-index: 20;
@@ -146,42 +141,18 @@
   box-shadow: inset 0 -1px 0 var(--ds-border-soft);
 }
 
-/* Trang có banner ảnh, như trang chủ (ADR 027): ảnh bắt đầu từ mép trên, header trong suốt nằm trên ảnh. */
+/*
+ * Trang có banner ảnh, như trang chủ (ADR 027): ảnh bắt đầu từ mép trên, header nằm trên ảnh. Một lớp phủ
+ * duy nhất cho mọi trang, đúng trong khung header: không gradient kéo xuống banner, bóng, quầng sáng hay
+ * đường viền; chữ và nút giữ nguyên.
+ */
 .mt-shell:has([data-header='transparent']) .mt-header {
   position: absolute;
   inset-inline: 0;
   top: 0;
-  background: transparent;
-}
-
-.mt-shell:has([data-header='transparent'][data-header-wash='true']) .mt-header {
-  background: linear-gradient(
-    to bottom,
-    var(--ds-header-wash) 0%,
-    var(--ds-header-wash-faint) 75%,
-    var(--ds-header-wash-none) 100%
-  );
-}
-
-/*
- * Header trong suốt trên ảnh mà không khai `headerWash`: chữ và nút giữ nguyên, không viền, nhòe hay quầng
- * sáng. Chỉ có một gradient kem rất nhẹ, giảm dần và trong suốt hẳn ở 16px dưới header nên không có đường
- * phân cách.
- */
-.mt-shell:has([data-header='transparent'][data-has-image='true']:not([data-header-wash='true']))
-  .mt-header::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 -16px;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    var(--ds-header-scrim),
-    var(--ds-header-scrim-mid) 55%,
-    var(--ds-header-scrim-faint) 80%,
-    var(--ds-header-scrim-none)
-  );
+  background-color: var(--ds-header-overlay);
+  -webkit-backdrop-filter: blur(var(--ds-header-blur));
+  backdrop-filter: blur(var(--ds-header-blur));
 }
 
 /* Khung cắt ảnh banner theo khai báo của instance: dọc ở mọi bề rộng, ngang chỉ ở mobile. */
@@ -267,10 +238,6 @@
   }
 }
 
-.mt-home-banner-skeleton {
-  height: var(--ds-home-banner-height);
-}
-
 /* Phần ảnh dưới header cao như nhau ở mọi trang con; header nằm trên thì banner cao thêm đúng phần đó. */
 .mt-hero-page {
   --mt-hero-height: var(--ds-page-banner-height);
@@ -279,15 +246,6 @@
 
 .mt-hero-page[data-header='transparent'] {
   --mt-hero-height: calc(var(--ds-page-banner-height) + var(--ds-header-height));
-}
-
-/* Khung chờ của banner trang con (`PageBannerSkeleton`): cùng hai chiều cao đó. */
-.mt-page-banner-skeleton {
-  height: var(--ds-page-banner-height);
-}
-
-[data-header='transparent'] > .mt-page-banner-skeleton {
-  height: calc(var(--ds-page-banner-height) + var(--ds-header-height));
 }
 
 /* Đệm dưới 32px cũng đủ cho khối chồng 24px ở mobile và tablet. */
@@ -722,5 +680,36 @@
 @media (width >= 90rem) {
   .mt-cta[data-has-image='false'] .mt-cta-copy {
     padding-inline: 72px;
+  }
+}
+
+/*
+ * Spinner chuyển trang: giữa màn hình, đè lên trang đang mở. Không nền, không lớp phủ, không chặn cuộn hay bấm,
+ * nằm ngoài luồng nên không xê dịch bố cục.
+ */
+.mt-spinner {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  width: 36px;
+  height: 36px;
+  margin: auto;
+  border: 3px solid var(--ds-primary);
+  border-top-color: transparent;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: mt-spin 0.85s linear infinite;
+}
+
+@keyframes mt-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* Giảm chuyển động: vòng hở đứng yên. */
+@media (prefers-reduced-motion: reduce) {
+  .mt-spinner {
+    animation: none;
   }
 }

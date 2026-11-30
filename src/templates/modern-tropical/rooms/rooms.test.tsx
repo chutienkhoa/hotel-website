@@ -2,7 +2,6 @@ import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { CatalogRoom, RoomDetail } from '@/features/rooms/view-model'
 import { MESSAGES, renderIntl } from '@/test/render'
-import { CatalogLoading } from './CatalogLoading'
 import { MoreRooms } from './MoreRooms'
 import { RoomDetailView } from './RoomDetailView'
 import { RoomsCatalog } from './RoomsCatalog'
@@ -75,22 +74,6 @@ describe('danh mục phòng', () => {
     expect(screen.getByRole('link', { name: text.contactHotel }).getAttribute('href')).toBe(
       phone.href,
     )
-  })
-
-  it.each([
-    ['có ảnh', { src: '/instance/hero/rooms.webp', headerWash: false, strongShade: false }],
-    ['không ảnh', undefined],
-  ])('khung chờ khai cùng kiểu header với trang (%s)', (_, image) => {
-    const headers = (container: HTMLElement) =>
-      [...container.querySelectorAll('[data-header]')].map((node) =>
-        node.getAttribute('data-header'),
-      )
-    const page = renderIntl(<RoomsCatalog rooms={[]} hotelName="A" contact={phone} image={image} />)
-    const expected = headers(page.container)
-    page.unmount()
-    expect(
-      headers(renderIntl(<CatalogLoading hasImage={image !== undefined} />).container),
-    ).toEqual(expected)
   })
 })
 

@@ -12,14 +12,14 @@ import { localeHref } from './navigation'
 type Variant = 'menu' | 'inline'
 type Props = {
   variant: Variant
-  /** Khách chọn lại ngôn ngữ đang dùng: nơi chứa bộ đổi ngôn ngữ tự đóng. */
-  onSameLocale?: () => void
+  /** Khách đã chọn ngôn ngữ: nơi chứa bộ đổi ngôn ngữ tự đóng. */
+  onSelect?: () => void
 }
 const LABELS = { vi: ['vi', 'shortVi'], en: ['en', 'shortEn'] } as const
 // Chân trang liệt kê theo thứ tự mockup: "EN | VI".
 const INLINE_ORDER = ['en', 'vi'] as const
 
-function Switcher({ variant, onSameLocale, query }: Props & { query: string }) {
+function Switcher({ variant, onSelect, query }: Props & { query: string }) {
   const t = useTranslations('shell.language')
   const locale = useLocale()
   const pathname = usePathname()
@@ -46,13 +46,14 @@ function Switcher({ variant, onSameLocale, query }: Props & { query: string }) {
     }
   }, [open])
 
-  // Chọn lại ngôn ngữ đang dùng không đổi segment `[locale]`, nên vỏ không dựng lại: phải tự đóng.
-  function closeOnSameLocale() {
+  // Đóng ngay khi chọn: trang đang mở còn đó tới khi trang mới sẵn sàng (chọn lại ngôn ngữ đang dùng thì vỏ
+  // không dựng lại), nên danh sách hay menu mobile không được che nó và spinner.
+  function choose() {
     if (open) {
       setOpen(false)
       buttonRef.current?.focus()
     }
-    onSameLocale?.()
+    onSelect?.()
   }
 
   // `next/link` (chuyển trang client-side) với đường dẫn tự dựng, không dùng `Link locale=…` của next-intl:
@@ -62,7 +63,7 @@ function Switcher({ variant, onSameLocale, query }: Props & { query: string }) {
     <NextLink
       href={localeHref(pathname, target, routing.defaultLocale, query)}
       prefetch={false}
-      onClick={target === locale ? closeOnSameLocale : undefined}
+      onClick={choose}
       hrefLang={target}
       lang={target}
       aria-current={target === locale ? 'true' : undefined}

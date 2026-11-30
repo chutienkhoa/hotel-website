@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { NextIntlClientProvider } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 import type { ReactNode } from 'react'
+import { NavigationTracker } from '@/features/navigation/react'
 import { loadSite } from '@/features/website-config/load-site'
 import { isAppLocale } from '@/i18n/messages'
 import { getServerConfig } from '@/lib/config/server'
@@ -45,6 +46,7 @@ export default async function RootLayout({ children, params }: Props) {
       <body>
         {/* Component client cần ngữ cảnh i18n; thông điệp UI tĩnh không chứa bí mật. */}
         <NextIntlClientProvider>
+          <NavigationTracker />
           {state.kind === 'ready' ? <Shell site={state.site}>{children}</Shell> : <Unavailable />}
         </NextIntlClientProvider>
       </body>

@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from 'vitest'
 import type { HomeContent } from '@/features/home/view-model'
 import { MESSAGES, renderIntl } from '@/test/render'
 import { HeroBanner } from '../HeroBanner'
-import { HomeLoading } from './HomeLoading'
 import { HomeView } from './HomeView'
 import { RoomsSection } from './RoomsSection'
 import { StorySection } from './StorySection'
@@ -63,18 +62,6 @@ describe('trang chủ Modern Tropical', () => {
     expect(icons[2]).toContain('lucide-bed-double')
     expect(items.map((item) => item.querySelectorAll('p').length)).toEqual([2, 1, 2])
     expect(items[2]?.querySelectorAll('p')[1]?.getAttribute('lang')).toBe('vi')
-  })
-
-  it('khung chờ khai cùng kiểu header với trang, để header không đổi kiểu giữa chừng', () => {
-    const headers = (container: HTMLElement) =>
-      [...container.querySelectorAll('[data-header]')].map((node) =>
-        node.getAttribute('data-header'),
-      )
-    const page = renderIntl(<HomeView content={empty} rooms={null} />)
-    const expected = headers(page.container)
-    expect(expected).toEqual(['transparent'])
-    page.unmount()
-    expect(headers(renderIntl(<HomeLoading />).container)).toEqual(expected)
   })
 
   it('không dữ liệu tùy chọn: chỉ còn banner và thanh tìm phòng', () => {

@@ -2,7 +2,6 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LocationContent } from '@/features/content/location-view'
 import { MESSAGES, renderIntl } from '@/test/render'
-import { LocationLoading } from './LocationLoading'
 import { LocationView } from './LocationView'
 
 vi.mock('next/navigation', async () => (await import('@/test/navigation-mock')).navigationModule)
@@ -244,10 +243,5 @@ describe('trang Vị trí Modern Tropical (M12)', () => {
     // Một cách di chuyển và sáu địa điểm không ảnh.
     expect(container.querySelectorAll('[data-photo="none"]')).toHaveLength(7)
     expect(screen.queryByText(MESSAGES.vi.ui.imageUnavailable)).toBeNull()
-  })
-
-  it('khung chờ khai cùng kiểu header với trang', () => {
-    const { container } = renderIntl(<LocationLoading hasImage />)
-    expect(container.querySelector('[data-header="transparent"]')).toBeTruthy()
   })
 })

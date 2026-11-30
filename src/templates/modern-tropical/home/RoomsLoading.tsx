@@ -1,5 +1,4 @@
 import { LoadingRegion, Skeleton } from '@/components/ui/Skeleton'
-import { BannerDock, SearchBarSkeleton } from '../BannerDock'
 import { CONTAINER } from './layout'
 
 function RoomBlocks() {
@@ -23,22 +22,6 @@ function RoomBlocks() {
 export function RoomsLoading() {
   return (
     <LoadingRegion>
-      <RoomBlocks />
-    </LoadingRegion>
-  )
-}
-
-export function HomeLoading() {
-  return (
-    <LoadingRegion>
-      {/* Khai cùng kiểu header với `HomeView`: header không đổi kiểu hay xê dịch khi nội dung thay khung chờ. */}
-      <div data-header="transparent">
-        <Skeleton className="mt-home-banner-skeleton rounded-none" />
-      </div>
-      <BannerDock className="pb-6 xl:pb-8">
-        <SearchBarSkeleton />
-      </BannerDock>
-      <Skeleton className="h-38 rounded-none" />
       <RoomBlocks />
     </LoadingRegion>
   )

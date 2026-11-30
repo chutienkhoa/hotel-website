@@ -626,34 +626,45 @@ test.describe('trang chủ', () => {
     expect(Math.round(dock?.y ?? 0)).toBe(412)
   })
 
-  // Header trên ảnh banner: nền trong suốt, chỉ một gradient kem rất nhẹ tắt hẳn ngay dưới header.
+  // Header trên ảnh banner: một lớp trắng 15% làm mờ ảnh 1px, đúng trong khung header.
   for (const width of [390, 1440]) {
-    test(`header trên banner chỉ có lớp sáng nhẹ ở ${width}px`, async ({ page }) => {
+    test(`header trên banner có lớp phủ trắng nhẹ, mờ 1px ở ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/')
       await expect(page.locator('.mt-hero h1')).toBeVisible()
-      const layers = await page.locator('header.mt-header').evaluate((header) => {
-        const own = getComputedStyle(header)
-        const scrim = getComputedStyle(header, '::before')
-        const effects = [header, ...header.querySelectorAll('*')].flatMap((node) => {
-          const style = getComputedStyle(node)
-          return [style.textShadow, style.filter, style.backdropFilter || 'none']
+      const header = await page.locator('header.mt-header').evaluate((node) => {
+        const own = getComputedStyle(node)
+        const blur = (style: CSSStyleDeclaration) =>
+          style.backdropFilter || style.getPropertyValue('-webkit-backdrop-filter') || 'none'
+        const inner = [...node.querySelectorAll('*')].flatMap((child) => {
+          const style = getComputedStyle(child)
+          return [style.textShadow, style.filter, blur(style)]
         })
         return {
           background: [own.backgroundColor, own.backgroundImage],
-          gradient: scrim.backgroundImage,
-          below: parseFloat(scrim.bottom),
-          effects: [...new Set(effects)],
+          blur: blur(own),
+          effects: [own.boxShadow, own.borderBottomWidth, own.filter, own.textShadow],
+          below: ['::before', '::after'].map((pseudo) => getComputedStyle(node, pseudo).content),
+          inner: [...new Set(inner)],
         }
       })
-      expect(layers.background).toEqual(['rgba(0, 0, 0, 0)', 'none'])
-      const alphas = [...layers.gradient.matchAll(/rgba\(251, 247, 241, ([\d.]+)\)/g)].map((m) =>
-        Number(m[1]),
-      )
-      expect(Math.max(...alphas)).toBeLessThanOrEqual(0.15)
-      expect(Math.min(...alphas)).toBe(0)
-      expect(layers.below).toBe(-16)
-      expect(layers.effects).toEqual(['none'])
+      expect(header).toEqual({
+        background: ['rgba(255, 255, 255, 0.15)', 'none'],
+        blur: 'blur(1px)',
+        effects: ['none', '0px', 'none', 'none'],
+        below: ['none', 'none'],
+        inner: ['none'],
+      })
+      // Menu mobile mở trong header vẫn phủ kín màn hình (lớp mờ không giữ hộp thoại trong header).
+      if (width < 1280) {
+        await page.locator(`header button[aria-label="${vi.shell.menu.open}"]`).click()
+        expect(await page.locator('dialog[open]').boundingBox()).toEqual({
+          x: 0,
+          y: 0,
+          width,
+          height: 900,
+        })
+      }
       // Chờ request ảnh xong để không tính vào số lời gọi PMS của test kế tiếp.
       await page.waitForLoadState('networkidle')
     })

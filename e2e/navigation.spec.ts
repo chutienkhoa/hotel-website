@@ -427,7 +427,7 @@ test.describe('PMS lỗi trong lúc chuyển trang', () => {
   })
 })
 
-test.describe('header lúc tải trang có banner', () => {
+test.describe('header trong lúc chờ trang có banner', () => {
   const cases = [MOBILE, DESKTOP].flatMap((size) =>
     (
       [
@@ -441,7 +441,7 @@ test.describe('header lúc tải trang có banner', () => {
     ).map(([target, slow]) => ({ size, target, slow })),
   )
   for (const { size, target, slow } of cases) {
-    test(`${target}: khung chờ và trang cùng kiểu header ở ${size.width}px`, async ({
+    test(`${target}: header giữ kiểu của trang đang mở tới khi trang mới hiện ở ${size.width}px`, async ({
       page,
       request,
     }) => {
@@ -456,11 +456,11 @@ test.describe('header lúc tải trang có banner', () => {
         Object.assign(window, { __headers: seen })
         const sample = () => {
           const header = document.querySelector('header.mt-header')
-          const loading = document.querySelector('main [aria-busy=true]')
           const hero = document.querySelector('.mt-hero')
-          if (header && (loading || hero)) {
+          if (header) {
             const style = getComputedStyle(header)
-            const state = hero ? 'page' : 'loading'
+            const loading = document.querySelector('main [aria-busy=true]')
+            const state = loading ? 'loading' : hero ? 'page' : 'previous'
             const key = `${state} ${style.position} ${style.backgroundColor}`
             if (!seen.includes(key)) seen.push(key)
           }
@@ -482,7 +482,10 @@ test.describe('header lúc tải trang có banner', () => {
       const seen = await page.evaluate(
         () => (window as unknown as { __headers: string[] }).__headers,
       )
-      expect(seen).toEqual(['loading absolute rgba(0, 0, 0, 0)', 'page absolute rgba(0, 0, 0, 0)'])
+      // Trang đang mở (header đặc) rồi thẳng tới trang mới; không có khung chờ ở giữa.
+      expect(seen).toHaveLength(2)
+      expect(seen[0]).toMatch(/^previous relative /)
+      expect(seen[1]).toBe('page absolute rgba(255, 255, 255, 0.15)')
     })
   }
 })

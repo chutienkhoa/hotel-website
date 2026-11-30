@@ -32,7 +32,6 @@ export type ContactTemplate = {
     image?: HeroProps['image']
     contact: SiteView['contact']
   }>
-  Loading: ComponentType<{ hasImage: boolean }>
   /** Cấu hình site không đọc được: trạng thái gián đoạn bên trong vỏ. */
   Unavailable: ComponentType
 }
@@ -45,7 +44,6 @@ export type LocationTemplate = {
     image?: HeroProps['image']
     contact: SiteView['contact']
   }>
-  Loading: ComponentType<{ hasImage: boolean }>
   /** Cấu hình site không đọc được: trạng thái gián đoạn bên trong vỏ. */
   Unavailable: ComponentType
 }
@@ -57,7 +55,6 @@ export type AboutTemplate = {
     image?: HeroProps['image']
     contact: ContactLink
   }>
-  Loading: ComponentType<{ hasImage: boolean }>
   /** Cấu hình site hoặc nội dung công bố không đọc được: trạng thái gián đoạn bên trong vỏ. */
   Unavailable: ComponentType
 }
@@ -69,7 +66,6 @@ export type GalleryTemplate = {
     image?: HeroProps['image']
     contact: ContactLink
   }>
-  Loading: ComponentType<{ hasImage: boolean }>
   /** Cấu hình site hoặc thư viện không đọc được: trạng thái gián đoạn bên trong vỏ. */
   Unavailable: ComponentType
 }
@@ -81,7 +77,6 @@ export type RoomsTemplate = {
     image?: HeroProps['image']
     contact: ContactLink
   }>
-  CatalogLoading: ComponentType<{ hasImage: boolean }>
   /** `more` do route truyền vào để phần phòng khác stream riêng, không chặn thông tin phòng. */
   Detail: ComponentType<{
     room: RoomDetail
@@ -90,6 +85,7 @@ export type RoomsTemplate = {
     more: ReactNode
   }>
   MoreRooms: ComponentType<{ rooms: MoreRoom[] }>
+  /** Chỉ dùng khi tải cả tài liệu. */
   MoreRoomsLoading: ComponentType
   /** Danh mục hoặc chi tiết không đọc được: trạng thái gián đoạn bên trong vỏ. */
   Unavailable: ComponentType
@@ -99,8 +95,8 @@ export type HomeTemplate = {
   /** `rooms` do route truyền vào để phần phòng stream riêng, không chặn banner. */
   View: ComponentType<{ content: HomeContent; rooms: ReactNode }>
   Rooms: ComponentType<{ state: RoomsState }>
+  /** Khối chờ của mục phòng, chỉ dùng khi tải cả tài liệu. */
   RoomsLoading: ComponentType
-  Loading: ComponentType
   /** Nội dung công bố không đọc được: trạng thái gián đoạn bên trong vỏ. */
   Unavailable: ComponentType
 }

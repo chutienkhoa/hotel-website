@@ -2,7 +2,6 @@ import { screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { AboutContent } from '@/features/content/view-model'
 import { MESSAGES, renderIntl } from '@/test/render'
-import { AboutLoading } from './AboutLoading'
 import { AboutView } from './AboutView'
 
 vi.mock('next/navigation', async () => (await import('@/test/navigation-mock')).navigationModule)
@@ -97,13 +96,5 @@ describe('trang Giới thiệu Modern Tropical (M11)', () => {
     expect(headings(1)).toEqual(['Giới thiệu Khách sạn A'])
     expect(headings(2)).toEqual([text.empty.title])
     expect(screen.getByRole('link').getAttribute('href')).toBe('tel:+84900000000')
-  })
-
-  it.each([
-    [true, 'transparent'],
-    [false, 'solid'],
-  ])('khung chờ khai cùng kiểu header với trang (có ảnh: %s)', (hasImage, header) => {
-    const { container } = renderIntl(<AboutLoading hasImage={hasImage} />)
-    expect(container.querySelector('[data-header]')?.getAttribute('data-header')).toBe(header)
   })
 })

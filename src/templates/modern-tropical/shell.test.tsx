@@ -177,16 +177,16 @@ describe('menu mobile', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('chọn lại ngôn ngữ đang dùng thì đóng; chọn ngôn ngữ khác thì chờ trang mới', () => {
-    renderShell()
-    fireEvent.click(screen.getByRole('button', { name: shell.menu.open }))
-    const dialog = screen.getByRole('dialog', { name: shell.menu.title })
-    // Trang mới dựng lại vỏ nên hộp thoại tự mất; trước đó giữ nguyên, không lộ trang cũ.
-    fireEvent.click(within(dialog).getByRole('link', { name: shell.language.en }))
-    expect(screen.queryByRole('dialog')).not.toBeNull()
-    fireEvent.click(within(dialog).getByRole('link', { name: shell.language.vi }))
-    expect(screen.queryByRole('dialog')).toBeNull()
-  })
+  it.each([shell.language.en, shell.language.vi])(
+    'chọn ngôn ngữ %s: hộp thoại đóng ngay, trang đang mở và spinner không bị che',
+    (language) => {
+      renderShell()
+      fireEvent.click(screen.getByRole('button', { name: shell.menu.open }))
+      const dialog = screen.getByRole('dialog', { name: shell.menu.title })
+      fireEvent.click(within(dialog).getByRole('link', { name: language }))
+      expect(screen.queryByRole('dialog')).toBeNull()
+    },
+  )
 
   it('nút đóng đóng hộp thoại', () => {
     renderShell()
@@ -304,21 +304,20 @@ describe('header trong suốt trên ảnh (DV-14, V-10)', () => {
     expect(screen.getByRole('banner').querySelector('.mt-halo')).toBeNull()
   })
 
-  it('gradient nền chỉ bật khi header trong suốt, có ảnh và không khai lớp sáng', () => {
+  it('lớp phủ của header trên ảnh: trắng 15%, mờ 1px, đúng trong khung header', () => {
+    expect(css()).toContain('--ds-header-overlay:rgba(255,255,255,0.15);--ds-header-blur:1px;')
     expect(css()).toContain(
-      ".mt-shell:has([data-header='transparent'][data-has-image='true']:not([data-header-wash='true'])).mt-header::before{",
+      ".mt-shell:has([data-header='transparent']).mt-header{position:absolute;inset-inline:0;top:0;background-color:var(--ds-header-overlay);-webkit-backdrop-filter:blur(var(--ds-header-blur));backdrop-filter:blur(var(--ds-header-blur));}",
     )
+    // Không còn lớp nào kéo xuống banner hay nền riêng cho một trang.
+    expect(css()).not.toMatch(/mt-header::before|header-scrim|header-wash\)/)
   })
 
-  it('lớp sáng sau header rất nhẹ (10–15%), tắt hẳn ở đáy, không làm nhòe ảnh', () => {
-    const alpha = (name: string) =>
-      Number(new RegExp(`--ds-header-${name}:rgb\\(251247241/([\\d.]+)\\);`).exec(css())?.[1])
-    expect(alpha('scrim')).toBeGreaterThanOrEqual(0.1)
-    expect(alpha('scrim')).toBeLessThanOrEqual(0.15)
-    expect(alpha('scrim-mid')).toBeLessThan(alpha('scrim'))
-    expect(alpha('scrim-faint')).toBeLessThan(alpha('scrim-mid'))
-    expect(alpha('scrim-none')).toBe(0)
-    expect(css()).not.toContain('backdrop-filter')
+  it('header đặc giữ nền kem và đường phân cách', () => {
+    expect(css()).toContain('.mt-header{position:relative;z-index:20;background:var(--ds-bg);}')
+    expect(css()).toContain(
+      ".mt-shell:not(:has([data-header='transparent'])).mt-header{box-shadow:inset0-1px0var(--ds-border-soft);}",
+    )
   })
 })
 

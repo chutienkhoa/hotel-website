@@ -1,19 +1,22 @@
 import { fireEvent, screen } from '@testing-library/react'
-import { isValidElement, type ComponentProps } from 'react'
+import { isValidElement, Suspense, type ComponentProps, type ReactElement } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import type { HomeContent } from '@/features/home/view-model'
 import { HomeView } from '@/templates/modern-tropical/home/HomeView'
+import { RoomsSection } from '@/templates/modern-tropical/home/RoomsSection'
 import { MESSAGES, renderIntl } from '@/test/render'
 import HomePage, { generateMetadata } from './(home)/page'
 import UnknownPage from './[...rest]/page'
 import ErrorBoundary from './error'
 import NotFound from './not-found'
 
-const { loadSite, loadHome, loadRoomHighlights } = vi.hoisted(() => ({
+const { loadSite, loadHome, loadRoomHighlights, isDocumentLoad } = vi.hoisted(() => ({
   loadSite: vi.fn(),
   loadHome: vi.fn(),
   loadRoomHighlights: vi.fn(),
+  isDocumentLoad: vi.fn(),
 }))
+vi.mock('@/features/navigation/document-load', () => ({ isDocumentLoad }))
 vi.mock('@/features/website-config/load-site', () => ({ loadSite }))
 vi.mock('@/features/home/load-home', () => ({ loadHome, loadRoomHighlights }))
 vi.mock('next/font/local', () => ({ default: () => ({ style: { fontFamily: 'stub' } }) }))
@@ -51,6 +54,24 @@ describe('trang chủ (FE-04)', () => {
     const { container } = renderIntl(<HomeView content={page.props.content} rooms={null} />)
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Tiêu đề công bố')
     expect(container.querySelector('section')?.getAttribute('data-header')).toBe('transparent')
+  })
+
+  it.each([
+    ['tải cả tài liệu: mục phòng stream riêng với khung chờ', true],
+    ['chuyển trang client-side: chờ đủ dữ liệu, không có khung chờ nào', false],
+  ])('%s', async (_name, documentLoad) => {
+    loadSite.mockResolvedValue(ready)
+    loadHome.mockResolvedValue({ kind: 'ready', content })
+    isDocumentLoad.mockResolvedValue(documentLoad)
+    const state = { kind: 'ready', rooms: [] }
+    loadRoomHighlights.mockClear().mockResolvedValue(state)
+    const page = await HomePage({ params })
+    if (!isValidElement<ComponentProps<typeof HomeView>>(page)) throw new Error('thiếu nội dung')
+    const rooms = page.props.rooms as ReactElement<{ state?: unknown }>
+    // Số lời gọi PMS như nhau ở hai cách dựng.
+    expect(loadRoomHighlights).toHaveBeenCalledTimes(1)
+    expect(rooms.type).toBe(documentLoad ? Suspense : RoomsSection)
+    if (!documentLoad) expect(rooms.props.state).toBe(state)
   })
 
   it('metadata của trang có dữ liệu: canonical, hreflang và được lập chỉ mục', async () => {

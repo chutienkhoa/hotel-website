@@ -48,7 +48,7 @@ Chỉ thị PO ngày 2026-11-29 (nhóm GN của FE-05, [thiết kế và số đ
 - Giữ `<a>` thường cho "Thử lại" (tải lại có chủ ý), `tel:`, `mailto:`, liên kết ngoài và neo trong trang.
 - Header và Footer nằm ở layout `[locale]`. Trang không tự dựng vỏ; không thêm `template.tsx` hay `key` làm chúng dựng lại khi cùng locale.
 - Layout không render lại khi chuyển trang client-side. Mỗi trang tự xử lý `loadSite()` và dữ liệu PMS lỗi (gồm `429`) bằng khối gián đoạn trong vỏ; không trả `null`, không để trống nội dung.
-- Khung chờ khai cùng `data-header` với trang. Trang cần đúng mã HTTP 404 không đặt `loading.tsx` phía trên.
+- Chuyển trang giữ nguyên trang đang mở và hiện spinner giữa màn hình tới khi trang mới đủ dữ liệu (chỉ thị PO 2026-11-30, [thiết kế](docs/specs/FE-05/02-technical-design.md#12-chuyển-trang-giữ-trang-cũ-và-spinner-yêu-cầu-po-2026-11-30)). Không đặt `loading.tsx`. Khung chờ `<Suspense>` trong trang chỉ dùng khi tải cả tài liệu (`isDocumentLoad`); khi chuyển trang client-side, trang chờ đủ dữ liệu. Trang cần đúng mã HTTP 404 gọi `notFound()` trước mọi `<Suspense>`.
 - Kiểm trên trình duyệt: chuyển trang nội bộ không tải tài liệu, không request tải trước, Back/Forward và locale đúng; ghi số lời gọi PMS của trang mới.
 
 ## Vai trò và bàn giao

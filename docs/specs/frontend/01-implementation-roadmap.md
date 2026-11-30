@@ -321,12 +321,12 @@ Chỉ thị PO ngày 2026-11-30: các chỗ chưa đạt AA được ghi vào FE
 | F10-02 | Chữ banner Phòng, mobile | eyebrow 3,1–3,4; mô tả 4,0–4,4 | như trên |
 | F10-03 | Chữ banner Thư viện ảnh, mobile | eyebrow 3,1–3,9; tiêu đề 2,9; mô tả 3,0–3,9 | như trên |
 | F10-04 | Chữ banner Giới thiệu, mobile | eyebrow 3,3–3,4; tiêu đề 2,9–3,1; mô tả 2,9–4,0 | [FE-05/04 mục 10](../FE-05/04-test-plan.md#10-kết-quả-trang-giới-thiệu-2026-11-30) |
-| F10-05 | Header trên ảnh | Bộ đổi ngôn ngữ 1,4–2,3 (Phòng), 4,2–4,3 (trang chủ), 1,5–1,6 (Giới thiệu, 1440); "Đặt phòng của tôi" 1,5–2,2; tên khách sạn 1,9 (Phòng, 320), 3,1–3,3 (Thư viện ảnh), 1,1–2,3 (Giới thiệu, desktop, trên tán cọ) | FE-05/04 mục 9, 10; thay [FE-04/06 B-9](../FE-04/06-reconciliation-and-open-questions.md#4-backlog) |
+| F10-05 | Header trên ảnh (đổi lớp phủ ngày 2026-11-30, số dưới đây đo trước đó, chưa đo lại) | Bộ đổi ngôn ngữ 1,4–2,3 (Phòng), 4,2–4,3 (trang chủ), 1,5–1,6 (Giới thiệu, 1440); "Đặt phòng của tôi" 1,5–2,2; tên khách sạn 1,9 (Phòng, 320), 3,1–3,3 (Thư viện ảnh), 1,1–2,3 (Giới thiệu, desktop, trên tán cọ) | FE-05/04 mục 9, 10; thay [FE-04/06 B-9](../FE-04/06-reconciliation-and-open-questions.md#4-backlog) |
 | F10-06 | Không còn test bảo đảm chữ banner trang chủ trên ảnh trắng (ADR 022); chỉ còn mức sàn 3:1 cho 95% điểm ảnh sau tiêu đề và mô tả | — | [ADR 027](../../decisions/027-photo-banner-standard.md) |
 | F10-07 | Chưa kiểm Firefox, thiết bị thật, trình đọc màn hình | — | FE-05/04 |
 | F10-08 | Trang Vị trí: header trên ảnh và chữ banner mobile | Tên khách sạn 1,3–1,7 (1440, 820, trên tán cọ); menu "vi" 1,7 ở mức 5% (1440); eyebrow mobile 3,7–4,1 (390, 320) | [FE-05/04 mục 11](../FE-05/04-test-plan.md#11-kết-quả-trang-vị-trí-2026-11-30) |
 | F10-09 | E2E Thư viện ảnh trên WebKit | Hai ảnh thành "Không hiển thị được ảnh" khi chạy chung server với Chromium hoặc dùng lại bộ đệm `.next`; WebKit riêng trên bản build sạch 15/15 đạt. Nguyên nhân chưa khẳng định (PO chuyển FE-10, 2026-11-30) | [FE-05/04 mục 11](../FE-05/04-test-plan.md#11-kết-quả-trang-vị-trí-2026-11-30) |
-| F10-10 | Tắt JavaScript: trang con có khung chờ chỉ hiện khung chờ | Nội dung stream cần script để đưa vào trang, gồm cả dòng hướng dẫn gọi hoặc gửi email của biểu mẫu Liên hệ; hành vi chung của các trang có `loading.tsx` | [FE-05/04 mục 12](../FE-05/04-test-plan.md#12-kết-quả-trang-liên-hệ-2026-11-30) |
+| F10-10 | Tắt JavaScript: mục phòng của trang chủ và mục phòng khác của trang phòng chỉ hiện khung chờ | Từ 2026-11-30 không còn `loading.tsx` nên nội dung trang, gồm biểu mẫu Liên hệ, hiện không cần script; hai mục stream trong trang vẫn cần | [FE-05/02 mục 12](../FE-05/02-technical-design.md#12-chuyển-trang-giữ-trang-cũ-và-spinner-yêu-cầu-po-2026-11-30) |
 
 ## 23. Trang Giới thiệu của FE-05 và About Management (2026-11-30)
 

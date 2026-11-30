@@ -2,7 +2,6 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ContactContent } from '@/features/contact/view-model'
 import { MESSAGES, renderIntl } from '@/test/render'
-import { ContactLoading } from './ContactLoading'
 import { ContactView } from './ContactView'
 
 vi.mock('next/navigation', async () => (await import('@/test/navigation-mock')).navigationModule)
@@ -149,11 +148,6 @@ describe('trang Liên hệ Modern Tropical (M13)', () => {
     expect(screen.getByText(text.unavailable.title)).toBeTruthy()
     expect(screen.getByText(text.direct.title)).toBeTruthy()
     expect(screen.getByText(MESSAGES.vi.states.retry).getAttribute('href')).toBe('')
-  })
-
-  it('khung chờ khai cùng kiểu header', () => {
-    const { container } = renderIntl(<ContactLoading hasImage />)
-    expect(container.querySelector('[data-header="transparent"]')).toBeTruthy()
   })
 })
 
