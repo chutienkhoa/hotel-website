@@ -4,6 +4,7 @@ import { fontVariables } from './fonts'
 import { gallery } from './gallery'
 import { HeroBanner } from './HeroBanner'
 import { home } from './home'
+import { location } from './location'
 import { rooms } from './rooms'
 import { Shell } from './Shell'
 import { Unavailable } from './Unavailable'
@@ -19,4 +20,5 @@ export const modernTropical: TemplateModule = {
   rooms,
   gallery,
   about,
+  location,
 }

@@ -198,3 +198,35 @@ Bản theo [ADR 028](../../decisions/028-pms-managed-about-page.md) ([05 mục 1
 Theo yêu cầu PO, cỡ chữ và icon trong thân trang theo [ADR 028](../../decisions/028-pms-managed-about-page.md), thay các số liên quan ở bảng trên: dải đặc trưng cao 219 (`en`) và 195 (`vi`), bước dòng cam kết 34. Chữ nhỏ hơn mockup là sai khác PO yêu cầu. Khung ảnh (742 × 400, 700 × 419), banner và trích dẫn không đổi; dải dịch vụ dời lên theo dải đặc trưng thấp hơn. Đo trên localhost với dữ liệu PMS thật, `vi` và `en`, 320–1440 (WebKit 390, 1440): đúng cỡ, không tràn ngang, không lỗi console hay HTTP. Test `about`, `content`, `home`: 269 đạt, 1 bỏ qua (chỉ Chromium); lint, typecheck, format và 1198 unit test đạt.
 
 **Chưa đạt, không ghi là đạt:** banner không đổi, các số đo tương phản đã ghi ở [backlog FE-10](../frontend/01-implementation-roadmap.md#22-backlog-fe-10-tương-phản-và-khả-năng-tiếp-cận) (F10-04, F10-05) vẫn còn. Chưa kiểm: Firefox, thiết bị thật, trình đọc màn hình.
+
+## 11. Kết quả trang Vị trí (2026-11-30)
+
+Phạm vi: [ADR 029](../../decisions/029-pms-managed-location-page.md). Dữ liệu demo đã nhập và xuất bản trên PMS của PO, kiểm trên localhost (bảng cuối mục).
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| Website: unit test, typecheck, lint, format | 1236 đạt; sạch |
+| Website: E2E trên bản build (Chromium, WebKit, kiểm rò bí mật và cấu hình), lượt chạy đủ cuối | 484 đạt, 1 bỏ qua, **2 lỗi**: `gallery` trên WebKit khi chạy chung một server với Chromium (hai ảnh thành "Không hiển thị được ảnh"). Chạy riêng WebKit trên bản build sạch: 15/15 đạt. Chạy lại trên bộ đệm ảnh `.next` đã bị dùng thì mã `HEAD` cũng lỗi y hệt. Nguyên nhân suy đoán là bộ đệm ảnh; **chưa chạy cả bộ trên `HEAD` để khẳng định lỗi có từ trước** |
+| Ranh giới server (`pnpm test:boundary`) | đạt |
+| PMS: test đơn vị và tích hợp liên quan | 186/187 đạt; lỗi duy nhất `MessageBundlesTest.shouldUseApprovedKeyFamilies` (khóa `contentLanguage`, có sẵn ở `HEAD`) |
+| PMS: test trình duyệt Vị trí, Giới thiệu, Thư viện ảnh (Chromium, WebKit) | 20/20 đạt, gồm căn chỉnh ô mô tả ảnh và nút sắp xếp ở 320–1440 |
+| PMS: `WebsiteSettingsBrowserTest` | 8 lỗi ở trang chính sách và đặt phòng; chạy trên mã `HEAD` cũng lỗi 8 ca |
+| Database | Sao lưu `V102` 11:45, khôi phục thử khớp số hàng 70 bảng; nâng cấp và hoàn tác `V103` thử trên bản khôi phục; `V103` áp lên database cục bộ 11:54 khi PMS khởi động lại |
+| Dữ liệu thật trên PMS và website dùng một lần (bản sao database), 320, 390, 820, 1440, VI và EN | đủ các mục, bản đồ Google tải được, không tràn ngang, không lỗi console; không ảnh (trừ dải cuối) |
+| So với M12 ở 1440 (dữ liệu giả lập đúng khung chữ M12, đủ ảnh) | đủ S0–S8; bản đồ và thẻ cùng cao 424; hai thẻ đường đi một hàng; bốn địa điểm một hàng, nhãn km trên ảnh; dải cuối ảnh trái chuyển mềm sang kem |
+
+### Localhost với dữ liệu PMS thật (bản công bố v12, 2026-11-30)
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| Bản công bố v12 | mọi trường VI/EN khớp dữ liệu chuẩn bị; so với v11 chỉ `location_page` đổi; bản nháp trùng bản công bố |
+| `/location`, `/en/location`: Chromium 320, 390, 820, 1280, 1440; WebKit 390, 1440 | HTTP 200; đủ S0–S8; khung bản đồ Google tải được; không tràn ngang, không ảnh hỏng, không lỗi console hay HTTP |
+| Bố cục | 1440: bản đồ 847 × 424, thẻ 429 × 424; 1280 và 1440: hai thẻ đường đi một hàng, bốn địa điểm một hàng; 820: thẻ đường đi một cột, địa điểm hai cột; mobile một cột |
+| Chỉ đường | hai nút mở tab mới tới đúng địa điểm của `mapUrl` |
+| Chuyển trang | từ trang chủ, đổi ngôn ngữ, Back: 0 lần tải tài liệu; sitemap có hai URL |
+| Hồi quy | `/`, `/rooms`, một chi tiết phòng, `/gallery`, `/about`, `/en`, `/en/gallery`, `/en/about`: HTTP 200, không lỗi, chiều cao banner như đã nghiệm thu |
+| Ảnh | dải cuối có ảnh; sáu thẻ đường đi và địa điểm dùng khung thay thế |
+
+**Khác M12:** các ngoại lệ ở ADR 029 mục 9; nút trong thẻ liên hệ cao 48 (mockup ≈ 59); bản đồ nhúng của Google dùng nút điều khiển camera thay cho nút +/−, ghim theo tên địa điểm trên Google, ngôn ngữ theo địa chỉ nhúng đã dán (tiếng Việt cả ở `/en`).
+
+**Chưa đạt, không ghi là đạt:** tương phản header trên ảnh và eyebrow mobile ([backlog F10-08](../frontend/01-implementation-roadmap.md#22-backlog-fe-10-tương-phản-và-khả-năng-tiếp-cận)). Chưa kiểm: Firefox, thiết bị thật, trình đọc màn hình.

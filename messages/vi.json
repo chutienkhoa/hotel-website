@@ -217,5 +217,49 @@
     "features": {
       "title": "Đặc trưng khách sạn"
     }
+  },
+  "location": {
+    "title": "Vị trí",
+    "eyebrow": "Tìm chúng tôi",
+    "description": "Dễ dàng tìm đến {hotel} và bắt đầu kỳ nghỉ của bạn.",
+    "intro": {
+      "eyebrow": "Vị trí của chúng tôi"
+    },
+    "contact": {
+      "label": "Thông tin liên hệ",
+      "address": "Địa chỉ",
+      "phone": "Điện thoại",
+      "email": "Email"
+    },
+    "directions": "Chỉ đường",
+    "newTab": "(mở trong thẻ mới)",
+    "map": {
+      "title": "Bản đồ vị trí {hotel}",
+      "open": "Mở bản đồ",
+      "loading": "Đang tải bản đồ…",
+      "failed": "Không tải được bản đồ.",
+      "external": "Xem vị trí trên Google Maps."
+    },
+    "routes": {
+      "eyebrow": "Cách di chuyển",
+      "title": "Đường đến {hotel}",
+      "duration": "≈ {minutes} phút",
+      "durationRange": "≈ {from}–{to} phút",
+      "byRoad": "Di chuyển bằng ô tô"
+    },
+    "distance": "{distance} km",
+    "attractions": {
+      "eyebrow": "Địa điểm lân cận",
+      "title": "Khám phá quanh {hotel}",
+      "all": "Xem tất cả địa điểm",
+      "less": "Thu gọn"
+    },
+    "closing": {
+      "eyebrow": "Sẵn sàng ghé thăm?"
+    },
+    "unavailable": {
+      "title": "Chưa tải được thông tin vị trí",
+      "description": "Vui lòng thử lại sau ít phút."
+    }
   }
 }

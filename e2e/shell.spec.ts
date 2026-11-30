@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import en from '../messages/en.json'
 import vi from '../messages/vi.json'
 import { SECRET_SENTINEL } from './support/env'
+import { stubMap } from './support/map'
 import { enqueue, resetMock, siteConfigScenario } from './support/mock-control'
 
 // Vỏ website Modern Tropical (FE-03) trên bản build production, PMS là mock từ fixture canonical.
@@ -21,6 +22,9 @@ const NAV_PATHS = ['/', '/rooms', '/gallery', '/about', '/location', '/contact',
 const DESKTOP = { width: 1440, height: 900 }
 const MOBILE = { width: 390, height: 844 }
 
+test.beforeEach(async ({ context }) => {
+  await stubMap(context)
+})
 test.afterEach(async ({ request }) => {
   await resetMock(request)
 })
@@ -90,7 +94,7 @@ test.describe('vỏ website trên bản build production', () => {
 
   test('đường dẫn chưa có trang trả 404 trong vỏ, đúng ngôn ngữ', async ({ page, request }) => {
     expect((await request.get('/fr', { maxRedirects: 0 })).status()).toBe(404)
-    const response = await page.goto('/en/location')
+    const response = await page.goto('/en/contact')
     expect(response?.status()).toBe(404)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(en.states.notFound.title)
     await expect(page.locator('footer')).toBeVisible()
@@ -316,7 +320,7 @@ test.describe('vỏ website trên bản build production', () => {
         'rgba(0, 0, 0, 0)',
       )
     }
-    await page.goto('/location')
+    await page.goto('/contact')
     await expect(page.locator('header.mt-header')).toHaveCSS('position', 'relative')
     await expect(page.locator('header.mt-header')).toHaveCSS(
       'background-color',
@@ -384,13 +388,13 @@ test.describe('vỏ website trên bản build production', () => {
   test('phản hồi không chứa khóa bí mật mẫu; trang không tồn tại đặt noindex', async ({
     request,
   }) => {
-    for (const path of ['/', '/location']) {
+    for (const path of ['/', '/contact']) {
       const response = await request.get(path)
       const headers = JSON.stringify(response.headersArray())
       const body = await response.text()
       expect(headers).not.toContain(SECRET_SENTINEL)
       expect(body).not.toContain(SECRET_SENTINEL)
-      if (path === '/location') expect(body).toMatch(/<meta name="robots" content="noindex/)
+      if (path === '/contact') expect(body).toMatch(/<meta name="robots" content="noindex/)
     }
   })
 })

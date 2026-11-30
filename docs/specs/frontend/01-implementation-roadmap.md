@@ -324,12 +324,31 @@ Chỉ thị PO ngày 2026-11-30: các chỗ chưa đạt AA được ghi vào FE
 | F10-05 | Header trên ảnh | Bộ đổi ngôn ngữ 1,4–2,3 (Phòng), 4,2–4,3 (trang chủ), 1,5–1,6 (Giới thiệu, 1440); "Đặt phòng của tôi" 1,5–2,2; tên khách sạn 1,9 (Phòng, 320), 3,1–3,3 (Thư viện ảnh), 1,1–2,3 (Giới thiệu, desktop, trên tán cọ) | FE-05/04 mục 9, 10; thay [FE-04/06 B-9](../FE-04/06-reconciliation-and-open-questions.md#4-backlog) |
 | F10-06 | Không còn test bảo đảm chữ banner trang chủ trên ảnh trắng (ADR 022); chỉ còn mức sàn 3:1 cho 95% điểm ảnh sau tiêu đề và mô tả | — | [ADR 027](../../decisions/027-photo-banner-standard.md) |
 | F10-07 | Chưa kiểm Firefox, thiết bị thật, trình đọc màn hình | — | FE-05/04 |
+| F10-08 | Trang Vị trí: header trên ảnh và chữ banner mobile | Tên khách sạn 1,3–1,7 (1440, 820, trên tán cọ); menu "vi" 1,7 ở mức 5% (1440); eyebrow mobile 3,7–4,1 (390, 320) | [FE-05/04 mục 11](../FE-05/04-test-plan.md#11-kết-quả-trang-vị-trí-2026-11-30) |
+| F10-09 | E2E Thư viện ảnh trên WebKit | Hai ảnh thành "Không hiển thị được ảnh" khi chạy chung server với Chromium hoặc dùng lại bộ đệm `.next`; WebKit riêng trên bản build sạch 15/15 đạt. Nguyên nhân chưa khẳng định (PO chuyển FE-10, 2026-11-30) | [FE-05/04 mục 11](../FE-05/04-test-plan.md#11-kết-quả-trang-vị-trí-2026-11-30) |
 
 ## 23. Trang Giới thiệu của FE-05 và About Management (2026-11-30)
 
 | Hạng mục | Trạng thái |
 | --- | --- |
 | Phạm vi | `/about`, `/en/about` sát M11 và mục "Giới thiệu" ở PMS ([ADR 028](../../decisions/028-pms-managed-about-page.md), [FE-05/05 mục 12](../FE-05/05-tasks-and-readiness.md#12-about-quản-lý-ở-pms-và-chỉnh-sát-mockup-2026-11-30)) |
-| Trạng thái | Đã triển khai, **chờ PO nghiệm thu**; chưa commit |
+| Trạng thái | **PO đã nghiệm thu ngày 2026-11-30** (kèm cấu hình Local và Staging đã đồng bộ, theo xác nhận của PO) |
 | Phát hành | PMS `V102` trước, website sau |
-| Kế tiếp | Vị trí, Liên hệ, chính sách: chờ nghiệm thu Giới thiệu và chỉ thị riêng |
+| Kế tiếp | Vị trí: mục 24. Liên hệ, chính sách: chờ chỉ thị riêng |
+
+## 24. Trang Vị trí của FE-05 và Location Management (2026-11-30)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Phạm vi | `/location`, `/en/location` theo M12 và thẻ "Vị trí" ở PMS ([ADR 029](../../decisions/029-pms-managed-location-page.md), [FE-05/05 mục 13](../FE-05/05-tasks-and-readiness.md#13-vị-trí-quản-lý-ở-pms-2026-11-30)) |
+| Trạng thái | Đã triển khai; dữ liệu demo cục bộ đã nhập và xuất bản (v12, 2026-11-30); **chờ PO bổ sung sáu ảnh địa danh, kiểm giao diện và nghiệm thu**; chưa commit |
+| Trước production | Thay `mapUrl` và địa chỉ nhúng bằng vị trí thực tế của khách sạn (nhãn hiện tại: "Panorama Nha Trang Condotel"); xác nhận quyền dùng ảnh |
+| Phát hành | PMS `V103` trước, website sau; hoàn tác website trước |
+| Kế tiếp | Liên hệ, chính sách: chờ chỉ thị riêng |
+
+**Việc chuyển FE-09** (bản đồ nhúng Google):
+
+| ID | Việc |
+| --- | --- |
+| F9-MAP-1 | CSP: `frame-src https://www.google.com` và `connect-src https://www.google.com`; không cần `script-src` bên thứ ba; kiểm lại trang Vị trí khi bật CSP |
+| F9-MAP-2 | Quyền riêng tư: khách gọi Google khi bản đồ tới gần màn hình (IP, trình duyệt, origin, cookie trong khung). PO quyết có cần xin đồng ý trước khi tải; chính sách riêng tư của khách sạn nêu bản đồ Google |

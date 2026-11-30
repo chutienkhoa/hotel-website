@@ -24,7 +24,7 @@ const CONTRACT_DIR = resolve(
 const SCHEMA_BASE = 'https://schemas.hotel.invalid/pms/public/v1/'
 const BASE_PATH = '/api/public/v1'
 const MAX_BODY_BYTES = 65_536
-const INCLUDES = ['gallery', 'about', 'gallery,about']
+const INCLUDES = ['gallery', 'about', 'gallery,about', 'location', 'gallery,about,location']
 export const MOCK_PREVIEW_TOKEN = 'mock-preview-token-0000000000'
 /** Byte tối thiểu có chữ ký RIFF/WEBP; không phải ảnh hiển thị được. */
 export const MOCK_IMAGE_BYTES = Buffer.from(
@@ -370,7 +370,8 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
       locale = values[0]
     }
     let name = locale ? LOCALIZED_FIXTURES[operation](locale) : DEFAULT_FIXTURES[operation]
-    // Như PMS: `include` chỉ có ở nội dung theo ngôn ngữ và thêm khối `gallery`, `about` (ADR 026, 028).
+    // Như PMS: `include` chỉ có ở nội dung theo ngôn ngữ và thêm khối `gallery`, `about`, `location` (ADR 026,
+    // 028, 029).
     let include = []
     if (operation === 'getWebsiteContent' && url.searchParams.has('include')) {
       const values = url.searchParams.getAll('include')

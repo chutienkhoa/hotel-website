@@ -25,6 +25,7 @@ export interface WebsiteContentLocalizedResponse {
       }
   gallery?: PublishedGallery
   about?: PublishedAbout
+  location?: PublishedLocation
 }
 /**
  * UI-01..UI-03: the published presentation text in one language. Every field is always present.
@@ -213,4 +214,98 @@ export interface AboutHospitality {
     | [string, string, string, string, string, string]
     | [string, string, string, string, string, string, string]
     | [string, string, string, string, string, string, string, string]
+}
+/**
+ * FE-05 (hotel-website ADR 029): the published Location page in one language. Only in the answer asked for with include=location. A text, value or photo that is not written is null; an unwritten route or attraction is left out. Photos are read like gallery photos.
+ */
+export interface PublishedLocation {
+  intro: LocationIntro
+  mapEmbedUrl: string | null
+  /**
+   * @maxItems 4
+   */
+  routes:
+    | []
+    | [LocationRoute]
+    | [LocationRoute, LocationRoute]
+    | [LocationRoute, LocationRoute, LocationRoute]
+    | [LocationRoute, LocationRoute, LocationRoute, LocationRoute]
+  /**
+   * @maxItems 8
+   */
+  attractions:
+    | []
+    | [LocationAttraction]
+    | [LocationAttraction, LocationAttraction]
+    | [LocationAttraction, LocationAttraction, LocationAttraction]
+    | [LocationAttraction, LocationAttraction, LocationAttraction, LocationAttraction]
+    | [
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+      ]
+    | [
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+      ]
+    | [
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+      ]
+    | [
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+      ]
+  closing: LocationClosing
+}
+export interface LocationIntro {
+  title: string | null
+  body: string | null
+}
+export interface LocationRoute {
+  /**
+   * AIRPORT, FERRY, BUS, TRAIN or OTHER; the website draws a general icon for a key it does not know.
+   */
+  type: string
+  title: string
+  description: string | null
+  origin: string | null
+  distanceKm: number | null
+  durationMinutes: LocationDuration | null
+  image: AboutPhoto | null
+}
+/**
+ * Travel time in minutes as the hotel entered it: one value (to is null) or a range with to >= from.
+ */
+export interface LocationDuration {
+  from: number
+  to: number | null
+}
+export interface LocationAttraction {
+  name: string
+  description: string | null
+  distanceKm: number | null
+  image: AboutPhoto | null
+}
+export interface LocationClosing {
+  title: string | null
+  body: string | null
+  image: AboutPhoto | null
 }

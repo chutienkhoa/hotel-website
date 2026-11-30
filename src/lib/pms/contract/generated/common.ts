@@ -537,3 +537,119 @@ export interface PublishedAbout {
     [] | [AboutFeature] | [AboutFeature, AboutFeature] | [AboutFeature, AboutFeature, AboutFeature]
   hospitality: AboutHospitality
 }
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "locationIntro".
+ */
+export interface LocationIntro {
+  title: NullableText
+  body: NullableText
+}
+/**
+ * Travel time in minutes as the hotel entered it: one value (to is null) or a range with to >= from.
+ *
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "locationDuration".
+ */
+export interface LocationDuration {
+  from: number
+  to: number | null
+}
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "locationRoute".
+ */
+export interface LocationRoute {
+  /**
+   * AIRPORT, FERRY, BUS, TRAIN or OTHER; the website draws a general icon for a key it does not know.
+   */
+  type: string
+  title: string
+  description: NullableText
+  origin: NullableText
+  distanceKm: number | null
+  durationMinutes: LocationDuration | null
+  image: AboutPhoto | null
+}
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "locationAttraction".
+ */
+export interface LocationAttraction {
+  name: string
+  description: NullableText
+  distanceKm: number | null
+  image: AboutPhoto | null
+}
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "locationClosing".
+ */
+export interface LocationClosing {
+  title: NullableText
+  body: NullableText
+  image: AboutPhoto | null
+}
+/**
+ * FE-05 (hotel-website ADR 029): the published Location page in one language. Only in the answer asked for with include=location. A text, value or photo that is not written is null; an unwritten route or attraction is left out. Photos are read like gallery photos.
+ *
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "publishedLocation".
+ */
+export interface PublishedLocation {
+  intro: LocationIntro
+  mapEmbedUrl: string | null
+  /**
+   * @maxItems 4
+   */
+  routes:
+    | []
+    | [LocationRoute]
+    | [LocationRoute, LocationRoute]
+    | [LocationRoute, LocationRoute, LocationRoute]
+    | [LocationRoute, LocationRoute, LocationRoute, LocationRoute]
+  /**
+   * @maxItems 8
+   */
+  attractions:
+    | []
+    | [LocationAttraction]
+    | [LocationAttraction, LocationAttraction]
+    | [LocationAttraction, LocationAttraction, LocationAttraction]
+    | [LocationAttraction, LocationAttraction, LocationAttraction, LocationAttraction]
+    | [
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+      ]
+    | [
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+      ]
+    | [
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+      ]
+    | [
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+        LocationAttraction,
+      ]
+  closing: LocationClosing
+}

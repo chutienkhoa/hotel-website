@@ -439,11 +439,133 @@ function demoAbout(locale) {
   }
 }
 
-/** Byte WebP của ảnh website trình diễn (thư viện, trang Giới thiệu); `undefined` khi không có ảnh đó. */
+// Trang Vị trí trình diễn (ADR 029): chữ, số và ảnh theo đúng khung của M12 (khách sạn mẫu ở Phú Quốc), để đo và
+// so với mockup. Chỉ là dữ liệu giả lập; dữ liệu demo của khách sạn trên localhost nhập qua PMS Admin.
+const LOCATION_PHOTOS = {
+  airport: ['f0000000-0000-4000-8000-000000000001', 'destination/airport.webp', 1254, 1254],
+  ferry: ['f0000000-0000-4000-8000-000000000002', 'destination/ferry.webp', 1237, 1272],
+  market: ['f0000000-0000-4000-8000-000000000003', 'destination/night-market.webp', 1746, 901],
+  beach: ['f0000000-0000-4000-8000-000000000004', 'destination/long-beach.webp', 1726, 911],
+  temple: ['f0000000-0000-4000-8000-000000000005', 'destination/dinh-cau.webp', 1730, 909],
+  cable: ['f0000000-0000-4000-8000-000000000006', 'destination/cable-car.webp', 1742, 903],
+  coast: ['f0000000-0000-4000-8000-000000000007', 'destination/rocky-beach.webp', 2170, 725],
+}
+
+const LOCATION = {
+  vi: {
+    intro: [
+      'Ngay trung tâm Phú Quốc',
+      'Sunset House Phú Quốc nằm tại Dương Đông, gần bãi biển, chợ đêm và nhiều điểm tham quan nổi tiếng, vừa thuận tiện vừa yên tĩnh.',
+    ],
+    routes: [
+      [
+        'AIRPORT',
+        'airport',
+        'Từ sân bay quốc tế Phú Quốc',
+        'Khoảng 8,6 km (≈ 15–20 phút) về chỗ nghỉ.',
+        'Sân bay (PQC)',
+        8.6,
+        15,
+        20,
+      ],
+      [
+        'FERRY',
+        'ferry',
+        'Từ Hà Tiên, Rạch Giá (phà)',
+        'Đến cảng Phú Quốc, rồi đi khoảng 3,5 km (≈ 10 phút) về chỗ nghỉ.',
+        'Cảng Phú Quốc',
+        3.5,
+        10,
+        null,
+      ],
+    ],
+    attractions: [
+      ['market', 'Chợ đêm Dương Đông', 'Ẩm thực địa phương, mua sắm và văn hóa đảo.', 2.3],
+      ['beach', 'Bãi Dài', 'Bãi biển đẹp để tắm, thư giãn và ngắm hoàng hôn.', 3.5],
+      ['temple', 'Dinh Cậu', 'Thắng cảnh nổi tiếng với tầm nhìn biển tuyệt đẹp.', 2.8],
+      ['cable', 'Cáp treo Hòn Thơm', 'Tuyến cáp treo vượt biển dài nhất thế giới.', 25],
+    ],
+    closing: [
+      'Lên kế hoạch đến Phú Quốc',
+      'Xem đường đến Sunset House trên Google Maps và bắt đầu kỳ nghỉ trên đảo ngay hôm nay.',
+    ],
+  },
+  en: {
+    intro: [
+      'In the Heart of Phu Quoc',
+      'Sunset House Phu Quoc is ideally located in Duong Dong, close to the beach, night market and many popular attractions, offering both convenience and a peaceful stay.',
+    ],
+    routes: [
+      [
+        'AIRPORT',
+        'airport',
+        'From Phu Quoc International Airport',
+        'About 8.6 km (≈ 15–20 minutes) to the resort.',
+        'Airport (PQC)',
+        8.6,
+        15,
+        20,
+      ],
+      [
+        'FERRY',
+        'ferry',
+        'From Ha Tien / Rach Gia (Ferry)',
+        'Arrive at Phu Quoc Port, then about 3.5 km (≈ 10 minutes) to the resort.',
+        'Phu Quoc Port',
+        3.5,
+        10,
+        null,
+      ],
+    ],
+    attractions: [
+      ['market', 'Duong Dong Night Market', 'Local food, shopping and island culture.', 2.3],
+      ['beach', 'Long Beach', 'A beautiful beach for swimming, relaxing and sunset views.', 3.5],
+      ['temple', 'Dinh Cau Temple', 'A famous landmark with stunning ocean views.', 2.8],
+      ['cable', 'Hon Thom Cable Car', 'The world’s longest sea-crossing cable car.', 25],
+    ],
+    closing: [
+      'Plan Your Trip to Phu Quoc',
+      'Get directions to Sunset House Phu Quoc on Google Maps and start your island escape today.',
+    ],
+  },
+}
+
+/** Địa chỉ nhúng trình diễn (khu vực Phú Quốc), đúng dạng Google Maps; E2E chặn yêu cầu ra ngoài. */
+export const DEMO_MAP_EMBED_URL =
+  'https://www.google.com/maps/embed?pb=!1m13!1m8!1m3!1d125000!2d103.99!3d10.23!3m2!1i1024!2i768!4f13.1!3m2!1m1!2s!5e0!3m2!1sen!2s!4v1796000000000!5m2!1sen!2s'
+
+function demoLocation(locale) {
+  const { intro, routes, attractions, closing } = LOCATION[locale]
+  const photo = (key, altText) => aboutPhoto(LOCATION_PHOTOS[key], altText)
+  return {
+    intro: { title: intro[0], body: intro[1] },
+    mapEmbedUrl: DEMO_MAP_EMBED_URL,
+    routes: routes.map(([type, key, title, description, origin, distanceKm, from, to]) => ({
+      type,
+      title,
+      description,
+      origin,
+      distanceKm,
+      durationMinutes: { from, to },
+      image: photo(key, title),
+    })),
+    attractions: attractions.map(([key, name, description, distanceKm]) => ({
+      name,
+      description,
+      distanceKm,
+      image: photo(key, name),
+    })),
+    closing: { title: closing[0], body: closing[1], image: photo('coast', closing[0]) },
+  }
+}
+
+/** Byte WebP của ảnh website trình diễn (thư viện, Giới thiệu, Vị trí); `undefined` khi không có ảnh đó. */
 export function demoGalleryImage(imageId) {
   const index = GALLERY_PHOTOS.findIndex((_, position) => galleryImageId(position) === imageId)
-  const about = Object.values(ABOUT_PHOTOS).find(([id]) => id === imageId)
-  const file = about ? about[1] : GALLERY_PHOTOS[index]?.[0]
+  const page = [...Object.values(ABOUT_PHOTOS), ...Object.values(LOCATION_PHOTOS)].find(
+    ([id]) => id === imageId,
+  )
+  const file = page ? page[1] : GALLERY_PHOTOS[index]?.[0]
   return file ? readFileSync(resolve(IMAGES, file)) : undefined
 }
 
@@ -459,6 +581,7 @@ export function demoBody(operation, slug, locale, include = []) {
       ...body,
       ...(include.includes('gallery') ? { gallery: demoGallery(locale) } : {}),
       ...(include.includes('about') ? { about: demoAbout(locale) } : {}),
+      ...(include.includes('location') ? { location: demoLocation(locale) } : {}),
     })
   }
   if (operation === 'getSiteConfig') return JSON.stringify(SITE_CONFIG)

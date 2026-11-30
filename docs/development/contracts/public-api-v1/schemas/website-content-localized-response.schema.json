@@ -23,6 +23,9 @@
     },
     "about": {
       "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/publishedAbout"
+    },
+    "location": {
+      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/publishedLocation"
     }
   },
   "required": [

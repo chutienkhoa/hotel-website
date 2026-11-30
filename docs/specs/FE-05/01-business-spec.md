@@ -164,20 +164,23 @@ Không dùng `aboutText`, điểm nổi bật, tiện ích hay ảnh loại phò
 
 **Responsive:** ≥ 1280 bố cục M11; < 1280 mỗi dải một cột, ảnh trước chữ; ba đặc trưng → 3 cột (768–1279), 1 cột (< 768).
 
-### P5 — Vị trí `/location` (M12; Q5-11)
+### P5 — Vị trí `/location` (M12; [ADR 029](../../decisions/029-pms-managed-location-page.md))
+
+Thay bản M0 ngày 2026-11-29 theo quyết định PO ngày 2026-11-30. Số đo và chuỗi: [07](07-location-m0.md).
 
 | Khối | Dữ liệu | Khi thiếu |
 | --- | --- | --- |
-| Banner, breadcrumb | slot `location` | nền sáng |
-| Eyebrow, H2 | i18n (không địa danh, không câu mô tả) | — |
-| Ô bản đồ ≈ 839 × 425 | ảnh tĩnh slot `location-map` của instance, cả ảnh là liên kết tới `mapUrl`. Không ảnh nhưng có `mapUrl` ⇒ khung trung tính có icon ghim và nút "Mở bản đồ". Có ảnh, không `mapUrl` ⇒ ảnh không bấm được | không `mapUrl` và không ảnh ⇒ ẩn ô, thẻ liên hệ chiếm cả hàng |
-| Thẻ liên hệ ≈ 423 | `contact.address`, `phone`, `email`; nút "Chỉ đường" = `mapUrl` | dòng rỗng bị bỏ; không có gì ⇒ ẩn thẻ |
-| "How to Get…", "Nearby Attractions" | **Không có nguồn: bỏ** (`DV-39`) | — |
-| Dải kêu gọi cuối trang | ảnh slot `location-cta`; chữ i18n; nút "Chỉ đường" | không `mapUrl` ⇒ ẩn dải; không ảnh ⇒ chữ trên nền dải |
+| Banner, breadcrumb | slot `location`; chữ i18n kèm `hotelName` | banner nền sáng |
+| Giới thiệu vị trí | `location.intro` | eyebrow làm tiêu đề mục |
+| Bản đồ (cột 840) | `location.mapEmbedUrl`, `iframe` Google, dựng khi tới gần màn hình | có `mapUrl`: khối "Mở bản đồ"; không cả hai: thẻ liên hệ chiếm cả hàng; tải lỗi: thông báo và nút |
+| Thẻ liên hệ (cột 425) | `site-config.contact.*`; nút "Chỉ đường" = `content.mapUrl` | dòng rỗng bị bỏ; rỗng cả ba thì bỏ thẻ |
+| Cách di chuyển | `location.routes[]` (≤ 4); sơ đồ cần điểm đi và km hoặc phút | ẩn mục; mục không ảnh giữ khung trang trí |
+| Địa điểm lân cận | `location.attractions[]` (≤ 8); hiện 4, nút mở phần còn lại | ẩn mục |
+| Dải kêu gọi cuối trang | `location.closing`; nút "Chỉ đường" | ẩn khi không tiêu đề lẫn mô tả; không ảnh thì chữ trên nền dải |
 
-`mapUrl` chỉ thành liên kết khi là `https` không kèm thông tin đăng nhập; mở tab mới (`noopener noreferrer`, báo cho trình đọc màn hình). Không nhúng bản đồ hay script bên thứ ba.
+`mapUrl` chỉ thành liên kết khi là `https` không kèm thông tin đăng nhập; mở tab mới (`noopener noreferrer`, báo cho trình đọc màn hình). Bản đồ nhúng là nội dung bên thứ ba duy nhất; yêu cầu CSP và quyền riêng tư ở [FE-09](../frontend/01-implementation-roadmap.md#24-trang-vị-trí-của-fe-05-và-location-management-2026-11-30).
 
-**Responsive:** < 1280 bản đồ trên, thẻ dưới; dải kêu gọi ảnh trên, chữ dưới.
+**Responsive:** ≥ 1280 bố cục M12; 768–1279 bản đồ trên thẻ, thẻ đường đi một cột, địa điểm hai cột, ảnh dải cuối trên chữ; < 768 một cột, ảnh trên chữ.
 
 ### P6 — Liên hệ `/contact` (M13; Q5-12)
 

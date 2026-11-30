@@ -2,6 +2,8 @@
 
 **Ngày:** 2026-11-29 · **Trạng thái:** đề xuất M0 · [Đặc tả](01-business-spec.md) · Nguồn: [hợp đồng canonical](../../development/contracts/public-api-v1/README.md), [FE-02/03](../FE-02/03-api-integration.md), mã PMS `32091c75` (chỉ đọc)
 
+**Cập nhật 2026-11-30:** trang Giới thiệu ([ADR 028](../../decisions/028-pms-managed-about-page.md)) và trang Vị trí ([ADR 029](../../decisions/029-pms-managed-location-page.md)) đã thêm khối `about`, `location` qua `include`; các dòng M12 ở mục 2, 3 là bản M0 cũ. Đoạn dưới đây là hiện trạng tại M0.
+
 **Không thêm operation, trường hay thay đổi backend.** Mọi operation FE-05 cần đã có ở PMS, hợp đồng và adapter. Mọi lời gọi qua `@/lib/pms`, phía server.
 
 ## 1. Operation

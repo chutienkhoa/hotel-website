@@ -3,10 +3,13 @@ import { loadSite } from '@/features/website-config/load-site'
 import { toGalleryPage } from '@/features/website-config/gallery-view'
 import type { SiteView } from '@/features/website-config/view-model'
 import type { AppLocale } from '@/i18n/messages'
-import { getAboutContent, getFullWebsiteContent } from '@/lib/pms'
+import { getAboutContent, getFullWebsiteContent, getLocationContent } from '@/lib/pms'
+import { toLocationContent, type LocationContent } from './location-view'
 import { hasAboutContent, toAboutContent, type AboutContent } from './view-model'
 
 export type AboutState = { kind: 'ready'; content: AboutContent } | { kind: 'unavailable' }
+
+export type LocationState = { kind: 'ready'; content: LocationContent } | { kind: 'unavailable' }
 
 /**
  * Nội dung trang Giới thiệu đã xuất bản (ADR 028). Lỗi hay chưa xuất bản đều là tạm gián đoạn (PO-4). Trong một
@@ -27,21 +30,39 @@ export async function loadAbout(site: SiteView, locale: AppLocale): Promise<Abou
 }
 
 /**
+ * Nội dung trang Vị trí đã xuất bản (ADR 029). Không đọc được thì trang vẫn hiện banner và thẻ liên hệ của
+ * `site-config`, kèm thông báo gián đoạn.
+ */
+export async function loadLocation(locale: AppLocale): Promise<LocationState> {
+  const result = await getLocationContent(locale)
+  if (!result.ok) return { kind: 'unavailable' }
+  const { location, localization, content } = result.data
+  return {
+    kind: 'ready',
+    content: toLocationContent({ location, localization, mapUrl: content.mapUrl }),
+  }
+}
+
+/**
  * Trang phụ thuộc nội dung website được vào sitemap khi đủ điều kiện lập chỉ mục: Thư viện ảnh có ít nhất một
- * ảnh; Giới thiệu có ít nhất một phần nội dung hoặc khẩu hiệu. Chung một lời gọi `website-content`; chỉ đọc
- * `site-config` khi cần khẩu hiệu để quyết định.
+ * ảnh; Giới thiệu có ít nhất một phần nội dung hoặc khẩu hiệu; Vị trí có địa chỉ hoặc liên kết bản đồ. Chung
+ * một lời gọi `website-content`; chỉ đọc `site-config` khi cần khẩu hiệu hoặc địa chỉ để quyết định.
  */
 export async function loadContentPaths(locale: AppLocale): Promise<string[]> {
   const result = await getFullWebsiteContent(locale)
   if (!result.ok) return []
-  const { about, localization, gallery } = result.data
+  const { about, localization, gallery, location, content } = result.data
   const paths: string[] = []
   if (toGalleryPage(gallery, localization).images.length > 0) paths.push('/gallery')
-  let indexable = hasAboutContent(toAboutContent({ about, localization }))
-  if (!indexable) {
-    const site = await loadSite(locale)
-    indexable = site.kind === 'ready' && Boolean(site.site.tagline)
+  // Đọc `site-config` tối đa một lần, và chỉ khi một điều kiện cần tới.
+  let read: ReturnType<typeof loadSite> | undefined
+  const site = async () => {
+    const state = await (read ??= loadSite(locale))
+    return state.kind === 'ready' ? state.site : undefined
   }
-  if (indexable) paths.push('/about')
+  const hasAbout = hasAboutContent(toAboutContent({ about, localization }))
+  if (hasAbout || (await site())?.tagline) paths.push('/about')
+  const { directionsUrl } = toLocationContent({ location, localization, mapUrl: content.mapUrl })
+  if (directionsUrl || (await site())?.contact.address) paths.push('/location')
   return paths
 }

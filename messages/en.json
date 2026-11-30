@@ -217,5 +217,49 @@
     "features": {
       "title": "Hotel characteristics"
     }
+  },
+  "location": {
+    "title": "Location",
+    "eyebrow": "Find Us",
+    "description": "Easily find {hotel} and start your getaway.",
+    "intro": {
+      "eyebrow": "Our Location"
+    },
+    "contact": {
+      "label": "Contact details",
+      "address": "Address",
+      "phone": "Phone",
+      "email": "Email"
+    },
+    "directions": "Get Directions",
+    "newTab": "(opens in a new tab)",
+    "map": {
+      "title": "Map showing the location of {hotel}",
+      "open": "Open map",
+      "loading": "Loading the map…",
+      "failed": "The map could not be loaded.",
+      "external": "See the location on Google Maps."
+    },
+    "routes": {
+      "eyebrow": "Getting Here",
+      "title": "How to Get to {hotel}",
+      "duration": "≈ {minutes, plural, one {# minute} other {# minutes}}",
+      "durationRange": "≈ {from}–{to} minutes",
+      "byRoad": "By car"
+    },
+    "distance": "{distance} km",
+    "attractions": {
+      "eyebrow": "Nearby Attractions",
+      "title": "Explore Around {hotel}",
+      "all": "View All Attractions",
+      "less": "Show Less"
+    },
+    "closing": {
+      "eyebrow": "Ready to Visit?"
+    },
+    "unavailable": {
+      "title": "Location details are not available right now",
+      "description": "Please try again in a few minutes."
+    }
   }
 }

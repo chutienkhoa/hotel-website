@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from 'react'
+import type { LocationContent } from '@/features/content/location-view'
 import type { AboutContent } from '@/features/content/view-model'
 import type { HomeContent, RoomsState } from '@/features/home/view-model'
 import type { CatalogRoom, MoreRoom, RoomDetail } from '@/features/rooms/view-model'
@@ -18,6 +19,20 @@ export type TemplateModule = {
   rooms: RoomsTemplate
   gallery: GalleryTemplate
   about: AboutTemplate
+  location: LocationTemplate
+}
+
+export type LocationTemplate = {
+  View: ComponentType<{
+    /** Vắng khi nội dung công bố không đọc được: còn banner, thẻ liên hệ và thông báo gián đoạn. */
+    content?: LocationContent
+    hotelName: string
+    image?: HeroProps['image']
+    contact: SiteView['contact']
+  }>
+  Loading: ComponentType<{ hasImage: boolean }>
+  /** Cấu hình site không đọc được: trạng thái gián đoạn bên trong vỏ. */
+  Unavailable: ComponentType
 }
 
 export type AboutTemplate = {

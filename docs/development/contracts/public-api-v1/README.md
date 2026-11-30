@@ -161,3 +161,14 @@ Cần PMS có migration `V102`. Quyết định: [ADR 028](../../../decisions/02
 - **`include`** chỉ nhận đúng `gallery`, `about` hoặc `gallery,about`, một lần, kèm `locale`; khác thì `400 INVALID_INPUT`.
 - **Tương thích:** không xin `about` thì phản hồi và `ETag` như trước. PMS cũ **từ chối** `include=about`: triển khai PMS trước, website sau.
 - Fixture `website-content.localized-{vi,en}.about`, `manifest.json` 92 dòng, negative control 110 mục (`NC-106`…`NC-110`).
+
+## Trang Vị trí (FE-05, 2026-11-30)
+
+Cần PMS có migration `V103`. Quyết định: [ADR 029](../../../decisions/029-pms-managed-location-page.md).
+
+- **`GET /website-content?locale=vi|en&include=location`** (hoặc `include=gallery,about,location`): như đọc theo ngôn ngữ, thêm `location { intro { title, body }, mapEmbedUrl, routes[{ type, title, description, origin, distanceKm, durationMinutes { from, to }, image }], attractions[{ name, description, distanceKm, image }], closing { title, body, image } }`. `image` như ảnh trang Giới thiệu; chữ, số, ảnh chưa nhập là `null`; cách di chuyển và địa điểm chưa nhập không có trong danh sách (tối đa 4 và 8). `mapEmbedUrl` chỉ có dạng `https://www.google.com/maps/embed?pb=…`. `fallbackFields` thêm `location.intro.title|body`, `location.routes[i].title|description|origin|image.altText`, `location.attractions[i].name|description|image.altText`, `location.closing.title|body|image.altText`. `ETag` thêm hậu tố theo phần được xin.
+- Địa chỉ, điện thoại, email không nằm trong khối này (`site-config`); liên kết chỉ đường là `content.mapUrl`.
+- **Ảnh:** đọc bằng `GET /gallery/images/{imageId}` khi bản đang công bố dùng ảnh đó.
+- **`include`** chỉ nhận đúng `gallery`, `about`, `gallery,about`, `location` hoặc `gallery,about,location`, một lần, kèm `locale`; khác thì `400 INVALID_INPUT`.
+- **Tương thích:** không xin `location` thì phản hồi và `ETag` như trước. PMS cũ **từ chối** hai giá trị mới: triển khai PMS trước, website sau.
+- Fixture `website-content.localized-{vi,en}.location`, `manifest.json` 94 dòng, negative control 115 mục (`NC-111`…`NC-115`).

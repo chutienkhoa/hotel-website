@@ -178,3 +178,33 @@ Thành phần: `HeroBanner`, `BannerDock`, `PageBannerSkeleton` (mới), `theme.
 **Phát hành:** PMS (`V102`) trước, nhập và xuất bản nội dung, rồi website.
 
 Kết quả kiểm thử và khác biệt còn lại so với M11: [04 mục 10](04-test-plan.md#10-kết-quả-trang-giới-thiệu-2026-11-30).
+
+## 13. Vị trí quản lý ở PMS (2026-11-30)
+
+**Chỉ thị PO:** "FE-05 Location – M0 Approval & Implementation", sau đó "Fix before PO Acceptance". Quyết định: [ADR 029](../../decisions/029-pms-managed-location-page.md). Chỉ Location và Location Management.
+
+| Repo | Thay đổi |
+| --- | --- |
+| PMS (`hotel`) | `V103` (`location_page`); thẻ "Vị trí" (năm nhóm, VI/EN, ảnh, hai danh sách thêm, xóa, sắp xếp); tách phần tải ảnh dùng chung (`website-photo-field.js`); đọc công khai `include=location`; đặc tả `docs/specs/PMS-0034-website-location-2026-11-30.md` của repo PMS |
+| Website | Hợp đồng, fixture, kiểu sinh; `getLocationContent`; `features/content/location-view.ts`; template `location`; route `/location`; sitemap `include=gallery,about,location`; PMS giả lập |
+
+**PO kiểm localhost 2026-11-30: chưa nghiệm thu** vì chỉ thấy banner, breadcrumb, eyebrow, khung bản đồ và thẻ liên hệ. Nguyên nhân: **chưa nhập và chưa xuất bản dữ liệu**. API trả `location` rỗng của bản công bố v11 (có từ trước `V103`); component và ánh xạ đã có. Claude không đăng nhập được PMS Admin (mật khẩu `admin` khác `.env`) nên chưa nhập.
+
+**Đã nhập và xuất bản cùng ngày** (bản công bố v12): PO tự đăng nhập PMS Admin trong cửa sổ trình duyệt do Claude mở; script nhập VI/EN, Lưu nháp, Xuất bản. Sao lưu database trước khi nhập. Dải cuối dùng `rocky-beach` (PO đồng ý). Quyết định PO về bản đồ, ảnh và FE-10: [ADR 029](../../decisions/029-pms-managed-location-page.md). Còn chờ: PO bổ sung ảnh, kiểm giao diện, nghiệm thu.
+
+**Dữ liệu demo.** Địa chỉ và `mapUrl` giữ nguyên; `mapUrl` trỏ tới địa điểm Google "Panorama Nha Trang Condotel" tại 02 Nguyễn Thị Minh Khai (12,2392551; 109,1951748), địa chỉ nhúng lấy từ "Chia sẻ → Nhúng bản đồ" của đúng địa điểm đó.
+
+| Mục | km | Phút | Google Maps (2026-11-30) | Định tuyến OpenStreetMap |
+| --- | --- | --- | --- | --- |
+| Từ sân bay quốc tế Cam Ranh | 37 | 45–60 | 37,1 km, 48 phút | 36,5 km (chiều về) |
+| Từ ga Nha Trang | 2 | 5–10 | 2,0 km, 6 phút | 2,1 km |
+| Bãi biển Nha Trang (Tháp Trầm Hương) | 0,5 | — | đi bộ 450 m, 5–6 phút | 0,6 km (chiều về) |
+| Tháp Bà Ponagar | 4 | — | 4,1–4,5 km | 3,9 km |
+| Chợ Đầm | 2,3 | — | 2,2–2,7 km | 2,3 km |
+| Chùa Long Sơn | 2,3 | — | 2,3–2,5 km | 2,4 km |
+
+Thời gian từ sân bay còn đối chiếu [hướng dẫn của Vietnam Airlines](https://www.vietnamairlines.com/en/useful-information/travel-guide/nha-trang-airport-to-city) (45–60 phút, theo kết quả tìm kiếm).
+
+**Ảnh còn thiếu** (PO bổ sung sau): sân bay Cam Ranh, ga Nha Trang, bãi biển Nha Trang, Tháp Bà Ponagar, Chợ Đầm, Chùa Long Sơn. Không dùng ảnh địa danh Phú Quốc. Dải cuối: ảnh ghềnh đá chung `destination/rocky-beach`.
+
+**Phát hành:** PMS (`V103`) trước, nhập và xuất bản nội dung, rồi website. Việc FE-09: [lộ trình mục 24](../frontend/01-implementation-roadmap.md#24-trang-vị-trí-của-fe-05-và-location-management-2026-11-30).

@@ -850,7 +850,8 @@ test.describe('SEO', () => {
     expect(sitemap.status()).toBe(200)
     const xml = await sitemap.text()
     expect([...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1])).toEqual([
-      // `/gallery`, `/about` có mặt vì PMS (mock) công bố ảnh thư viện và nội dung giới thiệu.
+      // `/gallery`, `/about` có mặt vì PMS (mock) công bố ảnh thư viện và nội dung giới thiệu; `/location` vì
+      // nội dung công bố có liên kết bản đồ.
       ...[
         '',
         '/rooms',
@@ -858,6 +859,7 @@ test.describe('SEO', () => {
         '/rooms/family-suite',
         '/gallery',
         '/about',
+        '/location',
       ].flatMap((path) => [`${E2E_ORIGIN}${path || '/'}`, `${E2E_ORIGIN}/en${path}`]),
     ])
     expect(xml).not.toMatch(/booking|preview|DBL-SEA/)

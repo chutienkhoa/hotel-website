@@ -579,7 +579,7 @@
               "type": "array",
               "items": {
                 "type": "string",
-                "pattern": "^(tagline|aboutText|heroTitle|heroEyebrow|heroSlogan|heroCtaLabel|receptionHours|privacyText|termsText|highlights\\[[0-9]+\\]|highlightDetails\\[[0-9]+\\]\\.description|amenities\\[[0-9]+\\]\\.(title|description)|cancellationPolicy\\.text|roomType\\.(name|description|detailDescription|bedType|view)|gallery\\.categories\\[[0-9]+\\]\\.name|gallery\\.images\\[[0-9]+\\]\\.altText|about\\.story\\.(title|body|image\\.altText)|about\\.features\\[[0-9]+\\]\\.(title|description)|about\\.hospitality\\.(title|body|image\\.altText|commitments\\[[0-9]+\\]))$"
+                "pattern": "^(tagline|aboutText|heroTitle|heroEyebrow|heroSlogan|heroCtaLabel|receptionHours|privacyText|termsText|highlights\\[[0-9]+\\]|highlightDetails\\[[0-9]+\\]\\.description|amenities\\[[0-9]+\\]\\.(title|description)|cancellationPolicy\\.text|roomType\\.(name|description|detailDescription|bedType|view)|gallery\\.categories\\[[0-9]+\\]\\.name|gallery\\.images\\[[0-9]+\\]\\.altText|about\\.story\\.(title|body|image\\.altText)|about\\.features\\[[0-9]+\\]\\.(title|description)|about\\.hospitality\\.(title|body|image\\.altText|commitments\\[[0-9]+\\])|location\\.intro\\.(title|body)|location\\.routes\\[[0-9]+\\]\\.(title|description|origin|image\\.altText)|location\\.attractions\\[[0-9]+\\]\\.(name|description|image\\.altText)|location\\.closing\\.(title|body|image\\.altText))$"
               }
             }
           },
@@ -1026,6 +1026,226 @@
         "story",
         "features",
         "hospitality"
+      ],
+      "additionalProperties": false
+    },
+    "locationIntro": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "body": {
+          "$ref": "#/$defs/nullableText"
+        }
+      },
+      "required": [
+        "title",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "locationDuration": {
+      "description": "Travel time in minutes as the hotel entered it: one value (to is null) or a range with to >= from.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999
+        },
+        "to": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "locationRoute": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "description": "AIRPORT, FERRY, BUS, TRAIN or OTHER; the website draws a general icon for a key it does not know."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "origin": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "distanceKm": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 999.9
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "durationMinutes": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/locationDuration"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "image": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/aboutPhoto"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "title",
+        "description",
+        "origin",
+        "distanceKm",
+        "durationMinutes",
+        "image"
+      ],
+      "additionalProperties": false
+    },
+    "locationAttraction": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "distanceKm": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 999.9
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "image": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/aboutPhoto"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "distanceKm",
+        "image"
+      ],
+      "additionalProperties": false
+    },
+    "locationClosing": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "body": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "image": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/aboutPhoto"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "title",
+        "body",
+        "image"
+      ],
+      "additionalProperties": false
+    },
+    "publishedLocation": {
+      "description": "FE-05 (hotel-website ADR 029): the published Location page in one language. Only in the answer asked for with include=location. A text, value or photo that is not written is null; an unwritten route or attraction is left out. Photos are read like gallery photos.",
+      "type": "object",
+      "properties": {
+        "intro": {
+          "$ref": "#/$defs/locationIntro"
+        },
+        "mapEmbedUrl": {
+          "oneOf": [
+            {
+              "type": "string",
+              "maxLength": 2048,
+              "pattern": "^https://www\\.google\\.com/maps/embed\\?pb=[^&#\\s<>\"']+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "routes": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/locationRoute"
+          }
+        },
+        "attractions": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/locationAttraction"
+          }
+        },
+        "closing": {
+          "$ref": "#/$defs/locationClosing"
+        }
+      },
+      "required": [
+        "intro",
+        "mapEmbedUrl",
+        "routes",
+        "attractions",
+        "closing"
       ],
       "additionalProperties": false
     }

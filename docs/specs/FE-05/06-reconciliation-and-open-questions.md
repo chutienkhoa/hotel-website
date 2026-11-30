@@ -48,7 +48,7 @@ Chỉ ghi nhận; không tài liệu, Issue, mockup nào ngoài thư mục này 
 
 Bảng duy nhất. "A" là phương án đề xuất và đã được viết vào đặc tả.
 
-**Đã quyết 2026-11-29:** Q5-17…Q5-20 theo phương án A. Chỉ thị: "PO chấp nhận Q5-17, Q5-18, Q5-19 và Q5-20. Cho phép triển khai nhóm GN (Navigation Foundation) trước các nhóm chức năng khác của FE-05." Trả lời Q5-20: Google Chrome trên macOS, `localhost:3000`, click các mục menu. **Nhóm Rooms:** quyết định và phương án đang áp dụng ghi ở [05 mục 6](05-tasks-and-readiness.md#6-nhóm-rooms-2026-11-29). Q5-07, Q5-08 đã đóng cho Gallery ([05 mục 8](05-tasks-and-readiness.md#8-nghiệm-thu-rooms-nhóm-gallery-2026-11-29)); nguồn ảnh của Q5-07 sau đó chuyển sang PMS ([ADR 026](../../decisions/026-pms-managed-hotel-gallery.md)). **Q5-09, Q5-10** được chọn A rồi **thay bằng nội dung quản lý ở PMS** cùng ngày 2026-11-30 ([ADR 028](../../decisions/028-pms-managed-about-page.md)); B5-3 theo đó đã làm. Q5-11…Q5-13 vẫn chờ.
+**Đã quyết 2026-11-29:** Q5-17…Q5-20 theo phương án A. Chỉ thị: "PO chấp nhận Q5-17, Q5-18, Q5-19 và Q5-20. Cho phép triển khai nhóm GN (Navigation Foundation) trước các nhóm chức năng khác của FE-05." Trả lời Q5-20: Google Chrome trên macOS, `localhost:3000`, click các mục menu. **Nhóm Rooms:** quyết định và phương án đang áp dụng ghi ở [05 mục 6](05-tasks-and-readiness.md#6-nhóm-rooms-2026-11-29). Q5-07, Q5-08 đã đóng cho Gallery ([05 mục 8](05-tasks-and-readiness.md#8-nghiệm-thu-rooms-nhóm-gallery-2026-11-29)); nguồn ảnh của Q5-07 sau đó chuyển sang PMS ([ADR 026](../../decisions/026-pms-managed-hotel-gallery.md)). **Q5-09, Q5-10** được chọn A rồi **thay bằng nội dung quản lý ở PMS** cùng ngày 2026-11-30 ([ADR 028](../../decisions/028-pms-managed-about-page.md)); B5-3 theo đó đã làm. Q5-11 được **thay bằng nội dung quản lý ở PMS** ngày 2026-11-30 ([ADR 029](../../decisions/029-pms-managed-location-page.md)); B5-4 theo đó đã làm. Q5-12, Q5-13 vẫn chờ.
 
 | ID | Câu hỏi | Đề xuất (A) | Phương án khác | Chặn |
 | --- | --- | --- | --- | --- |
@@ -80,7 +80,7 @@ Bảng duy nhất. "A" là phương án đề xuất và đã được viết v�
 | B5-1 | Diện tích, loại giường, hướng nhìn; mở rộng danh mục tiện nghi và PO duyệt danh sách | PMS, hợp đồng |
 | B5-2 | Giá tham khảo ở danh mục (cần quyết định nghiệp vụ, phù hợp ADR 017) | PO, PMS |
 | B5-3 (đã làm, ADR 028) | Nội dung About có cấu trúc | PMS, hợp đồng |
-| B5-4 | Hướng dẫn đường đi, điểm tham quan | PMS, hợp đồng |
+| B5-4 (đã làm, ADR 029) | Hướng dẫn đường đi, điểm tham quan | PMS, hợp đồng |
 | B5-5 | Gửi yêu cầu liên hệ (API, chống lạm dụng, xử lý PII) | PO, PMS |
 | B5-6 | Trình xem ảnh lớn | Website |
 | B5-7 | Ngày hiệu lực riêng cho văn bản chính sách | PMS |

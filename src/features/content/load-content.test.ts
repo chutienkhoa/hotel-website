@@ -4,10 +4,14 @@ import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SiteView } from '@/features/website-config/view-model'
 import type { WebsiteContentLocalizedResponse } from '@/lib/pms'
-import { loadAbout, loadContentPaths } from './load-content'
+import { loadAbout, loadContentPaths, loadLocation } from './load-content'
 import { hasAboutContent, paragraphs, toAboutContent } from './view-model'
 
-const pms = vi.hoisted(() => ({ getAboutContent: vi.fn(), getFullWebsiteContent: vi.fn() }))
+const pms = vi.hoisted(() => ({
+  getAboutContent: vi.fn(),
+  getFullWebsiteContent: vi.fn(),
+  getLocationContent: vi.fn(),
+}))
 vi.mock('@/lib/pms', () => pms)
 const sites = vi.hoisted(() => ({ loadSite: vi.fn() }))
 vi.mock('@/features/website-config/load-site', () => sites)
@@ -146,26 +150,65 @@ describe('loadContentPaths (sitemap)', () => {
     about,
   })
 
-  it('một lời gọi nội dung quyết định cả Thư viện ảnh và Giới thiệu', async () => {
+  it('một lời gọi nội dung quyết định Thư viện ảnh, Giới thiệu và Vị trí', async () => {
     pms.getFullWebsiteContent.mockResolvedValue(ok(full()))
-    expect(await loadContentPaths('vi')).toEqual(['/gallery', '/about'])
+    expect(await loadContentPaths('vi')).toEqual(['/gallery', '/about', '/location'])
     expect(pms.getFullWebsiteContent).toHaveBeenCalledTimes(1)
     expect(sites.loadSite).not.toHaveBeenCalled()
   })
 
   it.each([
-    ['có khẩu hiệu', { kind: 'ready', site }, ['/gallery', '/about']],
-    ['không khẩu hiệu', { kind: 'ready', site: { ...site, tagline: undefined } }, ['/gallery']],
-    ['cấu hình site lỗi', { kind: 'unavailable' }, ['/gallery']],
+    ['có khẩu hiệu', { kind: 'ready', site }, ['/gallery', '/about', '/location']],
+    [
+      'không khẩu hiệu',
+      { kind: 'ready', site: { ...site, tagline: undefined } },
+      ['/gallery', '/location'],
+    ],
+    ['cấu hình site lỗi', { kind: 'unavailable' }, ['/gallery', '/location']],
   ])('trang Giới thiệu chưa nhập, %s', async (_, state, expected) => {
     pms.getFullWebsiteContent.mockResolvedValue(ok(full(nothing)))
     sites.loadSite.mockResolvedValue(state)
     expect(await loadContentPaths('vi')).toEqual(expected)
   })
 
+  it.each([
+    ['có địa chỉ', { address: '1 Đường Biển' }, ['/gallery', '/location']],
+    ['không địa chỉ', {}, ['/gallery']],
+  ])(
+    'không có liên kết bản đồ, %s: địa chỉ quyết định trang Vị trí',
+    async (_, contact, expected) => {
+      const content = full(nothing)
+      pms.getFullWebsiteContent.mockResolvedValue(
+        ok({ ...content, content: { ...content.content, mapUrl: null } }),
+      )
+      sites.loadSite.mockResolvedValue({
+        kind: 'ready',
+        site: { ...site, tagline: undefined, contact },
+      })
+      expect(await loadContentPaths('vi')).toEqual(expected)
+      expect(sites.loadSite).toHaveBeenCalledTimes(1)
+    },
+  )
+
   it('nội dung không đọc được: không thêm đường dẫn nào', async () => {
     pms.getFullWebsiteContent.mockResolvedValue(failed)
     expect(await loadContentPaths('vi')).toEqual([])
     expect(sites.loadSite).not.toHaveBeenCalled()
+  })
+})
+
+describe('loadLocation', () => {
+  it('một lời gọi nội dung kèm trang Vị trí theo ngôn ngữ', async () => {
+    pms.getLocationContent.mockResolvedValue(ok(fixture('website-content.localized-en.location')))
+    const state = await loadLocation('en')
+    expect(pms.getLocationContent.mock.calls).toEqual([['en']])
+    expect(state.kind === 'ready' && state.content.intro.title?.text).toBe(
+      'In the heart of the bay',
+    )
+  })
+
+  it('nội dung công bố không đọc được: gián đoạn', async () => {
+    pms.getLocationContent.mockResolvedValue(failed)
+    expect(await loadLocation('vi')).toEqual({ kind: 'unavailable' })
   })
 })

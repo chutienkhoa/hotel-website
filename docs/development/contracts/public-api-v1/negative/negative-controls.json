@@ -4253,5 +4253,824 @@
         }
       }
     }
+  },
+  {
+    "id": "NC-111",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "reason": "Location map address that is not a Google Maps embed",
+    "payload": {
+      "contentVersion": 3,
+      "templateCode": "modern-tropical",
+      "publishedAt": "2026-11-14T10:00:00Z",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": "Chào mừng đến Sunrise Boutique Hotel",
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": [
+          "Cách biển 50 m",
+          "Hồ bơi ngoài trời",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "highlightDetails": [
+          {
+            "icon": "BEACH",
+            "description": "Đi bộ vài bước là tới biển"
+          },
+          {
+            "icon": "POOL",
+            "description": "Mở cửa cả ngày"
+          },
+          {
+            "icon": null,
+            "description": null
+          }
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example",
+        "heroEyebrow": "Chốn nghỉ yên bình tại",
+        "heroSlogan": "Kỳ nghỉ an yên\nNgày thêm rạng rỡ",
+        "amenities": [
+          {
+            "icon": "BEACH",
+            "title": "Gần biển",
+            "description": "Vài bước chân ra bãi biển"
+          },
+          {
+            "icon": "MOTORBIKE",
+            "title": "Thuê xe máy",
+            "description": "Tự do khám phá"
+          },
+          {
+            "icon": "WIFI",
+            "title": "Wi-Fi miễn phí",
+            "description": "Luôn kết nối"
+          },
+          {
+            "icon": "BREAKFAST",
+            "title": "Bữa sáng",
+            "description": "Khởi đầu ngày mới"
+          },
+          {
+            "icon": "GARDEN",
+            "title": "Sân vườn",
+            "description": "Thư giãn giữa thiên nhiên"
+          },
+          {
+            "icon": "CAR",
+            "title": "Xe điện",
+            "description": null
+          }
+        ]
+      },
+      "localization": {
+        "locale": "vi",
+        "fallbackFields": []
+      },
+      "location": {
+        "intro": {
+          "title": "Ngay trung tâm vịnh",
+          "body": "Cách bãi biển và khu chợ cũ vài bước chân."
+        },
+        "mapEmbedUrl": "https://maps.example/embed?pb=1",
+        "routes": [
+          {
+            "type": "AIRPORT",
+            "title": "Từ sân bay quốc tế",
+            "description": "Khoảng 35 km về khách sạn.",
+            "origin": "Sân bay",
+            "distanceKm": 35.4,
+            "durationMinutes": {
+              "from": 45,
+              "to": 60
+            },
+            "image": {
+              "imageId": "d1e2f3a4-0000-4000-8000-000000000011",
+              "contentVersion": 1,
+              "altText": "Nhà ga sân bay",
+              "width": 1200,
+              "height": 1200
+            }
+          },
+          {
+            "type": "TRAIN",
+            "title": "Từ ga tàu",
+            "description": null,
+            "origin": "Ga tàu",
+            "distanceKm": 1.8,
+            "durationMinutes": {
+              "from": 8,
+              "to": null
+            },
+            "image": null
+          }
+        ],
+        "attractions": [
+          {
+            "name": "Bãi biển thành phố",
+            "description": "Tắm biển và ngắm bình minh.",
+            "distanceKm": 0.5,
+            "image": {
+              "imageId": "d1e2f3a4-0000-4000-8000-000000000012",
+              "contentVersion": 1,
+              "altText": "Bãi biển lúc sáng sớm",
+              "width": 1700,
+              "height": 880
+            }
+          },
+          {
+            "name": "Chợ cũ",
+            "description": null,
+            "distanceKm": null,
+            "image": null
+          }
+        ],
+        "closing": {
+          "title": "Lên kế hoạch chuyến đi",
+          "body": "Mở bản đồ để xem đường đến khách sạn.",
+          "image": {
+            "imageId": "d1e2f3a4-0000-4000-8000-000000000013",
+            "contentVersion": 1,
+            "altText": "Ghềnh đá bên biển",
+            "width": 2170,
+            "height": 725
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "NC-112",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "reason": "Location route without a title",
+    "payload": {
+      "contentVersion": 3,
+      "templateCode": "modern-tropical",
+      "publishedAt": "2026-11-14T10:00:00Z",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": "Chào mừng đến Sunrise Boutique Hotel",
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": [
+          "Cách biển 50 m",
+          "Hồ bơi ngoài trời",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "highlightDetails": [
+          {
+            "icon": "BEACH",
+            "description": "Đi bộ vài bước là tới biển"
+          },
+          {
+            "icon": "POOL",
+            "description": "Mở cửa cả ngày"
+          },
+          {
+            "icon": null,
+            "description": null
+          }
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example",
+        "heroEyebrow": "Chốn nghỉ yên bình tại",
+        "heroSlogan": "Kỳ nghỉ an yên\nNgày thêm rạng rỡ",
+        "amenities": [
+          {
+            "icon": "BEACH",
+            "title": "Gần biển",
+            "description": "Vài bước chân ra bãi biển"
+          },
+          {
+            "icon": "MOTORBIKE",
+            "title": "Thuê xe máy",
+            "description": "Tự do khám phá"
+          },
+          {
+            "icon": "WIFI",
+            "title": "Wi-Fi miễn phí",
+            "description": "Luôn kết nối"
+          },
+          {
+            "icon": "BREAKFAST",
+            "title": "Bữa sáng",
+            "description": "Khởi đầu ngày mới"
+          },
+          {
+            "icon": "GARDEN",
+            "title": "Sân vườn",
+            "description": "Thư giãn giữa thiên nhiên"
+          },
+          {
+            "icon": "CAR",
+            "title": "Xe điện",
+            "description": null
+          }
+        ]
+      },
+      "localization": {
+        "locale": "vi",
+        "fallbackFields": []
+      },
+      "location": {
+        "intro": {
+          "title": "Ngay trung tâm vịnh",
+          "body": "Cách bãi biển và khu chợ cũ vài bước chân."
+        },
+        "mapEmbedUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3899.0!2d109.0!3d12.0!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1",
+        "routes": [
+          {
+            "type": "AIRPORT",
+            "title": "",
+            "description": "Khoảng 35 km về khách sạn.",
+            "origin": "Sân bay",
+            "distanceKm": 35.4,
+            "durationMinutes": {
+              "from": 45,
+              "to": 60
+            },
+            "image": {
+              "imageId": "d1e2f3a4-0000-4000-8000-000000000011",
+              "contentVersion": 1,
+              "altText": "Nhà ga sân bay",
+              "width": 1200,
+              "height": 1200
+            }
+          },
+          {
+            "type": "TRAIN",
+            "title": "Từ ga tàu",
+            "description": null,
+            "origin": "Ga tàu",
+            "distanceKm": 1.8,
+            "durationMinutes": {
+              "from": 8,
+              "to": null
+            },
+            "image": null
+          }
+        ],
+        "attractions": [
+          {
+            "name": "Bãi biển thành phố",
+            "description": "Tắm biển và ngắm bình minh.",
+            "distanceKm": 0.5,
+            "image": {
+              "imageId": "d1e2f3a4-0000-4000-8000-000000000012",
+              "contentVersion": 1,
+              "altText": "Bãi biển lúc sáng sớm",
+              "width": 1700,
+              "height": 880
+            }
+          },
+          {
+            "name": "Chợ cũ",
+            "description": null,
+            "distanceKm": null,
+            "image": null
+          }
+        ],
+        "closing": {
+          "title": "Lên kế hoạch chuyến đi",
+          "body": "Mở bản đồ để xem đường đến khách sạn.",
+          "image": {
+            "imageId": "d1e2f3a4-0000-4000-8000-000000000013",
+            "contentVersion": 1,
+            "altText": "Ghềnh đá bên biển",
+            "width": 2170,
+            "height": 725
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "NC-113",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "reason": "Location page with nine attractions",
+    "payload": {
+      "contentVersion": 3,
+      "templateCode": "modern-tropical",
+      "publishedAt": "2026-11-14T10:00:00Z",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": "Chào mừng đến Sunrise Boutique Hotel",
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": [
+          "Cách biển 50 m",
+          "Hồ bơi ngoài trời",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "highlightDetails": [
+          {
+            "icon": "BEACH",
+            "description": "Đi bộ vài bước là tới biển"
+          },
+          {
+            "icon": "POOL",
+            "description": "Mở cửa cả ngày"
+          },
+          {
+            "icon": null,
+            "description": null
+          }
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example",
+        "heroEyebrow": "Chốn nghỉ yên bình tại",
+        "heroSlogan": "Kỳ nghỉ an yên\nNgày thêm rạng rỡ",
+        "amenities": [
+          {
+            "icon": "BEACH",
+            "title": "Gần biển",
+            "description": "Vài bước chân ra bãi biển"
+          },
+          {
+            "icon": "MOTORBIKE",
+            "title": "Thuê xe máy",
+            "description": "Tự do khám phá"
+          },
+          {
+            "icon": "WIFI",
+            "title": "Wi-Fi miễn phí",
+            "description": "Luôn kết nối"
+          },
+          {
+            "icon": "BREAKFAST",
+            "title": "Bữa sáng",
+            "description": "Khởi đầu ngày mới"
+          },
+          {
+            "icon": "GARDEN",
+            "title": "Sân vườn",
+            "description": "Thư giãn giữa thiên nhiên"
+          },
+          {
+            "icon": "CAR",
+            "title": "Xe điện",
+            "description": null
+          }
+        ]
+      },
+      "localization": {
+        "locale": "vi",
+        "fallbackFields": []
+      },
+      "location": {
+        "intro": {
+          "title": "Ngay trung tâm vịnh",
+          "body": "Cách bãi biển và khu chợ cũ vài bước chân."
+        },
+        "mapEmbedUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3899.0!2d109.0!3d12.0!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1",
+        "routes": [
+          {
+            "type": "AIRPORT",
+            "title": "Từ sân bay quốc tế",
+            "description": "Khoảng 35 km về khách sạn.",
+            "origin": "Sân bay",
+            "distanceKm": 35.4,
+            "durationMinutes": {
+              "from": 45,
+              "to": 60
+            },
+            "image": {
+              "imageId": "d1e2f3a4-0000-4000-8000-000000000011",
+              "contentVersion": 1,
+              "altText": "Nhà ga sân bay",
+              "width": 1200,
+              "height": 1200
+            }
+          },
+          {
+            "type": "TRAIN",
+            "title": "Từ ga tàu",
+            "description": null,
+            "origin": "Ga tàu",
+            "distanceKm": 1.8,
+            "durationMinutes": {
+              "from": 8,
+              "to": null
+            },
+            "image": null
+          }
+        ],
+        "attractions": [
+          {
+            "name": "Bãi biển thành phố",
+            "description": "Tắm biển và ngắm bình minh.",
+            "distanceKm": 0.5,
+            "image": {
+              "imageId": "d1e2f3a4-0000-4000-8000-000000000012",
+              "contentVersion": 1,
+              "altText": "Bãi biển lúc sáng sớm",
+              "width": 1700,
+              "height": 880
+            }
+          },
+          {
+            "name": "Bãi biển thành phố",
+            "description": "Tắm biển và ngắm bình minh.",
+            "distanceKm": 0.5,
+            "image": {
+              "imageId": "d1e2f3a4-0000-4000-8000-000000000012",
+              "contentVersion": 1,
+              "altText": "Bãi biển lúc sáng sớm",
+              "width": 1700,
+              "height": 880
+            }
+          },
+          {
+            "name": "Bãi biển thành phố",
+            "description": "Tắm biển và ngắm bình minh.",
+            "distanceKm": 0.5,
+            "image": {
+              "imageId": "d1e2f3a4-0000-4000-8000-000000000012",
+              "contentVersion": 1,
+              "altText": "Bãi biển lúc sáng sớm",
+              "width": 1700,
+              "height": 880
+            }
+          },
+          {
+            "name": "Bãi biển thành phố",
+            "description": "Tắm biển và ngắm bình minh.",
+            "distanceKm": 0.5,
+            "image": {
+              "imageId": "d1e2f3a4-0000-4000-8000-000000000012",
+              "contentVersion": 1,
+              "altText": "Bãi biển lúc sáng sớm",
+              "width": 1700,
+              "height": 880
+            }
+          },
+          {
+            "name": "Bãi biển thành phố",
+            "description": "Tắm biển và ngắm bình minh.",
+            "distanceKm": 0.5,
+            "image": {
+              "imageId": "d1e2f3a4-0000-4000-8000-000000000012",
+              "contentVersion": 1,
+              "altText": "Bãi biển lúc sáng sớm",
+              "width": 1700,
+              "height": 880
+            }
+          },
+          {
+            "name": "Bãi biển thành phố",
+            "description": "Tắm biển và ngắm bình minh.",
+            "distanceKm": 0.5,
+            "image": {
+              "imageId": "d1e2f3a4-0000-4000-8000-000000000012",
+              "contentVersion": 1,
+              "altText": "Bãi biển lúc sáng sớm",
+              "width": 1700,
+              "height": 880
+            }
+          },
+          {
+            "name": "Bãi biển thành phố",
+            "description": "Tắm biển và ngắm bình minh.",
+            "distanceKm": 0.5,
+            "image": {
+              "imageId": "d1e2f3a4-0000-4000-8000-000000000012",
+              "contentVersion": 1,
+              "altText": "Bãi biển lúc sáng sớm",
+              "width": 1700,
+              "height": 880
+            }
+          },
+          {
+            "name": "Bãi biển thành phố",
+            "description": "Tắm biển và ngắm bình minh.",
+            "distanceKm": 0.5,
+            "image": {
+              "imageId": "d1e2f3a4-0000-4000-8000-000000000012",
+              "contentVersion": 1,
+              "altText": "Bãi biển lúc sáng sớm",
+              "width": 1700,
+              "height": 880
+            }
+          },
+          {
+            "name": "Bãi biển thành phố",
+            "description": "Tắm biển và ngắm bình minh.",
+            "distanceKm": 0.5,
+            "image": {
+              "imageId": "d1e2f3a4-0000-4000-8000-000000000012",
+              "contentVersion": 1,
+              "altText": "Bãi biển lúc sáng sớm",
+              "width": 1700,
+              "height": 880
+            }
+          }
+        ],
+        "closing": {
+          "title": "Lên kế hoạch chuyến đi",
+          "body": "Mở bản đồ để xem đường đến khách sạn.",
+          "image": {
+            "imageId": "d1e2f3a4-0000-4000-8000-000000000013",
+            "contentVersion": 1,
+            "altText": "Ghềnh đá bên biển",
+            "width": 2170,
+            "height": 725
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "NC-114",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "reason": "Location distance sent as text",
+    "payload": {
+      "contentVersion": 3,
+      "templateCode": "modern-tropical",
+      "publishedAt": "2026-11-14T10:00:00Z",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": "Chào mừng đến Sunrise Boutique Hotel",
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": [
+          "Cách biển 50 m",
+          "Hồ bơi ngoài trời",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "highlightDetails": [
+          {
+            "icon": "BEACH",
+            "description": "Đi bộ vài bước là tới biển"
+          },
+          {
+            "icon": "POOL",
+            "description": "Mở cửa cả ngày"
+          },
+          {
+            "icon": null,
+            "description": null
+          }
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example",
+        "heroEyebrow": "Chốn nghỉ yên bình tại",
+        "heroSlogan": "Kỳ nghỉ an yên\nNgày thêm rạng rỡ",
+        "amenities": [
+          {
+            "icon": "BEACH",
+            "title": "Gần biển",
+            "description": "Vài bước chân ra bãi biển"
+          },
+          {
+            "icon": "MOTORBIKE",
+            "title": "Thuê xe máy",
+            "description": "Tự do khám phá"
+          },
+          {
+            "icon": "WIFI",
+            "title": "Wi-Fi miễn phí",
+            "description": "Luôn kết nối"
+          },
+          {
+            "icon": "BREAKFAST",
+            "title": "Bữa sáng",
+            "description": "Khởi đầu ngày mới"
+          },
+          {
+            "icon": "GARDEN",
+            "title": "Sân vườn",
+            "description": "Thư giãn giữa thiên nhiên"
+          },
+          {
+            "icon": "CAR",
+            "title": "Xe điện",
+            "description": null
+          }
+        ]
+      },
+      "localization": {
+        "locale": "vi",
+        "fallbackFields": []
+      },
+      "location": {
+        "intro": {
+          "title": "Ngay trung tâm vịnh",
+          "body": "Cách bãi biển và khu chợ cũ vài bước chân."
+        },
+        "mapEmbedUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3899.0!2d109.0!3d12.0!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1",
+        "routes": [
+          {
+            "type": "AIRPORT",
+            "title": "Từ sân bay quốc tế",
+            "description": "Khoảng 35 km về khách sạn.",
+            "origin": "Sân bay",
+            "distanceKm": "35.4",
+            "durationMinutes": {
+              "from": 45,
+              "to": 60
+            },
+            "image": {
+              "imageId": "d1e2f3a4-0000-4000-8000-000000000011",
+              "contentVersion": 1,
+              "altText": "Nhà ga sân bay",
+              "width": 1200,
+              "height": 1200
+            }
+          },
+          {
+            "type": "TRAIN",
+            "title": "Từ ga tàu",
+            "description": null,
+            "origin": "Ga tàu",
+            "distanceKm": 1.8,
+            "durationMinutes": {
+              "from": 8,
+              "to": null
+            },
+            "image": null
+          }
+        ],
+        "attractions": [
+          {
+            "name": "Bãi biển thành phố",
+            "description": "Tắm biển và ngắm bình minh.",
+            "distanceKm": 0.5,
+            "image": {
+              "imageId": "d1e2f3a4-0000-4000-8000-000000000012",
+              "contentVersion": 1,
+              "altText": "Bãi biển lúc sáng sớm",
+              "width": 1700,
+              "height": 880
+            }
+          },
+          {
+            "name": "Chợ cũ",
+            "description": null,
+            "distanceKm": null,
+            "image": null
+          }
+        ],
+        "closing": {
+          "title": "Lên kế hoạch chuyến đi",
+          "body": "Mở bản đồ để xem đường đến khách sạn.",
+          "image": {
+            "imageId": "d1e2f3a4-0000-4000-8000-000000000013",
+            "contentVersion": 1,
+            "altText": "Ghềnh đá bên biển",
+            "width": 2170,
+            "height": 725
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "NC-115",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "reason": "Location page without its closing section",
+    "payload": {
+      "contentVersion": 3,
+      "templateCode": "modern-tropical",
+      "publishedAt": "2026-11-14T10:00:00Z",
+      "content": {
+        "tagline": "Nghỉ dưỡng gần biển",
+        "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+        "heroTitle": "Chào mừng đến Sunrise Boutique Hotel",
+        "heroCtaLabel": "Đặt phòng ngay",
+        "highlights": [
+          "Cách biển 50 m",
+          "Hồ bơi ngoài trời",
+          "Bữa sáng kiểu địa phương"
+        ],
+        "highlightDetails": [
+          {
+            "icon": "BEACH",
+            "description": "Đi bộ vài bước là tới biển"
+          },
+          {
+            "icon": "POOL",
+            "description": "Mở cửa cả ngày"
+          },
+          {
+            "icon": null,
+            "description": null
+          }
+        ],
+        "mapUrl": "https://maps.example/sunrise-boutique",
+        "receptionHours": "Lễ tân phục vụ 24/7",
+        "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+        "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+        "displayDomain": "sunrise.example",
+        "heroEyebrow": "Chốn nghỉ yên bình tại",
+        "heroSlogan": "Kỳ nghỉ an yên\nNgày thêm rạng rỡ",
+        "amenities": [
+          {
+            "icon": "BEACH",
+            "title": "Gần biển",
+            "description": "Vài bước chân ra bãi biển"
+          },
+          {
+            "icon": "MOTORBIKE",
+            "title": "Thuê xe máy",
+            "description": "Tự do khám phá"
+          },
+          {
+            "icon": "WIFI",
+            "title": "Wi-Fi miễn phí",
+            "description": "Luôn kết nối"
+          },
+          {
+            "icon": "BREAKFAST",
+            "title": "Bữa sáng",
+            "description": "Khởi đầu ngày mới"
+          },
+          {
+            "icon": "GARDEN",
+            "title": "Sân vườn",
+            "description": "Thư giãn giữa thiên nhiên"
+          },
+          {
+            "icon": "CAR",
+            "title": "Xe điện",
+            "description": null
+          }
+        ]
+      },
+      "localization": {
+        "locale": "vi",
+        "fallbackFields": []
+      },
+      "location": {
+        "intro": {
+          "title": "Ngay trung tâm vịnh",
+          "body": "Cách bãi biển và khu chợ cũ vài bước chân."
+        },
+        "mapEmbedUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3899.0!2d109.0!3d12.0!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1",
+        "routes": [
+          {
+            "type": "AIRPORT",
+            "title": "Từ sân bay quốc tế",
+            "description": "Khoảng 35 km về khách sạn.",
+            "origin": "Sân bay",
+            "distanceKm": 35.4,
+            "durationMinutes": {
+              "from": 45,
+              "to": 60
+            },
+            "image": {
+              "imageId": "d1e2f3a4-0000-4000-8000-000000000011",
+              "contentVersion": 1,
+              "altText": "Nhà ga sân bay",
+              "width": 1200,
+              "height": 1200
+            }
+          },
+          {
+            "type": "TRAIN",
+            "title": "Từ ga tàu",
+            "description": null,
+            "origin": "Ga tàu",
+            "distanceKm": 1.8,
+            "durationMinutes": {
+              "from": 8,
+              "to": null
+            },
+            "image": null
+          }
+        ],
+        "attractions": [
+          {
+            "name": "Bãi biển thành phố",
+            "description": "Tắm biển và ngắm bình minh.",
+            "distanceKm": 0.5,
+            "image": {
+              "imageId": "d1e2f3a4-0000-4000-8000-000000000012",
+              "contentVersion": 1,
+              "altText": "Bãi biển lúc sáng sớm",
+              "width": 1700,
+              "height": 880
+            }
+          },
+          {
+            "name": "Chợ cũ",
+            "description": null,
+            "distanceKm": null,
+            "image": null
+          }
+        ]
+      }
+    }
   }
 ]

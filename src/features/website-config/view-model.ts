@@ -25,13 +25,22 @@ const EMAIL = /^[^\s@?&#%]+@[^\s@?&#%]+\.[^\s@?&#%]+$/
 
 export type ContactLink = { href: string; external: boolean }
 
+/** Liên kết gọi điện; vắng khi số không ở dạng gọi được. */
+export function phoneHref(phone: string | undefined): string | undefined {
+  const digits = phone?.replace(/[\s().-]/g, '')
+  return digits && PHONE.test(digits) ? `tel:${digits}` : undefined
+}
+
+/** Liên kết gửi email; vắng khi địa chỉ không an toàn để đưa vào `mailto:`. */
+export function mailHref(email: string | undefined): string | undefined {
+  const address = email?.trim()
+  return address && EMAIL.test(address) ? `mailto:${address}` : undefined
+}
+
 /** Cách liên hệ mà dữ liệu hiện có hỗ trợ: gọi, email, không có thì trang Liên hệ. */
 export function contactLink(contact: SiteView['contact']): ContactLink {
-  const phone = contact.phone?.replace(/[\s().-]/g, '')
-  if (phone && PHONE.test(phone)) return { href: `tel:${phone}`, external: true }
-  const email = contact.email?.trim()
-  if (email && EMAIL.test(email)) return { href: `mailto:${email}`, external: true }
-  return { href: '/contact', external: false }
+  const href = phoneHref(contact.phone) ?? mailHref(contact.email)
+  return href ? { href, external: true } : { href: '/contact', external: false }
 }
 
 /** Nút đặt phòng (U-6): đặt trực tuyến đóng thì chuyển thành hành động liên hệ mà dữ liệu hiện có hỗ trợ. */

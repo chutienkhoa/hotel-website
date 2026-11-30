@@ -2,6 +2,7 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import en from '../messages/en.json'
 import vi from '../messages/vi.json'
 import { MOCK_PMS_ORIGIN } from './support/env'
+import { stubMap } from './support/map'
 import { enqueue, resetMock, siteConfigScenario, useDemoData } from './support/mock-control'
 import type { MockRequest } from './support/mock-pms/server.mjs'
 
@@ -20,6 +21,9 @@ const LOCALES = [
   },
 ]
 
+test.beforeEach(async ({ context }) => {
+  await stubMap(context)
+})
 test.afterEach(async ({ request }) => {
   await resetMock(request)
 })
@@ -33,7 +37,10 @@ function watch(page: Page) {
   const prefetches: string[] = []
   page.on('request', (request) => {
     const headers = request.headers()
-    if (request.resourceType() === 'document') documents.push(request.url())
+    // Chỉ tài liệu của trang: khung bản đồ nhúng của trang Vị trí không phải một lần tải lại.
+    if (request.resourceType() === 'document' && request.frame() === page.mainFrame()) {
+      documents.push(request.url())
+    }
     if (headers['next-router-prefetch'] || headers['next-router-segment-prefetch']) {
       prefetches.push(request.url())
     }
@@ -121,11 +128,11 @@ test.describe('chuyển trang client-side', () => {
       await expectClientNavigation(page, home)
 
       // Nút của trang chưa dựng (404 trong vỏ).
-      await mainNav.locator(`a[href="${path('/location')}"]`).click()
+      await mainNav.locator(`a[href="${path('/contact')}"]`).click()
       await page.locator('main').getByRole('link', { name: messages.states.viewRooms }).click()
       await expectClientNavigation(page, path('/rooms'))
-      await mainNav.locator(`a[href="${path('/location')}"]`).click()
-      await expectClientNavigation(page, path('/location'))
+      await mainNav.locator(`a[href="${path('/contact')}"]`).click()
+      await expectClientNavigation(page, path('/contact'))
       await page.locator('main').getByRole('link', { name: messages.states.backHome }).click()
       await expectClientNavigation(page, home)
 
@@ -198,8 +205,10 @@ test.describe('không tải trước (PMS giới hạn tần suất)', () => {
     { path: '/rooms/deluxe-double', limit: 3 },
     // Giới thiệu: cấu hình và nội dung.
     { path: '/about', limit: 2 },
-    // Trang chưa dựng: chỉ cấu hình của vỏ.
+    // Vị trí: cấu hình và nội dung.
     { path: '/location', limit: 2 },
+    // Trang chưa dựng: chỉ cấu hình của vỏ.
+    { path: '/contact', limit: 2 },
   ]) {
     test(`mở ${path}, cuộn, rê chuột: không request tải trước`, async ({ page, request }) => {
       await page.setViewportSize(DESKTOP)
@@ -222,7 +231,7 @@ test.describe('không tải trước (PMS giới hạn tần suất)', () => {
     request,
   }) => {
     await page.setViewportSize(DESKTOP)
-    await open(page, '/location')
+    await open(page, '/contact')
     await resetMock(request)
     await page.locator('footer a[href="/privacy"]').click()
     await expect(page).toHaveURL(/\/privacy$/)
@@ -410,7 +419,7 @@ test.describe('PMS lỗi trong lúc chuyển trang', () => {
   })
 
   test('mở trực tiếp đường dẫn không tồn tại vẫn trả HTTP 404', async ({ request }) => {
-    for (const path of ['/location', '/en/khong-co-trang']) {
+    for (const path of ['/contact', '/en/khong-co-trang']) {
       expect((await request.get(path)).status()).toBe(404)
     }
   })
@@ -424,6 +433,7 @@ test.describe('header lúc tải trang có banner', () => {
         ['/rooms', 'listRoomTypes'],
         ['/gallery', 'getWebsiteContent'],
         ['/about', 'getWebsiteContent'],
+        ['/location', 'getWebsiteContent'],
       ] as const
     ).map(([target, slow]) => ({ size, target, slow })),
   )
@@ -434,7 +444,7 @@ test.describe('header lúc tải trang có banner', () => {
     }) => {
       await page.setViewportSize(size)
       // Xuất phát từ trang không banner để chỉ ghi header của trang đích.
-      await open(page, '/location')
+      await open(page, '/contact')
       await enqueue(request, 'getSiteConfig', siteConfigScenario({}), 20)
       await enqueue(request, slow, { kind: 'delay', ms: 2000 }, 1)
       // Ghi lại mọi kiểu header trong suốt lượt chuyển trang.

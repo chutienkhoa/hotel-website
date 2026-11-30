@@ -33,6 +33,7 @@ export { getSiteConfig } from './operations/site-config'
 export {
   getAboutContent,
   getFullWebsiteContent,
+  getLocationContent,
   getWebsiteContent,
   getWebsiteContentPreview,
 } from './operations/website-content'

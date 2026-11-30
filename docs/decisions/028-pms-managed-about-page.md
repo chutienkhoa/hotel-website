@@ -1,6 +1,6 @@
 # ADR 028 — Trang Giới thiệu quản lý ở PMS
 
-**Trạng thái** — Theo chỉ thị Product Owner ngày 2026-11-30 ("FE-05 Extension – Hoàn thiện About Page và About Management trong PMS" và "FE-05 About Page – Strict Design Fidelity Correction"). Đã triển khai, **chờ PO nghiệm thu**. Thay phương án A của Q5-09, Q5-10 ([FE-05/06](../specs/FE-05/06-reconciliation-and-open-questions.md)) và bản About đầu tiên trong ngày. Sửa đổi [ADR 027](027-photo-banner-standard.md) (thêm một chỗ dùng phông viết tay).
+**Trạng thái** — Theo chỉ thị Product Owner ngày 2026-11-30 ("FE-05 Extension – Hoàn thiện About Page và About Management trong PMS" và "FE-05 About Page – Strict Design Fidelity Correction"). **PO đã nghiệm thu ngày 2026-11-30.** Thay phương án A của Q5-09, Q5-10 ([FE-05/06](../specs/FE-05/06-reconciliation-and-open-questions.md)) và bản About đầu tiên trong ngày. Sửa đổi [ADR 027](027-photo-banner-standard.md) (thêm một chỗ dùng phông viết tay).
 
 ## Nội dung
 
