@@ -1,0 +1,265 @@
+{
+  "shell": {
+    "skipToContent": "Bỏ qua đến nội dung chính",
+    "nav": {
+      "label": "Điều hướng chính",
+      "home": "Trang chủ",
+      "rooms": "Phòng",
+      "gallery": "Thư viện ảnh",
+      "about": "Giới thiệu",
+      "location": "Vị trí",
+      "contact": "Liên hệ",
+      "manageBooking": "Đặt phòng của tôi"
+    },
+    "cta": {
+      "book": "Đặt phòng",
+      "contactToBook": "Liên hệ đặt phòng"
+    },
+    "menu": {
+      "title": "Menu",
+      "open": "Mở menu",
+      "close": "Đóng menu"
+    },
+    "language": {
+      "label": "Ngôn ngữ",
+      "vi": "Tiếng Việt",
+      "en": "English",
+      "shortVi": "VI",
+      "shortEn": "EN"
+    },
+    "footer": {
+      "navLabel": "Liên kết chân trang",
+      "policiesLabel": "Chính sách",
+      "privacy": "Chính sách quyền riêng tư",
+      "terms": "Điều khoản",
+      "cancellation": "Chính sách hủy",
+      "copyright": "© {year} {hotelName}. Bảo lưu mọi quyền."
+    }
+  },
+  "states": {
+    "loading": "Đang tải…",
+    "retry": "Thử lại",
+    "backHome": "Về trang chủ",
+    "viewRooms": "Xem phòng",
+    "unavailable": {
+      "title": "Website tạm thời gián đoạn",
+      "description": "Vui lòng thử lại sau ít phút."
+    },
+    "error": {
+      "title": "Đã có lỗi xảy ra",
+      "description": "Không hiển thị được trang này. Vui lòng thử lại."
+    },
+    "notFound": {
+      "title": "Không tìm thấy trang",
+      "description": "Trang bạn tìm không tồn tại hoặc chưa được mở."
+    },
+    "bookingClosed": {
+      "title": "Đặt phòng trực tuyến đang tạm đóng",
+      "description": "Vui lòng liên hệ khách sạn để đặt phòng."
+    }
+  },
+  "ui": {
+    "required": "bắt buộc",
+    "errorSummaryTitle": "Vui lòng kiểm tra các mục sau",
+    "guests": "{count, plural, other {# khách}}",
+    "breadcrumb": "Đường dẫn",
+    "close": "Đóng",
+    "processing": "Đang xử lý…",
+    "imageUnavailable": "Không hiển thị được ảnh"
+  },
+  "booking": {
+    "status": {
+      "PENDING_APPROVAL": "Chờ xác nhận",
+      "CONFIRMED": "Đã xác nhận",
+      "REJECTED": "Bị từ chối",
+      "CANCELLED": "Đã hủy",
+      "EXPIRED": "Đã hết hạn",
+      "CHECKED_IN": "Đã nhận phòng",
+      "CHECKED_OUT": "Đã trả phòng",
+      "NO_SHOW": "Không đến nhận phòng"
+    }
+  },
+  "home": {
+    "search": {
+      "title": "Tìm phòng",
+      "checkIn": "Ngày nhận phòng",
+      "checkOut": "Ngày trả phòng",
+      "guests": "Số khách",
+      "selectDate": "Chọn ngày",
+      "selectGuests": "Chọn số khách",
+      "submit": "Tìm phòng",
+      "unavailable": "Đặt phòng trực tuyến chưa khả dụng."
+    },
+    "highlights": {
+      "title": "Điểm nổi bật"
+    },
+    "rooms": {
+      "eyebrow": "Phòng của chúng tôi",
+      "title": "Chọn nơi lưu trú phù hợp",
+      "viewAll": "Xem tất cả phòng",
+      "viewDetails": "Xem chi tiết",
+      "error": "Chưa tải được danh sách phòng. Vui lòng thử lại sau."
+    },
+    "story": {
+      "eyebrow": "Hơn cả một kỳ nghỉ",
+      "title": "Niềm vui giản dị, khoảnh khắc đáng nhớ",
+      "cta": "Câu chuyện của chúng tôi",
+      "amenities": "Tiện nghi"
+    },
+    "gallery": {
+      "eyebrow": "Thư viện ảnh",
+      "title": "Một vòng tham quan",
+      "viewMore": "Xem thêm ảnh"
+    },
+    "location": {
+      "eyebrow": "Vị trí",
+      "title": "Tìm đến chúng tôi",
+      "directions": "Chỉ đường",
+      "newTab": "(mở trong thẻ mới)"
+    },
+    "unavailable": {
+      "title": "Trang tạm thời gián đoạn",
+      "description": "Vui lòng thử lại sau ít phút."
+    }
+  },
+  "content": {
+    "legalFallback": "Chưa có bản dịch. Nội dung gốc được hiển thị bên dưới."
+  },
+  "amenities": {
+    "label": "Tiện nghi",
+    "wifi": "Wi-Fi",
+    "airConditioning": "Điều hòa",
+    "privateBathroom": "Phòng tắm riêng",
+    "breakfast": "Bữa sáng",
+    "balcony": "Ban công",
+    "tv": "TV",
+    "minibar": "Minibar",
+    "safe": "Két an toàn",
+    "hairDryer": "Máy sấy tóc",
+    "bathtub": "Bồn tắm",
+    "workDesk": "Bàn làm việc"
+  },
+  "rooms": {
+    "contactHotel": "Liên hệ khách sạn",
+    "catalog": {
+      "eyebrow": "Phòng của chúng tôi",
+      "title": "Tìm phòng của bạn",
+      "description": "Chọn loại phòng phù hợp cho kỳ nghỉ tại {hotel}.",
+      "count": "{count, plural, other {# loại phòng}}",
+      "viewDetails": "Xem chi tiết",
+      "empty": {
+        "title": "Khách sạn chưa công bố phòng",
+        "description": "Vui lòng liên hệ khách sạn để biết thêm thông tin."
+      }
+    },
+    "detail": {
+      "eyebrow": "Phòng của chúng tôi",
+      "metaDescription": "Thông tin {room} tại {hotel}.",
+      "occupancy": "Sức chứa",
+      "noPolicy": "Khách sạn chưa công bố điều khoản hủy.",
+      "tabs": {
+        "label": "Thông tin chi tiết",
+        "information": "Thông tin phòng",
+        "amenities": "Tiện nghi",
+        "policies": "Chính sách"
+      },
+      "bedType": "Loại giường",
+      "size": "Diện tích phòng",
+      "view": "Hướng nhìn"
+    },
+    "gallery": {
+      "label": "Ảnh phòng",
+      "previous": "Ảnh trước",
+      "next": "Ảnh sau",
+      "position": "{number} / {total}",
+      "status": "Ảnh {number} trên {total}",
+      "select": "Xem ảnh {number} trên {total}"
+    },
+    "stay": {
+      "title": "Kiểm tra kỳ lưu trú",
+      "submit": "Tiếp tục đặt phòng"
+    },
+    "more": {
+      "eyebrow": "Có thể bạn quan tâm",
+      "title": "Khám phá thêm phòng",
+      "viewAll": "Xem tất cả phòng"
+    },
+    "area": "{area, number} m²"
+  },
+  "gallery": {
+    "title": "Thư viện ảnh",
+    "description": "Hình ảnh tại {hotel}.",
+    "eyebrow": "Thư viện của chúng tôi",
+    "heading": "Một thoáng {hotel}",
+    "lead": "Không gian và khoảnh khắc tại {hotel}.",
+    "all": "Tất cả",
+    "filterLabel": "Lọc ảnh theo danh mục",
+    "count": "{count, plural, other {# ảnh}}",
+    "empty": {
+      "title": "Chưa có ảnh",
+      "description": "Vui lòng liên hệ khách sạn để biết thêm thông tin."
+    }
+  },
+  "about": {
+    "title": "Giới thiệu {hotel}",
+    "eyebrow": "Về chúng tôi",
+    "description": "Tìm hiểu về {hotel}.",
+    "story": {
+      "eyebrow": "Câu chuyện của chúng tôi"
+    },
+    "stay": {
+      "eyebrow": "Sự hiếu khách"
+    },
+    "empty": {
+      "title": "Khách sạn chưa công bố nội dung này",
+      "description": "Vui lòng liên hệ khách sạn để biết thêm thông tin."
+    },
+    "features": {
+      "title": "Đặc trưng khách sạn"
+    }
+  },
+  "location": {
+    "title": "Vị trí",
+    "eyebrow": "Tìm chúng tôi",
+    "description": "Dễ dàng tìm đến {hotel} và bắt đầu kỳ nghỉ của bạn.",
+    "intro": {
+      "eyebrow": "Vị trí của chúng tôi"
+    },
+    "contact": {
+      "label": "Thông tin liên hệ",
+      "address": "Địa chỉ",
+      "phone": "Điện thoại",
+      "email": "Email"
+    },
+    "directions": "Chỉ đường",
+    "newTab": "(mở trong thẻ mới)",
+    "map": {
+      "title": "Bản đồ vị trí {hotel}",
+      "open": "Mở bản đồ",
+      "loading": "Đang tải bản đồ…",
+      "failed": "Không tải được bản đồ.",
+      "external": "Xem vị trí trên Google Maps."
+    },
+    "routes": {
+      "eyebrow": "Cách di chuyển",
+      "title": "Đường đến {hotel}",
+      "duration": "≈ {minutes} phút",
+      "durationRange": "≈ {from}–{to} phút",
+      "byRoad": "Di chuyển bằng ô tô"
+    },
+    "distance": "{distance} km",
+    "attractions": {
+      "eyebrow": "Địa điểm lân cận",
+      "title": "Khám phá quanh {hotel}",
+      "all": "Xem tất cả địa điểm",
+      "less": "Thu gọn"
+    },
+    "closing": {
+      "eyebrow": "Sẵn sàng ghé thăm?"
+    },
+    "unavailable": {
+      "title": "Chưa tải được thông tin vị trí",
+      "description": "Vui lòng thử lại sau ít phút."
+    }
+  }
+}

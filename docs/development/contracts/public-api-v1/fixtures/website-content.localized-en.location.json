@@ -1,0 +1,151 @@
+{
+  "contentVersion": 3,
+  "templateCode": "modern-tropical",
+  "publishedAt": "2026-11-14T10:00:00Z",
+  "content": {
+    "tagline": "A seaside retreat",
+    "aboutText": "A small boutique hotel a few steps from the beach, welcoming families and couples.",
+    "heroTitle": "Welcome to Sunrise Boutique Hotel",
+    "heroCtaLabel": "Book now",
+    "highlights": [
+      "50 m from the beach",
+      "Outdoor pool",
+      "Bữa sáng kiểu địa phương"
+    ],
+    "highlightDetails": [
+      {
+        "icon": "BEACH",
+        "description": "Just a short walk away"
+      },
+      {
+        "icon": "POOL",
+        "description": "Open all day"
+      },
+      {
+        "icon": null,
+        "description": "Món địa phương mỗi sáng"
+      }
+    ],
+    "mapUrl": "https://maps.example/sunrise-boutique",
+    "receptionHours": "Reception open 24/7",
+    "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+    "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+    "displayDomain": "sunrise.example",
+    "heroEyebrow": "A peaceful escape in",
+    "heroSlogan": "Good Stays\nBrighter Days",
+    "amenities": [
+      {
+        "icon": "BEACH",
+        "title": "Beach Nearby",
+        "description": "A short walk to the sea"
+      },
+      {
+        "icon": "MOTORBIKE",
+        "title": "Motorbike Rental",
+        "description": "Explore freely"
+      },
+      {
+        "icon": "WIFI",
+        "title": "Free Wi-Fi",
+        "description": "Stay connected"
+      },
+      {
+        "icon": "BREAKFAST",
+        "title": "Breakfast",
+        "description": "Start your day right"
+      },
+      {
+        "icon": "GARDEN",
+        "title": "Garden Area",
+        "description": "Relax in nature"
+      },
+      {
+        "icon": "CAR",
+        "title": "Xe điện",
+        "description": null
+      }
+    ]
+  },
+  "localization": {
+    "locale": "en",
+    "fallbackFields": [
+      "highlights[2]",
+      "highlightDetails[2].description",
+      "privacyText",
+      "termsText",
+      "amenities[5].title",
+      "location.attractions[1].name",
+      "location.closing.image.altText"
+    ]
+  },
+  "location": {
+    "intro": {
+      "title": "In the heart of the bay",
+      "body": "A few steps from the beach and the old market."
+    },
+    "mapEmbedUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3899.0!2d109.0!3d12.0!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1",
+    "routes": [
+      {
+        "type": "AIRPORT",
+        "title": "From the international airport",
+        "description": "About 35 km to the hotel.",
+        "origin": "Airport",
+        "distanceKm": 35.4,
+        "durationMinutes": {
+          "from": 45,
+          "to": 60
+        },
+        "image": {
+          "imageId": "d1e2f3a4-0000-4000-8000-000000000011",
+          "contentVersion": 1,
+          "altText": "The airport terminal",
+          "width": 1200,
+          "height": 1200
+        }
+      },
+      {
+        "type": "TRAIN",
+        "title": "From the railway station",
+        "description": null,
+        "origin": "Station",
+        "distanceKm": 1.8,
+        "durationMinutes": {
+          "from": 8,
+          "to": null
+        },
+        "image": null
+      }
+    ],
+    "attractions": [
+      {
+        "name": "City beach",
+        "description": "Swimming and sunrise views.",
+        "distanceKm": 0.5,
+        "image": {
+          "imageId": "d1e2f3a4-0000-4000-8000-000000000012",
+          "contentVersion": 1,
+          "altText": "The beach in the early morning",
+          "width": 1700,
+          "height": 880
+        }
+      },
+      {
+        "name": "Chợ cũ",
+        "description": null,
+        "distanceKm": null,
+        "image": null
+      }
+    ],
+    "closing": {
+      "title": "Plan your trip",
+      "body": "Open the map to find your way to the hotel.",
+      "image": {
+        "imageId": "d1e2f3a4-0000-4000-8000-000000000013",
+        "contentVersion": 1,
+        "altText": "Ghềnh đá bên biển",
+        "width": 2170,
+        "height": 725
+      }
+    }
+  }
+}

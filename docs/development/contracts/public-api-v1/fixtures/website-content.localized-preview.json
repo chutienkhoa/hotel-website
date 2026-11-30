@@ -1,0 +1,44 @@
+{
+  "preview": true,
+  "draftVersion": 4,
+  "templateCode": "modern-tropical",
+  "content": {
+    "tagline": "Nghỉ dưỡng gần biển",
+    "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+    "heroTitle": null,
+    "heroCtaLabel": "Đặt phòng ngay",
+    "highlights": [
+      "Cách biển 50 m",
+      "Hồ bơi ngoài trời",
+      "Bữa sáng kiểu địa phương"
+    ],
+    "highlightDetails": [
+      { "icon": "BEACH", "description": "Đi bộ vài bước là tới biển" },
+      { "icon": "POOL", "description": "Mở cửa cả ngày" },
+      { "icon": null, "description": null }
+    ],
+    "mapUrl": "https://maps.example/sunrise-boutique",
+    "receptionHours": "Lễ tân phục vụ 24/7",
+    "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+    "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+    "displayDomain": "sunrise.example",
+    "heroEyebrow": "Chốn nghỉ yên bình tại",
+    "heroSlogan": null,
+    "amenities": [
+      {
+        "icon": "BEACH",
+        "title": "Gần biển",
+        "description": "Vài bước chân ra bãi biển"
+      },
+      {
+        "icon": "MOTORBIKE",
+        "title": "Thuê xe máy",
+        "description": "Tự do khám phá"
+      }
+    ]
+  },
+  "localization": {
+    "locale": "vi",
+    "fallbackFields": []
+  }
+}

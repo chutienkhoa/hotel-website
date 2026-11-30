@@ -1,0 +1,13 @@
+# Chỉ định dạng mã và cấu hình của ứng dụng. Không định dạng tài liệu, hợp đồng, mockup hay tệp của agent.
+.next/
+node_modules/
+coverage/
+.vitest/
+.boundary-tmp-*/
+playwright-report/
+test-results/
+pnpm-lock.yaml
+docs/
+.claude/
+.agents/
+*.md

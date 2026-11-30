@@ -1,0 +1,21 @@
+{
+  "contentVersion": 3,
+  "templateCode": "modern-tropical",
+  "publishedAt": "2026-11-14T10:00:00Z",
+  "content": {
+    "tagline": "Nghỉ dưỡng gần biển",
+    "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+    "heroTitle": "Chào mừng đến Sunrise Boutique Hotel",
+    "heroCtaLabel": "Đặt phòng ngay",
+    "highlights": [
+      "Cách biển 50 m",
+      "Hồ bơi ngoài trời",
+      "Bữa sáng kiểu địa phương"
+    ],
+    "mapUrl": "https://maps.example/sunrise-boutique",
+    "receptionHours": "Lễ tân phục vụ 24/7",
+    "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+    "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+    "displayDomain": "sunrise.example"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "quote": {
+    "quoteId": "5b8e0a1c-3d7f-4a92-8c46-1e9f2d6b7a35",
+    "currency": "VND",
+    "total": "3300000",
+    "bookingMode": "INSTANT",
+    "cancellationPolicy": {
+      "revision": 3,
+      "freeCancellationHours": 24,
+      "text": "Hủy miễn phí đến 24 giờ trước giờ nhận phòng tiêu chuẩn. Sau thời điểm đó, vui lòng liên hệ khách sạn."
+    },
+    "deposit": {
+      "policyRevision": 2,
+      "type": "PERCENTAGE",
+      "percentage": "30",
+      "required": true,
+      "requiredAmount": "990000",
+      "currency": "VND",
+      "depositDeadlineHours": 24,
+      "graceMinutes": 30,
+      "text": "Đặt cọc 30% tổng tiền phòng bằng chuyển khoản trong vòng 24 giờ kể từ khi đặt phòng. Quá hạn và hết thời gian ân hạn, đặt phòng sẽ tự động bị hủy."
+    },
+    "rooms": [
+      {
+        "roomTypeCode": "DBL-SEA",
+        "quantity": 1,
+        "nightlyBreakdown": [
+          {
+            "date": "2026-09-30",
+            "rate": "900000"
+          },
+          {
+            "date": "2026-10-01",
+            "rate": "1200000"
+          },
+          {
+            "date": "2026-10-02",
+            "rate": "1200000"
+          }
+        ]
+      }
+    ],
+    "expiresAt": "2026-09-01T10:15:00Z"
+  }
+}

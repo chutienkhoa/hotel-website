@@ -1,0 +1,726 @@
+/*
+ * Modern Tropical – Bright & Fresh. NƠI DUY NHẤT chứa mã màu của template.
+ * Giá trị trích từ 13 mockup (docs/specs/GOV-05/03) và các điều chỉnh đã duyệt DV-07…DV-14 (GOV-05/06 mục 4).
+ */
+.theme-modern-tropical {
+  --ds-bg: #fbf7f1;
+  --ds-surface: #fcf8f4;
+  --ds-surface-card: #fefefe;
+  /* Nền các dải của trang chủ (M01): dải điểm nổi bật và khối vị trí. */
+  --ds-band: #f3f2ed;
+  --ds-band-strong: #ebebe6;
+  /* Nền kem sau trích dẫn trang Giới thiệu (M11); ảnh trời chuyển mềm vào màu này. */
+  --ds-quote-sky: #f9f0e9;
+  --ds-quote-sky-none: rgb(249 240 233 / 0);
+  /* Nền kem của dải kêu gọi cuối trang Vị trí (M12); ảnh biển chuyển mềm vào màu này. */
+  --ds-cta-band: #f4efe9;
+  --ds-cta-band-none: rgb(244 239 233 / 0);
+  --ds-primary: #17391f;
+  --ds-primary-hover: #10291a;
+  --ds-on-primary: #ffffff;
+  --ds-footer: #102c21;
+  --ds-on-footer: #ffffff;
+  --ds-on-footer-muted: #cfd2d0;
+  --ds-heading: #030f0d;
+  --ds-text: #191919;
+  --ds-muted: #676665;
+  --ds-eyebrow: #8c694e;
+  /* Chữ nhỏ eyebrow trên nền dải đậm và nền ảnh cọ: `--ds-eyebrow` chỉ đạt khoảng 3,7–4,3:1 ở đó. */
+  --ds-eyebrow-strong: #7a5a41;
+  --ds-accent-soft: #e0cfb7;
+  --ds-border-soft: #e8e4de;
+  --ds-control-border: #8e9090;
+  --ds-danger: #e11a22;
+  --ds-danger-strong: #910709;
+  --ds-focus: #17391f;
+  --ds-focus-on-dark: #e0cfb7;
+
+  --ds-success-bg: #d3fcd3;
+  --ds-success-fg: #083a0f;
+  --ds-warning-bg: #feeabd;
+  --ds-warning-fg: #4a1d04;
+  --ds-error-bg: #fccec9;
+  --ds-error-fg: #910709;
+  --ds-neutral-bg: #e9e8e7;
+  --ds-neutral-fg: #3a3d3e;
+  --ds-info-bg: #d2dff3;
+  --ds-info-fg: #17325c;
+  --ds-note-bg: #eff1db;
+
+  --ds-on-image: #ffffff;
+  --ds-on-image-eyebrow: #fbf1e3;
+  /*
+   * Lớp tối sau chữ trên ảnh. Mặc định đo theo mockup (độ đậm của vùng chữ). Ảnh sáng hơn khai báo
+   * `shade: "strong"`: 0,6 đủ cho chữ trắng nhỏ đạt 4,5:1 cả trên điểm ảnh trắng (DV-14).
+   */
+  --ds-image-shade: rgb(3 15 13 / 0.42);
+  --ds-image-shade-mid: rgb(3 15 13 / 0.26);
+  --ds-image-shade-strong: rgb(3 15 13 / 0.6);
+  --ds-image-shade-strong-mid: rgb(3 15 13 / 0.45);
+  --ds-image-shade-none: rgb(3 15 13 / 0);
+  /*
+   * Lớp tối DUY NHẤT sau chữ trên ảnh trang chủ (ADR 027): nhẹ, nhạt dần sang phải, giữ màu tự nhiên của ảnh.
+   * Không bảo đảm tương phản AA trên vùng ảnh sáng; ảnh quá sáng thì instance khai `shade: "strong"`.
+   */
+  --ds-home-shade: rgb(3 15 13 / 0.38);
+  --ds-home-shade-soft: rgb(3 15 13 / 0.32);
+  --ds-home-shade-mid: rgb(3 15 13 / 0.21);
+  --ds-home-shade-faint: rgb(3 15 13 / 0.08);
+  --ds-header-wash: rgb(251 247 241 / 0.78);
+  --ds-header-wash-faint: rgb(251 247 241 / 0.6);
+  --ds-header-wash-none: rgb(251 247 241 / 0);
+  /* Lớp sáng rất nhẹ sau header trong suốt trên ảnh: đậm nhất 14% ở mép trên, hết ngay dưới header. */
+  --ds-header-scrim: rgb(251 247 241 / 0.14);
+  --ds-header-scrim-mid: rgb(251 247 241 / 0.1);
+  --ds-header-scrim-faint: rgb(251 247 241 / 0.04);
+  --ds-header-scrim-none: rgb(251 247 241 / 0);
+  --ds-image-badge: rgb(3 15 13 / 0.62);
+
+  --ds-radius-control: 8px;
+  --ds-radius-panel: 12px;
+  --ds-radius-card: 14px;
+  --ds-radius-image: 6px;
+  --ds-shadow-panel: 0 8px 24px rgb(3 15 13 / 0.08);
+
+  --ds-header-height: 64px;
+
+  /* Chữ tiêu đề với phông chung (ADR 021): đậm hơn thân và thu giãn chữ để giữ phân cấp, bề rộng dòng. */
+  --ds-heading-weight: 600;
+  --ds-heading-tracking: -0.01em;
+  --ds-heading-leading: 1.25;
+
+  /* Cỡ chữ giới thiệu trên banner (ADR 027): mobile, rồi tablet và desktop ở dưới. */
+  --ds-banner-eyebrow-size: 18px;
+  --ds-banner-title-size: 32px;
+  --ds-banner-home-title-size: 36px;
+  --ds-banner-description-size: 18px;
+
+  /*
+   * Banner của mọi trang trừ trang chủ (ADR 027): cao bằng banner Thư viện ảnh (M10), khối chữ bắt đầu ở cùng
+   * một khoảng cách từ mép trên nên eyebrow, tiêu đề và mô tả thẳng hàng giữa các trang.
+   */
+  --ds-page-banner-height: 192px;
+  --ds-page-banner-copy-top: 44px;
+
+  /* Chiều cao tối thiểu của banner trang chủ, gồm phần dưới header; thanh tìm phòng chồng lên đáy. */
+  --ds-home-banner-height: 344px;
+}
+
+@media (width >= 48rem) {
+  .theme-modern-tropical {
+    --ds-banner-eyebrow-size: 20px;
+    --ds-banner-title-size: 38px;
+    --ds-banner-home-title-size: 44px;
+    --ds-banner-description-size: 20px;
+    --ds-page-banner-height: 240px;
+    --ds-page-banner-copy-top: 64px;
+    --ds-home-banner-height: 376px;
+  }
+}
+
+@media (width >= 80rem) {
+  .theme-modern-tropical {
+    --ds-header-height: 76px;
+    --ds-banner-eyebrow-size: 22px;
+    --ds-banner-title-size: 44px;
+    --ds-banner-home-title-size: 52px;
+    --ds-banner-description-size: 22px;
+    --ds-page-banner-height: 318px;
+    --ds-page-banner-copy-top: 92px;
+    --ds-home-banner-height: 460px;
+  }
+}
+
+/* Header nền kem hoặc trong suốt: `HeroBanner` (hoặc khung chờ) khai `data-header` trên banner của trang. */
+.mt-header {
+  position: relative;
+  z-index: 20;
+  background: var(--ds-bg);
+}
+
+/*
+ * Header đặc có đường phân cách 1px với nội dung (M03). Vẽ bằng bóng trong nên chiều cao header không đổi.
+ * Header trong suốt không có đường này.
+ */
+.mt-shell:not(:has([data-header='transparent'])) .mt-header {
+  box-shadow: inset 0 -1px 0 var(--ds-border-soft);
+}
+
+/* Trang có banner ảnh, như trang chủ (ADR 027): ảnh bắt đầu từ mép trên, header trong suốt nằm trên ảnh. */
+.mt-shell:has([data-header='transparent']) .mt-header {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  background: transparent;
+}
+
+.mt-shell:has([data-header='transparent'][data-header-wash='true']) .mt-header {
+  background: linear-gradient(
+    to bottom,
+    var(--ds-header-wash) 0%,
+    var(--ds-header-wash-faint) 75%,
+    var(--ds-header-wash-none) 100%
+  );
+}
+
+/*
+ * Header trong suốt trên ảnh mà không khai `headerWash`: chữ và nút giữ nguyên, không viền, nhòe hay quầng
+ * sáng. Chỉ có một gradient kem rất nhẹ, giảm dần và trong suốt hẳn ở 16px dưới header nên không có đường
+ * phân cách.
+ */
+.mt-shell:has([data-header='transparent'][data-has-image='true']:not([data-header-wash='true']))
+  .mt-header::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -16px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    var(--ds-header-scrim),
+    var(--ds-header-scrim-mid) 55%,
+    var(--ds-header-scrim-faint) 80%,
+    var(--ds-header-scrim-none)
+  );
+}
+
+/* Khung cắt ảnh banner theo khai báo của instance: dọc ở mọi bề rộng, ngang chỉ ở mobile. */
+.mt-hero-image {
+  object-position: 50% var(--mt-focus-y, var(--mt-focus-default, 50%));
+}
+
+@media (width < 48rem) {
+  .mt-hero-image {
+    object-position: var(--mt-mobile-focus-x, 50%) var(--mt-focus-y, var(--mt-focus-default, 50%));
+  }
+}
+
+/*
+ * Chữ giới thiệu trên banner (ADR 027): biến thể chữ viết tay dùng chung cho eyebrow, tiêu đề, mô tả và slogan
+ * của mọi trang. Đây là nơi duy nhất đặt phông và cỡ chữ của banner; trang và component không khai riêng. Phông
+ * chỉ có một trọng lượng nên không giả đậm, không giả nghiêng, không giãn chữ, không ép in hoa. Thanh tìm phòng nằm
+ * ngoài khối chữ nên giữ phông chung.
+ */
+.mt-hero-copy {
+  font-family: var(--ds-font-script);
+  font-synthesis: none;
+}
+
+.mt-hero-copy > .mt-hero-eyebrow {
+  font-size: var(--ds-banner-eyebrow-size);
+  line-height: 1.25;
+}
+
+.mt-hero-copy > .mt-hero-title {
+  font-family: inherit;
+  font-size: var(--ds-banner-title-size);
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.15;
+}
+
+/* Trang chủ có tiêu đề lớn hơn; tên rất dài do nhân viên nhập dùng cỡ của các trang khác. */
+.mt-hero-home .mt-hero-copy > .mt-hero-title:not([data-long]) {
+  font-size: var(--ds-banner-home-title-size);
+}
+
+.mt-hero-copy > .mt-hero-description {
+  font-size: var(--ds-banner-description-size);
+  line-height: 1.25;
+}
+
+/*
+ * Banner trang chủ thấp hơn M01 (ADR 027): thanh tìm phòng chồng lên đáy banner như trang Phòng. Các trang khác
+ * dùng chung một chiều cao (token ở đầu tệp); chữ dài làm banner cao thêm.
+ */
+.mt-hero {
+  position: relative;
+  display: flex;
+  min-height: var(--mt-hero-height);
+  align-items: center;
+  overflow: hidden;
+  background: var(--ds-surface);
+}
+
+/* Header nằm trên banner: khối chữ bắt đầu dưới header. */
+.mt-hero[data-header='transparent'] {
+  padding-top: var(--ds-header-height);
+}
+
+.mt-hero-home {
+  --mt-hero-height: var(--ds-home-banner-height);
+  /* Banner thấp hơn M01 thì chỉ cắt thêm phía dưới: phần ảnh sau header và chữ giữ nguyên. */
+  --mt-focus-default: 0%;
+}
+
+/*
+ * Đệm dưới chừa phần thanh tìm phòng che (24px, desktop 48px) và khoảng cách tới slogan. Từ 1280 khối chữ cách
+ * header 56px, đệm dưới 88px. Chữ ngắn thì khối chữ ở giữa; chữ dài làm banner cao thêm.
+ */
+.mt-hero-home > .mt-hero-body {
+  padding-block: 24px 48px;
+}
+
+@media (width >= 80rem) {
+  .mt-hero-home > .mt-hero-body {
+    padding-block: 56px 88px;
+  }
+}
+
+.mt-home-banner-skeleton {
+  height: var(--ds-home-banner-height);
+}
+
+/* Phần ảnh dưới header cao như nhau ở mọi trang con; header nằm trên thì banner cao thêm đúng phần đó. */
+.mt-hero-page {
+  --mt-hero-height: var(--ds-page-banner-height);
+  align-items: flex-start;
+}
+
+.mt-hero-page[data-header='transparent'] {
+  --mt-hero-height: calc(var(--ds-page-banner-height) + var(--ds-header-height));
+}
+
+/* Khung chờ của banner trang con (`PageBannerSkeleton`): cùng hai chiều cao đó. */
+.mt-page-banner-skeleton {
+  height: var(--ds-page-banner-height);
+}
+
+[data-header='transparent'] > .mt-page-banner-skeleton {
+  height: calc(var(--ds-page-banner-height) + var(--ds-header-height));
+}
+
+/* Đệm dưới 32px cũng đủ cho khối chồng 24px ở mobile và tablet. */
+.mt-hero-page > .mt-hero-body {
+  padding-block: var(--ds-page-banner-copy-top) 32px;
+}
+
+/* Khối chồng lên mép dưới banner (thanh tìm phòng của M02) cao hơn ở desktop: chừa phần bị che dưới khối chữ. */
+@media (width >= 80rem) {
+  .mt-hero-page[data-overlap='true'] > .mt-hero-body {
+    padding-bottom: 56px;
+  }
+}
+
+/* Lớp tối chỉ nằm DƯỚI vùng header để menu chữ tối trên header trong suốt giữ đúng như mockup. */
+.mt-hero-shade {
+  position: absolute;
+  inset: 0;
+  background: var(--mt-shade);
+  --mt-shade: var(--ds-image-shade);
+  --mt-shade-mid: var(--ds-image-shade-mid);
+  --mt-shade-hold: 380px;
+  --mt-shade-turn: 540px;
+  --mt-shade-end: 780px;
+}
+
+.mt-hero[data-shade='strong'] .mt-hero-shade {
+  --mt-shade: var(--ds-image-shade-strong);
+  --mt-shade-mid: var(--ds-image-shade-strong-mid);
+  --mt-shade-hold: 520px;
+  --mt-shade-turn: 740px;
+  --mt-shade-end: 1040px;
+}
+
+/*
+ * Từ tablet: như mockup, chỉ vùng chữ bên trái tối, phần còn lại của ảnh giữ nguyên độ sáng. Mốc tính từ
+ * mép trái của khung 1440. Mức đậm: đoạn văn nằm trong 520px, tiêu đề lớn trong 740px.
+ */
+@media (width >= 48rem) {
+  .mt-hero-shade {
+    --mt-shade-start: max(0px, (100% - 90rem) / 2);
+    background: linear-gradient(
+      90deg,
+      var(--mt-shade) 0,
+      var(--mt-shade) calc(var(--mt-shade-start) + var(--mt-shade-hold)),
+      var(--mt-shade-mid) calc(var(--mt-shade-start) + var(--mt-shade-turn)),
+      var(--ds-image-shade-none) calc(var(--mt-shade-start) + var(--mt-shade-end))
+    );
+  }
+}
+
+/* Khối chữ trang chủ co theo dòng chữ dài nhất. */
+.mt-hero-home[data-has-image='true'] .mt-hero-copy {
+  width: fit-content;
+  max-width: min(48rem, 100%);
+}
+
+/*
+ * Trang chủ (ADR 027): một gradient nhẹ thay cho lớp nền M01 và các lớp hình hộp sau từng đoạn chữ, nên không
+ * có vùng tối chữ nhật hay ranh giới màu. Mobile chữ gần kín bề ngang nên nhạt ít hơn. Instance khai
+ * `shade: "strong"` vẫn dùng lớp đậm ở trên.
+ */
+.mt-hero-home:not([data-shade='strong']) .mt-hero-shade {
+  background: linear-gradient(
+    90deg,
+    var(--ds-home-shade) 0,
+    var(--ds-home-shade) 70%,
+    var(--ds-home-shade-soft) 100%
+  );
+}
+
+@media (width >= 48rem) {
+  .mt-hero-home:not([data-shade='strong']) .mt-hero-shade {
+    background: linear-gradient(
+      90deg,
+      var(--ds-home-shade) 0,
+      var(--ds-home-shade) calc(var(--mt-shade-start) + 300px),
+      var(--ds-home-shade-soft) calc(var(--mt-shade-start) + 460px),
+      var(--ds-home-shade-mid) calc(var(--mt-shade-start) + 600px),
+      var(--ds-home-shade-faint) calc(var(--mt-shade-start) + 760px),
+      var(--ds-image-shade-none) calc(var(--mt-shade-start) + 920px)
+    );
+  }
+}
+
+/*
+ * Ranh giới lớp tối dưới header (mọi banner có header trong suốt, ADR 027): lớp tối tăng theo một đường cong mềm
+ * để không thấy đường ngang. Dưới 1280 từ 52 (phần đệm đáy header, dưới chữ menu) đến 84; từ 1280 từ mép header
+ * 76 đến 152. Trang chủ chuyển dài hơn (dưới 1280 từ 52 đến 124; từ 1280 từ 64 đến 176) để không lộ ranh giới
+ * trên nền trời sáng.
+ */
+.mt-hero[data-header='transparent'] {
+  --mt-ramp-lead: 12px;
+  --mt-ramp: 32px;
+}
+
+.mt-hero[data-header='transparent'] .mt-hero-shade {
+  top: calc(var(--ds-header-height) - var(--mt-ramp-lead));
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(0 0 0 / 0.04) calc(var(--mt-ramp) * 0.125),
+    rgb(0 0 0 / 0.16) calc(var(--mt-ramp) * 0.25),
+    rgb(0 0 0 / 0.32) calc(var(--mt-ramp) * 0.375),
+    rgb(0 0 0 / 0.5) calc(var(--mt-ramp) * 0.5),
+    rgb(0 0 0 / 0.68) calc(var(--mt-ramp) * 0.625),
+    rgb(0 0 0 / 0.84) calc(var(--mt-ramp) * 0.75),
+    rgb(0 0 0 / 0.96) calc(var(--mt-ramp) * 0.875),
+    black var(--mt-ramp)
+  );
+}
+
+@media (width >= 80rem) {
+  .mt-hero[data-header='transparent'] {
+    --mt-ramp-lead: 0px;
+    --mt-ramp: 76px;
+  }
+}
+
+.mt-hero-home[data-header='transparent'] {
+  --mt-ramp-lead: 12px;
+  --mt-ramp: 72px;
+}
+
+@media (width >= 80rem) {
+  .mt-hero-home[data-header='transparent'] {
+    --mt-ramp: 112px;
+  }
+}
+
+/*
+ * Hero Slogan (UI-01): chữ viết tay trắng kem theo M01, nghiêng nhẹ, gạch chân ngắn lệch trái. Phần tử ngoài
+ * giữ chỗ trong dòng chảy; chỉ phần tử trong bị xoay. Đầu phải của chữ xoay 5 độ nhô lên 8,7% chiều rộng, nên
+ * phần tử trong chừa lề trên theo tỷ lệ đó (phần trăm tính theo chiều rộng phần tử ngoài, vốn ôm sát chữ).
+ */
+.mt-hero-slogan {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 8px;
+  padding: 0 8px 4px 0;
+  font-size: 24px;
+  line-height: 1.12;
+}
+
+.mt-hero-slogan-text {
+  display: block;
+  margin-top: 8.8%;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  transform: rotate(-5deg);
+  transform-origin: left center;
+}
+
+.mt-hero-slogan-text::after {
+  content: '';
+  display: block;
+  width: 80px;
+  height: 2px;
+  margin: 8px 0 0 6px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+@media (width >= 48rem) {
+  .mt-hero-slogan {
+    font-size: 26px;
+  }
+}
+
+@media (width >= 80rem) {
+  .mt-hero-slogan {
+    margin-top: 0;
+    padding-bottom: 0;
+    font-size: 29px;
+  }
+}
+
+/*
+ * Dưới 1280 khoảng từ header tới chữ ngắn: có eyebrow thì lùi eyebrow xuống sau đoạn chuyển của lớp tối dưới
+ * header. Đệm nằm trong khối chữ.
+ */
+@media (width < 80rem) {
+  .mt-hero-home .mt-hero-copy:has(> .mt-hero-eyebrow) {
+    padding-top: 16px;
+  }
+}
+
+@media (width >= 80rem) {
+  .mt-hero-home .mt-hero-eyebrow + h1 {
+    margin-top: 6px;
+  }
+}
+
+/*
+ * Lưới ảnh ghép của Thư viện ảnh (M10). Mobile một cột, tablet hai cột, đều 4:3. Từ 1280 mỗi hàng ba ô theo
+ * tỉ lệ của mockup: bề rộng là phần `--mt-share` của hàng (trừ hai khe), tỉ lệ khung `--mt-ratio` cho cả ba ô
+ * cùng chiều cao; hàng cuối thiếu ảnh giữ bề rộng ô và căn trái.
+ */
+.mt-mosaic {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.mt-mosaic > li {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+
+@media (width >= 48rem) {
+  .mt-mosaic > li {
+    width: calc((100% - 12px) / 2);
+  }
+}
+
+@media (width >= 80rem) {
+  .mt-mosaic > li {
+    /* Trừ thêm nửa điểm ảnh để làm tròn không đẩy ô thứ ba xuống hàng. */
+    width: calc((100% - 24.5px) * var(--mt-share));
+    aspect-ratio: var(--mt-ratio);
+  }
+}
+
+.on-dark :focus-visible {
+  outline-color: var(--ds-focus-on-dark);
+}
+
+/*
+ * Khối "More Than a Stay" (M01): ảnh cọ nằm bên trái và nhạt dần vào nền, không nằm sau cột chữ. Dưới
+ * 1280 ảnh là một dải phía trên và nhạt dần xuống dưới.
+ */
+.mt-story-art {
+  mask-image: linear-gradient(to bottom, black 55%, transparent);
+}
+
+@media (width >= 80rem) {
+  .mt-story-art {
+    mask-image: linear-gradient(to right, black 45%, transparent 92%);
+  }
+
+  .mt-story-art-box {
+    left: -90px;
+    width: calc(max(0px, (100% - 90rem) / 2) + 760px);
+  }
+}
+
+/*
+ * Ba đặc trưng của trang Giới thiệu (M11): khoảng cách chữ tới mép cột như mockup (đo ở 1440), co theo bề rộng.
+ */
+@media (width >= 48rem) {
+  .mt-about-features > li {
+    padding-inline: 20px;
+  }
+}
+
+@media (width >= 80rem) {
+  .mt-about-features > li {
+    padding-inline: clamp(40px, 4.58vw, 66px) 24px;
+  }
+
+  .mt-about-features > li:first-child {
+    padding-inline-start: clamp(44px, 5.2vw, 75px);
+  }
+
+  .mt-about-features > li:nth-child(3) {
+    padding-inline-start: clamp(36px, 3.96vw, 57px);
+  }
+}
+
+/*
+ * Trích dẫn trang Giới thiệu (M11): ảnh cọ bên trái chuyển mềm sang nền kem, chữ viết tay (ADR 028) căn giữa
+ * vùng bên phải. Dưới 1280 ảnh là dải phía trên và chuyển xuống nền kem.
+ */
+.mt-quote {
+  position: relative;
+  overflow: hidden;
+  background: var(--ds-quote-sky);
+}
+
+.mt-quote-art {
+  position: relative;
+  height: 144px;
+}
+
+.mt-quote-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--ds-quote-sky-none) 55%, var(--ds-quote-sky));
+}
+
+.mt-quote-art img {
+  object-position: 0% 50%;
+}
+
+.mt-quote-figure {
+  position: relative;
+  padding: 20px 16px 32px;
+  text-align: center;
+}
+
+.mt-quote-text {
+  max-width: 640px;
+  margin-inline: auto;
+  font-family: var(--ds-font-script);
+  font-synthesis: none;
+  font-size: 30px;
+  line-height: 1.3;
+}
+
+@media (width >= 48rem) {
+  .mt-quote-art {
+    height: 192px;
+  }
+
+  .mt-quote-text {
+    font-size: 36px;
+  }
+}
+
+@media (width >= 80rem) {
+  .mt-quote {
+    min-height: 210px;
+  }
+
+  .mt-quote-art {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: min(50%, 760px);
+    height: auto;
+  }
+
+  .mt-quote-art::after {
+    background: linear-gradient(to right, var(--ds-quote-sky-none) 58%, var(--ds-quote-sky));
+  }
+
+  .mt-quote-art img {
+    object-position: 0% 62%;
+  }
+
+  /* Tâm chữ ở 60,6% bề rộng và hơi cao hơn giữa dải, như mockup. */
+  .mt-quote-figure {
+    display: flex;
+    min-height: 210px;
+    flex-direction: column;
+    justify-content: center;
+    padding: 15px 0 33px 21.2%;
+  }
+
+  .mt-quote-text {
+    font-size: min(3.33vw, 48px);
+    line-height: 1.1;
+  }
+}
+
+/*
+ * Dải kêu gọi cuối trang Vị trí (M12): ảnh bên trái chuyển mềm sang nền kem, chữ ở nửa phải. Dưới 1280 ảnh là
+ * dải phía trên và chuyển xuống nền.
+ */
+.mt-cta {
+  position: relative;
+  overflow: hidden;
+  background: var(--ds-cta-band);
+}
+
+.mt-cta-art {
+  position: relative;
+  height: 160px;
+}
+
+.mt-cta-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--ds-cta-band-none) 55%, var(--ds-cta-band));
+}
+
+.mt-cta-copy {
+  position: relative;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 12px 16px 32px;
+}
+
+@media (width >= 48rem) {
+  .mt-cta-art {
+    height: 240px;
+  }
+
+  .mt-cta-copy {
+    padding-inline: 32px;
+  }
+}
+
+@media (width >= 80rem) {
+  .mt-cta[data-has-image='true'] {
+    display: flex;
+    min-height: min(17.6vw, 253px);
+  }
+
+  .mt-cta-art {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 53%;
+    height: auto;
+  }
+
+  .mt-cta-art::after {
+    background: linear-gradient(to right, var(--ds-cta-band-none) 62%, var(--ds-cta-band));
+  }
+
+  /* Khối chữ bắt đầu ở 54,7% bề rộng dải, giữa theo chiều dọc, như mockup. */
+  .mt-cta[data-has-image='true'] .mt-cta-copy {
+    display: flex;
+    width: 45.3%;
+    max-width: none;
+    margin: 0 0 0 54.7%;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px 32px;
+  }
+
+  .mt-cta[data-has-image='false'] .mt-cta-copy {
+    padding: 28px 32px 32px;
+  }
+}
+
+@media (width >= 90rem) {
+  .mt-cta[data-has-image='false'] .mt-cta-copy {
+    padding-inline: 72px;
+  }
+}

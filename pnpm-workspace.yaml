@@ -1,0 +1,9 @@
+# Cấu hình pnpm của dự án (không phải workspace nhiều gói).
+# Script cài đặt của dependency bị chặn mặc định; chỉ quyết định tường minh mới được phép.
+# @swc/core và @parcel/watcher chỉ đến từ next-intl (tính năng trích xuất thông điệp,
+# FE-01 không dùng). Không cho chạy script cài đặt của hai gói này.
+allowBuilds:
+  '@swc/core': false
+  '@parcel/watcher': false
+# Phiên bản Node không khớp trường "engines" thì cài đặt thất bại.
+engineStrict: true

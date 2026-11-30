@@ -1,0 +1,174 @@
+# Public API v1 — Schema và fixture (GOV-04, hotel-system#126)
+
+**Trạng thái** — Đã đối chiếu với backend V2A đã nghiệm thu (GOV-04 reconciliation, 2026-11-27): quote/submit/reconcile/lỗi mang phần đặt cọc của BE-17, có thêm `website-content` (BE-05), và đã kiểm với 509 phản hồi thật do test tích hợp của hotel-system lưu lại. **GOV-04 đã được Product Owner nghiệm thu (2026-11-27)**; Issue `hotel-system#126` chưa được cập nhật trạng thái. Quy tắc kèm theo cho khách dùng hợp đồng: khối `deposit` của `CONFIRMED` là tùy chọn trong schema, và **thiếu thông tin cọc không bao giờ được hiểu là không cần cọc**. Mô tả hành vi: `hotel-system/docs/specs/PMS-0034-public-api-contract.md`. Báo cáo đối chiếu, bằng chứng và điểm còn mở: [`docs/specs/GOV-04/`](../../../specs/GOV-04/01-reconciliation-report.md). Thư mục này là phần **máy đọc** của cùng hợp đồng; khi hai nơi khác nhau, sửa cả hai trong cùng lượt thay đổi.
+
+- `schemas/*.schema.json` — JSON Schema 2020-12, `additionalProperties: false` (allowlist), dùng chung `common.schema.json#/$defs/*`. `$id` dùng miền `.invalid` (không phải URL thật, không tra cứu mạng).
+- `fixtures/*.json` — ví dụ thành công và **một fixture cho mỗi mã lỗi** (25 mã, kèm ba biến thể: `error.reservation-not-cancellable-pending-approval`, `error.booking-unavailable-deposit-account-not-configured`, `error.booking-unavailable-deposit-auto-cancel-not-operational`). `fixtures/manifest.json` ánh xạ từng fixture → schema → HTTP status (và `responseHeaders` cho biến thể replay), để mock server của FE-02 và test hợp đồng của BE-21 dùng chung một nguồn.
+- `negative/negative-controls.json` — 81 payload **phải bị từ chối** (mỗi mục: `id`, `schema`, `reason`, `payload`). Là dữ liệu cho test hợp đồng của FE-02/BE-21; không phải fixture thành công.
+- `corpus/room-type-code.json` — bộ mã Room Type kiểm tương thích V1 (26 mã) với phán quyết của validator V1 thật, ràng buộc DB V1 và schema công khai (F4).
+- Số tiền là **chuỗi** thập phân (`"3300000"`), không phải số. Ngày là calendar date `YYYY-MM-DD`. Không có trường giá trung bình ở đâu cả: giá luôn là danh sách `{date, rate}` theo đêm.
+
+## Operation → schema → fixture
+
+| Operation | Request schema | Response schema | HTTP | Fixture chính |
+| --- | --- | --- | --- | --- |
+| `GET /site-config` | — | `site-config` | 200 | `site-config.ok`, `site-config.booking-disabled`, `site-config.no-cancellation-policy` |
+| `GET /website-content` | — | `website-content-response` (`304` không body khi `If-None-Match` khớp) | 200 | `website-content.ok`, `website-content.sparse`; chưa xuất bản ⇒ `404` (`error.not-found`) |
+| `GET /website-content/preview` | — (header `X-Preview-Token`) | `website-content-preview-response` | 200 | `website-content.preview`; token thiếu/sai/hết hạn hoặc chưa có bản nháp ⇒ `404` (`error.not-found`) |
+| `GET /room-types` | — | `room-type-list` | 200 | `room-types.ok` |
+| `GET /room-types/{slug}` | — | `room-type-detail` | 200 | `room-type-detail.ok` |
+| `GET /room-types/{slug}/images/{imageId}` | — | byte ảnh (không phải JSON; qua proxy Next.js, mục 3.2 của hợp đồng) | 200 | — |
+| `GET /gallery/images/{imageId}` | — | byte ảnh thư viện khách sạn (mục "Thư viện ảnh khách sạn") | 200 | — |
+| `POST /availability/search` | `availability-search-request` | `availability-search-response` | 200 | `availability-search.request`, `availability-search.ok` |
+| `POST /quotes` | `quote-request` | `quote-response` (có `deposit`, BE-17) | 201 | `quote.request`, `quote.request.v1-code-compat`, `quote.request.code-boundaries`, `quote.ok` (chưa cấu hình cọc: `type = NONE`), `quote.ok.deposit-required` (30%, bắt buộc), `quote.ok.mode-request` (chế độ Request: giữ chính sách nhưng `required = false`) |
+| `POST /bookings` | `booking-submit-request` (thêm `acceptedDepositPolicyRevision`, bắt buộc) | `booking-submit-response` (`CONFIRMED` có thể mang `deposit`) | **201 cho cả `CONFIRMED` và `PENDING_APPROVAL`** (M3) | `booking-submit.request`, `booking-submit.request-mode-request`, `booking-submit.confirmed` (không có khối `deposit`: dạng câu trả lời đã lưu trước BE-17), `booking-submit.confirmed.deposit-none`, `booking-submit.confirmed.deposit-awaiting`, `booking-submit.confirmed.deposit-grace`, `booking-submit.pending-approval` |
+| `GET /bookings/reconcile` | — | `reconcile-response` (phân biệt theo `state`, M1) | 200 | `reconcile.succeeded`, `reconcile.succeeded.pending-approval`, `reconcile.succeeded.deposit`, `reconcile.rejected`, `reconcile.rejected.price-changed`, `reconcile.rejected.deposit-policy-changed`, `reconcile.processing`, `reconcile.failed-retryable`, `reconcile.not-found` |
+| `POST /manage-booking/lookup` | `manage-lookup-request` | `manage-lookup-response` | 202 | `manage-lookup.request`, `manage-lookup.accepted` |
+| `POST /manage-booking/exchange` | `manage-exchange-request` | `manage-exchange-response` | 200 | `manage-exchange.request`, `manage-exchange.ok` |
+| `GET /manage-booking/detail` | — (header `X-Manage-Session`) | `manage-detail-response` | 200 | `manage-detail.cancellable`, `manage-detail.legacy-no-snapshot`, `manage-detail.pending-approval` (không tự hủy, PO-Q8), `manage-detail.expired` (PO-Q9), `manage-detail.rejected`, `manage-detail.deposit-awaiting`, `manage-detail.deposit-paid`, `manage-detail.cancelled-deposit-timeout`, `manage-detail.cancelled` (BE-19) |
+| `POST /manage-booking/cancel` | Không thân (rỗng hoặc `{}`); header `X-Manage-Session` + `Idempotency-Key` | `manage-cancel-response` | 200 (replay: cùng status/body + `Idempotency-Replayed: true`) | `manage-cancel.ok` (manifest có biến thể `REPLAY`) |
+| Mọi phản hồi non-2xx | — | `error-envelope` | theo mã | `error.<code>` cho từng mã |
+
+`error-envelope` ràng buộc theo mã: `details` bắt buộc đúng hình dạng cho `SOLD_OUT`, `PRICE_CHANGED`, `MODE_CHANGED`, `DEPOSIT_POLICY_CHANGED` (`currentRevision`), `RESERVATION_NOT_CANCELLABLE`, `STAY_RULE_VIOLATION`, `BOOKING_UNAVAILABLE` và **phải rỗng** cho các mã còn lại; `retryable` bị ép theo bảng mã (`REQUEST_IN_PROGRESS`, `RATE_LIMITED`, `INTERNAL_ERROR`, `BOOKING_UNAVAILABLE` = `true`; `DEPOSIT_POLICY_CHANGED` = `false`). `BOOKING_NOT_FOUND` vẫn có trong enum nhưng **không operation nào của PMS sinh ra** (GOV-04, mục "Thay đổi hợp đồng cho GOV-04").
+
+## Replay (M3)
+
+Replay một thao tác idempotent trả **cùng HTTP status và cùng body JSON (tương đương ngữ nghĩa)** với lần đầu, kèm header `Idempotency-Replayed: true`. Metadata replay **chỉ nằm ở header**, không có trường `replayed` trong body (schema từ chối: negative `NC-29`, `NC-30`). **Không** khẳng định byte-for-byte: `response_body` lưu `JSONB` (không giữ thứ tự khóa/khoảng trắng) và `X-Request-Id`, `Date`, `Idempotency-Replayed` thay đổi theo lần gọi. Manifest ghi các biến thể này bằng `scenario: "REPLAY"` + `responseHeaders`, dùng lại cùng tệp fixture.
+
+## Reconcile là union phân biệt theo `state` (M1)
+
+| `state` | `response` | Ràng buộc |
+| --- | --- | --- |
+| `SUCCEEDED` | bắt buộc | `httpStatus = 201`; `body` là `booking-submit-response` (`CONFIRMED` hoặc `PENDING_APPROVAL`); không có UUID nội bộ, `reservation_number`, email khách (allowlist, negative `NC-21…NC-23`) |
+| `REJECTED` | bắt buộc | cặp `(httpStatus, error.code)` thuộc đúng 10 lỗi nghiệp vụ xác định: `QUOTE_INVALID` 422, `QUOTE_EXPIRED` 409, `MODE_CHANGED` 409, `POLICY_CHANGED` 409, `DEPOSIT_POLICY_CHANGED` 409, `PRICE_CHANGED` 409, `SOLD_OUT` 409, `CAPACITY_EXCEEDED` 422, `ROOM_TYPE_NOT_PUBLISHED` 422, `STAY_RULE_VIOLATION` 422; `body` là `error-envelope` hợp lệ, `retryable = false` |
+| `PROCESSING`, `FAILED_RETRYABLE`, `NOT_FOUND` | **cấm** | chỉ có `state` (lỗi hạ tầng/cấu hình như `INTERNAL_ERROR`, `BOOKING_UNAVAILABLE` là `FAILED_RETRYABLE`, không bao giờ `REJECTED`) |
+
+## `roomTypeCode` (F4)
+
+`roomTypeCode` là `room_type.code` của PMS V1, nguyên văn và bất biến. Schema `common.schema.json#/$defs/roomTypeCode`: chuỗi 1–64 ký tự, không chứa khoảng trắng ASCII. Đây là **tập cha có chủ đích** của quy tắc V1 (không trống, tối đa 64, không khoảng trắng, không chữ thường): PMS vẫn áp dụng đầy đủ quy tắc V1 (kể cả "không chữ thường") và tra cứu khớp tuyệt đối. Không bao giờ đặt mã vào path/query của URL (URL dùng `slug`). `corpus/room-type-code.json` ghi phán quyết của validator V1 thật cho 26 mã (gồm `DBL-SEA`, mã 40 ký tự, ranh giới 1/64/65).
+
+## Kiểm hợp lệ đã chạy (Round 4, 2026-11-11)
+
+Chạy bằng script ngoài repo (thư mục tạm của phiên; `jsonschema` 4.25.1 trong virtualenv tạm, không thêm phụ thuộc vào dự án): generator sinh schema + fixture + negative controls rồi kiểm tất cả; script corpus chạy validator V1 thật (`RoomTypeCreateRequest`, Hibernate Validator 8.0.2.Final, các lớp đã biên dịch của dự án, chỉ đọc) và ràng buộc DB V57 trên PostgreSQL 17 dùng riêng. Kết quả thực: **18 schema hợp lệ về mặt meta-schema, 58/58 mục manifest (55 tệp fixture) hợp lệ, 31/31 negative control bị từ chối, 9/9 kiểm tra tương thích `roomTypeCode`** (30.026 mã gồm 30.000 chuỗi ngẫu nhiên: mọi mã V1 chấp nhận, 7.708 mã, đều được schema chấp nhận). Chi tiết ở `hotel-system/docs/specs/PMS-0034-codex-round4-remediation-2026-11-11.md` §9. Script không nằm trong repo; khi FE-02 dựng test hợp đồng thật, dùng `fixtures/manifest.json`, `negative/negative-controls.json` và `corpus/room-type-code.json` làm đầu vào. **Chưa** kiểm hợp lệ với một PMS thật (chưa có endpoint).
+
+## Thay đổi hợp đồng cho BE-08 (2026-11-15, hotel-system#135, quyết định của PO)
+
+- **Bỏ `shortDescription`** khỏi `room-type-list` (khỏi `properties` và `required` của từng phần tử) và khỏi `fixtures/room-types.ok.json`. PMS không có nguồn cho trường này; không thêm cột và không cắt `description`. Mô tả hiển thị cho khách là `description` của `GET /room-types/{slug}`.
+- **`displayOrder` của ảnh bắt đầu từ 1** (cùng quy ước thư viện ảnh của PMS, BE-07): `fixtures/room-types.ok.json` (`coverImage`) và `fixtures/room-type-detail.ok.json` (`gallery[0]`) đổi từ `0` thành `1`. `common.schema.json` giữ nguyên (`displayOrder` vẫn là số nguyên, chưa có `minimum`).
+- Logo và favicon không thuộc V2A: `site-config` không có và không thêm trường nào cho chúng.
+- Đã kiểm lại bằng cùng cách của Round 4 (script ngoài repo, `jsonschema` 4.25.1 trong virtualenv tạm): 18 schema hợp lệ, 59 fixture của `manifest.json` hợp lệ, 34 negative control bị từ chối (xem mục "Thay đổi sau review Codex" bên dưới); payload còn `shortDescription` bị `room-type-list` từ chối. Hệ quả cho client: không hiển thị và không đọc `shortDescription` (repo này chưa có mã frontend nên không có chỗ dùng nào cần sửa).
+- Bản sao dùng cho test của hotel-system nằm ở `hotel-system/src/test/resources/contracts/public-api-v1/` (có `PROVENANCE.sha256` và commit nguồn của repo này); mỗi lần các tệp ở đây đổi, bản sao phải được làm mới từng byte và `PublicApiContractDriftTest` của hotel-system sẽ báo nếu chúng lệch.
+
+## Thay đổi sau review Codex của BE-08 (2026-11-15, hotel-system#135, quyết định của PO)
+
+- **`site-config.cancellationPolicy` có thể là `null`** (`oneOf` giữa `cancellationPolicy` và `null`; thuộc tính vẫn **bắt buộc**, nên vắng mặt vẫn bị từ chối). `null` nghĩa là **PMS chưa có bản chính sách hủy nào**, không phải "hủy miễn phí" và không phải "chưa xuất bản": `404 NOT_FOUND` chỉ dành cho trường hợp chưa có bản xuất bản nào. Khách phải được hiển thị rằng chưa có điều khoản hủy, không phải một mặc định tự đặt; luật đặt phòng không đổi. Fixture mới: `site-config.no-cancellation-policy`.
+- **`image.displayOrder` có `"minimum": 1`** (`common.schema.json#/$defs/image`). Chỉ `room-type-list` (`coverImage`) và `room-type-detail` (`gallery[]`) tham chiếu định nghĩa này; mọi fixture hiện có dùng `1` nên vẫn hợp lệ. Negative control mới `NC-32` (gallery) và `NC-33` (cover) cho `displayOrder: 0`.
+- Negative control `NC-34`: `cancellationPolicy` bị bỏ khỏi `site-config` (null được phép, vắng mặt thì không).
+
+## Thay đổi hợp đồng cho BE-19 (2026-11-26, hotel-system#146, quyết định của PO Q-1 và Q-3)
+
+Chi tiết nghiệp vụ và lý do: `hotel-system/docs/specs/BE-19/` (01 mục 4–8, 03 mục 5). Chỉ `GET /manage-booking/detail` đổi; `lookup` (`202`, luôn `{"status":"ACCEPTED"}`) và `exchange` (`200`) giữ nguyên.
+
+- **Header phiên:** `detail` nhận phiên trong header `X-Manage-Session` (hợp đồng trước chỉ nói "header"). Mọi lỗi token (thiếu, sai, hết hạn, đã dùng, sai loại) là cùng một `410 MANAGE_TOKEN_INVALID`.
+- **`manage-detail-response.booking` có thêm sáu thuộc tính, đều bắt buộc:** `adults`, `children` (số nguyên ≥ 0), `guestName` (chuỗi hoặc `null`; PO Q-1), `request` (`null` hoặc `{expiresAt, decidedAt}`; `decidedAt` là `null` khi còn chờ), `deposit` (`null` hoặc khối cọc của BE-17 mục 9 của hợp đồng). **Không** thêm điện thoại, email, giấy tờ, ghi chú, định danh nội bộ, mã quyết định hay thông tin nhân viên (negative `NC-35`…`NC-38`).
+- **`deposit`:** `state` ∈ `AWAITING_DEPOSIT`, `GRACE`, `CANCEL_PENDING`, `DEPOSIT_PAID`, `CANCELLED_DEPOSIT_TIMEOUT` (các trạng thái khác của PMS không bao giờ ra ngoài: negative `NC-39`); `total`, `required`, `received` (chỉ tiền đã xác minh), `outstanding`; `depositDeadlineAt`, `graceEndsAt`, `timeZone`; `instruction` (`transferReference`, `recipient{bankName, accountNumber, accountHolder, branch?}`) chỉ khi khách còn có thể thanh toán, ngược lại `null`; `cancellation` chỉ khi tự hủy do quá hạn cọc: `{reason: "DEPOSIT_PAYMENT_TIMEOUT", refund: null | {amount, status: PENDING | COMPLETED}}`.
+- **`cancellation.freeUntil` và `policyText`** chỉ là `null` khi booking **không có snapshot chính sách hủy**. Request vẫn mang chính sách khách đã chấp nhận lúc submit (BE-18 ghi snapshot lúc submit), nên `manage-detail.pending-approval` và `manage-detail.expired` nay có chúng; khả năng hủy luôn lấy từ `cancellation.available`, không suy ra từ `freeUntil`.
+- Fixture mới: `manage-detail.rejected`, `manage-detail.deposit-awaiting`, `manage-detail.deposit-paid`, `manage-detail.cancelled-deposit-timeout`, `manage-detail.cancelled`. Fixture đổi: `manage-detail.cancellable`, `.legacy-no-snapshot`, `.pending-approval`, `.expired`. `fixtures/manifest.json` thêm năm dòng (64 mục). Negative control mới `NC-35`…`NC-39` (39 mục).
+- Đã kiểm bằng script ngoài repo (`jsonschema` 4.25.1 trong virtualenv tạm, `referencing` registry theo `$id`): 18 schema hợp lệ, 61 fixture khác nhau của `manifest.json` hợp lệ, 39 negative control bị từ chối. Bản sao của hotel-system đã được làm mới từng byte (`PROVENANCE.sha256`).
+- Chưa stage, commit hay push ở repo này; chủ repo quyết định.
+
+## Header và cache theo operation (GOV-04)
+
+Header **không** nằm trong JSON Schema; bảng này tóm tắt từ mã nguồn PMS đã nghiệm thu (nguồn từng dòng: [`docs/specs/GOV-04/01-reconciliation-report.md`](../../../specs/GOV-04/01-reconciliation-report.md) mục 3). Mọi request tới PMS mang `X-PMS-Service-Key` (chỉ phía server); mọi response mang `X-Request-Id`.
+
+| Operation | Header request riêng | `Cache-Control` | Khác |
+| --- | --- | --- | --- |
+| `GET /site-config`, `GET /room-types`, `GET /room-types/{slug}` | `If-None-Match` (tùy chọn) | `private, no-cache` | `ETag` = SHA-256 của thân; khớp ⇒ `304` không thân |
+| `GET /room-types/{slug}/images/{imageId}?variant=card\|detail\|hero` | `If-None-Match` | `private, no-cache` | `ETag`, `X-Content-Type-Options: nosniff`; thân là byte ảnh |
+| `GET /website-content` | `If-None-Match` | `private, no-cache` | `ETag: "website-content-v{contentVersion}"`; khớp ⇒ `304` không thân, kèm `ETag` và `Cache-Control`; chưa xuất bản ⇒ `404 NOT_FOUND` |
+| `GET /website-content/preview` | `X-Preview-Token` | `no-store` | `X-Robots-Tag: noindex, nofollow, noarchive` trên **mọi** phản hồi kể cả lỗi; không `ETag`/`304`; token thiếu/sai/hết hạn ⇒ `404` |
+| `POST /availability/search`, `POST /quotes` | — | `no-store` | |
+| `POST /bookings` | `Idempotency-Key` (bắt buộc) | `no-store` | replay ⇒ `Idempotency-Replayed: true`; `409 REQUEST_IN_PROGRESS` kèm `Retry-After` |
+| `GET /bookings/reconcile?idempotencyKey=` | — | `no-store` | |
+| `POST /manage-booking/lookup`, `/exchange` | — | `no-store` | `X-Robots-Tag: noindex, nofollow, noarchive`; không token trong URL |
+| `GET /manage-booking/detail` | `X-Manage-Session` | `no-store` | như trên |
+| `POST /manage-booking/cancel` | `X-Manage-Session`, `Idempotency-Key` (bắt buộc) | `no-store` | như trên; replay ⇒ `Idempotency-Replayed: true` |
+| Mọi non-2xx | — | `no-store` (mặc định của chuỗi công khai, `PublicApiRequestIdFilter`; các GET có `ETag` chỉ đổi thành `private, no-cache` cho `200`/`304`) | phong bì `error-envelope`; `429` và `409 REQUEST_IN_PROGRESS` kèm `Retry-After` |
+
+## Thay đổi hợp đồng cho GOV-04 (2026-11-27, hotel-system#126)
+
+Mục tiêu: đưa hợp đồng canonical về khớp triển khai backend V2A đã nghiệm thu (BE-05, BE-17…BE-21). **Không có yêu cầu nghiệp vụ mới.** Mỗi thay đổi có nguồn mã, đặc tả và bằng chứng test ở [`docs/specs/GOV-04/`](../../../specs/GOV-04/02-discrepancy-resolution.md).
+
+**D-01 — đặt cọc BE-17.** `common.schema.json` thêm `$defs`: `wholeAmount`, `depositTransferReference`, `nullableText`, `quoteDeposit`, `bookingDeposit`, `websiteContentPublished`, `websiteContentDraft`.
+- `quote-response`: `quote.deposit` **bắt buộc** (`quoteDeposit`). Hình dạng theo `type`: `NONE`/`FULL` không có `percentage`/`fixedAmount`; `PERCENTAGE` có `percentage`; `FIXED_AMOUNT` có `fixedAmount` (khớp CHECK `ck_deposit_policy_shape` của V90). `required = (requiredAmount > 0)`. Quote chế độ `REQUEST` luôn `required = false`, `requiredAmount = "0"` (BE-18 Q-01). Không có thông tin ngân hàng ở quote.
+- `booking-submit-request`: thêm `acceptedDepositPolicyRevision` (số nguyên ≥ 1, **bắt buộc**, cả ở chế độ Request).
+- `booking-submit-response`: `CONFIRMED` có thể mang `deposit` (`bookingDeposit`): `{required:false}` hoặc đủ trường của cọc bắt buộc (`state` ∈ `AWAITING_DEPOSIT|GRACE|CANCEL_PENDING`, hạn UTC `Z`, `transferReference` 12 ký tự, `recipient`, `consequence`). `PENDING_APPROVAL` không có `deposit`. **`deposit` để tùy chọn có chủ đích** vì lớp kiểm câu trả lời đã lưu của PMS (`PublicIdempotencyResponseRules`, BE-14) chấp nhận `CONFIRMED` không có khối này và `PublicIdempotencyResponseRulesContractTest` đòi cùng phán quyết với schema; PMS luôn gửi khối này cho đặt phòng mới. Điểm lệch được ghi ở GOV-04 mục "Còn mở".
+- `error-envelope`: thêm `DEPOSIT_POLICY_CHANGED` (409, `retryable=false`, `details.currentRevision` số nguyên ≥ 1); `BOOKING_UNAVAILABLE.details.reason` thêm `DEPOSIT_ACCOUNT_NOT_CONFIGURED` và `DEPOSIT_AUTO_CANCEL_NOT_OPERATIONAL`.
+- `reconcile-response`: `REJECTED` thêm cặp `409 DEPOSIT_POLICY_CHANGED` (10 cặp); `SUCCEEDED.body` thừa hưởng `deposit` từ `booking-submit-response`.
+- **Không thêm** `site-config.depositPolicy`: đặc tả BE-17 đề xuất nhưng triển khai quyết định không làm (BE-17/06 mục 9, dòng 2).
+- Fixture đổi (vẫn hợp lệ, thêm trường bắt buộc mới): `quote.ok`, `booking-submit.request`, `booking-submit.request-mode-request`. Fixture mới: `quote.ok.deposit-required`, `quote.ok.mode-request`, `booking-submit.confirmed.deposit-{none,awaiting,grace}`, `error.deposit-policy-changed`, `error.booking-unavailable-deposit-account-not-configured`, `error.booking-unavailable-deposit-auto-cancel-not-operational`, `reconcile.succeeded.deposit`, `reconcile.rejected.deposit-policy-changed`. `booking-submit.confirmed` và `reconcile.succeeded` giữ nguyên.
+
+**D-06 — nội dung website BE-05.** Hai schema mới `website-content-response` và `website-content-preview-response`; ba fixture `website-content.ok`, `website-content.sparse`, `website-content.preview`. Mười trường nội dung luôn có mặt; văn bản có thể `null`; `highlights` là mảng (có thể rỗng); `heroTitle` của bản **đã xuất bản** không bao giờ `null` hay rỗng (xuất bản bị từ chối khi thiếu, `WebsitePublishReadiness`), còn bản nháp thì có thể `null`. Không đặt giới hạn độ dài hay định dạng mà PMS không áp dụng ở biên công khai.
+
+**Sửa lệch nhỏ phát hiện khi đối chiếu.**
+- `error-envelope`, `STAY_RULE_VIOLATION.details.rule`: enum cũ `MIN_STAY, MAX_STAY, LEAD_TIME, PAST_DATE, MAX_ROOMS` → `MIN_STAY, MAX_STAY, MIN_LEAD_TIME, MAX_ROOMS` (`PublicBookingRules`, `PublicBookingRulesTest`; PMS không bao giờ gửi `LEAD_TIME` hay `PAST_DATE` làm `rule`; `PAST_DATE` vẫn là mã trường của `INVALID_INPUT`).
+- `BOOKING_NOT_FOUND` được giữ trong enum nhưng không operation nào sinh ra (BE-19 mục 6 hợp đồng PMS); gỡ khỏi enum là quyết định riêng, chưa làm.
+- Hàng `POST /manage-booking/cancel` của bảng operation ghi sai tên header phiên (`SESSION`); đúng là `X-Manage-Session`.
+
+**Không đổi (đã khớp, chỉ kiểm lại):** `site-config`, `room-types`, `room-type-detail`, ảnh, `availability-search`, `manage-lookup`, `manage-exchange`, `manage-detail`, `manage-cancel`, `PENDING_APPROVAL` của BE-18.
+
+**Kiểm hợp lệ (2026-11-27)** bằng script ngoài repo (`jsonschema` 4.25.1 trong virtualenv tạm; không thêm phụ thuộc): 20 schema hợp lệ meta-schema; 77 dòng manifest (74 tệp fixture) hợp lệ và đủ chỗ (không dòng treo, không fixture ngoài manifest); 81/81 negative control bị từ chối (đã kiểm từng cái bị từ chối đúng lý do dự định); 509 phản hồi thật do test tích hợp của hotel-system lưu (`target/public-api-responses`; 465 từ lần hồi quy BE-21 và 44 tệp mới) hợp lệ với schema mới, **trừ một tệp cũ** (xem [`GOV-04/03`](../../../specs/GOV-04/03-verification-and-readiness.md) mục 3: fixture nền BE-20 dùng `freeCancellationHours = 0`, chốt chặn PD-3 ngăn điều đó ở sản phẩm thật). Ba phản hồi `website-content` được dựng từ chính các lớp DTO thật của PMS (không qua HTTP) và hợp lệ.
+
+## Đọc theo ngôn ngữ và tiện ích khách sạn (UI-01…UI-03, 2026-11-29)
+
+Đặc tả: [`docs/specs/UI-01-02/`](../../../specs/UI-01-02/03-api-integration.md). `GET /site-config`, `/website-content`, `/website-content/preview`, `/room-types`, `/room-types/{slug}` nhận `?locale=vi|en` (giá trị khác: `400 INVALID_INPUT`, `fields` gồm `locale`).
+
+- **Không có `locale`:** hợp đồng cũ, **không schema hay fixture cũ nào đổi**.
+- **Có `locale`:** schema `site-config-localized`, `website-content-localized-response`, `website-content-localized-preview-response`, `room-type-list-localized`, `room-type-detail-localized`. Thêm `localization { locale, fallbackFields }` (danh mục chỉ `{ locale }`); `website-content` thêm `heroEyebrow`, `heroSlogan`, `amenities[]` (tối đa 12, `icon` là khóa mở) và `highlightDetails[]` (cùng vị trí với `highlights`; tùy chọn để chấp nhận PMS chưa có trường này).
+- `common` thêm `$defs`: `contentLocale`, `localization`, `hotelAmenity`, `highlightDetail`, `websiteContentPublishedLocalized`, `websiteContentDraftLocalized`.
+- Fixture `*.localized-*` (11), `manifest.json` 88 dòng, negative control 100 mục (`NC-82`…`NC-100`), 25 schema.
+- `ETag` của website-content: `"website-content-v{n}-{locale}"`. Website chỉ dùng hình dạng bản địa hóa.
+
+## Thông tin loại phòng (FE-05, 2026-11-29)
+
+Chỉ ở đọc có `locale`; cần PMS có migration `V100`. `room-type-detail-localized` thêm `detailDescription`, `areaSqm` (số nguyên hoặc `null`), `bedType`, `view`; `room-type-list-localized` thêm `areaSqm`; `fallbackFields` thêm `roomType.(detailDescription|bedType|view)`. Các trường mới **tùy chọn trong schema** để website mới vẫn nhận phản hồi của PMS cũ. Tiện nghi phòng vẫn là mảng khóa mở: website bỏ qua khóa không biết. **Phát hành website trước, PMS sau:** website bản cũ có `additionalProperties: false` nên sẽ từ chối phản hồi của PMS mới.
+
+## Thư viện ảnh khách sạn (ADR 026, 2026-11-29)
+
+Cần PMS có migration `V101`. Quyết định: [ADR 026](../../../decisions/026-pms-managed-hotel-gallery.md).
+
+- **`GET /website-content?locale=vi|en&include=gallery`:** như đọc theo ngôn ngữ, thêm `gallery { categories: [{ id, name }], images: [{ imageId, contentVersion, categoryId, altText, width, height }] }`, cả hai theo thứ tự hiển thị; `categoryId` có thể `null`; danh mục không có ảnh vẫn được liệt kê. `fallbackFields` thêm `gallery.categories[i].name`, `gallery.images[i].altText`. `ETag`: `"website-content-v{n}-{locale}-gallery"`. `include` khác `gallery`, lặp hoặc thiếu `locale`: `400 INVALID_INPUT` (`fields` gồm `include`).
+- **`GET /gallery/images/{imageId}?variant=card|detail|hero`:** byte WebP của ảnh trong **bản đang công bố**; ảnh khác (chỉ trong nháp, đã gỡ, không tồn tại) là cùng một `404 NOT_FOUND`. `ETag`, `Cache-Control: private, no-cache` và `nosniff` như ảnh phòng. Byte sau một `imageId` không đổi; thay ảnh là `imageId` mới.
+- **Tương thích:** không gửi `include` thì phản hồi, `ETag` như trước; `gallery` là tùy chọn trong schema. PMS cũ bỏ qua `include`. Hai thứ tự phát hành đều không gián đoạn.
+- Xem trước bản nháp chưa gồm thư viện. Giới hạn của PMS: 8 danh mục, 48 ảnh; đọc ảnh công khai có hạn mức riêng 300/phút mỗi địa chỉ khách.
+- Fixture `website-content.localized-{vi,en}.gallery`, `manifest.json` 90 dòng, negative control 105 mục (`NC-101`…`NC-105`).
+
+## Giới hạn
+
+- Chưa phải OpenAPI hoàn chỉnh (không có `paths`, header, mã trạng thái theo operation ngoài `manifest.json`). Cần OpenAPI YAML hay không là quyết định mở của GOV-04; công cụ hợp lệ hóa YAML không có sẵn trong môi trường đã dùng.
+- Schema `roomTypeCode` không thể diễn đạt "không chữ thường Unicode" một cách di động (`\p{Ll}` không có trong mọi engine JSON Schema); phần đó do PMS thực thi và test BE-13 kiểm chứng bằng corpus.
+- Giá trị trong fixture (tên khách sạn, mã tham chiếu `7K3M9Q2XDA`, UUID) là ví dụ, không phải dữ liệu thật.
+- `reservationReference` là mã công khai riêng (PO-Q6 đã duyệt): Crockford base32 10 ký tự, không tuần tự, không phải UUID nội bộ hay `reservation_number`, và một mình không cấp quyền quản lý. Không fixture nào chứa UUID/số của reservation.
+- Schema không diễn đạt được các ràng buộc chéo trường sau (PMS thực thi): `quote.deposit.currency` bằng `quote.currency`; `requiredAmount` đúng bằng chính sách áp lên tổng quote; `deposit.graceEndsAt = depositDeadlineAt + graceMinutes`; `state` của `deposit` khớp thời điểm trả lời. Website không tự tính lại các giá trị này: hiển thị đúng những gì PMS trả.
+- Thời điểm trong khối cọc của `POST /bookings` và `GET /manage-booking/detail` là UTC (hậu tố `Z`) kèm `timeZone` IANA của khách sạn để hiển thị; đặc tả BE-17/03 mục 1 từng ghi offset `+07:00` nhưng triển khai và quyết định đã nghiệm thu là UTC (BE-17/06 mục 9, dòng 4).
+
+## Trang Giới thiệu (FE-05, 2026-11-30)
+
+Cần PMS có migration `V102`. Quyết định: [ADR 028](../../../decisions/028-pms-managed-about-page.md).
+
+- **`GET /website-content?locale=vi|en&include=about`** (hoặc `include=gallery,about`): như đọc theo ngôn ngữ, thêm `about { story { title, body, image }, features[{ icon, title, description }], hospitality { title, body, image, commitments[] } }`. `image` là `{ imageId, contentVersion, altText, width, height }` hoặc `null`; chữ chưa nhập là `null`; đặc trưng, cam kết chưa nhập không có trong danh sách (tối đa 3 và 8). `fallbackFields` thêm `about.story.title|body|image.altText`, `about.features[i].title|description`, `about.hospitality.title|body|image.altText`, `about.hospitality.commitments[i]`. `ETag` thêm hậu tố theo phần được xin.
+- **Ảnh:** đọc bằng `GET /gallery/images/{imageId}` khi bản đang công bố dùng ảnh đó (thư viện hoặc trang Giới thiệu).
+- **`include`** chỉ nhận đúng `gallery`, `about` hoặc `gallery,about`, một lần, kèm `locale`; khác thì `400 INVALID_INPUT`.
+- **Tương thích:** không xin `about` thì phản hồi và `ETag` như trước. PMS cũ **từ chối** `include=about`: triển khai PMS trước, website sau.
+- Fixture `website-content.localized-{vi,en}.about`, `manifest.json` 92 dòng, negative control 110 mục (`NC-106`…`NC-110`).
+
+## Trang Vị trí (FE-05, 2026-11-30)
+
+Cần PMS có migration `V103`. Quyết định: [ADR 029](../../../decisions/029-pms-managed-location-page.md).
+
+- **`GET /website-content?locale=vi|en&include=location`** (hoặc `include=gallery,about,location`): như đọc theo ngôn ngữ, thêm `location { intro { title, body }, mapEmbedUrl, routes[{ type, title, description, origin, distanceKm, durationMinutes { from, to }, image }], attractions[{ name, description, distanceKm, image }], closing { title, body, image } }`. `image` như ảnh trang Giới thiệu; chữ, số, ảnh chưa nhập là `null`; cách di chuyển và địa điểm chưa nhập không có trong danh sách (tối đa 4 và 8). `mapEmbedUrl` chỉ có dạng `https://www.google.com/maps/embed?pb=…`. `fallbackFields` thêm `location.intro.title|body`, `location.routes[i].title|description|origin|image.altText`, `location.attractions[i].name|description|image.altText`, `location.closing.title|body|image.altText`. `ETag` thêm hậu tố theo phần được xin.
+- Địa chỉ, điện thoại, email không nằm trong khối này (`site-config`); liên kết chỉ đường là `content.mapUrl`.
+- **Ảnh:** đọc bằng `GET /gallery/images/{imageId}` khi bản đang công bố dùng ảnh đó.
+- **`include`** chỉ nhận đúng `gallery`, `about`, `gallery,about`, `location` hoặc `gallery,about,location`, một lần, kèm `locale`; khác thì `400 INVALID_INPUT`.
+- **Tương thích:** không xin `location` thì phản hồi và `ETag` như trước. PMS cũ **từ chối** hai giá trị mới: triển khai PMS trước, website sau.
+- Fixture `website-content.localized-{vi,en}.location`, `manifest.json` 94 dòng, negative control 115 mục (`NC-111`…`NC-115`).

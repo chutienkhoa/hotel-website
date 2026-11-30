@@ -1,0 +1,1256 @@
+{
+  "$defs": {
+    "money": {
+      "type": "string",
+      "pattern": "^[0-9]+(\\.[0-9]{1,6})?$"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "instant": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$"
+    },
+    "currency": {
+      "enum": [
+        "VND",
+        "USD"
+      ]
+    },
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "roomTypeCode": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[^ \\t\\n\\u000B\\f\\r]+$",
+      "description": "The immutable PMS V1 room_type.code, verbatim (RoomTypeCreateRequest: not blank, at most 64 characters, no whitespace, no lowercase letter). This schema is a deliberate superset of the V1 rule so that no valid existing code is rejected: it enforces length and ASCII whitespace only; the PMS applies the full V1 rule (including no lowercase) with exact-match lookup. Never put the code in a URL path or query: the public URL identifier is the slug."
+    },
+    "bookingMode": {
+      "enum": [
+        "INSTANT",
+        "REQUEST"
+      ]
+    },
+    "reservationReference": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{10}$"
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._~-]{16,64}$"
+    },
+    "nightlyRate": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "rate": {
+          "$ref": "#/$defs/money"
+        }
+      },
+      "required": [
+        "date",
+        "rate"
+      ],
+      "additionalProperties": false
+    },
+    "basketLine": {
+      "type": "object",
+      "properties": {
+        "roomTypeCode": {
+          "$ref": "#/$defs/roomTypeCode"
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        }
+      },
+      "required": [
+        "roomTypeCode",
+        "quantity"
+      ],
+      "additionalProperties": false
+    },
+    "image": {
+      "type": "object",
+      "properties": {
+        "imageId": {
+          "$ref": "#/$defs/uuid"
+        },
+        "altText": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "isCover": {
+          "type": "boolean"
+        },
+        "displayOrder": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "contentVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "imageId",
+        "altText",
+        "isCover",
+        "displayOrder",
+        "contentVersion",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "cancellationPolicy": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "freeCancellationHours": {
+          "enum": [
+            24,
+            48,
+            72
+          ]
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision",
+        "freeCancellationHours",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "wholeAmount": {
+      "type": "string",
+      "pattern": "^[0-9]+$",
+      "description": "A whole amount (no decimals) as a plain decimal string, for example a deposit in VND (numeric(19,0) in the PMS)."
+    },
+    "depositTransferReference": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{12}$",
+      "description": "The payment reference the guest writes in the bank transfer: Crockford base32, 12 characters, random, unique (BE-17 PublicBookingCodes.transferReference)."
+    },
+    "nullableText": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "quoteDeposit": {
+      "type": "object",
+      "description": "BE-17: the deposit policy revision the guest accepts at submit and what it requires for this basket. No bank detail. In REQUEST mode the block keeps the policy but required is false and requiredAmount is \"0\" (BE-18 Q-01).",
+      "properties": {
+        "policyRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "type": {
+          "enum": [
+            "NONE",
+            "PERCENTAGE",
+            "FIXED_AMOUNT",
+            "FULL"
+          ]
+        },
+        "percentage": {
+          "type": "string",
+          "pattern": "^[0-9]{1,2}(\\.[0-9]{1,2})?$"
+        },
+        "fixedAmount": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "requiredAmount": {
+          "$ref": "#/$defs/wholeAmount"
+        },
+        "currency": {
+          "$ref": "#/$defs/currency"
+        },
+        "depositDeadlineHours": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 168
+        },
+        "graceMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1440
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        }
+      },
+      "required": [
+        "policyRevision",
+        "type",
+        "required",
+        "requiredAmount",
+        "currency",
+        "depositDeadlineHours",
+        "graceMinutes",
+        "text"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "NONE",
+                  "FULL"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "maxProperties": 8
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "NONE"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "required": {
+                "const": false
+              },
+              "requiredAmount": {
+                "const": "0"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "PERCENTAGE"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "percentage"
+            ],
+            "maxProperties": 9
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "FIXED_AMOUNT"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "fixedAmount"
+            ],
+            "maxProperties": 9
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "required": {
+                "const": true
+              }
+            },
+            "required": [
+              "required"
+            ]
+          },
+          "then": {
+            "properties": {
+              "requiredAmount": {
+                "pattern": "^[1-9][0-9]*$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "required": {
+                "const": false
+              }
+            },
+            "required": [
+              "required"
+            ]
+          },
+          "then": {
+            "properties": {
+              "requiredAmount": {
+                "const": "0"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "bookingDeposit": {
+      "description": "BE-17: the deposit block of a CONFIRMED answer. {required:false} alone, or every field of a required deposit with the bank recipient. Instants are UTC (Z). state is evaluated by the PMS at answer time (OQ-01 = B: GRACE or CANCEL_PENDING when booked at or after the deadline).",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "required": {
+              "const": false
+            }
+          },
+          "required": [
+            "required"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "required": {
+              "const": true
+            },
+            "state": {
+              "enum": [
+                "AWAITING_DEPOSIT",
+                "GRACE",
+                "CANCEL_PENDING"
+              ]
+            },
+            "requiredAmount": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            },
+            "depositDeadlineAt": {
+              "$ref": "#/$defs/instant"
+            },
+            "graceEndsAt": {
+              "$ref": "#/$defs/instant"
+            },
+            "timeZone": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "transferReference": {
+              "$ref": "#/$defs/depositTransferReference"
+            },
+            "recipient": {
+              "type": "object",
+              "properties": {
+                "bankName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "accountNumber": {
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z]{4,34}$"
+                },
+                "accountHolder": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 150
+                },
+                "branch": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "required": [
+                "bankName",
+                "accountNumber",
+                "accountHolder"
+              ],
+              "additionalProperties": false
+            },
+            "consequence": {
+              "const": "AUTO_CANCEL_AFTER_GRACE"
+            }
+          },
+          "required": [
+            "required",
+            "state",
+            "requiredAmount",
+            "depositDeadlineAt",
+            "graceEndsAt",
+            "timeZone",
+            "transferReference",
+            "recipient",
+            "consequence"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "websiteContentPublished": {
+      "type": "object",
+      "description": "BE-05: the published presentation text. Every field is always present; a text may be null (not written), highlights may be empty. heroTitle is never null or empty: publishing is refused without it (WebsitePublishReadiness).",
+      "properties": {
+        "tagline": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "aboutText": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "heroTitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "heroCtaLabel": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mapUrl": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "receptionHours": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "privacyText": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "termsText": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "displayDomain": {
+          "$ref": "#/$defs/nullableText"
+        }
+      },
+      "required": [
+        "tagline",
+        "aboutText",
+        "heroTitle",
+        "heroCtaLabel",
+        "highlights",
+        "mapUrl",
+        "receptionHours",
+        "privacyText",
+        "termsText",
+        "displayDomain"
+      ],
+      "additionalProperties": false
+    },
+    "websiteContentDraft": {
+      "type": "object",
+      "description": "BE-05: the saved draft text shown by a preview. Every field is always present; a text may be null, heroTitle included (a draft need not have one).",
+      "properties": {
+        "tagline": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "aboutText": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "heroTitle": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "heroCtaLabel": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mapUrl": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "receptionHours": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "privacyText": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "termsText": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "displayDomain": {
+          "$ref": "#/$defs/nullableText"
+        }
+      },
+      "required": [
+        "tagline",
+        "aboutText",
+        "heroTitle",
+        "heroCtaLabel",
+        "highlights",
+        "mapUrl",
+        "receptionHours",
+        "privacyText",
+        "termsText",
+        "displayDomain"
+      ],
+      "additionalProperties": false
+    },
+    "contentLocale": {
+      "enum": [
+        "vi",
+        "en"
+      ]
+    },
+    "localization": {
+      "description": "UI-02: the language of a localized answer and the fields served from the Vietnamese original because the translation is empty. Always empty for vi.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "locale": {
+              "const": "vi"
+            },
+            "fallbackFields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 0
+            }
+          },
+          "required": [
+            "locale",
+            "fallbackFields"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "locale": {
+              "const": "en"
+            },
+            "fallbackFields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^(tagline|aboutText|heroTitle|heroEyebrow|heroSlogan|heroCtaLabel|receptionHours|privacyText|termsText|highlights\\[[0-9]+\\]|highlightDetails\\[[0-9]+\\]\\.description|amenities\\[[0-9]+\\]\\.(title|description)|cancellationPolicy\\.text|roomType\\.(name|description|detailDescription|bedType|view)|gallery\\.categories\\[[0-9]+\\]\\.name|gallery\\.images\\[[0-9]+\\]\\.altText|about\\.story\\.(title|body|image\\.altText)|about\\.features\\[[0-9]+\\]\\.(title|description)|about\\.hospitality\\.(title|body|image\\.altText|commitments\\[[0-9]+\\])|location\\.intro\\.(title|body)|location\\.routes\\[[0-9]+\\]\\.(title|description|origin|image\\.altText)|location\\.attractions\\[[0-9]+\\]\\.(name|description|image\\.altText)|location\\.closing\\.(title|body|image\\.altText))$"
+              }
+            }
+          },
+          "required": [
+            "locale",
+            "fallbackFields"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "hotelAmenity": {
+      "type": "object",
+      "description": "UI-03: one visible hotel amenity, in display order. icon is a key of an open list; a client shows a general icon for a key it does not know.",
+      "properties": {
+        "icon": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "$ref": "#/$defs/nullableText"
+        }
+      },
+      "required": [
+        "icon",
+        "title",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "highlightDetail": {
+      "type": "object",
+      "description": "UI-02: the icon and short description of the highlight at the same position. A client shows a general icon when icon is null or unknown.",
+      "properties": {
+        "icon": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": {
+          "$ref": "#/$defs/nullableText"
+        }
+      },
+      "required": [
+        "icon",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "websiteContentPublishedLocalized": {
+      "type": "object",
+      "description": "UI-01..UI-03: the published presentation text in one language. Every field is always present.",
+      "properties": {
+        "tagline": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "aboutText": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "heroTitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "heroCtaLabel": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mapUrl": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "receptionHours": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "privacyText": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "termsText": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "displayDomain": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "heroEyebrow": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "heroSlogan": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "amenities": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/hotelAmenity"
+          }
+        },
+        "highlightDetails": {
+          "type": "array",
+          "description": "UI-02: one entry per highlight, in the same order. Optional: added after the other fields, a PMS build without it sends none.",
+          "items": {
+            "$ref": "#/$defs/highlightDetail"
+          }
+        }
+      },
+      "required": [
+        "tagline",
+        "aboutText",
+        "heroTitle",
+        "heroCtaLabel",
+        "highlights",
+        "mapUrl",
+        "receptionHours",
+        "privacyText",
+        "termsText",
+        "displayDomain",
+        "heroEyebrow",
+        "heroSlogan",
+        "amenities"
+      ],
+      "additionalProperties": false
+    },
+    "websiteContentDraftLocalized": {
+      "type": "object",
+      "description": "UI-01..UI-03: the saved draft text in one language, shown by a preview.",
+      "properties": {
+        "tagline": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "aboutText": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "heroTitle": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "heroCtaLabel": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mapUrl": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "receptionHours": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "privacyText": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "termsText": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "displayDomain": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "heroEyebrow": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "heroSlogan": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "amenities": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/hotelAmenity"
+          }
+        },
+        "highlightDetails": {
+          "type": "array",
+          "description": "UI-02: one entry per highlight, in the same order. Optional: added after the other fields, a PMS build without it sends none.",
+          "items": {
+            "$ref": "#/$defs/highlightDetail"
+          }
+        }
+      },
+      "required": [
+        "tagline",
+        "aboutText",
+        "heroTitle",
+        "heroCtaLabel",
+        "highlights",
+        "mapUrl",
+        "receptionHours",
+        "privacyText",
+        "termsText",
+        "displayDomain",
+        "heroEyebrow",
+        "heroSlogan",
+        "amenities"
+      ],
+      "additionalProperties": false
+    },
+    "galleryCategory": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]{1,36}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "galleryImage": {
+      "type": "object",
+      "description": "The bytes behind an imageId never change: replacing a photo gives a new imageId. No URL, file name or storage key.",
+      "properties": {
+        "imageId": {
+          "$ref": "#/$defs/uuid"
+        },
+        "contentVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "categoryId": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,36}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "altText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "imageId",
+        "contentVersion",
+        "categoryId",
+        "altText",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "publishedGallery": {
+      "type": "object",
+      "description": "FE-05 (hotel-website ADR 026): the published hotel photo gallery in one language, both lists in display order. Only in the answer asked for with include=gallery. A category without a photo is listed too; the website leaves its filter out. PMS limits: 8 categories, 48 photos.",
+      "properties": {
+        "categories": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/galleryCategory"
+          }
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/galleryImage"
+          }
+        }
+      },
+      "required": [
+        "categories",
+        "images"
+      ],
+      "additionalProperties": false
+    },
+    "aboutPhoto": {
+      "type": "object",
+      "description": "A photo of the About page. Its bytes are read like a gallery photo (GET /gallery/images/{imageId}) and never change behind an imageId.",
+      "properties": {
+        "imageId": {
+          "$ref": "#/$defs/uuid"
+        },
+        "contentVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "altText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "imageId",
+        "contentVersion",
+        "altText",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "aboutStory": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "body": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "image": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/aboutPhoto"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "title",
+        "body",
+        "image"
+      ],
+      "additionalProperties": false
+    },
+    "aboutFeature": {
+      "type": "object",
+      "properties": {
+        "icon": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "$ref": "#/$defs/nullableText"
+        }
+      },
+      "required": [
+        "icon",
+        "title",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "aboutHospitality": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "body": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "image": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/aboutPhoto"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "commitments": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "title",
+        "body",
+        "image",
+        "commitments"
+      ],
+      "additionalProperties": false
+    },
+    "publishedAbout": {
+      "type": "object",
+      "description": "FE-05 (hotel-website ADR 028): the published About page in one language. Only in the answer asked for with include=about. A text or photo that is not written is null; an unwritten characteristic or commitment is left out.",
+      "properties": {
+        "story": {
+          "$ref": "#/$defs/aboutStory"
+        },
+        "features": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/aboutFeature"
+          }
+        },
+        "hospitality": {
+          "$ref": "#/$defs/aboutHospitality"
+        }
+      },
+      "required": [
+        "story",
+        "features",
+        "hospitality"
+      ],
+      "additionalProperties": false
+    },
+    "locationIntro": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "body": {
+          "$ref": "#/$defs/nullableText"
+        }
+      },
+      "required": [
+        "title",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "locationDuration": {
+      "description": "Travel time in minutes as the hotel entered it: one value (to is null) or a range with to >= from.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999
+        },
+        "to": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "locationRoute": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "description": "AIRPORT, FERRY, BUS, TRAIN or OTHER; the website draws a general icon for a key it does not know."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "origin": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "distanceKm": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 999.9
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "durationMinutes": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/locationDuration"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "image": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/aboutPhoto"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "title",
+        "description",
+        "origin",
+        "distanceKm",
+        "durationMinutes",
+        "image"
+      ],
+      "additionalProperties": false
+    },
+    "locationAttraction": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "distanceKm": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 999.9
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "image": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/aboutPhoto"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "distanceKm",
+        "image"
+      ],
+      "additionalProperties": false
+    },
+    "locationClosing": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "body": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "image": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/aboutPhoto"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "title",
+        "body",
+        "image"
+      ],
+      "additionalProperties": false
+    },
+    "publishedLocation": {
+      "description": "FE-05 (hotel-website ADR 029): the published Location page in one language. Only in the answer asked for with include=location. A text, value or photo that is not written is null; an unwritten route or attraction is left out. Photos are read like gallery photos.",
+      "type": "object",
+      "properties": {
+        "intro": {
+          "$ref": "#/$defs/locationIntro"
+        },
+        "mapEmbedUrl": {
+          "oneOf": [
+            {
+              "type": "string",
+              "maxLength": 2048,
+              "pattern": "^https://www\\.google\\.com/maps/embed\\?pb=[^&#\\s<>\"']+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "routes": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/locationRoute"
+          }
+        },
+        "attractions": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/locationAttraction"
+          }
+        },
+        "closing": {
+          "$ref": "#/$defs/locationClosing"
+        }
+      },
+      "required": [
+        "intro",
+        "mapEmbedUrl",
+        "routes",
+        "attractions",
+        "closing"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json",
+  "title": "common"
+}

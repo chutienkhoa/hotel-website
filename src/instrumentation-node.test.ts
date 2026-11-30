@@ -1,0 +1,55 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { validateConfigOnStartup } from './instrumentation-node'
+import { ConfigError, resetServerConfigForTests } from './lib/config/server'
+
+const KEY = 'kqzv7-Wm3Xn9-Rt5Hp2-Ub8Ld4-Fy6Gc1-Sj0'
+
+describe('validateConfigOnStartup', () => {
+  let exit: ReturnType<typeof vi.spyOn>
+  let logError: ReturnType<typeof vi.spyOn>
+
+  beforeEach(() => {
+    resetServerConfigForTests()
+    exit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never)
+    logError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+  })
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.restoreAllMocks()
+    resetServerConfigForTests()
+  })
+
+  function stubValid() {
+    vi.stubEnv('PMS_ORIGIN', 'https://pms.test.invalid')
+    vi.stubEnv('PMS_PUBLIC_SERVICE_KEY', KEY)
+    vi.stubEnv('CANONICAL_ORIGIN', 'https://hotel.test.invalid')
+    vi.stubEnv('ALLOWED_HOSTS', 'hotel.test.invalid')
+  }
+
+  it('cấu hình hợp lệ: không thoát, không ghi lỗi', () => {
+    stubValid()
+    vi.stubEnv('NODE_ENV', 'production')
+    expect(() => validateConfigOnStartup()).not.toThrow()
+    expect(exit).not.toHaveBeenCalled()
+    expect(logError).not.toHaveBeenCalled()
+  })
+
+  it('production + cấu hình sai: ghi thông điệp an toàn và thoát mã 1', () => {
+    stubValid()
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('PMS_PUBLIC_SERVICE_KEY', 'SENTINEL-short-77aa')
+    expect(() => validateConfigOnStartup()).toThrow(ConfigError)
+    expect(exit).toHaveBeenCalledWith(1)
+    const logged = String(logError.mock.calls[0]?.[0])
+    expect(logged).toContain('PMS_PUBLIC_SERVICE_KEY')
+    expect(logged).not.toContain('SENTINEL-short-77aa')
+  })
+
+  it('ngoài production + cấu hình sai: ném lỗi để Next hiển thị, không thoát tiến trình', () => {
+    stubValid()
+    vi.stubEnv('NODE_ENV', 'development')
+    vi.stubEnv('ALLOWED_HOSTS', 'other.test.invalid')
+    expect(() => validateConfigOnStartup()).toThrow(ConfigError)
+    expect(exit).not.toHaveBeenCalled()
+  })
+})

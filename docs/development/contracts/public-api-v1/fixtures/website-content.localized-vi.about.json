@@ -1,0 +1,120 @@
+{
+  "contentVersion": 3,
+  "templateCode": "modern-tropical",
+  "publishedAt": "2026-11-14T10:00:00Z",
+  "content": {
+    "tagline": "Nghỉ dưỡng gần biển",
+    "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+    "heroTitle": "Chào mừng đến Sunrise Boutique Hotel",
+    "heroCtaLabel": "Đặt phòng ngay",
+    "highlights": [
+      "Cách biển 50 m",
+      "Hồ bơi ngoài trời",
+      "Bữa sáng kiểu địa phương"
+    ],
+    "highlightDetails": [
+      {
+        "icon": "BEACH",
+        "description": "Đi bộ vài bước là tới biển"
+      },
+      {
+        "icon": "POOL",
+        "description": "Mở cửa cả ngày"
+      },
+      {
+        "icon": null,
+        "description": null
+      }
+    ],
+    "mapUrl": "https://maps.example/sunrise-boutique",
+    "receptionHours": "Lễ tân phục vụ 24/7",
+    "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+    "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+    "displayDomain": "sunrise.example",
+    "heroEyebrow": "Chốn nghỉ yên bình tại",
+    "heroSlogan": "Kỳ nghỉ an yên\nNgày thêm rạng rỡ",
+    "amenities": [
+      {
+        "icon": "BEACH",
+        "title": "Gần biển",
+        "description": "Vài bước chân ra bãi biển"
+      },
+      {
+        "icon": "MOTORBIKE",
+        "title": "Thuê xe máy",
+        "description": "Tự do khám phá"
+      },
+      {
+        "icon": "WIFI",
+        "title": "Wi-Fi miễn phí",
+        "description": "Luôn kết nối"
+      },
+      {
+        "icon": "BREAKFAST",
+        "title": "Bữa sáng",
+        "description": "Khởi đầu ngày mới"
+      },
+      {
+        "icon": "GARDEN",
+        "title": "Sân vườn",
+        "description": "Thư giãn giữa thiên nhiên"
+      },
+      {
+        "icon": "CAR",
+        "title": "Xe điện",
+        "description": null
+      }
+    ]
+  },
+  "localization": {
+    "locale": "vi",
+    "fallbackFields": []
+  },
+  "about": {
+    "story": {
+      "title": "Một mái nhà bên biển",
+      "body": "Khách sạn được xây dựng như một chốn nghỉ yên bình gần biển.\n\nChúng tôi giữ không gian thoáng sáng và gần gũi.",
+      "image": {
+        "imageId": "d1e2f3a4-0000-4000-8000-000000000001",
+        "contentVersion": 1,
+        "altText": "Hồ bơi giữa khu nhà và hàng dừa",
+        "width": 1600,
+        "height": 855
+      }
+    },
+    "features": [
+      {
+        "icon": "HOUSE",
+        "title": "Không gian lưu trú",
+        "description": "Ấm cúng và riêng tư, hợp cho cặp đôi và gia đình."
+      },
+      {
+        "icon": "DESIGN",
+        "title": "Phong cách thiết kế",
+        "description": "Hiện đại, gần thiên nhiên, tông màu ấm."
+      },
+      {
+        "icon": null,
+        "title": "Trải nghiệm nghỉ dưỡng",
+        "description": null
+      }
+    ],
+    "hospitality": {
+      "title": "Một kỳ nghỉ đáng nhớ",
+      "body": "Chúng tôi chăm chút những điều nhỏ nhất.",
+      "image": {
+        "imageId": "d1e2f3a4-0000-4000-8000-000000000002",
+        "contentVersion": 1,
+        "altText": "Phòng ngủ nhìn ra vườn",
+        "width": 1200,
+        "height": 900
+      },
+      "commitments": [
+        "Phục vụ tận tình",
+        "Phòng sạch sẽ, đủ tiện nghi",
+        "Không gian yên bình",
+        "Thuận tiện khám phá"
+      ]
+    }
+  }
+}

@@ -1,0 +1,91 @@
+import type { ComponentType, ReactNode } from 'react'
+import type { LocationContent } from '@/features/content/location-view'
+import type { AboutContent } from '@/features/content/view-model'
+import type { HomeContent, RoomsState } from '@/features/home/view-model'
+import type { CatalogRoom, MoreRoom, RoomDetail } from '@/features/rooms/view-model'
+import type { GalleryPage } from '@/features/website-config/gallery-view'
+import type { ContactLink, SiteView } from '@/features/website-config/view-model'
+import type { HeroProps } from './modern-tropical/HeroBanner'
+
+/** Hợp đồng của một template: bố cục và theme. Luồng nghiệp vụ nằm ở feature, dùng chung (ADR 002). */
+export type TemplateModule = {
+  code: string
+  themeClassName: string
+  fontVariables: Record<string, string>
+  Shell: ComponentType<{ site: SiteView; children: ReactNode }>
+  HeroBanner: ComponentType<HeroProps>
+  Unavailable: ComponentType
+  home: HomeTemplate
+  rooms: RoomsTemplate
+  gallery: GalleryTemplate
+  about: AboutTemplate
+  location: LocationTemplate
+}
+
+export type LocationTemplate = {
+  View: ComponentType<{
+    /** Vắng khi nội dung công bố không đọc được: còn banner, thẻ liên hệ và thông báo gián đoạn. */
+    content?: LocationContent
+    hotelName: string
+    image?: HeroProps['image']
+    contact: SiteView['contact']
+  }>
+  Loading: ComponentType<{ hasImage: boolean }>
+  /** Cấu hình site không đọc được: trạng thái gián đoạn bên trong vỏ. */
+  Unavailable: ComponentType
+}
+
+export type AboutTemplate = {
+  View: ComponentType<{
+    content: AboutContent
+    hotelName: string
+    image?: HeroProps['image']
+    contact: ContactLink
+  }>
+  Loading: ComponentType<{ hasImage: boolean }>
+  /** Cấu hình site hoặc nội dung công bố không đọc được: trạng thái gián đoạn bên trong vỏ. */
+  Unavailable: ComponentType
+}
+
+export type GalleryTemplate = {
+  View: ComponentType<{
+    gallery: GalleryPage
+    hotelName: string
+    image?: HeroProps['image']
+    contact: ContactLink
+  }>
+  Loading: ComponentType<{ hasImage: boolean }>
+  /** Cấu hình site hoặc thư viện không đọc được: trạng thái gián đoạn bên trong vỏ. */
+  Unavailable: ComponentType
+}
+
+export type RoomsTemplate = {
+  Catalog: ComponentType<{
+    rooms: CatalogRoom[]
+    hotelName: string
+    image?: HeroProps['image']
+    contact: ContactLink
+  }>
+  CatalogLoading: ComponentType<{ hasImage: boolean }>
+  /** `more` do route truyền vào để phần phòng khác stream riêng, không chặn thông tin phòng. */
+  Detail: ComponentType<{
+    room: RoomDetail
+    contact: ContactLink
+    cancellation: Pick<SiteView, 'cancellationText' | 'cancellationTextLang'>
+    more: ReactNode
+  }>
+  MoreRooms: ComponentType<{ rooms: MoreRoom[] }>
+  MoreRoomsLoading: ComponentType
+  /** Danh mục hoặc chi tiết không đọc được: trạng thái gián đoạn bên trong vỏ. */
+  Unavailable: ComponentType
+}
+
+export type HomeTemplate = {
+  /** `rooms` do route truyền vào để phần phòng stream riêng, không chặn banner. */
+  View: ComponentType<{ content: HomeContent; rooms: ReactNode }>
+  Rooms: ComponentType<{ state: RoomsState }>
+  RoomsLoading: ComponentType
+  Loading: ComponentType
+  /** Nội dung công bố không đọc được: trạng thái gián đoạn bên trong vỏ. */
+  Unavailable: ComponentType
+}

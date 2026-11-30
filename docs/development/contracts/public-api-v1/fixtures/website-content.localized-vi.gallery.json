@@ -1,0 +1,115 @@
+{
+  "contentVersion": 3,
+  "templateCode": "modern-tropical",
+  "publishedAt": "2026-11-14T10:00:00Z",
+  "content": {
+    "tagline": "Nghỉ dưỡng gần biển",
+    "aboutText": "Khách sạn boutique nhỏ cách bãi biển vài bước chân, phục vụ gia đình và các cặp đôi.",
+    "heroTitle": "Chào mừng đến Sunrise Boutique Hotel",
+    "heroCtaLabel": "Đặt phòng ngay",
+    "highlights": [
+      "Cách biển 50 m",
+      "Hồ bơi ngoài trời",
+      "Bữa sáng kiểu địa phương"
+    ],
+    "highlightDetails": [
+      {
+        "icon": "BEACH",
+        "description": "Đi bộ vài bước là tới biển"
+      },
+      {
+        "icon": "POOL",
+        "description": "Mở cửa cả ngày"
+      },
+      {
+        "icon": null,
+        "description": null
+      }
+    ],
+    "mapUrl": "https://maps.example/sunrise-boutique",
+    "receptionHours": "Lễ tân phục vụ 24/7",
+    "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+    "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+    "displayDomain": "sunrise.example",
+    "heroEyebrow": "Chốn nghỉ yên bình tại",
+    "heroSlogan": "Kỳ nghỉ an yên\nNgày thêm rạng rỡ",
+    "amenities": [
+      {
+        "icon": "BEACH",
+        "title": "Gần biển",
+        "description": "Vài bước chân ra bãi biển"
+      },
+      {
+        "icon": "MOTORBIKE",
+        "title": "Thuê xe máy",
+        "description": "Tự do khám phá"
+      },
+      {
+        "icon": "WIFI",
+        "title": "Wi-Fi miễn phí",
+        "description": "Luôn kết nối"
+      },
+      {
+        "icon": "BREAKFAST",
+        "title": "Bữa sáng",
+        "description": "Khởi đầu ngày mới"
+      },
+      {
+        "icon": "GARDEN",
+        "title": "Sân vườn",
+        "description": "Thư giãn giữa thiên nhiên"
+      },
+      {
+        "icon": "CAR",
+        "title": "Xe điện",
+        "description": null
+      }
+    ]
+  },
+  "localization": {
+    "locale": "vi",
+    "fallbackFields": []
+  },
+  "gallery": {
+    "categories": [
+      {
+        "id": "c-resort",
+        "name": "Khu nghỉ dưỡng"
+      },
+      {
+        "id": "c-pool",
+        "name": "Hồ bơi"
+      },
+      {
+        "id": "c-beach",
+        "name": "Biển"
+      }
+    ],
+    "images": [
+      {
+        "imageId": "b2c3d4e5-0000-4000-8000-000000000001",
+        "contentVersion": 1,
+        "categoryId": "c-resort",
+        "altText": "Hồ bơi giữa khu nhà và hàng dừa",
+        "width": 1651,
+        "height": 953
+      },
+      {
+        "imageId": "b2c3d4e5-0000-4000-8000-000000000002",
+        "contentVersion": 1,
+        "categoryId": "c-pool",
+        "altText": "Ghế nằm bên hồ bơi nhìn ra biển",
+        "width": 1504,
+        "height": 1046
+      },
+      {
+        "imageId": "b2c3d4e5-0000-4000-8000-000000000003",
+        "contentVersion": 1,
+        "categoryId": null,
+        "altText": "Hoa sứ trắng trong vườn",
+        "width": 1670,
+        "height": 942
+      }
+    ]
+  }
+}

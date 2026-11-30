@@ -1,0 +1,163 @@
+import { z } from 'zod'
+
+/**
+ * Cấu hình khởi động của website (FE-01, đặc tả 02 mục 7). Module thuần: không đọc môi trường, không
+ * `server-only`, test được độc lập. Việc đọc `process.env` nằm ở `server.ts`.
+ *
+ * Quy tắc an toàn: mọi thông báo là chuỗi cố định, nêu TÊN biến và QUY TẮC, không bao giờ chứa giá trị
+ * đầu vào (có thể là bí mật).
+ */
+
+export const CONFIG_VARIABLES = [
+  'PMS_ORIGIN',
+  'PMS_PUBLIC_SERVICE_KEY',
+  'CANONICAL_ORIGIN',
+  'ALLOWED_HOSTS',
+] as const
+
+export type ConfigVariable = (typeof CONFIG_VARIABLES)[number]
+
+export type ConfigIssue = { variable: ConfigVariable; rule: string }
+
+export type ServerConfig = {
+  /** Origin của PMS, dạng chuẩn `scheme://host[:port]`. */
+  pmsOrigin: string
+  /** Khóa dịch vụ gửi qua header `X-PMS-Service-Key`. Bí mật, chỉ dùng phía server. */
+  pmsServiceKey: string
+  /** Origin công khai của website, dùng cho metadata, canonical và sitemap. */
+  canonicalOrigin: string
+  /** Host được chấp nhận (chữ thường, `host` hoặc `host:port`), luôn gồm host của `CANONICAL_ORIGIN`. */
+  allowedHosts: readonly string[]
+}
+
+export type ParseResult = { ok: true; config: ServerConfig } | { ok: false; issues: ConfigIssue[] }
+
+const RULES = {
+  required: 'bắt buộc, không được rỗng',
+  origin:
+    'phải ở dạng chuẩn scheme://host[:port], không có path, query, hash hay thông tin đăng nhập',
+  scheme: 'phải dùng https (http chỉ được phép với localhost, 127.0.0.1 hoặc [::1])',
+  keyLength: 'phải có ít nhất 32 ký tự',
+  keyVariety: 'phải có ít nhất 8 ký tự khác nhau',
+  keyPlaceholder:
+    'không được chứa mẫu giữ chỗ (changeme, replace, placeholder, example, your-key, todo, <, >)',
+  hostsList: 'phải là danh sách host phân cách bằng dấu phẩy, mỗi mục dạng host hoặc host:port',
+  hostsCanonical: 'phải chứa host của CANONICAL_ORIGIN',
+} as const
+
+// Phản chiếu quy tắc của PMS cho PMS_PUBLIC_SERVICE_KEY (hotel-system BE-22, 02-configuration-reference).
+const KEY_PLACEHOLDERS = [
+  'changeme',
+  'replace',
+  'placeholder',
+  'example',
+  'your-key',
+  'todo',
+  '<',
+  '>',
+]
+const LOOPBACK_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]'])
+const HOST_PATTERN = /^(?:[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?|\[[0-9a-f:]+\])(?::\d{1,5})?$/
+
+type OriginCheck = { ok: true; origin: string; host: string } | { ok: false; rule: string }
+
+export function checkOrigin(raw: string): OriginCheck {
+  let url: URL
+  try {
+    url = new URL(raw)
+  } catch {
+    return { ok: false, rule: RULES.origin }
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:')
+    return { ok: false, rule: RULES.origin }
+  // `url.origin` là dạng chuẩn (chữ thường, bỏ cổng mặc định, không path). Khác chuỗi gốc nghĩa là có thừa.
+  if (url.origin !== raw) return { ok: false, rule: RULES.origin }
+  if (url.protocol === 'http:' && !LOOPBACK_HOSTNAMES.has(url.hostname)) {
+    return { ok: false, rule: RULES.scheme }
+  }
+  return { ok: true, origin: url.origin, host: url.host }
+}
+
+const requiredString = z
+  .string({ error: RULES.required })
+  .trim()
+  .min(1, { error: RULES.required, abort: true })
+
+const originSchema = requiredString.superRefine((value, ctx) => {
+  const result = checkOrigin(value)
+  if (!result.ok) ctx.addIssue({ code: 'custom', message: result.rule })
+})
+
+const keySchema = requiredString.superRefine((value, ctx) => {
+  if (value.length < 32) ctx.addIssue({ code: 'custom', message: RULES.keyLength })
+  if (new Set(value).size < 8) ctx.addIssue({ code: 'custom', message: RULES.keyVariety })
+  const lower = value.toLowerCase()
+  if (KEY_PLACEHOLDERS.some((placeholder) => lower.includes(placeholder))) {
+    ctx.addIssue({ code: 'custom', message: RULES.keyPlaceholder })
+  }
+})
+
+const hostsSchema = requiredString.superRefine((value, ctx) => {
+  const entries = value.split(',').map((entry) => entry.trim().toLowerCase())
+  if (entries.some((entry) => !HOST_PATTERN.test(entry))) {
+    ctx.addIssue({ code: 'custom', message: RULES.hostsList })
+  }
+})
+
+const envSchema = z.object({
+  PMS_ORIGIN: originSchema,
+  PMS_PUBLIC_SERVICE_KEY: keySchema,
+  CANONICAL_ORIGIN: originSchema,
+  ALLOWED_HOSTS: hostsSchema,
+})
+
+function isConfigVariable(value: unknown): value is ConfigVariable {
+  return (CONFIG_VARIABLES as readonly unknown[]).includes(value)
+}
+
+export function parseServerConfig(
+  input: Readonly<Record<string, string | undefined>>,
+): ParseResult {
+  // Chỉ đọc bốn khóa đã biết; không chuyển cả `process.env` vào thông báo.
+  const picked = Object.fromEntries(CONFIG_VARIABLES.map((name) => [name, input[name]]))
+  const parsed = envSchema.safeParse(picked)
+
+  const issues: ConfigIssue[] = []
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) {
+      const variable = issue.path[0]
+      if (isConfigVariable(variable)) issues.push({ variable, rule: issue.message })
+    }
+    // Giá trị rỗng sau `trim` ở biến thiếu tạo thêm lỗi trùng; giữ một lỗi cho mỗi cặp biến và quy tắc.
+    const unique = new Map(issues.map((i) => [`${i.variable}|${i.rule}`, i]))
+    return { ok: false, issues: [...unique.values()] }
+  }
+
+  const { PMS_ORIGIN, PMS_PUBLIC_SERVICE_KEY, CANONICAL_ORIGIN, ALLOWED_HOSTS } = parsed.data
+  const pms = checkOrigin(PMS_ORIGIN)
+  const canonical = checkOrigin(CANONICAL_ORIGIN)
+  const allowedHosts = [
+    ...new Set(ALLOWED_HOSTS.split(',').map((entry) => entry.trim().toLowerCase())),
+  ]
+  // Cả hai đã qua `originSchema` nên chắc chắn hợp lệ; kiểm tra lại để thu hẹp kiểu mà không dùng `!`.
+  if (!pms.ok || !canonical.ok) return { ok: false, issues }
+
+  if (!allowedHosts.includes(canonical.host)) {
+    return { ok: false, issues: [{ variable: 'ALLOWED_HOSTS', rule: RULES.hostsCanonical }] }
+  }
+
+  return {
+    ok: true,
+    config: {
+      pmsOrigin: pms.origin,
+      pmsServiceKey: PMS_PUBLIC_SERVICE_KEY,
+      canonicalOrigin: canonical.origin,
+      allowedHosts,
+    },
+  }
+}
+
+/** Thông điệp an toàn: tên biến và quy tắc, không có giá trị. */
+export function formatConfigIssues(issues: readonly ConfigIssue[]): string {
+  return `Cấu hình không hợp lệ: ${issues.map((i) => `${i.variable} (${i.rule})`).join('; ')}`
+}

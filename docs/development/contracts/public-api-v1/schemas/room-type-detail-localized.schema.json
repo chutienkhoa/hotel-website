@@ -1,0 +1,83 @@
+{
+  "type": "object",
+  "properties": {
+    "roomType": {
+      "type": "object",
+      "properties": {
+        "roomTypeCode": {
+          "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/roomTypeCode"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "amenities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "gallery": {
+          "type": "array",
+          "items": {
+            "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/image"
+          }
+        },
+        "detailDescription": {
+          "type": "string",
+          "description": "The long description, \"\" when none was written. Optional so that an answer of a PMS without the field is still accepted."
+        },
+        "areaSqm": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Floor area in whole square metres, null when unset. Optional, as detailDescription."
+        },
+        "bedType": {
+          "type": "string",
+          "description": "Bed type as staff wrote it, \"\" when unset. Optional, as detailDescription."
+        },
+        "view": {
+          "type": "string",
+          "description": "View as staff wrote it, \"\" when unset. Optional, as detailDescription."
+        }
+      },
+      "required": [
+        "roomTypeCode",
+        "slug",
+        "name",
+        "description",
+        "capacity",
+        "amenities",
+        "gallery"
+      ],
+      "additionalProperties": false
+    },
+    "localization": {
+      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/localization"
+    }
+  },
+  "required": [
+    "roomType",
+    "localization"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.hotel.invalid/pms/public/v1/room-type-detail-localized.schema.json",
+  "title": "room-type-detail-localized"
+}

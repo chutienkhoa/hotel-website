@@ -1,0 +1,43 @@
+import 'server-only'
+import { connection } from 'next/server'
+import { fallbackLang } from '@/features/localization/content'
+import type { AppLocale } from '@/i18n/messages'
+import { getSiteConfig, type SiteConfigLocalized } from '@/lib/pms'
+import type { SiteView } from './view-model'
+
+export type SiteState = { kind: 'ready'; site: SiteView } | { kind: 'unavailable' }
+
+const optional = (value: string) => (value.trim() === '' ? undefined : value.trim())
+
+/** Chỉ lấy trường giao diện cần. Thiếu dữ liệu thiết yếu (tên khách sạn) thì không dựng vỏ. */
+export function toSiteView(config: SiteConfigLocalized): SiteView | undefined {
+  const hotelName = optional(config.hotelName)
+  if (!hotelName) return undefined
+  return {
+    hotelName,
+    tagline: optional(config.tagline),
+    taglineLang: fallbackLang(config.localization, 'tagline'),
+    templateCode: config.template,
+    bookingEnabled: config.bookingEnabled,
+    contact: {
+      phone: optional(config.contact.phone),
+      email: optional(config.contact.email),
+      address: optional(config.contact.address),
+    },
+    cancellationText: optional(config.cancellationPolicy?.text ?? ''),
+    cancellationTextLang: fallbackLang(config.localization, 'cancellationPolicy.text'),
+  }
+}
+
+/**
+ * Cấu hình công bố theo ngôn ngữ cho một lần render. PMS lỗi, chưa xuất bản hay phản hồi sai đều là "tạm gián đoạn":
+ * không phục vụ bản cũ (PO-4). Trong một lần render adapter gộp các lời gọi giống nhau.
+ */
+export async function loadSite(locale: AppLocale): Promise<SiteState> {
+  // Buộc render theo request: bản build không bao giờ gọi PMS.
+  await connection()
+  const result = await getSiteConfig(locale)
+  if (!result.ok) return { kind: 'unavailable' }
+  const site = toSiteView(result.data)
+  return site ? { kind: 'ready', site } : { kind: 'unavailable' }
+}
