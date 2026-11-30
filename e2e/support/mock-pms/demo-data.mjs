@@ -559,12 +559,68 @@ function demoLocation(locale) {
   }
 }
 
-/** Byte WebP của ảnh website trình diễn (thư viện, Giới thiệu, Vị trí); `undefined` khi không có ảnh đó. */
+// Trang Liên hệ trình diễn (ADR 030): chữ và ảnh theo khung của M13, để đo và so với mockup. Hai cam kết của
+// mockup (thời hạn trả lời, hỗ trợ đổi đặt phòng) được thay bằng chữ trung tính: khách sạn phải tự xác nhận.
+const CONTACT_PHOTO = [
+  'a7000000-0000-4000-8000-000000000001',
+  'resort/pool-contact.webp',
+  1858,
+  846,
+]
+
+const CONTACT = {
+  vi: {
+    receptionHours: 'Hằng ngày, 08:00 – 22:00',
+    intro: [
+      'Giữ liên lạc cùng chúng tôi',
+      'Bạn có câu hỏi về đặt phòng, phòng nghỉ hay kỳ lưu trú tại Sunset House? Hãy liên hệ, đội ngũ của chúng tôi sẵn lòng hỗ trợ.',
+    ],
+    alt: 'Hồ bơi giữa hàng dừa trước biệt thự trắng',
+    features: [
+      ['Hỗ trợ thân thiện', 'Chúng tôi sẵn lòng giúp bạn'],
+      ['Phản hồi nhanh', 'Chúng tôi trả lời sớm nhất có thể'],
+      ['Hỗ trợ đặt phòng', 'Giải đáp câu hỏi về đặt phòng'],
+      ['Thông tin lưu trú', 'Phòng, tiện nghi và gợi ý địa phương'],
+    ],
+  },
+  en: {
+    receptionHours: 'Daily, 08:00 AM – 10:00 PM',
+    intro: [
+      'Let’s Stay in Touch',
+      'Have a question about your booking, room, or your stay at Sunset House? Feel free to contact us. Our team is happy to assist you.',
+    ],
+    alt: 'A pool among coconut palms beside a white villa',
+    features: [
+      ['Friendly Support', 'We’re happy to help you'],
+      ['Quick Response', 'We reply as soon as we can'],
+      ['Booking Assistance', 'Answers about your reservation'],
+      ['Stay Information', 'Room, facilities and local tips'],
+    ],
+  },
+}
+
+function demoContact(locale) {
+  const { intro, alt, features } = CONTACT[locale]
+  return {
+    intro: { title: intro[0], body: intro[1] },
+    image: aboutPhoto(CONTACT_PHOTO, alt),
+    features: features.map(([title, description], index) => ({
+      icon: ['HEADSET', 'BOLT', 'CALENDAR', 'INFO'][index],
+      title,
+      description,
+    })),
+    inquiryAvailable: true,
+  }
+}
+
+/** Byte WebP của ảnh website trình diễn (thư viện, Giới thiệu, Vị trí, Liên hệ); `undefined` khi không có ảnh đó. */
 export function demoGalleryImage(imageId) {
   const index = GALLERY_PHOTOS.findIndex((_, position) => galleryImageId(position) === imageId)
-  const page = [...Object.values(ABOUT_PHOTOS), ...Object.values(LOCATION_PHOTOS)].find(
-    ([id]) => id === imageId,
-  )
+  const page = [
+    ...Object.values(ABOUT_PHOTOS),
+    ...Object.values(LOCATION_PHOTOS),
+    CONTACT_PHOTO,
+  ].find(([id]) => id === imageId)
   const file = page ? page[1] : GALLERY_PHOTOS[index]?.[0]
   return file ? readFileSync(resolve(IMAGES, file)) : undefined
 }
@@ -582,6 +638,13 @@ export function demoBody(operation, slug, locale, include = []) {
       ...(include.includes('gallery') ? { gallery: demoGallery(locale) } : {}),
       ...(include.includes('about') ? { about: demoAbout(locale) } : {}),
       ...(include.includes('location') ? { location: demoLocation(locale) } : {}),
+      ...(include.includes('contact')
+        ? {
+            // Giờ lễ tân của M13 chỉ đi cùng trang Liên hệ: các trang đã nghiệm thu giữ dữ liệu cũ.
+            content: { ...body.content, receptionHours: CONTACT[locale].receptionHours },
+            contact: demoContact(locale),
+          }
+        : {}),
     })
   }
   if (operation === 'getSiteConfig') return JSON.stringify(SITE_CONFIG)

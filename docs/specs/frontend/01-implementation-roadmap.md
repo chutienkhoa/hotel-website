@@ -326,6 +326,7 @@ Chỉ thị PO ngày 2026-11-30: các chỗ chưa đạt AA được ghi vào FE
 | F10-07 | Chưa kiểm Firefox, thiết bị thật, trình đọc màn hình | — | FE-05/04 |
 | F10-08 | Trang Vị trí: header trên ảnh và chữ banner mobile | Tên khách sạn 1,3–1,7 (1440, 820, trên tán cọ); menu "vi" 1,7 ở mức 5% (1440); eyebrow mobile 3,7–4,1 (390, 320) | [FE-05/04 mục 11](../FE-05/04-test-plan.md#11-kết-quả-trang-vị-trí-2026-11-30) |
 | F10-09 | E2E Thư viện ảnh trên WebKit | Hai ảnh thành "Không hiển thị được ảnh" khi chạy chung server với Chromium hoặc dùng lại bộ đệm `.next`; WebKit riêng trên bản build sạch 15/15 đạt. Nguyên nhân chưa khẳng định (PO chuyển FE-10, 2026-11-30) | [FE-05/04 mục 11](../FE-05/04-test-plan.md#11-kết-quả-trang-vị-trí-2026-11-30) |
+| F10-10 | Tắt JavaScript: trang con có khung chờ chỉ hiện khung chờ | Nội dung stream cần script để đưa vào trang, gồm cả dòng hướng dẫn gọi hoặc gửi email của biểu mẫu Liên hệ; hành vi chung của các trang có `loading.tsx` | [FE-05/04 mục 12](../FE-05/04-test-plan.md#12-kết-quả-trang-liên-hệ-2026-11-30) |
 
 ## 23. Trang Giới thiệu của FE-05 và About Management (2026-11-30)
 
@@ -341,10 +342,12 @@ Chỉ thị PO ngày 2026-11-30: các chỗ chưa đạt AA được ghi vào FE
 | Hạng mục | Trạng thái |
 | --- | --- |
 | Phạm vi | `/location`, `/en/location` theo M12 và thẻ "Vị trí" ở PMS ([ADR 029](../../decisions/029-pms-managed-location-page.md), [FE-05/05 mục 13](../FE-05/05-tasks-and-readiness.md#13-vị-trí-quản-lý-ở-pms-2026-11-30)) |
-| Trạng thái | Đã triển khai; dữ liệu demo cục bộ đã nhập và xuất bản (v12, 2026-11-30); **chờ PO bổ sung sáu ảnh địa danh, kiểm giao diện và nghiệm thu**; chưa commit |
+| Trạng thái | Location và Location Management: **PO ACCEPTED / COMPLETED ngày 2026-11-30** (PO kiểm và nghiệm thu trên Local; Local bản công bố v14). Đã commit: PMS `09da7026` (`develop-v2`), website `f67d890` (`develop`) |
+| Staging | Cấu hình Vị trí đã đồng bộ từ Local và xuất bản (bản 6 → 7); website chưa triển khai; địa chỉ và `mapUrl` còn lệch Local ([FE-05/05 mục 14](../FE-05/05-tasks-and-readiness.md#14-nghiệm-thu-vị-trí-và-đồng-bộ-staging-2026-11-30)) |
 | Trước production | Thay `mapUrl` và địa chỉ nhúng bằng vị trí thực tế của khách sạn (nhãn hiện tại: "Panorama Nha Trang Condotel"); xác nhận quyền dùng ảnh |
 | Phát hành | PMS `V103` trước, website sau; hoàn tác website trước |
-| Kế tiếp | Liên hệ, chính sách: chờ chỉ thị riêng |
+| Issue FE-05 | **Chưa đóng**: còn Liên hệ và các trang chính sách |
+| Kế tiếp | Liên hệ: mục 25. Chính sách: chờ chỉ thị riêng |
 
 **Việc chuyển FE-09** (bản đồ nhúng Google):
 
@@ -352,3 +355,46 @@ Chỉ thị PO ngày 2026-11-30: các chỗ chưa đạt AA được ghi vào FE
 | --- | --- |
 | F9-MAP-1 | CSP: `frame-src https://www.google.com` và `connect-src https://www.google.com`; không cần `script-src` bên thứ ba; kiểm lại trang Vị trí khi bật CSP |
 | F9-MAP-2 | Quyền riêng tư: khách gọi Google khi bản đồ tới gần màn hình (IP, trình duyệt, origin, cookie trong khung). PO quyết có cần xin đồng ý trước khi tải; chính sách riêng tư của khách sạn nêu bản đồ Google |
+
+**Việc của trang Vị trí để lại cho FE-10:** [F10-08, F10-09](#22-backlog-fe-10-tương-phản-và-khả-năng-tiếp-cận).
+
+**Việc chuyển FE-11:**
+
+| ID | Việc |
+| --- | --- |
+| F11-LOC-1 | Phát hành PMS (`V103`) trước website; hoàn tác website trước |
+| F11-LOC-2 | Trên Staging: thống nhất địa chỉ, `mapUrl` (đang chưa đặt), điện thoại, email với nội dung Vị trí đã đồng bộ; PO quyết giá trị đúng |
+| F11-LOC-3 | Kiểm Public API (`include=location`) và `/location`, `/en/location` trên Staging; lúc đồng bộ chưa kiểm được |
+| F11-LOC-4 | Bổ sung mô tả ảnh tiếng Anh còn thiếu (6 ảnh) và sửa mô tả "San bay Nha Trang" nếu khi đó chưa sửa |
+| F11-LOC-5 | Trước production: thay `mapUrl` và địa chỉ nhúng bằng vị trí thực tế; xác nhận quyền dùng ảnh |
+
+## 25. Trang Liên hệ của FE-05 (2026-11-30)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Phạm vi | `/contact`, `/en/contact` theo M13, form liên hệ và thẻ "Liên hệ" ở PMS ([ADR 030](../../decisions/030-pms-managed-contact-page.md), [FE-05/05 mục 15](../FE-05/05-tasks-and-readiness.md#15-liên-hệ-quản-lý-ở-pms-2026-11-30)) |
+| Trạng thái | **Sẵn sàng cho PO nghiệm thu**: dữ liệu demo đã xuất bản trên Local, mail Local vào máy chủ SMTP giả; chưa commit |
+| Còn chờ PO | Nhập giờ lễ tân (VI, EN) và xuất bản; nghiệm thu; gửi thư thử thật khi PO cho phép |
+| Staging | Chưa đổi |
+| Phát hành | PMS `V104` trước, website sau; hoàn tác website trước |
+| Issue FE-05 | **Chưa đóng**: còn nghiệm thu Liên hệ và các trang chính sách |
+| Kế tiếp | Chính sách: chờ chỉ thị riêng |
+
+**Việc chuyển FE-09:**
+
+| ID | Việc |
+| --- | --- |
+| F9-CON-1 | Giới hạn gửi lời nhắn theo IP khách sau khi có địa chỉ khách tin cậy (OPS-2); hiện chỉ có hạn mức chung 5/phút và 20/giờ |
+| F9-CON-2 | Kiểm origin và kích thước thân dùng chung cho thao tác ghi; CSP; thời gian điền tối thiểu do trình duyệt khai, không chống được bot cố ý |
+| F9-CON-3 | Trang chính sách riêng tư nêu việc nhận lời nhắn và thời gian lưu; thêm liên kết ở dòng dưới nút gửi; PO và khách sạn xác nhận yêu cầu đồng ý xử lý dữ liệu |
+
+**Việc chuyển FE-11:**
+
+| ID | Việc |
+| --- | --- |
+| F11-CON-1 | Phát hành PMS (`V104`) trước website; hoàn tác website trước |
+| F11-CON-2 | Mail production: bật mail và scheduler, bỏ địa chỉ override đúng môi trường, email khách sạn đúng; gửi thử và kiểm hộp thư |
+| F11-CON-3 | Theo dõi `OUTBOX_EVENT_FAILED` (thư thất bại không có màn hình đọc lại) và `CONTACT_INQUIRY_LIMIT_REACHED` |
+| F11-CON-4 | Trên Staging: đối chiếu địa chỉ, `mapUrl`, điện thoại, email, giờ lễ tân trước khi phát hành (C17); nhập nội dung Liên hệ |
+
+**Backlog khác:** FE-10 [F10-10](#22-backlog-fe-10-tương-phản-và-khả-năng-tiếp-cận) (tắt JavaScript). Phía PMS (test lỗi có sẵn trên baseline, thư thất bại không có màn hình): mục "Backlog" của đặc tả `docs/specs/PMS-0034-website-contact-2026-11-30.md` trong repo PMS; chưa tạo Issue trên GitHub.

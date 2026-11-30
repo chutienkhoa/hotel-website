@@ -127,12 +127,12 @@ test.describe('chuyển trang client-side', () => {
       await footer.getByRole('link', { name: 'Sunrise Boutique Hotel' }).click()
       await expectClientNavigation(page, home)
 
-      // Nút của trang chưa dựng (404 trong vỏ).
-      await mainNav.locator(`a[href="${path('/contact')}"]`).click()
+      // Nút của trang chưa dựng (404 trong vỏ): trang chính sách.
+      await footer.locator(`a[href="${path('/privacy')}"]`).click()
       await page.locator('main').getByRole('link', { name: messages.states.viewRooms }).click()
       await expectClientNavigation(page, path('/rooms'))
-      await mainNav.locator(`a[href="${path('/contact')}"]`).click()
-      await expectClientNavigation(page, path('/contact'))
+      await footer.locator(`a[href="${path('/privacy')}"]`).click()
+      await expectClientNavigation(page, path('/privacy'))
       await page.locator('main').getByRole('link', { name: messages.states.backHome }).click()
       await expectClientNavigation(page, home)
 
@@ -207,8 +207,10 @@ test.describe('không tải trước (PMS giới hạn tần suất)', () => {
     { path: '/about', limit: 2 },
     // Vị trí: cấu hình và nội dung.
     { path: '/location', limit: 2 },
-    // Trang chưa dựng: chỉ cấu hình của vỏ.
+    // Liên hệ: cấu hình và nội dung.
     { path: '/contact', limit: 2 },
+    // Trang chưa dựng: chỉ cấu hình của vỏ.
+    { path: '/privacy', limit: 2 },
   ]) {
     test(`mở ${path}, cuộn, rê chuột: không request tải trước`, async ({ page, request }) => {
       await page.setViewportSize(DESKTOP)
@@ -231,7 +233,7 @@ test.describe('không tải trước (PMS giới hạn tần suất)', () => {
     request,
   }) => {
     await page.setViewportSize(DESKTOP)
-    await open(page, '/contact')
+    await open(page, '/terms')
     await resetMock(request)
     await page.locator('footer a[href="/privacy"]').click()
     await expect(page).toHaveURL(/\/privacy$/)
@@ -419,7 +421,7 @@ test.describe('PMS lỗi trong lúc chuyển trang', () => {
   })
 
   test('mở trực tiếp đường dẫn không tồn tại vẫn trả HTTP 404', async ({ request }) => {
-    for (const path of ['/contact', '/en/khong-co-trang']) {
+    for (const path of ['/privacy', '/en/khong-co-trang']) {
       expect((await request.get(path)).status()).toBe(404)
     }
   })
@@ -434,6 +436,7 @@ test.describe('header lúc tải trang có banner', () => {
         ['/gallery', 'getWebsiteContent'],
         ['/about', 'getWebsiteContent'],
         ['/location', 'getWebsiteContent'],
+        ['/contact', 'getWebsiteContent'],
       ] as const
     ).map(([target, slow]) => ({ size, target, slow })),
   )
@@ -444,7 +447,7 @@ test.describe('header lúc tải trang có banner', () => {
     }) => {
       await page.setViewportSize(size)
       // Xuất phát từ trang không banner để chỉ ghi header của trang đích.
-      await open(page, '/contact')
+      await open(page, '/privacy')
       await enqueue(request, 'getSiteConfig', siteConfigScenario({}), 20)
       await enqueue(request, slow, { kind: 'delay', ms: 2000 }, 1)
       // Ghi lại mọi kiểu header trong suốt lượt chuyển trang.

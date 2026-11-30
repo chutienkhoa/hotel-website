@@ -1,0 +1,115 @@
+{
+  "contentVersion": 3,
+  "templateCode": "modern-tropical",
+  "publishedAt": "2026-11-14T10:00:00Z",
+  "content": {
+    "tagline": "A seaside retreat",
+    "aboutText": "A small boutique hotel a few steps from the beach, welcoming families and couples.",
+    "heroTitle": "Welcome to Sunrise Boutique Hotel",
+    "heroCtaLabel": "Book now",
+    "highlights": [
+      "50 m from the beach",
+      "Outdoor pool",
+      "Bữa sáng kiểu địa phương"
+    ],
+    "highlightDetails": [
+      {
+        "icon": "BEACH",
+        "description": "Just a short walk away"
+      },
+      {
+        "icon": "POOL",
+        "description": "Open all day"
+      },
+      {
+        "icon": null,
+        "description": "Món địa phương mỗi sáng"
+      }
+    ],
+    "mapUrl": "https://maps.example/sunrise-boutique",
+    "receptionHours": "Reception open 24/7",
+    "privacyText": "Chúng tôi chỉ dùng thông tin của bạn để xử lý đặt phòng.",
+    "termsText": "Nhận phòng từ 14:00, trả phòng trước 12:00.",
+    "displayDomain": "sunrise.example",
+    "heroEyebrow": "A peaceful escape in",
+    "heroSlogan": "Good Stays\nBrighter Days",
+    "amenities": [
+      {
+        "icon": "BEACH",
+        "title": "Beach Nearby",
+        "description": "A short walk to the sea"
+      },
+      {
+        "icon": "MOTORBIKE",
+        "title": "Motorbike Rental",
+        "description": "Explore freely"
+      },
+      {
+        "icon": "WIFI",
+        "title": "Free Wi-Fi",
+        "description": "Stay connected"
+      },
+      {
+        "icon": "BREAKFAST",
+        "title": "Breakfast",
+        "description": "Start your day right"
+      },
+      {
+        "icon": "GARDEN",
+        "title": "Garden Area",
+        "description": "Relax in nature"
+      },
+      {
+        "icon": "CAR",
+        "title": "Xe điện",
+        "description": null
+      }
+    ]
+  },
+  "localization": {
+    "locale": "en",
+    "fallbackFields": [
+      "highlights[2]",
+      "highlightDetails[2].description",
+      "privacyText",
+      "termsText",
+      "amenities[5].title"
+    ]
+  },
+  "contact": {
+    "intro": {
+      "title": "Let's Stay in Touch",
+      "body": "Have a question about a room or your stay? Our team is happy to help."
+    },
+    "image": {
+      "imageId": "d1e2f3a4-0000-4000-8000-000000000021",
+      "contentVersion": 1,
+      "altText": "A pool among coconut palms",
+      "width": 1788,
+      "height": 814
+    },
+    "features": [
+      {
+        "icon": "HEADSET",
+        "title": "Friendly Support",
+        "description": "We are happy to answer"
+      },
+      {
+        "icon": "BOLT",
+        "title": "Quick Response",
+        "description": "We reply as soon as we can"
+      },
+      {
+        "icon": "CALENDAR",
+        "title": "Booking Questions",
+        "description": "Questions about your reservation"
+      },
+      {
+        "icon": "INFO",
+        "title": "Stay Information",
+        "description": "Rooms, facilities and local tips"
+      }
+    ],
+    "inquiryAvailable": true
+  }
+}

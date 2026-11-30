@@ -1,6 +1,7 @@
 # FE-05 — Nhóm triển khai, độ sẵn sàng và hồ sơ Design Gate 3
 
 **Ngày:** 2026-11-29 · **Trạng thái:** M0 xong, **dừng chờ PO** cho G0…G7. Nhóm **GN đã triển khai** theo chỉ thị cùng ngày, chờ review · Chưa stage, commit, push; chưa sửa GitHub.
+**Cập nhật 2026-11-30:** Vị trí **PO ACCEPTED / COMPLETED** ([mục 14](#14-nghiệm-thu-vị-trí-và-đồng-bộ-staging-2026-11-30)); Liên hệ M0 chờ duyệt ([08](08-contact-m0.md)). FE-05 chưa đóng.
 
 > **Phụ thuộc bổ sung (2026-11-29):** các nhóm G0…G7 **tạm dừng** cho tới khi [UI-01, UI-02, UI-03](../UI-01-02/05-tasks-and-readiness.md#3-phụ-thuộc-của-fe-05) được nghiệm thu. Sau đó FE-05 đọc nội dung theo locale, dùng `features/localization` và khối báo pháp lý; xét lại rủi ro "nội dung một ngôn ngữ" và Q5-09 (tiện ích khách sạn đã có nguồn).
 
@@ -208,3 +209,44 @@ Thời gian từ sân bay còn đối chiếu [hướng dẫn của Vietnam Airl
 **Ảnh còn thiếu** (PO bổ sung sau): sân bay Cam Ranh, ga Nha Trang, bãi biển Nha Trang, Tháp Bà Ponagar, Chợ Đầm, Chùa Long Sơn. Không dùng ảnh địa danh Phú Quốc. Dải cuối: ảnh ghềnh đá chung `destination/rocky-beach`.
 
 **Phát hành:** PMS (`V103`) trước, nhập và xuất bản nội dung, rồi website. Việc FE-09: [lộ trình mục 24](../frontend/01-implementation-roadmap.md#24-trang-vị-trí-của-fe-05-và-location-management-2026-11-30).
+
+## 14. Nghiệm thu Vị trí và đồng bộ Staging (2026-11-30)
+
+**PO ACCEPTED / COMPLETED: Location và Location Management** (PO kiểm và nghiệm thu trên Local, chỉ thị "FE-05 – Close Location & Start Contact M0"). Các dòng "chờ" ở mục 13 coi như đã đóng. Dữ liệu và ảnh Local do PO tự cấu hình (bản công bố v14, 7 ảnh) thay phần "ảnh còn thiếu" ở mục 13. Không mở lại phạm vi. **Issue FE-05 chưa đóng**: còn Liên hệ ([08](08-contact-m0.md)) và các trang chính sách. Đã commit: PMS `09da7026` (`develop-v2`), website `f67d890` (`develop`).
+
+**Đồng bộ Local → Staging** (chỉ thị "FE-05 Location – Sync Local to Staging", 13:02–13:04; nhập qua PMS Admin, PO đăng nhập). Kết quả ghi theo lần đối chiếu ngay sau khi xuất bản; Staging không được kiểm lại sau đó.
+
+| Mục | Kết quả |
+| --- | --- |
+| Phiên bản Staging | bản nháp và bản công bố 6 → 7; không còn thay đổi chờ; trước đó mục Vị trí trống |
+| Nội dung | 63/63 trường chữ khớp Local v14: giới thiệu, URL bản đồ, 2 cách di chuyển, 4 địa điểm, lời kêu gọi, đúng thứ tự |
+| Ảnh | 7/7; ảnh thu nhỏ và ảnh xem trước giống Local từng byte; không ảnh lỗi |
+| Ngoài phạm vi | 179 giá trị còn lại trên form và thông tin khách sạn không đổi; Local không đổi |
+| V103 | xác nhận gián tiếp (mục Vị trí có, lưu và xuất bản được); không truy vấn database Staging |
+| Chưa kiểm được | Public API (401, không có khóa dịch vụ); website Staging chưa triển khai |
+
+**Còn mở, chuyển FE-11** ([F11-LOC-1…5](../frontend/01-implementation-roadmap.md#24-trang-vị-trí-của-fe-05-và-location-management-2026-11-30)):
+
+| Vấn đề | Hiện trạng lúc đồng bộ |
+| --- | --- |
+| Địa chỉ | Local "02 Nguyen Thi Minh Khai, Lộc Thọ"; Staging "38 Trần Phú". Nội dung Vị trí đã đồng bộ nói đường Nguyễn Thị Minh Khai |
+| `mapUrl` | Staging chưa đặt: trang sẽ không có nút "Chỉ đường" |
+| Điện thoại, email | khác Local |
+| Bản dịch | thiếu mô tả ảnh tiếng Anh ở 6 ảnh (như Local); mô tả "San bay Nha Trang" không dấu |
+
+## 15. Liên hệ quản lý ở PMS (2026-11-30)
+
+**Chỉ thị PO:** "FE-05 Contact – M0 Decisions & Implementation", sau đó "Verification before PO Acceptance". Quyết định: [ADR 030](../../decisions/030-pms-managed-contact-page.md). Chỉ Liên hệ và phần quản lý của nó.
+
+| Repo | Thay đổi |
+| --- | --- |
+| PMS (`hotel`) | `V104` (`contact_page`); thẻ "Liên hệ" (công tắc biểu mẫu, giới thiệu, ảnh, bốn mục, VI/EN); đọc công khai `include=contact`; `POST /contact-inquiries` qua email outbox; đặc tả `docs/specs/PMS-0034-website-contact-2026-11-30.md` của repo PMS |
+| Website | Hợp đồng, fixture, kiểu sinh; `getContactContent`, `sendContactInquiry`; `features/contact`; template `contact`; route `/contact`, `/api/contact`; sitemap; PMS giả lập |
+
+**PO kiểm localhost 2026-11-30: chưa đủ thành phần** (chỉ banner, breadcrumb, ba dòng liên hệ và thẻ "Liên hệ trực tiếp"). Nguyên nhân xác minh qua database và Public API: **nội dung chưa được nhập và xuất bản** (`contact_page` rỗng ở bản nháp và bản công bố v14), công tắc biểu mẫu theo mặc định tắt, giờ lễ tân chưa nhập. Điều kiện gửi email đã đủ; ánh xạ và component không lỗi, không đổi mã giao diện.
+
+**Đã nhập và xuất bản cùng ngày** (v15; v16 và v17 là bài thử tắt, bật biểu mẫu): PO tự đăng nhập PMS Admin trong cửa sổ trình duyệt do Claude mở. Ảnh là bản cắt 1788 × 814 của `pool-contact` (ảnh gốc không đổi). Chữ demo không hứa thời hạn trả lời hay đổi đặt phòng. **Còn chờ PO:** nhập giờ lễ tân (VI, EN) ở "Liên hệ và vị trí" rồi xuất bản; nghiệm thu; quyết định gửi thư thử thật.
+
+**Bổ sung theo chỉ thị PO cùng ngày:** nút chuyển ngôn ngữ ở Cài đặt website không còn bị khuất trên màn hình thấp (khối ngôn ngữ ghim ở chân menu, danh sách mục cuộn riêng; chỉ đổi trình bày). Test PMS lỗi có sẵn đã xác nhận trên baseline. PMS Local chạy bản mới, mail vẫn vào máy chủ SMTP giả; **sẵn sàng cho PO nghiệm thu**, giờ lễ tân do PO nhập.
+
+**Phát hành:** PMS (`V104`) trước, cấu hình mail, nhập và xuất bản nội dung, rồi website; hoàn tác website trước. Việc để lại: [lộ trình mục 25](../frontend/01-implementation-roadmap.md#25-trang-liên-hệ-của-fe-05-2026-11-30). Kết quả kiểm thử: [04 mục 12](04-test-plan.md#12-kết-quả-trang-liên-hệ-2026-11-30).

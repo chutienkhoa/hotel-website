@@ -30,7 +30,8 @@
             "STAY_RULE_VIOLATION",
             "RATE_LIMITED",
             "INTERNAL_ERROR",
-            "BOOKING_UNAVAILABLE"
+            "BOOKING_UNAVAILABLE",
+            "CONTACT_UNAVAILABLE"
           ]
         },
         "message": {
@@ -403,7 +404,8 @@
                   "ROOM_TYPE_NOT_PUBLISHED",
                   "CAPACITY_EXCEEDED",
                   "RATE_LIMITED",
-                  "INTERNAL_ERROR"
+                  "INTERNAL_ERROR",
+                  "CONTACT_UNAVAILABLE"
                 ]
               }
             },
@@ -1081,6 +1083,33 @@
             "properties": {
               "code": {
                 "const": "BOOKING_UNAVAILABLE"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "error": {
+            "properties": {
+              "retryable": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "CONTACT_UNAVAILABLE"
               }
             },
             "required": [

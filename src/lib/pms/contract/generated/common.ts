@@ -118,6 +118,13 @@ export type Localization =
       locale: 'en'
       fallbackFields: string[]
     }
+/**
+ * FE-05 (hotel-website ADR 030): what a message of the website Contact form is about.
+ *
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "contactSubject".
+ */
+export type ContactSubject = 'BOOKING' | 'ROOMS' | 'EXISTING_BOOKING' | 'DIRECTIONS' | 'OTHER'
 
 export interface Common {
   [k: string]: unknown
@@ -652,4 +659,41 @@ export interface PublishedLocation {
         LocationAttraction,
       ]
   closing: LocationClosing
+}
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "contactIntro".
+ */
+export interface ContactIntro {
+  title: NullableText
+  body: NullableText
+}
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "contactFeature".
+ */
+export interface ContactFeature {
+  icon: string | null
+  title: string
+  description: NullableText
+}
+/**
+ * FE-05 (hotel-website ADR 030): the published Contact page in one language. Only in the answer asked for with include=contact. A text or photo that is not written is null; an unwritten support item is left out. The contact details come from site-config, the map link and the reception hours from content. inquiryAvailable is computed at read time: the publication switches the form on and the PMS can deliver a message.
+ *
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "publishedContact".
+ */
+export interface PublishedContact {
+  intro: ContactIntro
+  image: AboutPhoto | null
+  /**
+   * @maxItems 4
+   */
+  features:
+    | []
+    | [ContactFeature]
+    | [ContactFeature, ContactFeature]
+    | [ContactFeature, ContactFeature, ContactFeature]
+    | [ContactFeature, ContactFeature, ContactFeature, ContactFeature]
+  inquiryAvailable: boolean
 }

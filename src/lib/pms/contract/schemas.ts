@@ -1,11 +1,13 @@
 import 'server-only'
-// 25 JSON Schema canonical, import trực tiếp từ nơi sở hữu hợp đồng (không sao chép sang `src/`).
+// 27 JSON Schema canonical, import trực tiếp từ nơi sở hữu hợp đồng (không sao chép sang `src/`).
 // Vì vậy `docs/development/contracts/` PHẢI có mặt khi build (FE-11: gồm trong Docker build context).
 import availabilitySearchRequest from '../../../../docs/development/contracts/public-api-v1/schemas/availability-search-request.schema.json'
 import availabilitySearchResponse from '../../../../docs/development/contracts/public-api-v1/schemas/availability-search-response.schema.json'
 import bookingSubmitRequest from '../../../../docs/development/contracts/public-api-v1/schemas/booking-submit-request.schema.json'
 import bookingSubmitResponse from '../../../../docs/development/contracts/public-api-v1/schemas/booking-submit-response.schema.json'
 import common from '../../../../docs/development/contracts/public-api-v1/schemas/common.schema.json'
+import contactInquiryRequest from '../../../../docs/development/contracts/public-api-v1/schemas/contact-inquiry-request.schema.json'
+import contactInquiryResponse from '../../../../docs/development/contracts/public-api-v1/schemas/contact-inquiry-response.schema.json'
 import errorEnvelope from '../../../../docs/development/contracts/public-api-v1/schemas/error-envelope.schema.json'
 import manageCancelResponse from '../../../../docs/development/contracts/public-api-v1/schemas/manage-cancel-response.schema.json'
 import manageDetailResponse from '../../../../docs/development/contracts/public-api-v1/schemas/manage-detail-response.schema.json'
@@ -37,6 +39,8 @@ export const CONTRACT_SCHEMAS = {
   'booking-submit-request': bookingSubmitRequest,
   'booking-submit-response': bookingSubmitResponse,
   common: common,
+  'contact-inquiry-request': contactInquiryRequest,
+  'contact-inquiry-response': contactInquiryResponse,
   'error-envelope': errorEnvelope,
   'manage-cancel-response': manageCancelResponse,
   'manage-detail-response': manageDetailResponse,

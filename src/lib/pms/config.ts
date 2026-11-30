@@ -20,6 +20,7 @@ export const TIMEOUT_MS = {
   image: 15_000,
   reconcile: 10_000,
   manageBooking: 10_000,
+  contactInquiry: 10_000,
 }
 
 /** Kết nối tới PMS. Nơi duy nhất của `lib/pms` đọc cấu hình; khóa dịch vụ không rời lớp transport. */

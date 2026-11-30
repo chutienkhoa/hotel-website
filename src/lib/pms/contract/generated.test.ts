@@ -33,7 +33,7 @@ describe('kiểu sinh từ schema', { timeout: 60_000 }, () => {
     const result = check()
     expect(result.stderr).toBe('')
     expect(result.status).toBe(0)
-    expect(result.stdout).toContain('25 schema')
+    expect(result.stdout).toContain('27 schema')
   })
 
   it('TP-F2-20: đổi một schema làm kiểm tra thất bại và nêu tệp lệch', () => {

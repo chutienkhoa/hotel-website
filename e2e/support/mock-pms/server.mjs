@@ -24,7 +24,14 @@ const CONTRACT_DIR = resolve(
 const SCHEMA_BASE = 'https://schemas.hotel.invalid/pms/public/v1/'
 const BASE_PATH = '/api/public/v1'
 const MAX_BODY_BYTES = 65_536
-const INCLUDES = ['gallery', 'about', 'gallery,about', 'location', 'gallery,about,location']
+const INCLUDES = [
+  'gallery',
+  'about',
+  'gallery,about',
+  'location',
+  'gallery,about,location',
+  'contact',
+]
 export const MOCK_PREVIEW_TOKEN = 'mock-preview-token-0000000000'
 /** Byte tối thiểu có chữ ký RIFF/WEBP; không phải ảnh hiển thị được. */
 export const MOCK_IMAGE_BYTES = Buffer.from(
@@ -52,6 +59,7 @@ const ROUTES = [
   { operation: 'exchangeManageToken', method: 'POST', path: /^\/manage-booking\/exchange$/ },
   { operation: 'getManageBooking', method: 'GET', path: /^\/manage-booking\/detail$/ },
   { operation: 'cancelManageBooking', method: 'POST', path: /^\/manage-booking\/cancel$/ },
+  { operation: 'sendContactInquiry', method: 'POST', path: /^\/contact-inquiries$/ },
 ]
 
 const REQUEST_SCHEMAS = {
@@ -60,6 +68,7 @@ const REQUEST_SCHEMAS = {
   submitBooking: 'booking-submit-request',
   requestManageLink: 'manage-lookup-request',
   exchangeManageToken: 'manage-exchange-request',
+  sendContactInquiry: 'contact-inquiry-request',
 }
 
 const DEFAULT_FIXTURES = {
@@ -74,6 +83,7 @@ const DEFAULT_FIXTURES = {
   exchangeManageToken: 'manage-exchange.ok',
   getManageBooking: 'manage-detail.cancellable',
   cancelManageBooking: 'manage-cancel.ok',
+  sendContactInquiry: 'contact-inquiry.accepted',
 }
 
 /** Fixture mặc định của các đọc nội dung khi website hỏi theo ngôn ngữ (`?locale=`, UI-02). */
@@ -102,7 +112,7 @@ const STORED_REFUSALS = [
   'CANCELLATION_NOT_AVAILABLE',
 ]
 const CONDITIONAL = ['getSiteConfig', 'getWebsiteContent', 'listRoomTypes', 'getRoomType']
-const NOINDEX_PREFIXES = ['/website-content/preview', '/manage-booking']
+const NOINDEX_PREFIXES = ['/website-content/preview', '/manage-booking', '/contact-inquiries']
 
 function readJson(...segments) {
   return JSON.parse(readFileSync(join(CONTRACT_DIR, ...segments), 'utf8'))
@@ -137,6 +147,7 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
   const requests = []
   let queued = new Map()
   let idempotency = new Map()
+  let inquiries = new Map()
   let demoMode = demo
   const openTimers = new Set()
 
@@ -144,6 +155,7 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
     requests.length = 0
     queued = new Map()
     idempotency = new Map()
+    inquiries = new Map()
     demoMode = demo
   }
 
@@ -311,6 +323,16 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
       }
       return answerIdempotent(context, 'manage-cancel.ok')
     }
+    // Như PMS: cùng `submissionId` và cùng nội dung chỉ là một lời nhắn; cùng `submissionId` với nội dung khác bị từ chối.
+    if (operation === 'sendContactInquiry') {
+      const { submissionId } = JSON.parse(body)
+      const stored = inquiries.get(submissionId)
+      if (stored !== undefined && stored !== body) {
+        return sendFixture(response, 'error.idempotency-key-reused')
+      }
+      inquiries.set(submissionId, body)
+      return sendFixture(response, 'contact-inquiry.accepted')
+    }
     if (operation === 'getManageBooking' && !request.headers['x-manage-session']) {
       return sendFixture(response, 'error.manage-token-invalid')
     }
@@ -370,8 +392,8 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
       locale = values[0]
     }
     let name = locale ? LOCALIZED_FIXTURES[operation](locale) : DEFAULT_FIXTURES[operation]
-    // Như PMS: `include` chỉ có ở nội dung theo ngôn ngữ và thêm khối `gallery`, `about`, `location` (ADR 026,
-    // 028, 029).
+    // Như PMS: `include` chỉ có ở nội dung theo ngôn ngữ và thêm khối `gallery`, `about`, `location`, `contact`
+    // (ADR 026, 028, 029, 030).
     let include = []
     if (operation === 'getWebsiteContent' && url.searchParams.has('include')) {
       const values = url.searchParams.getAll('include')

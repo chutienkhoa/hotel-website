@@ -6,6 +6,8 @@ import type { AvailabilitySearchRequest } from './generated/availability-search-
 import type { AvailabilitySearchResponse } from './generated/availability-search-response'
 import type { BookingSubmitRequest } from './generated/booking-submit-request'
 import type { BookingSubmitResponse } from './generated/booking-submit-response'
+import type { ContactInquiryRequest } from './generated/contact-inquiry-request'
+import type { ContactInquiryResponse } from './generated/contact-inquiry-response'
 import type { ErrorEnvelope } from './generated/error-envelope'
 import type { ManageCancelResponse } from './generated/manage-cancel-response'
 import type { ManageDetailResponse } from './generated/manage-detail-response'
@@ -34,6 +36,8 @@ export type ContractTypes = {
   'availability-search-response': AvailabilitySearchResponse
   'booking-submit-request': BookingSubmitRequest
   'booking-submit-response': BookingSubmitResponse
+  'contact-inquiry-request': ContactInquiryRequest
+  'contact-inquiry-response': ContactInquiryResponse
   'error-envelope': ErrorEnvelope
   'manage-cancel-response': ManageCancelResponse
   'manage-detail-response': ManageDetailResponse

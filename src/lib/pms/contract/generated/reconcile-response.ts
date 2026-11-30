@@ -170,6 +170,7 @@ export type ErrorEnvelope = {
       | 'RATE_LIMITED'
       | 'INTERNAL_ERROR'
       | 'BOOKING_UNAVAILABLE'
+      | 'CONTACT_UNAVAILABLE'
     message: string
     retryable: boolean
     fields: {

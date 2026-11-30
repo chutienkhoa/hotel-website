@@ -19,6 +19,7 @@ export {
   requestManageLink,
   type CancellationOutcome,
 } from './operations/manage-booking'
+export { sendContactInquiry } from './operations/contact-inquiry'
 export { createQuote } from './operations/quote'
 export { getGalleryImage, type GalleryImageRequest } from './operations/gallery-image'
 export {
@@ -32,6 +33,7 @@ export { getRoomType, listRoomTypes } from './operations/room-types'
 export { getSiteConfig } from './operations/site-config'
 export {
   getAboutContent,
+  getContactContent,
   getFullWebsiteContent,
   getLocationContent,
   getWebsiteContent,
@@ -51,6 +53,7 @@ export type {
 export type { AvailabilitySearchRequest } from './contract/generated/availability-search-request'
 export type { AvailabilitySearchResponse } from './contract/generated/availability-search-response'
 export type { BookingSubmitRequest } from './contract/generated/booking-submit-request'
+export type { ContactInquiryRequest } from './contract/generated/contact-inquiry-request'
 export type { ManageDetailResponse } from './contract/generated/manage-detail-response'
 export type { ManageExchangeResponse } from './contract/generated/manage-exchange-response'
 export type { ManageLookupRequest } from './contract/generated/manage-lookup-request'

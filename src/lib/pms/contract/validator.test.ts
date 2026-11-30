@@ -31,6 +31,8 @@ const PAYLOAD_CONTRACTS: ContractName[] = [
   'availability-search-response',
   'booking-submit-request',
   'booking-submit-response',
+  'contact-inquiry-request',
+  'contact-inquiry-response',
   'error-envelope',
   'manage-cancel-response',
   'manage-detail-response',
@@ -70,9 +72,9 @@ function quoteRequestWithCode(code: string) {
 }
 
 describe('bộ schema', () => {
-  it('TP-F2-10: import đúng và đủ 25 tệp canonical', () => {
+  it('TP-F2-10: import đúng và đủ 27 tệp canonical', () => {
     const files = schemaFileNames()
-    expect(files).toHaveLength(25)
+    expect(files).toHaveLength(27)
     expect(Object.keys(CONTRACT_SCHEMAS).sort()).toEqual(files)
     for (const [name, schema] of Object.entries(CONTRACT_SCHEMAS)) {
       expect(schema, name).toEqual(schemaDocument(name))
@@ -80,7 +82,7 @@ describe('bộ schema', () => {
     expect([...PAYLOAD_CONTRACTS, 'common'].sort()).toEqual(files)
   })
 
-  it('TP-F2-10: cả 25 schema compile bằng validator của adapter', () => {
+  it('TP-F2-10: cả 27 schema compile bằng validator của adapter', () => {
     for (const name of PAYLOAD_CONTRACTS) {
       expect(() => checkContract(name, null), name).not.toThrow()
     }
@@ -121,9 +123,9 @@ describe('fixture, negative control, corpus', () => {
   const rows = manifest()
   const controls = negativeControls()
 
-  it('manifest có 94 dòng, negative control có 115 mục, corpus có 26 mục', () => {
-    expect(rows).toHaveLength(94)
-    expect(controls).toHaveLength(115)
+  it('manifest có 99 dòng, negative control có 125 mục, corpus có 26 mục', () => {
+    expect(rows).toHaveLength(99)
+    expect(controls).toHaveLength(125)
     expect(roomTypeCodeCorpus()).toHaveLength(26)
   })
 

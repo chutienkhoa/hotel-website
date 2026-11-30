@@ -261,5 +261,107 @@
       "title": "Chưa tải được thông tin vị trí",
       "description": "Vui lòng thử lại sau ít phút."
     }
+  },
+  "contact": {
+    "title": "Liên hệ",
+    "eyebrow": "Liên lạc",
+    "description": "Chúng tôi sẵn sàng giúp bạn chuẩn bị kỳ nghỉ tuyệt vời tại {hotel}.",
+    "intro": {
+      "eyebrow": "Liên hệ với chúng tôi"
+    },
+    "details": {
+      "address": "Địa chỉ",
+      "phone": "Điện thoại",
+      "email": "Email",
+      "hours": "Giờ lễ tân"
+    },
+    "form": {
+      "title": "Gửi lời nhắn cho chúng tôi",
+      "description": "Điền thông tin bên dưới, chúng tôi sẽ phản hồi sớm nhất có thể.",
+      "fullName": "Họ và tên",
+      "fullNamePlaceholder": "Họ và tên của bạn",
+      "email": "Email",
+      "emailPlaceholder": "Địa chỉ email của bạn",
+      "subject": "Chủ đề",
+      "subjectPlaceholder": "Chọn chủ đề",
+      "message": "Nội dung",
+      "messagePlaceholder": "Bạn cần hỗ trợ điều gì?",
+      "submit": "Gửi lời nhắn",
+      "privacy": "Thông tin bạn gửi chỉ được dùng để phản hồi liên hệ này.",
+      "noscript": "Trình duyệt đang tắt JavaScript nên chưa gửi được biểu mẫu. Vui lòng gọi hoặc gửi email cho khách sạn."
+    },
+    "subjects": {
+      "BOOKING": "Đặt phòng",
+      "ROOMS": "Phòng và tiện nghi",
+      "EXISTING_BOOKING": "Đặt phòng đã có",
+      "DIRECTIONS": "Đường đi và gợi ý địa phương",
+      "OTHER": "Khác"
+    },
+    "errors": {
+      "fullName": {
+        "required": "Nhập họ và tên.",
+        "length": "Họ và tên tối đa {max} ký tự.",
+        "format": "Họ và tên chưa hợp lệ."
+      },
+      "email": {
+        "required": "Nhập địa chỉ email.",
+        "length": "Địa chỉ email quá dài.",
+        "format": "Địa chỉ email chưa đúng, ví dụ ten@example.com."
+      },
+      "subject": {
+        "required": "Chọn chủ đề.",
+        "length": "Chọn chủ đề.",
+        "format": "Chọn chủ đề."
+      },
+      "message": {
+        "required": "Nhập nội dung.",
+        "length": "Nội dung cần từ {min} đến {max} ký tự.",
+        "format": "Nội dung chưa hợp lệ."
+      }
+    },
+    "result": {
+      "accepted": {
+        "title": "Đã nhận lời nhắn của bạn",
+        "description": "Khách sạn sẽ trả lời qua email bạn đã nhập.",
+        "again": "Gửi lời nhắn khác"
+      },
+      "invalid": {
+        "title": "Chưa gửi được lời nhắn",
+        "description": "Vui lòng kiểm tra lại thông tin rồi gửi lại."
+      },
+      "blocked": {
+        "title": "Chưa gửi được lời nhắn",
+        "description": "Vui lòng thử lại, hoặc gọi, gửi email cho khách sạn."
+      },
+      "conflict": {
+        "title": "Chưa gửi được lời nhắn",
+        "description": "Vui lòng bấm gửi lại."
+      },
+      "limited": {
+        "title": "Chưa gửi được lời nhắn",
+        "description": "Hiện nhận quá nhiều lời nhắn. Vui lòng thử lại sau ít phút, hoặc gọi, gửi email cho khách sạn."
+      },
+      "unavailable": {
+        "title": "Chưa gửi được lời nhắn",
+        "description": "Biểu mẫu tạm thời không nhận được lời nhắn. Vui lòng gọi hoặc gửi email cho khách sạn."
+      },
+      "unknown": {
+        "title": "Chưa xác nhận được lời nhắn",
+        "description": "Chưa xác nhận được khách sạn đã nhận lời nhắn. Bạn có thể bấm gửi lại; sẽ không tạo lời nhắn thứ hai."
+      }
+    },
+    "direct": {
+      "title": "Liên hệ trực tiếp",
+      "description": "Gọi điện hoặc gửi email cho khách sạn.",
+      "call": "Gọi điện",
+      "email": "Gửi email"
+    },
+    "support": {
+      "title": "Hỗ trợ khách hàng"
+    },
+    "unavailable": {
+      "title": "Chưa đọc được nội dung trang Liên hệ",
+      "description": "Vui lòng thử lại sau ít phút."
+    }
   }
 }

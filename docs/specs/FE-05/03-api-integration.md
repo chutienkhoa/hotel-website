@@ -56,8 +56,8 @@ Không dùng ở FE-05: `bookingMode`, `freeCancellationHours`, `revision`, `con
 | Ba cột "The House / Design / Experience", đoạn văn phụ | M11 | chỉ `aboutText`, `highlights[]`, `tagline` | ánh xạ ở P4 | Q5-09 |
 | Bản đồ tương tác, khoảng cách | M12 | chỉ `address`, `mapUrl` | ảnh tĩnh instance | Q5-11 |
 | Đường đi từ sân bay, phà; điểm tham quan | M12 | không có | bỏ | Q5-11 |
-| Form "Send Us an Inquiry" | M13 | không có operation; sẽ phát sinh xử lý PII | thẻ hành động | Q5-12 |
-| "Reply within 24 hours", "reservations and changes" | M13 | không có cam kết; V2A không sửa đặt phòng | ẩn dải | Q5-12 |
+| Form "Send Us an Inquiry" | M13 | đã có `POST /contact-inquiries` (2026-11-30) | form gửi tới email khách sạn qua outbox PMS; PII không lưu ở website | [ADR 030](../../decisions/030-pms-managed-contact-page.md) |
+| "Reply within 24 hours", "reservations and changes" | M13 | dải bốn mục là chữ khách sạn nhập (`include=contact`) | website không viết sẵn cam kết | [ADR 030](../../decisions/030-pms-managed-contact-page.md) |
 | Logo, mạng xã hội | mọi ảnh | không thuộc V2A | đã xử lý (`DV-01`, `DV-02`) | — |
 | Bản dịch nội dung khách sạn | — | PMS một ngôn ngữ | nguyên văn | — |
 | Trang danh mục, trang chính sách | không có ảnh | dữ liệu đủ | đặc tả chữ | Q5-01, 02, 13 |

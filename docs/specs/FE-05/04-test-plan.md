@@ -203,6 +203,8 @@ Theo yêu cầu PO, cỡ chữ và icon trong thân trang theo [ADR 028](../../d
 
 Phạm vi: [ADR 029](../../decisions/029-pms-managed-location-page.md). Dữ liệu demo đã nhập và xuất bản trên PMS của PO, kiểm trên localhost (bảng cuối mục).
 
+**PO ACCEPTED / COMPLETED 2026-11-30** trên Local ([05 mục 14](05-tasks-and-readiness.md#14-nghiệm-thu-vị-trí-và-đồng-bộ-staging-2026-11-30)). Số đo dưới đây là của lượt kiểm với bản công bố v12; các mục chưa đạt vẫn không ghi là đạt.
+
 | Kiểm tra | Kết quả |
 | --- | --- |
 | Website: unit test, typecheck, lint, format | 1236 đạt; sạch |
@@ -230,3 +232,38 @@ Phạm vi: [ADR 029](../../decisions/029-pms-managed-location-page.md). Dữ li�
 **Khác M12:** các ngoại lệ ở ADR 029 mục 9; nút trong thẻ liên hệ cao 48 (mockup ≈ 59); bản đồ nhúng của Google dùng nút điều khiển camera thay cho nút +/−, ghim theo tên địa điểm trên Google, ngôn ngữ theo địa chỉ nhúng đã dán (tiếng Việt cả ở `/en`).
 
 **Chưa đạt, không ghi là đạt:** tương phản header trên ảnh và eyebrow mobile ([backlog F10-08](../frontend/01-implementation-roadmap.md#22-backlog-fe-10-tương-phản-và-khả-năng-tiếp-cận)). Chưa kiểm: Firefox, thiết bị thật, trình đọc màn hình.
+
+## 12. Kết quả trang Liên hệ (2026-11-30)
+
+Phạm vi: [ADR 030](../../decisions/030-pms-managed-contact-page.md). **Chờ PO nghiệm thu.**
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| Website: unit test, typecheck, lint, format | 1347 đạt; sạch |
+| Website: E2E trên bản build (Chromium kèm kiểm rò bí mật và cấu hình; WebKit chạy riêng) | lượt đủ: 264 và 253 đạt, mỗi trình duyệt 2 lỗi ở `contact.spec` do test viết sai (vạch ngăn nằm mép phải; không có JavaScript thì nội dung stream không vào `main`); sửa test, chạy lại `contact.spec`: Chromium 14 đạt 1 bỏ qua, WebKit 15 đạt. Không chạy lại cả bộ sau khi sửa hai test |
+| Ranh giới server (`pnpm test:boundary`) | đạt |
+| PMS: test đơn vị và tích hợp liên quan (65 lớp) | 64 đạt; lỗi duy nhất `MessageBundlesTest.shouldUseApprovedKeyFamilies` (khóa `contentLanguage`, có sẵn) |
+| PMS: test trình duyệt Liên hệ, Vị trí, Giới thiệu, Thư viện ảnh | 24/24 đạt (Thư viện ảnh: sau khi thêm mục "Liên hệ" vào danh sách menu mà test mong đợi) |
+| PMS: `WebsiteSettingsBrowserTest` | 34/42 đạt; 8 lỗi **có sẵn**: chạy trên baseline `09da7026` lỗi đúng 8 ca, cùng dòng (chính sách đã chuyển sang trang khác; dữ liệu test xuất bản thiếu tiêu đề banner). Một ca WebKit 390 (`opened with #ws-homepage`) lỗi một lần, chạy lại đạt |
+| PMS: `MessageBundlesTest` | 1 lỗi có sẵn, xác nhận trên baseline `09da7026` |
+| PMS: menu Cài đặt website trên màn hình thấp (`WebsiteSettingsMenuBrowserTest`) | 4/4 đạt: Chromium, WebKit ở 1440×900, 1440×700, 1366×600, 1920×1300 (khối ngôn ngữ luôn trên màn hình, danh sách cuộn riêng) và 820, 390, 320 (không đổi). Bỏ bản sửa thì test trượt. Test cũ so khối ngôn ngữ với mục menu cuối được sửa thành so với vùng danh sách |
+| Database | sao lưu `V103` 13:26, khôi phục thử khớp số hàng 70 bảng; nâng cấp và hoàn tác `V104` thử trên bản khôi phục; `V104` áp lên database cục bộ 13:35 khi PMS được khởi động lại từ VS Code |
+
+### Localhost với dữ liệu PMS thật (bản công bố v15–v17)
+
+PMS chạy từ jar của mã hiện tại, mail trỏ vào máy chủ SMTP giả `127.0.0.1:2525`; chưa gửi thư thật.
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| `/contact`, `/en/contact`: Chromium 320, 390, 820, 1280, 1440; WebKit 390, 820, 1440 | HTTP 200; giới thiệu, địa chỉ, điện thoại, email, ảnh, biểu mẫu, bốn mục; không tràn ngang, không lỗi console hay HTTP |
+| So với M13 ở 1440 | hai cột 538 và 706, khe 52; Họ tên và Email một hàng; bốn mục một hàng có vạch ngăn; banner 394 |
+| Bản nháp và xuất bản | tắt biểu mẫu: sau Lưu nháp website chưa đổi, sau Xuất bản (v16) hiện "Liên hệ trực tiếp"; bật lại tương tự (v17) |
+| Không hợp lệ | gửi trống 4 lỗi, email sai và nội dung ngắn báo lỗi, không gọi server |
+| Hợp lệ, bấm đúp | một lời gọi, một dòng outbox; thư tới địa chỉ override, From hệ thống, Reply-To email khách |
+| Gửi lại, đổi nội dung | `202` không thêm dòng; `409` |
+| Chặn và giới hạn | ô bẫy, gửi quá nhanh `422`; origin lạ `403`; trường sai hoặc lạ `400`; quá 5 lượt/phút `429`, form giữ dữ liệu |
+| Máy chủ mail ngừng | website báo đã tiếp nhận; dòng chờ `SMTP_UNAVAILABLE`, bật lại thì gửi ở lần thử hai |
+| Log PMS | không có tên, email, nội dung của lời nhắn |
+| Hồi quy | `/`, `/rooms`, một chi tiết phòng, `/gallery`, `/about`, `/location` ở VI và EN: 200, không lỗi; chuyển trang tới Liên hệ, Back, Forward không tải lại tài liệu; sitemap có hai URL Liên hệ |
+
+**Chưa đạt hoặc chưa kiểm:** giờ lễ tân chưa được nhập nên chưa hiện; gửi thư thật; trạng thái "máy chủ không gửi được email" trên localhost (đã có test tự động); hạn mức 20 lời nhắn/giờ trên localhost (đã có test tích hợp); Firefox, thiết bị thật, trình đọc màn hình. Tắt JavaScript thì trang con có khung chờ chỉ hiện khung chờ, nên dòng hướng dẫn trong biểu mẫu không được thấy.

@@ -579,7 +579,7 @@
               "type": "array",
               "items": {
                 "type": "string",
-                "pattern": "^(tagline|aboutText|heroTitle|heroEyebrow|heroSlogan|heroCtaLabel|receptionHours|privacyText|termsText|highlights\\[[0-9]+\\]|highlightDetails\\[[0-9]+\\]\\.description|amenities\\[[0-9]+\\]\\.(title|description)|cancellationPolicy\\.text|roomType\\.(name|description|detailDescription|bedType|view)|gallery\\.categories\\[[0-9]+\\]\\.name|gallery\\.images\\[[0-9]+\\]\\.altText|about\\.story\\.(title|body|image\\.altText)|about\\.features\\[[0-9]+\\]\\.(title|description)|about\\.hospitality\\.(title|body|image\\.altText|commitments\\[[0-9]+\\])|location\\.intro\\.(title|body)|location\\.routes\\[[0-9]+\\]\\.(title|description|origin|image\\.altText)|location\\.attractions\\[[0-9]+\\]\\.(name|description|image\\.altText)|location\\.closing\\.(title|body|image\\.altText))$"
+                "pattern": "^(tagline|aboutText|heroTitle|heroEyebrow|heroSlogan|heroCtaLabel|receptionHours|privacyText|termsText|highlights\\[[0-9]+\\]|highlightDetails\\[[0-9]+\\]\\.description|amenities\\[[0-9]+\\]\\.(title|description)|cancellationPolicy\\.text|roomType\\.(name|description|detailDescription|bedType|view)|gallery\\.categories\\[[0-9]+\\]\\.name|gallery\\.images\\[[0-9]+\\]\\.altText|about\\.story\\.(title|body|image\\.altText)|about\\.features\\[[0-9]+\\]\\.(title|description)|about\\.hospitality\\.(title|body|image\\.altText|commitments\\[[0-9]+\\])|location\\.intro\\.(title|body)|location\\.routes\\[[0-9]+\\]\\.(title|description|origin|image\\.altText)|location\\.attractions\\[[0-9]+\\]\\.(name|description|image\\.altText)|location\\.closing\\.(title|body|image\\.altText)|contact\\.intro\\.(title|body)|contact\\.image\\.altText|contact\\.features\\[[0-9]+\\]\\.(title|description))$"
               }
             }
           },
@@ -1246,6 +1246,97 @@
         "routes",
         "attractions",
         "closing"
+      ],
+      "additionalProperties": false
+    },
+    "contactSubject": {
+      "description": "FE-05 (hotel-website ADR 030): what a message of the website Contact form is about.",
+      "enum": [
+        "BOOKING",
+        "ROOMS",
+        "EXISTING_BOOKING",
+        "DIRECTIONS",
+        "OTHER"
+      ]
+    },
+    "contactIntro": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "body": {
+          "$ref": "#/$defs/nullableText"
+        }
+      },
+      "required": [
+        "title",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "contactFeature": {
+      "type": "object",
+      "properties": {
+        "icon": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "$ref": "#/$defs/nullableText"
+        }
+      },
+      "required": [
+        "icon",
+        "title",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "publishedContact": {
+      "description": "FE-05 (hotel-website ADR 030): the published Contact page in one language. Only in the answer asked for with include=contact. A text or photo that is not written is null; an unwritten support item is left out. The contact details come from site-config, the map link and the reception hours from content. inquiryAvailable is computed at read time: the publication switches the form on and the PMS can deliver a message.",
+      "type": "object",
+      "properties": {
+        "intro": {
+          "$ref": "#/$defs/contactIntro"
+        },
+        "image": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/aboutPhoto"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "features": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/contactFeature"
+          }
+        },
+        "inquiryAvailable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "intro",
+        "image",
+        "features",
+        "inquiryAvailable"
       ],
       "additionalProperties": false
     }

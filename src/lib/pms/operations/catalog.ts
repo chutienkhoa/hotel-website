@@ -9,7 +9,7 @@ export type OperationDefinition = {
   timeoutMs: number
 }
 
-/** Kiểm kê DUY NHẤT của 15 operation công khai (FE-02/03 mục 1; ảnh thư viện: ADR 026). */
+/** Kiểm kê DUY NHẤT của 16 operation công khai (FE-02/03 mục 1; ảnh thư viện: ADR 026; liên hệ: ADR 030). */
 export const OPERATIONS = {
   getSiteConfig: {
     method: 'GET',
@@ -100,6 +100,12 @@ export const OPERATIONS = {
     path: '/manage-booking/cancel',
     successStatus: 200,
     timeoutMs: TIMEOUT_MS.bookingMutation,
+  },
+  sendContactInquiry: {
+    method: 'POST',
+    path: '/contact-inquiries',
+    successStatus: 202,
+    timeoutMs: TIMEOUT_MS.contactInquiry,
   },
 } satisfies Record<string, OperationDefinition>
 

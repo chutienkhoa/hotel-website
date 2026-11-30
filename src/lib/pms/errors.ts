@@ -48,7 +48,7 @@ export type NextStep =
 export type ErrorSpec = { status: number; category: ErrorCategory; next: NextStep }
 
 /**
- * 25 mã lỗi. `status` theo bảng của PMS (`PublicApiErrorEnvelope`) và `fixtures/manifest.json` (có test
+ * 26 mã lỗi. `status` theo bảng của PMS (`PublicApiErrorEnvelope`) và `fixtures/manifest.json` (có test
  * đối chiếu). `retryable` không lặp ở đây: schema canonical đã ép giá trị theo mã.
  */
 export const ERROR_CATALOG: Record<ErrorCode, ErrorSpec> = {
@@ -77,6 +77,7 @@ export const ERROR_CATALOG: Record<ErrorCode, ErrorSpec> = {
   MANAGE_TOKEN_INVALID: { status: 410, category: 'session-invalid', next: 'request-new-link' },
   RATE_LIMITED: { status: 429, category: 'rate-limited', next: 'wait-retry-after' },
   BOOKING_UNAVAILABLE: { status: 503, category: 'unavailable', next: 'booking-paused' },
+  CONTACT_UNAVAILABLE: { status: 503, category: 'unavailable', next: 'contact-hotel' },
   INTERNAL_ERROR: { status: 500, category: 'internal', next: 'check-outcome' },
 }
 

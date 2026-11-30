@@ -4,11 +4,12 @@ import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SiteView } from '@/features/website-config/view-model'
 import type { WebsiteContentLocalizedResponse } from '@/lib/pms'
-import { loadAbout, loadContentPaths, loadLocation } from './load-content'
+import { loadAbout, loadContact, loadContentPaths, loadLocation } from './load-content'
 import { hasAboutContent, paragraphs, toAboutContent } from './view-model'
 
 const pms = vi.hoisted(() => ({
   getAboutContent: vi.fn(),
+  getContactContent: vi.fn(),
   getFullWebsiteContent: vi.fn(),
   getLocationContent: vi.fn(),
 }))
@@ -150,11 +151,22 @@ describe('loadContentPaths (sitemap)', () => {
     about,
   })
 
-  it('một lời gọi nội dung quyết định Thư viện ảnh, Giới thiệu và Vị trí', async () => {
+  it('một lời gọi nội dung quyết định Thư viện ảnh, Giới thiệu và Vị trí; site-config chỉ đọc một lần', async () => {
     pms.getFullWebsiteContent.mockResolvedValue(ok(full()))
+    sites.loadSite.mockResolvedValue({ kind: 'ready', site })
     expect(await loadContentPaths('vi')).toEqual(['/gallery', '/about', '/location'])
     expect(pms.getFullWebsiteContent).toHaveBeenCalledTimes(1)
-    expect(sites.loadSite).not.toHaveBeenCalled()
+    expect(sites.loadSite).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    ['địa chỉ', { address: '1 Đường Biển' }],
+    ['điện thoại', { phone: '+84900000000' }],
+    ['email', { email: 'stay@example.com' }],
+  ])('có %s: trang Liên hệ vào sitemap', async (_, contact) => {
+    pms.getFullWebsiteContent.mockResolvedValue(ok(full()))
+    sites.loadSite.mockResolvedValue({ kind: 'ready', site: { ...site, contact } })
+    expect(await loadContentPaths('vi')).toContain('/contact')
   })
 
   it.each([
@@ -172,7 +184,7 @@ describe('loadContentPaths (sitemap)', () => {
   })
 
   it.each([
-    ['có địa chỉ', { address: '1 Đường Biển' }, ['/gallery', '/location']],
+    ['có địa chỉ', { address: '1 Đường Biển' }, ['/gallery', '/location', '/contact']],
     ['không địa chỉ', {}, ['/gallery']],
   ])(
     'không có liên kết bản đồ, %s: địa chỉ quyết định trang Vị trí',
@@ -194,6 +206,25 @@ describe('loadContentPaths (sitemap)', () => {
     pms.getFullWebsiteContent.mockResolvedValue(failed)
     expect(await loadContentPaths('vi')).toEqual([])
     expect(sites.loadSite).not.toHaveBeenCalled()
+  })
+})
+
+describe('loadContact', () => {
+  it('một lời gọi nội dung kèm trang Liên hệ; giờ lễ tân và bản đồ lấy từ nội dung công bố', async () => {
+    pms.getContactContent.mockResolvedValue(ok(fixture('website-content.localized-en.contact')))
+    const state = await loadContact('en')
+    expect(pms.getContactContent.mock.calls).toEqual([['en']])
+    expect(state.kind === 'ready' && state.content).toMatchObject({
+      intro: { title: { text: "Let's Stay in Touch" } },
+      receptionHours: { text: 'Reception open 24/7' },
+      mapUrl: 'https://maps.example/sunrise-boutique',
+      inquiryAvailable: true,
+    })
+  })
+
+  it('nội dung công bố không đọc được: gián đoạn, không có biểu mẫu', async () => {
+    pms.getContactContent.mockResolvedValue(failed)
+    expect(await loadContact('vi')).toEqual({ kind: 'unavailable' })
   })
 })
 

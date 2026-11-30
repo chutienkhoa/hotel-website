@@ -6,9 +6,10 @@ import { callJson, toResult } from './execute'
 import { publishedRead } from './published'
 
 // `include` thêm phần nội dung vào cùng một lời gọi: thư viện ảnh (ADR 026), trang Giới thiệu (ADR 028), trang
-// Vị trí (ADR 029). Mỗi tổ hợp có bản lưu `ETag` riêng (khóa theo giá trị `include`). PMS chưa có một trang từ
-// chối giá trị `include` của trang đó: triển khai PMS trước website.
-const published = (include: 'gallery' | 'about' | 'location' | 'gallery,about,location') => {
+// Vị trí (ADR 029), trang Liên hệ (ADR 030). Mỗi tổ hợp có bản lưu `ETag` riêng (khóa theo giá trị `include`).
+// PMS chưa có một trang từ chối giá trị `include` của trang đó: triển khai PMS trước website.
+type Include = 'gallery' | 'about' | 'location' | 'contact' | 'gallery,about,location'
+const published = (include: Include) => {
   const read = publishedRead(
     'getWebsiteContent',
     'website-content-localized-response',
@@ -20,6 +21,7 @@ const published = (include: 'gallery' | 'about' | 'location' | 'gallery,about,lo
 const readWithGallery = published('gallery')
 const readWithAbout = published('about')
 const readWithLocation = published('location')
+const readWithContact = published('contact')
 const readWithAll = published('gallery,about,location')
 
 /**
@@ -47,6 +49,14 @@ export function getLocationContent(
   context?: PmsRequestContext,
 ): Promise<PmsResult<WebsiteContentLocalizedResponse>> {
   return readWithLocation(locale, context)
+}
+
+/** `include=contact`: bản đang công bố kèm nội dung trang Liên hệ và việc biểu mẫu có nhận lời nhắn không. */
+export function getContactContent(
+  locale: ContentLocale,
+  context?: PmsRequestContext,
+): Promise<PmsResult<WebsiteContentLocalizedResponse>> {
+  return readWithContact(locale, context)
 }
 
 /** `include=gallery,about,location`: một lời gọi cho nơi cần cả ba (sitemap). */

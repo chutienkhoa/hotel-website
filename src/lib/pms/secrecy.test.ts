@@ -31,6 +31,7 @@ import {
   reconcileBooking,
   requestManageLink,
   searchAvailability,
+  sendContactInquiry,
   submitBooking,
 } from './index'
 
@@ -98,6 +99,18 @@ const OPERATIONS: [string, () => Promise<unknown>][] = [
   ['exchangeManageToken', () => exchangeManageToken(MARKERS.linkToken)],
   ['getManageBooking', () => getManageBooking(MARKERS.session)],
   ['cancelManageBooking', () => cancelManageBooking(MARKERS.session, MARKERS.idempotencyKey)],
+  [
+    'sendContactInquiry',
+    () =>
+      sendContactInquiry({
+        submissionId: '3f0c9b1e-6d2a-4a4e-9b51-2b7f0a6d4c11',
+        locale: 'vi',
+        fullName: MARKERS.fullName,
+        email: MARKERS.email,
+        subject: 'OTHER',
+        message: MARKERS.notes,
+      }),
+  ],
 ]
 
 const SCENARIOS: [string, MockScenario | undefined][] = [
@@ -163,8 +176,8 @@ afterAll(async () => {
 describe('TP-F2-70: log và lỗi', () => {
   const values = Object.entries(MARKERS)
 
-  it('đã chạy đủ 15 operation qua mọi kịch bản và có log cho từng lời gọi', () => {
-    expect(OPERATIONS).toHaveLength(15)
+  it('đã chạy đủ 16 operation qua mọi kịch bản và có log cho từng lời gọi', () => {
+    expect(OPERATIONS).toHaveLength(16)
     expect(sent.length).toBeGreaterThanOrEqual(OPERATIONS.length * (SCENARIOS.length - 1))
     expect(logs.length).toBeGreaterThanOrEqual(OPERATIONS.length * (SCENARIOS.length + 1))
   })

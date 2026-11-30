@@ -29,6 +29,7 @@ import {
   listRoomTypes,
   reconcileBooking,
   searchAvailability,
+  sendContactInquiry,
   submitBooking,
 } from '../index'
 
@@ -216,6 +217,11 @@ describe('TP-F2-12: negative control đi qua đúng operation', () => {
   const RESPONSES: Record<string, [string, number, Run]> = {
     'availability-search-response': ['searchAvailability', 200, search],
     'quote-response': ['createQuote', 201, quote],
+    'contact-inquiry-response': [
+      'sendContactInquiry',
+      202,
+      () => sendContactInquiry(fixture('contact-inquiry.request')),
+    ],
     'booking-submit-response': [
       'submitBooking',
       201,
@@ -249,6 +255,7 @@ describe('TP-F2-12: negative control đi qua đúng operation', () => {
   const REQUESTS: Record<string, (payload: string) => Promise<unknown>> = {
     'booking-submit-request': (payload) => submitBooking(JSON.parse(payload), KEY),
     'quote-request': (payload) => createQuote(JSON.parse(payload)),
+    'contact-inquiry-request': (payload) => sendContactInquiry(JSON.parse(payload)),
   }
 
   function errorStatus(control: NegativeControl): number {

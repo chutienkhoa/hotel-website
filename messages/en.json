@@ -261,5 +261,107 @@
       "title": "Location details are not available right now",
       "description": "Please try again in a few minutes."
     }
+  },
+  "contact": {
+    "title": "Contact",
+    "eyebrow": "Get in Touch",
+    "description": "We're here to help you plan a wonderful stay at {hotel}.",
+    "intro": {
+      "eyebrow": "Contact Us"
+    },
+    "details": {
+      "address": "Address",
+      "phone": "Phone",
+      "email": "Email",
+      "hours": "Reception Hours"
+    },
+    "form": {
+      "title": "Send Us an Inquiry",
+      "description": "Fill in the form below and we'll get back to you as soon as possible.",
+      "fullName": "Full Name",
+      "fullNamePlaceholder": "Your full name",
+      "email": "Email",
+      "emailPlaceholder": "Your email address",
+      "subject": "Subject",
+      "subjectPlaceholder": "Select a subject",
+      "message": "Message",
+      "messagePlaceholder": "Tell us what you need…",
+      "submit": "Send Inquiry",
+      "privacy": "Your details are used only to reply to this inquiry.",
+      "noscript": "JavaScript is off, so this form can't be sent. Please call or email the hotel."
+    },
+    "subjects": {
+      "BOOKING": "Booking",
+      "ROOMS": "Rooms and facilities",
+      "EXISTING_BOOKING": "My existing booking",
+      "DIRECTIONS": "Directions and local tips",
+      "OTHER": "Other"
+    },
+    "errors": {
+      "fullName": {
+        "required": "Enter your full name.",
+        "length": "The name can have at most {max} characters.",
+        "format": "Check your name."
+      },
+      "email": {
+        "required": "Enter your email address.",
+        "length": "The email address is too long.",
+        "format": "Enter a valid email address, such as name@example.com."
+      },
+      "subject": {
+        "required": "Select a subject.",
+        "length": "Select a subject.",
+        "format": "Select a subject."
+      },
+      "message": {
+        "required": "Enter your message.",
+        "length": "The message needs {min} to {max} characters.",
+        "format": "Check your message."
+      }
+    },
+    "result": {
+      "accepted": {
+        "title": "We've received your message",
+        "description": "The hotel will reply to the email address you entered.",
+        "again": "Send another message"
+      },
+      "invalid": {
+        "title": "Your message wasn't sent",
+        "description": "Please check your details and send again."
+      },
+      "blocked": {
+        "title": "Your message wasn't sent",
+        "description": "Please try again, or call or email the hotel."
+      },
+      "conflict": {
+        "title": "Your message wasn't sent",
+        "description": "Please press send again."
+      },
+      "limited": {
+        "title": "Your message wasn't sent",
+        "description": "Too many messages right now. Please try again in a few minutes, or call or email the hotel."
+      },
+      "unavailable": {
+        "title": "Your message wasn't sent",
+        "description": "The form can't take messages right now. Please call or email the hotel."
+      },
+      "unknown": {
+        "title": "We couldn't confirm your message",
+        "description": "We couldn't confirm that your message was received. You can send it again; it won't create a second message."
+      }
+    },
+    "direct": {
+      "title": "Contact Us Directly",
+      "description": "Call or email the hotel.",
+      "call": "Call",
+      "email": "Send email"
+    },
+    "support": {
+      "title": "Guest support"
+    },
+    "unavailable": {
+      "title": "Contact page details are not available right now",
+      "description": "Please try again in a few minutes."
+    }
   }
 }

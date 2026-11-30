@@ -11,7 +11,7 @@ import type { MockPms } from '../../../e2e/support/mock-pms/server.mjs'
 import { ERROR_CATALOG, readErrorDetails, type ErrorCode } from './errors'
 import { createQuote } from './index'
 
-// TP-F2-30…33: 25 mã lỗi, ánh xạ nhóm và bước tiếp theo.
+// TP-F2-30…33: 26 mã lỗi, ánh xạ nhóm và bước tiếp theo.
 
 const EXPECTED: [ErrorCode, number, string, string][] = [
   ['INVALID_INPUT', 400, 'invalid-input', 'fix-fields'],
@@ -38,6 +38,7 @@ const EXPECTED: [ErrorCode, number, string, string][] = [
   ['MANAGE_TOKEN_INVALID', 410, 'session-invalid', 'request-new-link'],
   ['RATE_LIMITED', 429, 'rate-limited', 'wait-retry-after'],
   ['BOOKING_UNAVAILABLE', 503, 'unavailable', 'booking-paused'],
+  ['CONTACT_UNAVAILABLE', 503, 'unavailable', 'contact-hotel'],
   ['INTERNAL_ERROR', 500, 'internal', 'check-outcome'],
 ]
 
@@ -71,9 +72,9 @@ afterAll(async () => {
 const call = () => createQuote(fixture('quote.request'))
 
 describe('bảng mã lỗi', () => {
-  it('đúng 25 mã của enum canonical', () => {
+  it('đúng 26 mã của enum canonical', () => {
     const codes = schemaDocument('error-envelope').properties.error.properties.code.enum
-    expect(codes).toHaveLength(25)
+    expect(codes).toHaveLength(26)
     expect(Object.keys(ERROR_CATALOG).sort()).toEqual([...codes].sort())
     expect(EXPECTED.map(([code]) => code).sort()).toEqual([...codes].sort())
   })
@@ -85,7 +86,7 @@ describe('bảng mã lỗi', () => {
       covered.add(code)
       expect(ERROR_CATALOG[code].status, name).toBe(status)
     }
-    expect(covered.size).toBe(25)
+    expect(covered.size).toBe(26)
   })
 
   it.each(EXPECTED)('TP-F2-30: %s ⇒ %i, %s, %s', (code, status, category, next) => {

@@ -1,0 +1,10 @@
+{
+  "error": {
+    "code": "CONTACT_UNAVAILABLE",
+    "message": "Hiện chưa nhận được lời nhắn. Vui lòng gọi hoặc gửi email cho khách sạn.",
+    "retryable": true,
+    "fields": [],
+    "details": {}
+  },
+  "requestId": "req-9d2f0c"
+}

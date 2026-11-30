@@ -863,8 +863,10 @@ test.describe('SEO', () => {
       ].flatMap((path) => [`${E2E_ORIGIN}${path || '/'}`, `${E2E_ORIGIN}/en${path}`]),
     ])
     expect(xml).not.toMatch(/booking|preview|DBL-SEA/)
-    // Danh sách phòng và nội dung website, mỗi thứ một lời gọi.
+    // Danh sách phòng, nội dung website và cấu hình site (quyết định trang Liên hệ), mỗi thứ một lời gọi. Cấu
+    // hình đang lỗi nên `/contact` không có trong danh sách.
     expect((await pmsRequests(request)).map((call) => call.operation).sort()).toEqual([
+      'getSiteConfig',
       'getWebsiteContent',
       'listRoomTypes',
     ])

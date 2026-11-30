@@ -26,12 +26,13 @@ import {
   reconcileBooking,
   requestManageLink,
   searchAvailability,
+  sendContactInquiry,
   submitBooking,
   type PmsRequestContext,
 } from '../index'
 import { OPERATIONS, type OperationName } from './catalog'
 
-// Kiểm kê 15 operation: method, đường dẫn, query, đúng tập header, body, timeout, status (TP-F2-06, 09).
+// Kiểm kê 16 operation: method, đường dẫn, query, đúng tập header, body, timeout, status (TP-F2-06, 09).
 
 const KEY = 'inventory-idempotency-key-0001'
 const SESSION = 'inventory-manage-session-token-0001'
@@ -170,6 +171,15 @@ const INVENTORY: Expectation[] = [
     status: 202,
   },
   {
+    operation: 'sendContactInquiry',
+    run: (context) => sendContactInquiry(fixture('contact-inquiry.request'), context),
+    method: 'POST',
+    path: '/contact-inquiries',
+    body: fixture('contact-inquiry.request'),
+    timeout: 10_000,
+    status: 202,
+  },
+  {
     operation: 'exchangeManageToken',
     run: (context) => exchangeManageToken(fixture('manage-exchange.request').token, context),
     method: 'POST',
@@ -232,8 +242,8 @@ afterAll(async () => {
 })
 
 describe('kiểm kê operation', () => {
-  it('đúng 15 operation, bằng kiểm kê của hợp đồng', () => {
-    expect(Object.keys(OPERATIONS)).toHaveLength(15)
+  it('đúng 16 operation, bằng kiểm kê của hợp đồng', () => {
+    expect(Object.keys(OPERATIONS)).toHaveLength(16)
     expect(INVENTORY.map((item) => item.operation).sort()).toEqual(Object.keys(OPERATIONS).sort())
   })
 
@@ -246,6 +256,7 @@ describe('kiểm kê operation', () => {
       image: 15_000,
       reconcile: 10_000,
       manageBooking: 10_000,
+      contactInquiry: 10_000,
     })
   })
 

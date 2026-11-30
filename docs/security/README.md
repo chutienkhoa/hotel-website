@@ -20,6 +20,7 @@ Giữ token PMS, cookie quản trị và bí mật ở ranh giới server tươn
 - Kiểm tra kích thước và định dạng các trường ngày, số khách, định danh công khai và liên hệ tại biên. Trả thông báo an toàn. Giữ stack trace, SQL, thông tin xác thực và phản hồi nội bộ trong vùng vận hành được phân quyền.
 - Render nội dung PMS dưới dạng text mặc định. Nếu có rich text đã duyệt, lọc theo allowlist ở biên trước khi render. Giới hạn nguồn ảnh và đường dẫn tối ưu ảnh. Từ chối URL tự do, đích mạng nội bộ ngoài cấu hình hoặc redirect không tin cậy ở các luồng tải ảnh phía server.
 - Cấu hình CSP theo nguồn thực sự sử dụng, `frame-ancestors` để kiểm soát nhúng, `X-Content-Type-Options: nosniff` và `Referrer-Policy` phù hợp. Rà soát tải script bên thứ ba trên luồng booking trước khi bật.
+- Thao tác ghi từ trình duyệt hiện có: lời nhắn liên hệ `POST /api/contact` ([ADR 030](../decisions/030-pms-managed-contact-page.md)): chỉ JSON cùng origin theo `ALLOWED_HOSTS`, tối đa 16 KB, ô bẫy và thời gian điền tối thiểu, 5 lời nhắn/phút cho cả instance, không log dữ liệu khách; PMS kiểm lại và giới hạn 20 lời nhắn/giờ. Giới hạn theo IP khách thuộc FE-09.
 - Nội dung bên thứ ba hiện có: khung bản đồ Google của trang Vị trí ([ADR 029](../decisions/029-pms-managed-location-page.md)). CSP cần `frame-src` và `connect-src` cho `https://www.google.com`; chỉ địa chỉ dạng `/maps/embed?pb=` được đặt vào khung.
 
 ## Gửi lặp và chống lạm dụng

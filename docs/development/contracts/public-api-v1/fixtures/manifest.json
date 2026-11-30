@@ -480,5 +480,30 @@
     "fixture": "fixtures/website-content.localized-en.location.json",
     "schema": "schemas/website-content-localized-response.schema.json",
     "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/website-content.localized-vi.contact.json",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/website-content.localized-en.contact.json",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/contact-inquiry.request.json",
+    "schema": "schemas/contact-inquiry-request.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/contact-inquiry.accepted.json",
+    "schema": "schemas/contact-inquiry-response.schema.json",
+    "httpStatus": 202
+  },
+  {
+    "fixture": "fixtures/error.contact-unavailable.json",
+    "schema": "schemas/error-envelope.schema.json",
+    "httpStatus": 503
   }
 ]

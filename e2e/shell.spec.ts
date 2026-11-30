@@ -94,7 +94,7 @@ test.describe('vỏ website trên bản build production', () => {
 
   test('đường dẫn chưa có trang trả 404 trong vỏ, đúng ngôn ngữ', async ({ page, request }) => {
     expect((await request.get('/fr', { maxRedirects: 0 })).status()).toBe(404)
-    const response = await page.goto('/en/contact')
+    const response = await page.goto('/en/privacy')
     expect(response?.status()).toBe(404)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(en.states.notFound.title)
     await expect(page.locator('footer')).toBeVisible()
@@ -309,7 +309,7 @@ test.describe('vỏ website trên bản build production', () => {
   test('header theo màn hình: trong suốt trên banner, nền kem ở trang không banner', async ({
     page,
   }) => {
-    for (const path of ['/', '/rooms', '/gallery', '/about']) {
+    for (const path of ['/', '/rooms', '/gallery', '/about', '/contact']) {
       await page.goto(path)
       const hero = page.locator('main .mt-hero')
       await expect(hero).toBeVisible()
@@ -320,7 +320,7 @@ test.describe('vỏ website trên bản build production', () => {
         'rgba(0, 0, 0, 0)',
       )
     }
-    await page.goto('/contact')
+    await page.goto('/privacy')
     await expect(page.locator('header.mt-header')).toHaveCSS('position', 'relative')
     await expect(page.locator('header.mt-header')).toHaveCSS(
       'background-color',
@@ -388,13 +388,13 @@ test.describe('vỏ website trên bản build production', () => {
   test('phản hồi không chứa khóa bí mật mẫu; trang không tồn tại đặt noindex', async ({
     request,
   }) => {
-    for (const path of ['/', '/contact']) {
+    for (const path of ['/', '/contact', '/privacy']) {
       const response = await request.get(path)
       const headers = JSON.stringify(response.headersArray())
       const body = await response.text()
       expect(headers).not.toContain(SECRET_SENTINEL)
       expect(body).not.toContain(SECRET_SENTINEL)
-      if (path === '/contact') expect(body).toMatch(/<meta name="robots" content="noindex/)
+      if (path === '/privacy') expect(body).toMatch(/<meta name="robots" content="noindex/)
     }
   })
 })
