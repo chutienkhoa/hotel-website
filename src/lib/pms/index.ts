@@ -35,6 +35,7 @@ export {
   getAboutContent,
   getContactContent,
   getFullWebsiteContent,
+  getLegalContent,
   getLocationContent,
   getWebsiteContent,
   getWebsiteContentPreview,

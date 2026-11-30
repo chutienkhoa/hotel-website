@@ -23,6 +23,11 @@ const readWithAbout = published('about')
 const readWithLocation = published('location')
 const readWithContact = published('contact')
 const readWithAll = published('gallery,about,location')
+const readText = publishedRead(
+  'getWebsiteContent',
+  'website-content-localized-response',
+  () => ({}),
+)
 
 /**
  * `GET /website-content?locale=&include=gallery`: bản đang công bố kèm thư viện ảnh. Chưa xuất bản:
@@ -33,6 +38,17 @@ export function getWebsiteContent(
   context?: PmsRequestContext,
 ): Promise<PmsResult<WebsiteContentLocalizedResponse>> {
   return readWithGallery(locale, context)
+}
+
+/**
+ * Không `include`: bản đang công bố chỉ gồm các trường chữ, cho trang Quyền riêng tư và Điều khoản
+ * (ADR 031). Bản lưu `ETag` riêng.
+ */
+export function getLegalContent(
+  locale: ContentLocale,
+  context: PmsRequestContext = {},
+): Promise<PmsResult<WebsiteContentLocalizedResponse>> {
+  return readText(locale, '', context)
 }
 
 /** `include=about`: bản đang công bố kèm nội dung trang Giới thiệu. */

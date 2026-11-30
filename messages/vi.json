@@ -288,6 +288,7 @@
       "messagePlaceholder": "Bạn cần hỗ trợ điều gì?",
       "submit": "Gửi lời nhắn",
       "privacy": "Thông tin bạn gửi chỉ được dùng để phản hồi liên hệ này.",
+      "privacyLink": "Xem chính sách quyền riêng tư (mở tab mới)",
       "noscript": "Trình duyệt đang tắt JavaScript nên chưa gửi được biểu mẫu. Vui lòng gọi hoặc gửi email cho khách sạn."
     },
     "subjects": {
@@ -363,5 +364,27 @@
       "title": "Chưa đọc được nội dung trang Liên hệ",
       "description": "Vui lòng thử lại sau ít phút."
     }
+  },
+  "policies": {
+    "eyebrow": "Chính sách",
+    "privacy": {
+      "title": "Chính sách quyền riêng tư",
+      "description": "Chính sách quyền riêng tư của {hotel}."
+    },
+    "terms": {
+      "title": "Điều khoản và điều kiện",
+      "description": "Điều khoản và điều kiện của {hotel}."
+    },
+    "cancellation": {
+      "title": "Chính sách hủy",
+      "description": "Chính sách hủy đặt phòng của {hotel}.",
+      "bookingNote": "Chính sách này áp dụng cho đặt phòng mới. Đặt phòng đã có theo điều khoản ghi nhận cho đặt phòng đó; vui lòng liên hệ khách sạn nếu cần xác nhận."
+    },
+    "empty": {
+      "title": "Khách sạn chưa công bố nội dung này.",
+      "description": "Vui lòng liên hệ khách sạn để biết thêm."
+    },
+    "others": "Chính sách khác",
+    "help": "Cần hỏi thêm?"
   }
 }

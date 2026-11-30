@@ -288,6 +288,7 @@
       "messagePlaceholder": "Tell us what you need…",
       "submit": "Send Inquiry",
       "privacy": "Your details are used only to reply to this inquiry.",
+      "privacyLink": "Read the privacy policy (opens in a new tab)",
       "noscript": "JavaScript is off, so this form can't be sent. Please call or email the hotel."
     },
     "subjects": {
@@ -363,5 +364,27 @@
       "title": "Contact page details are not available right now",
       "description": "Please try again in a few minutes."
     }
+  },
+  "policies": {
+    "eyebrow": "Policies",
+    "privacy": {
+      "title": "Privacy Policy",
+      "description": "Privacy policy of {hotel}."
+    },
+    "terms": {
+      "title": "Terms and Conditions",
+      "description": "Terms and conditions of {hotel}."
+    },
+    "cancellation": {
+      "title": "Cancellation Policy",
+      "description": "Booking cancellation policy of {hotel}.",
+      "bookingNote": "This policy applies to new bookings. An existing booking follows the terms recorded for it; please contact the hotel to confirm them."
+    },
+    "empty": {
+      "title": "The hotel has not published this content yet.",
+      "description": "Please contact the hotel for more information."
+    },
+    "others": "Other policies",
+    "help": "Questions?"
   }
 }

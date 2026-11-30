@@ -20,6 +20,7 @@ const full: ContactContent = {
     { icon: 'BED', title: { text: 'Lưu trú' } },
   ],
   inquiryAvailable: true,
+  privacyPublished: true,
 }
 const contact = {
   address: '1 Đường Biển, Phường A',
@@ -120,7 +121,7 @@ describe('trang Liên hệ Modern Tropical (M13)', () => {
   })
 
   it('chưa nhập nội dung: ẩn tiêu đề riêng, ảnh và dải; liên hệ vẫn còn', () => {
-    render({ intro: {}, features: [], inquiryAvailable: false })
+    render({ intro: {}, features: [], inquiryAvailable: false, privacyPublished: false })
     expect(headings(2)).toEqual([text.intro.eyebrow, text.direct.title])
     expect(screen.queryByRole('img', { name: 'Hồ bơi' })).toBeNull()
     expect(screen.queryByText(text.support.title)).toBeNull()
@@ -152,6 +153,20 @@ describe('trang Liên hệ Modern Tropical (M13)', () => {
 })
 
 describe('biểu mẫu liên hệ', () => {
+  it('đã công bố quyền riêng tư: liên kết mở tab mới, giữ chữ đang gõ', () => {
+    render(full)
+    const link = screen.getByRole('link', { name: text.form.privacyLink })
+    expect(link.getAttribute('href')).toBe('/privacy')
+    expect(link.getAttribute('target')).toBe('_blank')
+    expect(link.getAttribute('rel')).toBe('noopener')
+  })
+
+  it('chưa công bố: chỉ có dòng ghi chú, không liên kết', () => {
+    render({ ...full, privacyPublished: false })
+    expect(screen.getByText(text.form.privacy)).toBeTruthy()
+    expect(screen.queryByRole('link', { name: text.form.privacyLink })).toBeNull()
+  })
+
   it('đủ bốn trường theo mockup, bắt buộc, có nhãn; chủ đề năm lựa chọn', () => {
     const { container } = render(full)
     for (const label of [

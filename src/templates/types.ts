@@ -1,7 +1,8 @@
 import type { ComponentType, ReactNode } from 'react'
 import type { ContactContent } from '@/features/contact/view-model'
 import type { LocationContent } from '@/features/content/location-view'
-import type { AboutContent } from '@/features/content/view-model'
+import type { PolicyKind } from '@/features/content/policy'
+import type { AboutContent, Text } from '@/features/content/view-model'
 import type { HomeContent, RoomsState } from '@/features/home/view-model'
 import type { CatalogRoom, MoreRoom, RoomDetail } from '@/features/rooms/view-model'
 import type { GalleryPage } from '@/features/website-config/gallery-view'
@@ -22,6 +23,18 @@ export type TemplateModule = {
   about: AboutTemplate
   location: LocationTemplate
   contact: ContactTemplate
+  policy: PolicyTemplate
+}
+
+export type PolicyTemplate = {
+  View: ComponentType<{
+    kind: PolicyKind
+    /** Vắng khi khách sạn chưa công bố. */
+    text?: Text
+    contact: SiteView['contact']
+  }>
+  /** Cấu hình site hoặc nội dung công bố không đọc được: trạng thái gián đoạn bên trong vỏ. */
+  Unavailable: ComponentType
 }
 
 export type ContactTemplate = {

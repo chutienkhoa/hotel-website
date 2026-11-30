@@ -267,3 +267,33 @@ PMS chạy từ jar của mã hiện tại, mail trỏ vào máy chủ SMTP gi�
 | Hồi quy | `/`, `/rooms`, một chi tiết phòng, `/gallery`, `/about`, `/location` ở VI và EN: 200, không lỗi; chuyển trang tới Liên hệ, Back, Forward không tải lại tài liệu; sitemap có hai URL Liên hệ |
 
 **Chưa đạt hoặc chưa kiểm:** giờ lễ tân chưa được nhập nên chưa hiện; gửi thư thật; trạng thái "máy chủ không gửi được email" trên localhost (đã có test tự động); hạn mức 20 lời nhắn/giờ trên localhost (đã có test tích hợp); Firefox, thiết bị thật, trình đọc màn hình. Tắt JavaScript thì trang con có khung chờ chỉ hiện khung chờ, nên dòng hướng dẫn trong biểu mẫu không được thấy.
+
+## 13. Kết quả ba trang chính sách (2026-11-30)
+
+Phạm vi: [ADR 031](../../decisions/031-policy-pages.md). **PO ACCEPTED / COMPLETED** ngày 2026-11-30 ("FE-05 Final Acceptance & FE-06 M0"), PO kiểm trên localhost. Tổng kết FE-05: [10](10-final-report.md).
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| Unit test, typecheck, lint, format | 1415 đạt; sạch |
+| E2E trên bản build (bản sao ngoài repo), Chromium: `policy`, `shell`, `navigation`, `contact`, `loading` | lượt đầu 135 ca: 123 đạt, 1 bỏ qua, 11 lỗi trong `policy.spec` do test viết sai (đếm cả liên kết đổi ngôn ngữ; sai chuỗi gián đoạn trong vỏ); sửa test, chạy lại `policy.spec`: 20/20 |
+| Cùng bộ, WebKit | 135/135 |
+| Chromium: `rooms`, `about`, `location`, `home` | 91 đạt, 1 lỗi do kỳ vọng sitemap cũ chưa có hai trang mới; cập nhật, chạy lại `home.spec` hai trình duyệt: 104/104 |
+| `node-checks` (rò bí mật, cấu hình), `pnpm test:boundary` | 11/11; đạt |
+| Không chạy | `gallery.spec`, `content.spec` (phần không đổi); không chạy lại cả bộ một lượt |
+
+### Localhost với dữ liệu PMS thật (bản công bố v18), Chromium và WebKit
+
+Mỗi trình duyệt 126/126 mục đạt, chỉ đọc (không gửi biểu mẫu).
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| Sáu URL | 200; title, H1, `index`, canonical, hreflang, description, `lang` đúng; văn bản riêng tư và điều khoản trùng từng ký tự bản đã nhập; trang hủy hiện phiên bản đang hiệu lực, `/en` kèm thông báo và `lang="vi"` |
+| 1440, 1280, 768, 390, 320 | không tràn ngang; cột ≤ 680 căn giữa; H1 32 / 30 / 26; thân 15; header nền kem; liên kết trong trang cao ≥ 44 |
+| Điều hướng | liên kết chân trang và liên kết chéo, đổi ngôn ngữ, Back, Forward: không tải lại tài liệu, header giữ nguyên, spinner hiện khi chuyển trang, không request tải trước |
+| Biểu mẫu Liên hệ (VI, EN) | liên kết mở tab mới đúng locale; chữ đang gõ còn nguyên |
+| Trang phòng | tab "Chính sách" cùng văn bản, dẫn tới trang hủy |
+| Chung | không cookie `NEXT_LOCALE`; không lỗi console hay HTTP |
+
+**Chỉ kiểm bằng PMS giả lập:** chưa công bố, PMS lỗi và `429`, văn bản dài sát giới hạn và ký tự đặc biệt, sitemap khi chưa công bố, không có liên kết ở biểu mẫu (không đổi dữ liệu Local và không dừng PMS để tạo các trạng thái này). Số lời gọi PMS: riêng tư 2, điều khoản 2, hủy 1, sitemap ≤ 3. Tương phản thấp nhất của chữ mới: eyebrow 4,63 : 1.
+
+**Chưa kiểm:** Firefox, thiết bị thật, trình đọc màn hình.

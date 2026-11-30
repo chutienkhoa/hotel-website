@@ -34,7 +34,7 @@
 - Chưa giới hạn theo từng khách (website chưa có địa chỉ khách tin cậy, OPS-2): người gửi rác có thể làm đầy hạn mức chung.
 - Email thất bại sau mọi lần thử không có màn hình đọc lại; chỉ có log vận hành.
 - Tắt mail sau khi đã nhận lời nhắn thì dòng chờ giữ nội dung tới khi bật lại (hành vi chung của outbox).
-- Trang chính sách riêng tư chưa dựng nên dòng quyền riêng tư chưa có liên kết; yêu cầu pháp lý về đồng ý xử lý dữ liệu do PO và khách sạn xác nhận.
+- Từ [ADR 031](031-policy-pages.md) dòng quyền riêng tư có liên kết khi văn bản đã công bố; yêu cầu pháp lý về đồng ý xử lý dữ liệu do PO và khách sạn xác nhận.
 
 ## Hệ quả
 

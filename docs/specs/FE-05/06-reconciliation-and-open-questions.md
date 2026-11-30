@@ -1,6 +1,6 @@
 # FE-05 — Đối chiếu, sai khác, câu hỏi PO và backlog
 
-**Ngày:** 2026-11-29 · [Đặc tả](01-business-spec.md)
+**Ngày:** 2026-11-29 · [Đặc tả](01-business-spec.md) · Cập nhật 2026-11-30: backlog hiện hành được phân loại ở [lộ trình mục 27](../frontend/01-implementation-roadmap.md#27-đóng-fe-05-và-phân-loại-backlog-2026-11-30).
 
 ## 1. Đối chiếu mâu thuẫn
 
@@ -48,7 +48,7 @@ Chỉ ghi nhận; không tài liệu, Issue, mockup nào ngoài thư mục này 
 
 Bảng duy nhất. "A" là phương án đề xuất và đã được viết vào đặc tả.
 
-**Đã quyết 2026-11-29:** Q5-17…Q5-20 theo phương án A. Chỉ thị: "PO chấp nhận Q5-17, Q5-18, Q5-19 và Q5-20. Cho phép triển khai nhóm GN (Navigation Foundation) trước các nhóm chức năng khác của FE-05." Trả lời Q5-20: Google Chrome trên macOS, `localhost:3000`, click các mục menu. **Nhóm Rooms:** quyết định và phương án đang áp dụng ghi ở [05 mục 6](05-tasks-and-readiness.md#6-nhóm-rooms-2026-11-29). Q5-07, Q5-08 đã đóng cho Gallery ([05 mục 8](05-tasks-and-readiness.md#8-nghiệm-thu-rooms-nhóm-gallery-2026-11-29)); nguồn ảnh của Q5-07 sau đó chuyển sang PMS ([ADR 026](../../decisions/026-pms-managed-hotel-gallery.md)). **Q5-09, Q5-10** được chọn A rồi **thay bằng nội dung quản lý ở PMS** cùng ngày 2026-11-30 ([ADR 028](../../decisions/028-pms-managed-about-page.md)); B5-3 theo đó đã làm. Q5-11 được **thay bằng nội dung quản lý ở PMS** ngày 2026-11-30 ([ADR 029](../../decisions/029-pms-managed-location-page.md)); B5-4 theo đó đã làm. Q5-12 được **thay bằng form liên hệ và nội dung quản lý ở PMS** ngày 2026-11-30 ([ADR 030](../../decisions/030-pms-managed-contact-page.md); các dòng V5-09 và Q5-12 dưới đây là đề xuất cũ). Q5-13 vẫn chờ.
+**Đã quyết 2026-11-29:** Q5-17…Q5-20 theo phương án A. Chỉ thị: "PO chấp nhận Q5-17, Q5-18, Q5-19 và Q5-20. Cho phép triển khai nhóm GN (Navigation Foundation) trước các nhóm chức năng khác của FE-05." Trả lời Q5-20: Google Chrome trên macOS, `localhost:3000`, click các mục menu. **Nhóm Rooms:** quyết định và phương án đang áp dụng ghi ở [05 mục 6](05-tasks-and-readiness.md#6-nhóm-rooms-2026-11-29). Q5-07, Q5-08 đã đóng cho Gallery ([05 mục 8](05-tasks-and-readiness.md#8-nghiệm-thu-rooms-nhóm-gallery-2026-11-29)); nguồn ảnh của Q5-07 sau đó chuyển sang PMS ([ADR 026](../../decisions/026-pms-managed-hotel-gallery.md)). **Q5-09, Q5-10** được chọn A rồi **thay bằng nội dung quản lý ở PMS** cùng ngày 2026-11-30 ([ADR 028](../../decisions/028-pms-managed-about-page.md)); B5-3 theo đó đã làm. Q5-11 được **thay bằng nội dung quản lý ở PMS** ngày 2026-11-30 ([ADR 029](../../decisions/029-pms-managed-location-page.md)); B5-4 theo đó đã làm. Q5-12 được **thay bằng form liên hệ và nội dung quản lý ở PMS** ngày 2026-11-30 ([ADR 030](../../decisions/030-pms-managed-contact-page.md); các dòng V5-09 và Q5-12 dưới đây là đề xuất cũ). Q5-13 đã quyết ngày 2026-11-30 ([ADR 031](../../decisions/031-policy-pages.md), [09](09-policies-m0.md)).
 
 | ID | Câu hỏi | Đề xuất (A) | Phương án khác | Chặn |
 | --- | --- | --- | --- | --- |

@@ -398,3 +398,69 @@ Chỉ thị PO ngày 2026-11-30: các chỗ chưa đạt AA được ghi vào FE
 | F11-CON-4 | Trên Staging: đối chiếu địa chỉ, `mapUrl`, điện thoại, email, giờ lễ tân trước khi phát hành (C17); nhập nội dung Liên hệ |
 
 **Backlog khác:** FE-10 [F10-10](#22-backlog-fe-10-tương-phản-và-khả-năng-tiếp-cận) (tắt JavaScript). Phía PMS (test lỗi có sẵn trên baseline, thư thất bại không có màn hình): mục "Backlog" của đặc tả `docs/specs/PMS-0034-website-contact-2026-11-30.md` trong repo PMS; chưa tạo Issue trên GitHub.
+
+## 26. Ba trang chính sách của FE-05 (2026-11-30)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Phạm vi | `/privacy`, `/terms`, `/cancellation-policy` ở VI và EN; liên kết quyền riêng tư ở biểu mẫu Liên hệ; bỏ cookie `NEXT_LOCALE` ([ADR 031](../../decisions/031-policy-pages.md), [FE-05/05 mục 16](../FE-05/05-tasks-and-readiness.md#16-ba-trang-chính-sách-2026-11-30)) |
+| Thay đổi PMS | Không. Chỉ nhập văn bản demo qua PMS Admin trên Local |
+| Nghiệm thu | **PO ACCEPTED / COMPLETED ngày 2026-11-30**; chưa commit |
+| Staging | Chưa đổi; đối chiếu chỉ đọc cùng ngày: chưa có Quyền riêng tư, Điều khoản; chính sách hủy giống Local |
+| Issue FE-05 | Chưa đóng ([FE-05/10 mục 9](../FE-05/10-final-report.md#9-điều-kiện-đóng-issue-6)) |
+
+**Backlog chặn luồng đặt phòng:**
+
+| ID | Việc |
+| --- | --- |
+| B5-8 | Hợp đồng công khai chỉ biểu diễn được chính sách hủy có mức miễn phí đầu 24, 48 hoặc 72 giờ (`freeCancellationHours`, BE-16 PD-3). Chính sách `FREE_CANCELLATION`, `NON_REFUNDABLE` (và tùy chỉnh ngoài ba mức) bị trả `null`: website hiện "chưa công bố" và PMS không cho kích hoạt khi đang mở đặt phòng. **Phải quyết định và đổi hợp đồng trước khi luồng đặt phòng (FE-06, FE-07) hỗ trợ các loại này** |
+
+**Việc chuyển task khác:**
+
+| ID | Việc |
+| --- | --- |
+| F7-POL-1 | Bước đặt phòng dẫn tới Điều khoản, Chính sách hủy và nêu quyền riêng tư (FE-07) |
+| F8-POL-1 | Quản lý đặt phòng chỉ nhận bản tiếng Việt của điều khoản hủy đã ghi nhận (`policyText`), kể cả ở `/en` (FE-08) |
+| F11-POL-1 | Trước phát hành: khách sạn cung cấp và xuất bản văn bản chính thức VI, EN; **không chép văn bản demo của Local**; bổ sung bản tiếng Anh của chính sách hủy (tạo phiên bản mới) |
+
+F9-CON-3: trang quyền riêng tư và liên kết dưới nút gửi đã có; nội dung chính thức (việc nhận lời nhắn, thời gian lưu) và yêu cầu đồng ý xử lý dữ liệu vẫn do PO và khách sạn xác nhận.
+
+## 27. Đóng FE-05 và phân loại backlog (2026-11-30)
+
+FE-05 đã triển khai đủ 9 trang; báo cáo: [FE-05/10](../FE-05/10-final-report.md). Bảng dưới là danh sách việc còn mở hiện hành; nội dung chi tiết ở mục gốc. Chưa tạo hay sửa Issue trên GitHub.
+
+| Task | ID | Việc | Gốc |
+| --- | --- | --- | --- |
+| **FE-06** | Q5-03, Q5-04 | Bật tìm phòng ở trang chủ, danh mục, chi tiết; vai trò `/rooms` | FE-05/06 |
+| | B5-2 | Giá tham khảo ở danh mục (đề xuất: chỉ có giá sau khi chọn ngày) | FE-05/06 |
+| | ML-B4, ML-B2 | Ngôn ngữ của tên phòng, điều khoản hủy và cọc trong báo giá | UI-01-02/06 |
+| | F6-CTA | Nút "Đặt phòng" dẫn tới `/booking` chưa dựng khi đặt phòng mở | FE-04/06 |
+| **FE-07** | B5-8 | Loại chính sách hủy ngoài 24/48/72 giờ không biểu diễn được (**chặn**) | mục 26 |
+| | F7-POL-1 | Liên kết Điều khoản, Chính sách hủy, quyền riêng tư và đồng ý ở bước đặt | mục 26 |
+| | ML-B2, ML-B4 | Ngôn ngữ điều khoản và kết quả đặt phòng | UI-01-02/06 |
+| **FE-08** | F8-POL-1, ML-B4 | Điều khoản đã ghi nhận chỉ có tiếng Việt | mục 26 |
+| **FE-09** | B-4 (OPS-2) | Địa chỉ khách tin cậy, giới hạn tần suất (**chặn phát hành**) | FE-04/06 |
+| | B-5 | Route ảnh nhận mọi `v` nguyên dương | FE-04/06 |
+| | B-3 | HTTP 503 khi gián đoạn (kiểm ở FE-11) | FE-04/06 |
+| | F9-MAP-1, 2 | CSP và quyền riêng tư của bản đồ nhúng | mục 24 |
+| | F9-CON-1, 2, 3 | Giới hạn và gia cố biểu mẫu; nội dung đồng ý xử lý dữ liệu | mục 25, 26 |
+| **FE-10** | F10-01…10 | Tương phản, trình đọc màn hình, trình duyệt và thiết bị, WebKit gallery, tắt JavaScript | mục 22 |
+| **FE-11** | B-6, B-8 | Kiểm nội dung công bố; ảnh instance trong bản triển khai | FE-04/06 |
+| | F11-LOC-1…5 | Thứ tự phát hành, dữ liệu Vị trí trên Staging, vị trí thật | mục 24 |
+| | F11-CON-1…4 | Mail, theo dõi thư lỗi, dữ liệu Liên hệ | mục 25 |
+| | F11-POL-1 | Văn bản chính thức VI, EN; tiếng Anh của chính sách hủy; Staging hiện chưa có Quyền riêng tư, Điều khoản | mục 26 |
+| | F11-STG-1 | Quyết trạng thái công tắc đặt phòng Staging trước khi triển khai website | FE-05/10 mục 7 |
+| **Chưa gán** | B5-6 | Trình xem ảnh lớn | FE-05/06 |
+| | B-7, ML-B3 | Xem trước bản nháp trên website | FE-04/06 |
+| **PMS** | ML-B1 | Mô tả ảnh phòng theo ngôn ngữ | UI-01-02/06 |
+| | PMS-CON-BL-1…5 | Test lỗi có sẵn; thư lỗi không có màn hình | đặc tả Liên hệ ở repo PMS |
+
+**Đã xong, không còn là backlog:** B-1 (UI-03), B-2 (ADR 026), B5-1 (`V100`), B5-3 (ADR 028), B5-4 (ADR 029), B5-5 (ADR 030). **Đã đóng bằng quyết định:** B5-7 (không hiện ngày cập nhật, ADR 031).
+
+## 28. FE-06 M0 (2026-11-30)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Tài liệu | [FE-06/01…06](../FE-06/01-business-spec.md) |
+| Trạng thái | **M0 xong, chờ PO** (Cổng 4 và [bảng câu hỏi](../FE-06/06-reconciliation-and-open-questions.md#3-câu-hỏi-cần-po-quyết-định)); chưa triển khai |
+| Backend, hợp đồng | Đủ cho đề xuất; không đổi PMS |

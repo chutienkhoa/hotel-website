@@ -19,6 +19,7 @@ const view = (data: WebsiteContentLocalizedResponse) =>
     localization: data.localization,
     receptionHours: data.content.receptionHours,
     mapUrl: data.content.mapUrl,
+    privacyText: data.content.privacyText,
   })
 
 describe('view model trang Liên hệ (ADR 030)', () => {
@@ -79,6 +80,16 @@ describe('view model trang Liên hệ (ADR 030)', () => {
     const content = view(data)
     expect(content).toMatchObject({ intro: {}, features: [], inquiryAvailable: false })
     expect(content.image).toBeUndefined()
+  })
+
+  it('liên kết quyền riêng tư chỉ có khi văn bản đã công bố (ADR 031)', () => {
+    const data = vietnamese()
+    expect(view(data).privacyPublished).toBe(true)
+    for (const privacyText of [null, '', ' \n ']) {
+      expect(view({ ...data, content: { ...data.content, privacyText } }).privacyPublished).toBe(
+        false,
+      )
+    }
   })
 
   it.each(['http://maps.example/a', 'javascript:alert(1)', 'https://user:pw@maps.example/a', ''])(

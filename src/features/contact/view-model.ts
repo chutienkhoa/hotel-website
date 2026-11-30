@@ -20,6 +20,8 @@ export type ContactContent = {
   features: SupportItem[]
   /** Chỉ `true` khi PMS nói biểu mẫu đang nhận được lời nhắn. */
   inquiryAvailable: boolean
+  /** Chính sách quyền riêng tư đã công bố: biểu mẫu mới dẫn tới trang đó (ADR 031). */
+  privacyPublished: boolean
 }
 
 export type ContactSources = {
@@ -28,6 +30,7 @@ export type ContactSources = {
   localization: Localization
   receptionHours: string | null | undefined
   mapUrl: string | null | undefined
+  privacyText: string | null | undefined
 }
 
 export function toContactContent(sources: ContactSources): ContactContent {
@@ -69,5 +72,6 @@ export function toContactContent(sources: ContactSources): ContactContent {
     mapUrl: safeMapUrl(sources.mapUrl),
     features,
     inquiryAvailable: contact?.inquiryAvailable === true,
+    privacyPublished: Boolean(sources.privacyText?.trim()),
   }
 }

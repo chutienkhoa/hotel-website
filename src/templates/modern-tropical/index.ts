@@ -6,6 +6,7 @@ import { gallery } from './gallery'
 import { HeroBanner } from './HeroBanner'
 import { home } from './home'
 import { location } from './location'
+import { policy } from './policy'
 import { rooms } from './rooms'
 import { Shell } from './Shell'
 import { Unavailable } from './Unavailable'
@@ -23,4 +24,5 @@ export const modernTropical: TemplateModule = {
   about,
   location,
   contact,
+  policy,
 }

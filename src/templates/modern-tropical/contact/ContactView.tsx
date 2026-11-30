@@ -89,7 +89,11 @@ export function ContactView({
         </section>
         {hasCard ? (
           <div className="min-w-0 xl:col-start-2 xl:row-span-2 xl:row-start-1">
-            {open ? <ContactForm contacts={contacts} /> : <DirectContact contacts={contacts} />}
+            {open ? (
+              <ContactForm contacts={contacts} privacyPublished={content.privacyPublished} />
+            ) : (
+              <DirectContact contacts={contacts} />
+            )}
           </div>
         ) : null}
         {photo ? (

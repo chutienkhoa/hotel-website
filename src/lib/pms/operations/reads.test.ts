@@ -19,6 +19,7 @@ import {
   getRoomType,
   getRoomTypeImage,
   getSiteConfig,
+  getLegalContent,
   getWebsiteContent,
   getWebsiteContentPreview,
   listRoomTypes,
@@ -168,6 +169,23 @@ describe('bản lưu theo từng tài nguyên', () => {
     expect(again[1]).toMatchObject({
       meta: { status: 304 },
       data: fixture('website-content.localized-vi.gallery'),
+    })
+  })
+
+  it('văn bản pháp lý: không include, bản lưu và ETag riêng với bản kèm thư viện (ADR 031)', async () => {
+    const first = await getLegalContent('vi')
+    await getWebsiteContent('vi')
+    const again = await getLegalContent('vi')
+    expect(mock.requests.map((request) => request.query)).toEqual([
+      { locale: 'vi' },
+      { locale: 'vi', include: 'gallery' },
+      { locale: 'vi' },
+    ])
+    expect(conditionalHeader(1)).toBeUndefined()
+    expect(conditionalHeader(2)).toBe(first.ok ? first.meta.etag : 'x')
+    expect(again).toMatchObject({
+      meta: { status: 304 },
+      data: fixture('website-content.localized-vi'),
     })
   })
 

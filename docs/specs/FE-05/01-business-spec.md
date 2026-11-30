@@ -2,6 +2,7 @@
 
 **Ngày:** 2026-11-29 · **Người soạn:** Claude Code · **Issue:** `hotel-website#6` (FE-05), cha `hotel-system#30` · **Phụ thuộc:** FE-04 (PO chấp nhận kèm hạn chế đã ghi), **Cổng 3 của GOV-05 (chưa chấp nhận)**
 **Trạng thái:** **M0, chờ PO quyết định** (Q5-01…Q5-16). Nhóm Rooms (P1, P2) **PO đã nghiệm thu** ngày 2026-11-29; chỗ khác đặc tả này ghi ở [05 mục 6, 7](05-tasks-and-readiness.md#6-nhóm-rooms-2026-11-29). Gallery (P3) đã triển khai, chờ nghiệm thu ([05 mục 8](05-tasks-and-readiness.md#8-nghiệm-thu-rooms-nhóm-gallery-2026-11-29)). Cập nhật 2026-11-30: Giới thiệu và Vị trí **PO đã nghiệm thu** ([05 mục 14](05-tasks-and-readiness.md#14-nghiệm-thu-vị-trí-và-đồng-bộ-staging-2026-11-30)); Liên hệ đang ở M0, đề xuất mới ở [08](08-contact-m0.md); ba trang chính sách chưa triển khai. Riêng nhóm điều hướng GN (BR5-12…15, Q5-17…Q5-20) đã được PO duyệt và triển khai ngày 2026-11-29, chờ review. Không mục nào khác trong tài liệu này là thiết kế đã duyệt, trừ nội dung dẫn chiếu quyết định đã có. Đặc tả viết theo **phương án đề xuất** của [bảng câu hỏi PO](06-reconciliation-and-open-questions.md#3-câu-hỏi-cần-po-quyết-định); PO chọn khác thì sửa đặc tả trước khi triển khai.
+**Cập nhật 2026-11-30 (hiện hành):** đủ 9 trang đã triển khai, Policies đã được PO nghiệm thu; kết quả từng tiêu chí AC-F5-01…21 và điều khoản đã được ADR sau thay: [10 mục 3](10-final-report.md#3-tiêu-chí-nghiệm-thu). Đoạn "Trạng thái" trên và phần thân là đặc tả M0.
 **Căn cứ mã:** `hotel-website` `develop` `734abea` (cây làm việc sạch khi soạn) · PMS (`hotel`, chỉ đọc) `develop-v2` `32091c75`.
 
 Bộ tài liệu: **01** (đặc tả, thiết kế trang) · [02](02-technical-design.md) (thiết kế kỹ thuật) · [03](03-api-integration.md) (API và dữ liệu) · [04](04-test-plan.md) (kiểm thử) · [05](05-tasks-and-readiness.md) (nhóm việc, độ sẵn sàng, hồ sơ Cổng 3) · [06](06-reconciliation-and-open-questions.md) (đối chiếu, sai khác, câu hỏi PO).
@@ -200,6 +201,8 @@ Dữ liệu khách không vào URL, log, analytics hay bộ nhớ trình duyệt
 **Trạng thái:** đã tiếp nhận chỉ khi PMS đã lưu; lỗi trường; bị chặn; quá nhiều; không nhận được; chưa rõ (gửi lại không tạo lời nhắn thứ hai). **Responsive:** < 1280 một cột: thông tin → thẻ → ảnh; dải 2 × 2 ở 768–1279, một cột trên mobile.
 
 ### P7, P8, P9 — Chính sách (không có mockup, Q5-13)
+
+**Đã thay bởi [ADR 031](../../decisions/031-policy-pages.md)** (2026-11-30; tên trang, số đo, trạng thái: [09](09-policies-m0.md)). Phần dưới là đề xuất M0 cũ.
 
 Một mẫu trang văn bản dùng chung.
 

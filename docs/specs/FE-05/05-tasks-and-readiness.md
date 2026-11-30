@@ -1,7 +1,7 @@
 # FE-05 — Nhóm triển khai, độ sẵn sàng và hồ sơ Design Gate 3
 
 **Ngày:** 2026-11-29 · **Trạng thái:** M0 xong, **dừng chờ PO** cho G0…G7. Nhóm **GN đã triển khai** theo chỉ thị cùng ngày, chờ review · Chưa stage, commit, push; chưa sửa GitHub.
-**Cập nhật 2026-11-30:** Vị trí **PO ACCEPTED / COMPLETED** ([mục 14](#14-nghiệm-thu-vị-trí-và-đồng-bộ-staging-2026-11-30)); Liên hệ M0 chờ duyệt ([08](08-contact-m0.md)). FE-05 chưa đóng.
+**Cập nhật 2026-11-30 (hiện hành):** đủ 9 trang đã triển khai; Policies **PO ACCEPTED / COMPLETED** ([mục 17](#17-nghiệm-thu-chính-sách-và-tổng-kết-fe-05-2026-11-30)). Tổng kết, tiêu chí, backlog, điều kiện đóng Issue: [10](10-final-report.md). Issue #6 chưa đóng. Các mục dưới ghi lịch sử theo thời điểm.
 
 > **Phụ thuộc bổ sung (2026-11-29):** các nhóm G0…G7 **tạm dừng** cho tới khi [UI-01, UI-02, UI-03](../UI-01-02/05-tasks-and-readiness.md#3-phụ-thuộc-của-fe-05) được nghiệm thu. Sau đó FE-05 đọc nội dung theo locale, dùng `features/localization` và khối báo pháp lý; xét lại rủi ro "nội dung một ngôn ngữ" và Q5-09 (tiện ích khách sạn đã có nguồn).
 
@@ -250,3 +250,36 @@ Thời gian từ sân bay còn đối chiếu [hướng dẫn của Vietnam Airl
 **Bổ sung theo chỉ thị PO cùng ngày:** nút chuyển ngôn ngữ ở Cài đặt website không còn bị khuất trên màn hình thấp (khối ngôn ngữ ghim ở chân menu, danh sách mục cuộn riêng; chỉ đổi trình bày). Test PMS lỗi có sẵn đã xác nhận trên baseline. PMS Local chạy bản mới, mail vẫn vào máy chủ SMTP giả; **sẵn sàng cho PO nghiệm thu**, giờ lễ tân do PO nhập.
 
 **Phát hành:** PMS (`V104`) trước, cấu hình mail, nhập và xuất bản nội dung, rồi website; hoàn tác website trước. Việc để lại: [lộ trình mục 25](../frontend/01-implementation-roadmap.md#25-trang-liên-hệ-của-fe-05-2026-11-30). Kết quả kiểm thử: [04 mục 12](04-test-plan.md#12-kết-quả-trang-liên-hệ-2026-11-30).
+
+## 16. Ba trang chính sách (2026-11-30)
+
+**Chỉ thị PO:** "FE-05 – Policies: M0 Approval & Implementation". Phân tích: [09](09-policies-m0.md); quyết định: [ADR 031](../../decisions/031-policy-pages.md).
+
+| Repo | Thay đổi |
+| --- | --- |
+| Website | Route `/privacy`, `/terms`, `/cancellation-policy` (VI, EN); `features/content/policy.ts`, `loadPolicy`; template `policy`; `getLegalContent`; sitemap; liên kết quyền riêng tư ở biểu mẫu Liên hệ; `localeCookie: false`; test; tài liệu |
+| PMS (`hotel`) | Không đổi mã, migration, hợp đồng |
+
+**Dữ liệu demo trên Local** (nhập qua PMS Admin, PO tự đăng nhập):
+
+| Mục | Kết quả |
+| --- | --- |
+| Trước khi nhập | bản nháp 17 trùng bản công bố v17; bốn trường Quyền riêng tư, Điều khoản (VI, EN) trống |
+| Đã nhập, lưu nháp, xuất bản | v18: bốn trường văn bản demo, đầu mỗi bản ghi rõ "nội dung demo, không phải văn bản pháp lý chính thức"; không thời hạn lưu trữ, không điều khoản hoàn tiền |
+| Đối chiếu database (chỉ đọc) | v18 chỉ khác v17 ở bốn trường đó; chính sách hủy (phiên bản 2, lần kích hoạt 2) và cài đặt đặt phòng không đổi |
+| Staging | Không đụng tới |
+
+Chính sách hủy chưa có bản tiếng Anh nên `/en/cancellation-policy` hiện bản tiếng Việt kèm thông báo. Giới hạn loại chính sách: backlog [B5-8](../frontend/01-implementation-roadmap.md#26-ba-trang-chính-sách-của-fe-05-2026-11-30). Kết quả kiểm: [04 mục 13](04-test-plan.md#13-kết-quả-ba-trang-chính-sách-2026-11-30). Chưa commit, Issue FE-05 chưa đóng. Nghiệm thu: mục 17.
+
+## 17. Nghiệm thu chính sách và tổng kết FE-05 (2026-11-30)
+
+**Chỉ thị PO:** "FE-05 Final Acceptance & FE-06 M0". PO kiểm localhost và **chấp nhận Privacy Policy, Terms and Conditions, Cancellation Policy: PO ACCEPTED / COMPLETED**.
+
+| Việc | Kết quả |
+| --- | --- |
+| Tổng kết 9 trang, tiêu chí, kiểm thử, mã nguồn | [10](10-final-report.md) |
+| Backlog | phân loại ở [lộ trình mục 27](../frontend/01-implementation-roadmap.md#27-đóng-fe-05-và-phân-loại-backlog-2026-11-30) |
+| Đối chiếu Staging ba chính sách | chỉ đọc; Staging chưa có Quyền riêng tư, Điều khoản; chính sách hủy giống Local; không đổi gì ([10 mục 6](10-final-report.md#6-đối-chiếu-staging-chỉ-đọc-2026-11-30)) |
+| Mã nguồn FE-05 | không sửa thêm; không chạy lại kiểm thử |
+| Còn mở để đóng Issue | [10 mục 9](10-final-report.md#9-điều-kiện-đóng-issue-6) |
+| FE-06 | chỉ M0 ([FE-06](../FE-06/01-business-spec.md)); chưa triển khai |

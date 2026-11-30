@@ -23,6 +23,7 @@ import {
   type InquiryProblems,
   type InquiryValues,
 } from '@/features/contact/inquiry'
+import { Link } from '@/i18n/navigation'
 import type { ContactLink } from './DirectContact'
 import { CARD, CARD_TITLE } from './card'
 
@@ -63,7 +64,13 @@ async function readOutcome(response: Response): Promise<InquiryOutcome> {
  * khách chỉ nằm trong state của trang: không vào URL, bộ nhớ trình duyệt hay analytics. Nút gửi chỉ bật khi
  * JavaScript đã sẵn sàng nên trình duyệt không bao giờ tự gửi form.
  */
-export function ContactForm({ contacts }: { contacts: ContactLink[] }) {
+export function ContactForm({
+  contacts,
+  privacyPublished,
+}: {
+  contacts: ContactLink[]
+  privacyPublished: boolean
+}) {
   const t = useTranslations('contact')
   const locale = useLocale()
   const ready = useSyncExternalStore(
@@ -304,6 +311,19 @@ export function ContactForm({ contacts }: { contacts: ContactLink[] }) {
           {t('form.submit')}
         </Button>
         <p className="mt-3 text-center text-[13px] leading-[1.5] text-muted">{t('form.privacy')}</p>
+        {privacyPublished ? (
+          <p className="text-center text-[13px] leading-[1.5]">
+            {/* Mở tab mới có chủ ý (ADR 031): chuyển trang cùng tab sẽ mất lời nhắn đang gõ. */}
+            <Link
+              href="/privacy"
+              target="_blank"
+              rel="noopener"
+              className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4"
+            >
+              {t('form.privacyLink')}
+            </Link>
+          </p>
+        ) : null}
         <noscript>
           <p className="mt-3 text-center text-[15px]">{t('form.noscript')}</p>
         </noscript>
