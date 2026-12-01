@@ -6,6 +6,7 @@ import { quotePayload, type QuotePayload } from './quote-token'
 import { seal, unseal } from './seal'
 
 // Cookie của lần đặt phòng (ADR 034, FE-07/02 mục 4): nơi duy nhất còn nhớ một lần đặt sau khi trang tải lại.
+// Không giữ trạng thái đặt phòng: trạng thái luôn đọc lại từ PMS.
 // Mã hóa, `HttpOnly`, `SameSite=Strict`, chỉ gửi tới `/api/booking`; `Secure` khi website chạy HTTPS. Không chứa
 // dữ liệu của khách và không chứa khóa chống đặt trùng (khóa được suy lại từ báo giá).
 
@@ -26,6 +27,8 @@ const attemptSchema = z.strictObject({
   quote: quotePayload,
   createdAt: z.number().int().positive(),
   resolved: z.enum(['booked', 'refused', 'not-booked']).optional(),
+  /** Mã đặt phòng công khai khi đã đặt được: vẫn nêu được mã lúc không đọc được trạng thái. */
+  reference: z.string().min(1).max(32).optional(),
 })
 
 export type Attempt = z.infer<typeof attemptSchema>

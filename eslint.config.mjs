@@ -25,6 +25,16 @@ const serverOnlyModules = [
   '@/features/booking/attempt',
   '@/features/booking/submit',
   '@/features/booking/status',
+  // Quản lý đặt phòng (FE-08): phiên, view model, giới hạn và năm cửa chỉ chạy ở server.
+  '@/features/manage-booking/api',
+  '@/features/manage-booking/session',
+  '@/features/manage-booking/limit',
+  '@/features/manage-booking/view',
+  '@/features/manage-booking/lookup',
+  '@/features/manage-booking/exchange',
+  '@/features/manage-booking/detail',
+  '@/features/manage-booking/cancel',
+  '@/features/manage-booking/close',
 ]
 
 export default defineConfig([

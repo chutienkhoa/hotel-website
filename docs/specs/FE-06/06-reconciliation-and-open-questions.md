@@ -9,7 +9,7 @@ Chỉ ghi nhận; không sửa Issue, mockup, hợp đồng.
 | ID | Mâu thuẫn hoặc điểm lệch | Cách xử lý |
 | --- | --- | --- |
 | F6-C01 | M02 có bộ lọc, sắp xếp; hợp đồng, đặc tả không có | bỏ (Q6-03) |
-| F6-C02 | M02, M03 hiện "800,000 VND / night"; giá theo từng đêm, cấm trung bình (ADR 017) | giá cả kỳ và từng đêm (V6-03) |
+| F6-C02 | M02, M03 hiện "800,000 VND / night"; giá theo từng đêm, cấm trung bình (ADR 017) | giá cả kỳ và từng đêm (V6-03). **Thay ở thẻ phòng kết quả tìm** bởi V6-13 (PO 2026-12-01); ADR 017 về lưu và tính giá ở PMS không đổi |
 | F6-C03 | M02, M03 không có số lượng, giỏ; cần nhiều loại phòng (AC-05…07) | V6-02 |
 | F6-C04 | Không mockup nào vẽ báo giá, hết hạn, lỗi, tablet, mobile | bản nháp 07 (V6-05, 09, 12) |
 | F6-C05 | `DV-27`, `DV-29` đề xuất bỏ m², giường, hướng nhìn vì thiếu trường; từ `V100` đã có nguồn | hiện diện tích ở kết quả |
@@ -42,6 +42,10 @@ Chỉ ghi nhận; không sửa Issue, mockup, hợp đồng.
 | V6-10 | M02 → S4 | Dòng điều kiện (chế độ đặt, Chính sách hủy) trên danh sách | Nhỏ | G1 |
 | V6-11 | M01, M02 → S1 | Thanh tìm hoạt động, lỗi dưới thanh | Nhỏ | G5 |
 | V6-12 | — → S6 | Tablet một cột; thanh dính đáy; báo giá mobile trong tấm trượt | Lớn | T1, M1–M4 |
+
+### V6-13 — thẻ phòng hiện giá trung bình đêm (PO 2026-12-01, "FE-06 — Room Search Results UI Improvement")
+
+Thay phần S4 của V6-03: thẻ phòng ở kết quả `/rooms` hiện "Giá trung bình / đêm" cho một phòng và **bỏ** "Giá từng đêm". Giá từng đêm và tổng giữ ở báo giá và ở Chi tiết loại phòng. Quy tắc: [01, BR6-12](01-business-spec.md#4-quy-tắc-nghiệp-vụ). Bản nháp Cổng 4 không sửa.
 
 ### Điểm bổ sung khi triển khai
 

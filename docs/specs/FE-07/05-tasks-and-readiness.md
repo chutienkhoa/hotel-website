@@ -15,7 +15,7 @@ Bộ tài liệu: [01](01-business-spec.md) · [02](02-technical-design.md) · [
 | M3 | S3, S7 ở S3 | M2 | 06–08 | **ACCEPTED WITH DEFERRED INTEGRATION CHECKS** (PO 2026-12-01) |
 | M4 | S4, S8, S9, S11 đóng và gián đoạn; gửi; smoke với PMS thật | M3 | 07, 09, 10, 14 | **ACCEPTED — phạm vi implementation** (PO 2026-12-01) |
 | M5 | S5, S6, S10, S11 trang kết quả trống | M4 | 11–13, 15 | **ACCEPTED — phạm vi implementation** (PO 2026-12-01); cọc và Request **Pending Real PMS Acceptance** |
-| M6 | M6-C1…C8 ([09 mục 4](09-acceptance-record.md#4-điều-kiện-còn-lại-của-m6)) | PMS-WEB-01…03, chỉ thị PO | 01–19 | **chưa bắt đầu** |
+| M6 | M6-C1…C9 ([09 mục 4](09-acceptance-record.md#4-điều-kiện-còn-lại-của-m6)) | PMS-WEB-01…04 ([mục 6](#6-dependency-pms-web-04-trạng-thái-booking-result-m6)), chỉ thị PO | 01–19 | **chưa bắt đầu** |
 
 FE-07 **chưa nghiệm thu toàn bộ**. Bản ghi: [09](09-acceptance-record.md).
 
@@ -119,3 +119,18 @@ Admin PMS còn thiếu màn hình cho quy tắc lưu trú, cọc, tài khoản n
 - **M4 và M5 (2026-12-01):** cùng base, thay đổi chưa stage; PMS không đổi. Kiểm: [04 mục 3.4](04-test-plan.md#34-kết-quả-m4-và-m5-2026-12-01). Xem kỹ khi review: điều kiện hiện màn và đổi địa chỉ (`checkout/Outcome.tsx`, `address.ts`), `flow/reducer.ts` (`done`, `ended`, `resumesReview`), nút "Gửi lại", khóa nút header.
 
 - **Nghiệm thu M4, M5 (2026-12-01):** chỉ cập nhật tài liệu; không sửa mã, không chạy lại test, không audit. [09](09-acceptance-record.md).
+
+## 6. Dependency PMS-WEB-04: trạng thái Booking Result (M6)
+
+PO 2026-12-01. Nguyên nhân và quyết định: [06 mục 16](06-reconciliation-and-open-questions.md#16-trạng-thái-booking-result-sau-khi-tải-lại-po-2026-12-01); khi tích hợp: [06 mục 17](06-reconciliation-and-open-questions.md#17-tích-hợp-pms-web-04-2026-12-01). Hợp đồng: [03 mục 9](03-api-integration.md#9-trạng-thái-hiện-tại-pms-web-04).
+
+| Việc | Phía | Trạng thái |
+| --- | --- | --- |
+| PMS-WEB-04: `GET /api/public/v1/bookings/status` và hợp đồng chính thức | PMS | PO chấp nhận hợp đồng; chạy ở PMS Local |
+| Hợp đồng canonical, adapter, PMS giả lập | website | xong, chưa commit |
+| Cửa `status` đọc trạng thái hiện tại khi tải lại và đổi ngôn ngữ | website | xong, chưa commit |
+| Trang kết quả: tám trạng thái, các biến thể cọc, chưa xác minh | website | xong, chưa commit |
+| Test mục tiêu ([04 mục 5](04-test-plan.md#5-kết-quả-tích-hợp-pms-web-04-2026-12-01-node-24223-cây-chưa-commit-trên-aa362a4)) | website | đạt |
+| Nghiệm thu với đặt phòng thật trên localhost (M6-C9) | PO | **chờ**: cần phiên trình duyệt đã gửi đặt phòng |
+
+Phụ thuộc commit: trang kết quả dùng lại chữ `manageBooking.status`, `manageBooking.deposit`, `booking.status` và màu `info`, `neutral` của FE-08, nên commit cùng hoặc sau FE-08.

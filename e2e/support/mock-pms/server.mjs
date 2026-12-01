@@ -54,6 +54,7 @@ const ROUTES = [
   { operation: 'searchAvailability', method: 'POST', path: /^\/availability\/search$/ },
   { operation: 'createQuote', method: 'POST', path: /^\/quotes$/ },
   { operation: 'reconcileBooking', method: 'GET', path: /^\/bookings\/reconcile$/ },
+  { operation: 'getBookingStatus', method: 'GET', path: /^\/bookings\/status$/ },
   { operation: 'submitBooking', method: 'POST', path: /^\/bookings$/ },
   { operation: 'requestManageLink', method: 'POST', path: /^\/manage-booking\/lookup$/ },
   { operation: 'exchangeManageToken', method: 'POST', path: /^\/manage-booking\/exchange$/ },
@@ -217,6 +218,70 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
     send(response, status, body, { ...retry, ...headers })
   }
 
+  /**
+   * `GET /bookings/status` (PMS-WEB-04) khi không có kịch bản: dựng "hiện tại" từ phản hồi submit đã lưu cùng khóa,
+   * như một PMS chưa ai đụng tới đặt phòng. Muốn trạng thái khác thì xếp kịch bản `current`.
+   */
+  function submittedBooking(key) {
+    const stored = idempotency.get(`submitBooking:${key}`)
+    if (!stored) return undefined
+    const original = fixture(stored.name)
+    return original.status < 300 ? JSON.parse(original.body) : undefined
+  }
+
+  function currentDeposit(submitted) {
+    const { deposit } = submitted
+    if (deposit === undefined) return { state: 'NO_TERMS' }
+    if (!deposit.required) return { state: 'ZERO_DEPOSIT' }
+    return {
+      state: deposit.state,
+      total: submitted.totalAmount,
+      required: deposit.requiredAmount,
+      received: '0',
+      outstanding: deposit.requiredAmount,
+      depositDeadlineAt: deposit.depositDeadlineAt,
+      graceEndsAt: deposit.graceEndsAt,
+      timeZone: deposit.timeZone,
+      instruction: {
+        transferReference: deposit.transferReference,
+        recipient: deposit.recipient,
+      },
+      cancellation: null,
+    }
+  }
+
+  /** `name`: fixture trạng thái cần trả, giữ mã đặt phòng của lần gửi. */
+  function sendCurrent(context, name) {
+    const { request, response } = context
+    const key = request.headers['idempotency-key']
+    if (key === undefined) return sendFixture(response, 'error.booking-status.missing-key')
+    if (!/^[A-Za-z0-9._~-]{16,64}$/.test(key)) {
+      return sendFixture(response, 'error.booking-status.malformed-key')
+    }
+    const submitted = submittedBooking(key)
+    if (!submitted) return sendFixture(response, 'booking-status.not-available')
+    let body
+    if (name !== undefined) {
+      body = JSON.parse(fixture(name).body)
+      if (body.booking) body.booking.reservationReference = submitted.reservationReference
+    } else if (submitted.outcome === 'PENDING_APPROVAL') {
+      body = JSON.parse(fixture('booking-status.pending-approval').body)
+      body.booking.reservationReference = submitted.reservationReference
+    } else {
+      body = {
+        state: 'AVAILABLE',
+        booking: {
+          reservationReference: submitted.reservationReference,
+          status: 'CONFIRMED',
+          totalAmount: submitted.totalAmount,
+          currency: submitted.currency,
+          deposit: currentDeposit(submitted),
+        },
+      }
+    }
+    return send(response, 200, JSON.stringify(body))
+  }
+
   /** Trả `true` khi kịch bản đã tự trả lời (hoặc cố ý phá kết nối). */
   function runScenario(scenario, context) {
     const { response, request } = context
@@ -243,6 +308,9 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
         return true
       case 'disconnect':
         request.socket.destroy()
+        return true
+      case 'current':
+        sendCurrent(context, scenario.fixture)
         return true
       case 'truncate':
         response.writeHead(scenario.status ?? 200, {
@@ -349,6 +417,7 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
     ) {
       return sendFixture(response, 'error.not-found')
     }
+    if (operation === 'getBookingStatus') return sendCurrent(context)
     if (operation === 'reconcileBooking') {
       const key = url.searchParams.get('idempotencyKey') ?? ''
       if (!/^[A-Za-z0-9._~-]{16,64}$/.test(key)) {

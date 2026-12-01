@@ -1,6 +1,6 @@
 import type { NextConfig } from 'next'
 import createNextIntlPlugin from 'next-intl/plugin'
-import { privateSources } from './src/features/seo/public-routes'
+import { noReferrerSources, privateSources } from './src/features/seo/public-routes'
 
 // - Không bật `cacheComponents` (quyết định Q-04; dữ liệu giao dịch phải `no-store`).
 // - Không khai báo `images.remotePatterns` (quyết định Q-06; mặc định từ chối nguồn ảnh ngoài).
@@ -25,10 +25,16 @@ const nextConfig: NextConfig = {
   // stream như thường.
   htmlLimitedBots: /.*/,
   async headers() {
-    return privateSources().map((source) => ({
-      source,
-      headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
-    }))
+    return [
+      ...privateSources().map((source) => ({
+        source,
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
+      })),
+      ...noReferrerSources().map((source) => ({
+        source,
+        headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
+      })),
+    ]
   },
 }
 

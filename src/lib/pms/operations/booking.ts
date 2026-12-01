@@ -1,4 +1,5 @@
 import 'server-only'
+import type { BookingStatusResponse } from '../contract/generated/booking-status-response'
 import type { BookingSubmitRequest } from '../contract/generated/booking-submit-request'
 import type { BookingSubmitResponse } from '../contract/generated/booking-submit-response'
 import { isIdempotencyKey } from '../contract/validator'
@@ -10,8 +11,8 @@ import {
   type NextStep,
   type UnavailableReason,
 } from '../errors'
-import type { FieldProblem, PmsFailure, PmsRequestContext } from '../result'
-import { callJson } from './execute'
+import type { FieldProblem, PmsFailure, PmsRequestContext, PmsResult } from '../result'
+import { callJson, toResult } from './execute'
 
 type Confirmed = Extract<BookingSubmitResponse, { outcome: 'CONFIRMED' }>
 type RequiredDeposit = Extract<NonNullable<Confirmed['deposit']>, { required: true }>
@@ -189,6 +190,26 @@ export async function submitBooking(
     outcome: 'unknown',
     failure: { kind: 'invalid-response', reason: 'status', status: outcome.meta.status },
   }
+}
+
+/** Đặt phòng HIỆN TẠI của một lần gửi. */
+export type CurrentBooking = Extract<BookingStatusResponse, { state: 'AVAILABLE' }>['booking']
+
+/**
+ * `GET /bookings/status` (PMS-WEB-04): đặt phòng hiện tại của lần gửi mang khóa này; khóa chỉ đi trong header.
+ * Đúng một request, chỉ đọc. `NOT_AVAILABLE` KHÔNG có nghĩa là không có đặt phòng.
+ */
+export async function getBookingStatus(
+  idempotencyKey: string,
+  context: PmsRequestContext = {},
+): Promise<PmsResult<BookingStatusResponse>> {
+  return toResult(
+    await callJson(
+      { operation: 'getBookingStatus', headers: { idempotencyKey } },
+      context,
+      'booking-status-response',
+    ),
+  )
 }
 
 /**

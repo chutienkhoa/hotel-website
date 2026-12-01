@@ -4,6 +4,7 @@ import type { ErrorObject, ValidateFunction } from 'ajv/dist/2020'
 import type { AnyValidateFunction } from 'ajv/dist/types'
 import type { AvailabilitySearchRequest } from './generated/availability-search-request'
 import type { AvailabilitySearchResponse } from './generated/availability-search-response'
+import type { BookingStatusResponse } from './generated/booking-status-response'
 import type { BookingSubmitRequest } from './generated/booking-submit-request'
 import type { BookingSubmitResponse } from './generated/booking-submit-response'
 import type { ContactInquiryRequest } from './generated/contact-inquiry-request'
@@ -34,6 +35,7 @@ import { CONTRACT_SCHEMAS, SCHEMA_BASE } from './schemas'
 export type ContractTypes = {
   'availability-search-request': AvailabilitySearchRequest
   'availability-search-response': AvailabilitySearchResponse
+  'booking-status-response': BookingStatusResponse
   'booking-submit-request': BookingSubmitRequest
   'booking-submit-response': BookingSubmitResponse
   'contact-inquiry-request': ContactInquiryRequest

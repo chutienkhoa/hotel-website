@@ -97,6 +97,17 @@ M04 (`PMS-0034-booking-information-approved.png`) và M05 (`PMS-0034-booking-con
 - Không hạn phản hồi cụ thể khi chưa có P1, không cam kết 24 giờ, không chuyển khoản, không hủy hay quản lý.
 - Biến thể chỉ có mã. Liên hệ từ PMS.
 
+### S5, S6 — Trang kết quả v02 (PO 2026-12-01)
+
+Mockup [`FE-07-S05-booking-result-desktop-v02-approved.png`](../../designs/mockups/FE-07-S05-booking-result-desktop-v02-approved.png), **PO APPROVED 2026-12-01** (chỉ thị "FE-07 — Booking Result UI Redesign V2"). SHA-256 `2caef5e996a71e95f7e512c072a460b2bc96b7eb241aac968b7ed65bf3817013`. Thay bố cục của S5, S6 ở trên; quy tắc nghiệp vụ giữ nguyên. Khác biệt khi triển khai: [06 mục 18](06-reconciliation-and-open-questions.md#18-trang-kết-quả-v02-po-2026-12-01).
+
+- Giữ tiêu đề trang, thanh bước, header, footer.
+- Card kết quả: dấu trạng thái, tiêu đề, lời giải thích, trang trí SVG/CSS (đồi, khách sạn, cọ); tia chúc mừng chỉ cho đặt phòng đã xác nhận không có việc quá hạn hay chờ hủy.
+- Summary card: mã (có sao chép), trạng thái, tổng tiền, tên khách sạn, mỗi ô một icon Lucide. Desktop ngang, tablet 2 × 2, mobile dọc; không cuộn ngang ở 320.
+- Không card tổng tiền riêng; không card "Thông tin đặt phòng" (PO chọn khi triển khai). Khối đặt cọc, hướng dẫn chuyển khoản và cảnh báo giữ đủ.
+- Card "Lưu ý quan trọng" (hoặc "Các bước tiếp theo") và "Thông tin hỗ trợ" hai cột từ 1024.
+- Nút: "Về trang chủ", "Xem phòng khác"; thêm "Xem đặt phòng của tôi" tới `/manage-booking` (PO chọn làm ngay), không ở màn chưa xác minh. Liên kết thường: không điền sẵn, không tải trước, khách vẫn xác minh qua email.
+
 ### S7 — Báo giá hết hạn (S2, S3)
 
 - Cảnh báo **vàng nhạt**; "Lấy báo giá mới"; khóa tiếp tục và đặt phòng; không tự làm mới.

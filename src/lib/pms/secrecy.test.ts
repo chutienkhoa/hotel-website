@@ -20,6 +20,7 @@ import {
   cancelManageBooking,
   createQuote,
   exchangeManageToken,
+  getBookingStatus,
   getGalleryImage,
   getManageBooking,
   getRoomType,
@@ -95,6 +96,7 @@ const OPERATIONS: [string, () => Promise<unknown>][] = [
   ['createQuote', () => createQuote(fixture('quote.request'))],
   ['submitBooking', () => submitBooking(booking(), MARKERS.idempotencyKey)],
   ['reconcileBooking', () => reconcileBooking(MARKERS.idempotencyKey)],
+  ['getBookingStatus', () => getBookingStatus(MARKERS.idempotencyKey)],
   ['requestManageLink', () => requestManageLink({ reference: '7K3M9Q2XDA', email: MARKERS.email })],
   ['exchangeManageToken', () => exchangeManageToken(MARKERS.linkToken)],
   ['getManageBooking', () => getManageBooking(MARKERS.session)],
@@ -176,8 +178,8 @@ afterAll(async () => {
 describe('TP-F2-70: log và lỗi', () => {
   const values = Object.entries(MARKERS)
 
-  it('đã chạy đủ 16 operation qua mọi kịch bản và có log cho từng lời gọi', () => {
-    expect(OPERATIONS).toHaveLength(16)
+  it('đã chạy đủ 17 operation qua mọi kịch bản và có log cho từng lời gọi', () => {
+    expect(OPERATIONS).toHaveLength(17)
     expect(sent.length).toBeGreaterThanOrEqual(OPERATIONS.length * (SCENARIOS.length - 1))
     expect(logs.length).toBeGreaterThanOrEqual(OPERATIONS.length * (SCENARIOS.length + 1))
   })

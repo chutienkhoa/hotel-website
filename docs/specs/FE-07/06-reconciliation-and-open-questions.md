@@ -293,3 +293,76 @@ Chỉ thị "FE-07 — M4/M5 Implementation Acceptance". Chi tiết: [09](09-acc
 | --- | --- | --- | --- |
 | Q7-5 | PMS-WEB-02 và PMS-WEB-03 gồm những gì? Chỉ thị nêu mã nhưng hai repo và Issue chưa có định nghĩa | M6 | 02: màn duyệt Booking Request (P6); 03: màn cấu hình đặt cọc và tài khoản nhận |
 | Q7-6 | PMS hiện trả trạng thái cọc lúc đặt (L9): nghiệm thu "còn gia hạn", "chờ hủy" bằng PMS giả lập, hay yêu cầu PMS trả trạng thái hiện thời? | M6-C1 | chấp nhận giả lập cho V2A, xem trạng thái hiện thời ở FE-08 |
+
+## 16. Trạng thái Booking Result sau khi tải lại (PO 2026-12-01)
+
+**Hiện tượng:** Request `ZBDHEAT51R` (`R20261201-000004`) đã được duyệt trên PMS (`CONFIRMED`), tải lại `/booking/result` vẫn "Chờ xác nhận", phòng chưa được giữ.
+
+**Nguyên nhân** (đọc mã website và PMS; một truy vấn chỉ đọc ở PMS Local, không lấy dữ liệu khách hay khóa):
+
+| Nơi | Điều xảy ra |
+| --- | --- |
+| Website | cửa `status` chỉ gọi `GET /bookings/reconcile`; cookie không giữ trạng thái đặt phòng; cache không liên quan (`no-store`) |
+| PMS | đối soát trả phản hồi lưu lúc gửi (BE-14, đúng thiết kế); duyệt Request không cập nhật phản hồi đó |
+| Dữ liệu (giờ UTC) | phản hồi lưu `PENDING_APPROVAL`, ghi 08:35:30, không đổi; đặt phòng `CONFIRMED`, quyết định 08:36:24 |
+
+Cùng nguyên nhân: đặt phòng Instant đã hủy hoặc đổi trạng thái cọc vẫn hiện như lúc đặt (L-D1). `GET /manage-booking/detail` trả trạng thái hiện tại nhưng cần phiên xác minh của FE-08 nên không dùng cho trang kết quả.
+
+**Quyết định của PO:** đồng ý bổ sung `GET /api/public/v1/bookings/status`, task Backend **PMS-WEB-04**, và:
+
+| # | Quyết định |
+| --- | --- |
+| 1 | Không sửa tạm Booking Result trước khi API Backend hoàn thành |
+| 2 | Giữ nguyên API đối soát và phản hồi đã lưu bất biến |
+| 3 | Giữ nguyên thời hạn truy cập Booking Result, không mở rộng (L-V1) |
+| 4 | Không polling, không WebSocket |
+| 5 | Cập nhật trạng thái khi tải lại hoặc đổi ngôn ngữ |
+| 6 | Không cần mockup mới; dùng lại hệ thiết kế Booking Result đã duyệt |
+| 7 | Hỗ trợ đủ tám trạng thái đặt phòng và các biến thể cọc thực tế |
+| 8 | Không lấy được trạng thái mới thì hiện "chưa xác minh được trạng thái hiện tại"; không trình bày bản cũ như trạng thái hiện tại |
+| 9 | Không tự gọi lại submit |
+| 10 | Giữ nguyên cơ chế xác minh của FE-08 |
+
+Kèm theo: ghi dependency vào M6; FE-08 M2, M3 làm tiếp, không chờ; chưa sửa application source FE-07 cho việc này tới khi nhận hợp đồng chính thức từ PMS.
+
+**Tác động:**
+
+- Theo quyết định 1, lỗi **còn tồn tại** cho tới khi PMS-WEB-04 và phần website hoàn thành (L-S1).
+- Q7-6: PMS-WEB-04 là nguồn trạng thái cọc hiện tại cho trang kết quả; cách nghiệm thu "còn gia hạn", "chờ hủy" ở M6-C1 xác nhận lại khi có hợp đồng.
+
+| ID | Còn mở | Cần trước | Đề xuất |
+| --- | --- | --- | --- |
+| Q7-7 | Chuỗi VI, EN cho trạng thái mới và "chưa xác minh" (không có mockup mới) | phần giao diện | dùng lại thuật ngữ trạng thái, cọc của FE-08 đã được duyệt; PO xem chữ mới khi nghiệm thu |
+
+## 17. Tích hợp PMS-WEB-04 (2026-12-01)
+
+Chỉ thị "FE-07 — Integrate PMS-WEB-04 Booking Status API". Hợp đồng và ánh xạ: [03 mục 9](03-api-integration.md#9-trạng-thái-hiện-tại-pms-web-04).
+
+| ID | Quyết định khi triển khai | Lý do |
+| --- | --- | --- |
+| V7-W4-1 | Cookie thêm `reference` (mã công khai) | trang chưa xác minh vẫn nêu được mã mà không cần gọi thêm hay dùng phản hồi cũ |
+| V7-W4-2 | Đọc lại trạng thái thì bỏ tóm tắt kỳ nghỉ còn trong bộ nhớ | dữ liệu mới không đi cùng chi tiết lúc gửi |
+| V7-W4-3 | Chữ trạng thái và cọc dùng lại của FE-08; chỉ thêm `booking.checkout.result.unverified.*` ([08](08-content-vi-en.md#trạng-thái-hiện-tại-pms-web-04)) | chỉ thị PO |
+| V7-W4-4 | Trạng thái mới dùng khối của Booking Result đã duyệt, thêm hai sắc `info`, `neutral` như dải trạng thái FE-08; không mockup mới | PO quyết định 6 (mục 16) |
+| V7-W4-5 | Màn chưa xác minh thay nút "Xem phòng khác" bằng "Kiểm tra lại" | không mời đặt mới khi chưa rõ |
+| V7-W4-6 | Website không gọi được cửa `status` khi vừa tải trang (mạng, quá giới hạn của website): giữ màn gián đoạn như M5 (V7-M5-4) | trang chưa biết có lượt đặt nào |
+
+Q7-6 đóng: PMS trả trạng thái cọc hiện tại. Q7-7: đã dùng chữ FE-08; bốn chuỗi "chưa xác minh" là chuỗi mới, **chờ PO xem**.
+
+## 18. Trang kết quả v02 (PO 2026-12-01)
+
+Chỉ thị "FE-07 — Booking Result UI Redesign V2". Yêu cầu: [07 mục S5, S6 v02](07-design-gate5-requirements.md#s5-s6--trang-kết-quả-v02-po-2026-12-01).
+
+**PO quyết khi triển khai:** (1) bỏ card "Thông tin đặt phòng" (phòng, ngày, số đêm, số khách) như mockup, kể cả ngay sau khi đặt; trang khôi phục (S10) không đổi. (2) Thêm ngay liên kết "Xem đặt phòng của tôi" (T4.1 của FE-08, Q8-11) dù FE-08 chưa nghiệm thu và PMS Local đang tắt mail.
+
+| ID | Khác mockup hoặc bản trước | Lý do | Trạng thái |
+| --- | --- | --- | --- |
+| V7-R2-1 | "Không yêu cầu đặt cọc." là dòng nhỏ dưới tổng tiền trong summary card; mockup không có | giữ lời đã duyệt của PMS (mục 17), không cần card riêng | chờ PO xem |
+| V7-R2-2 | Quá hạn cọc còn gia hạn: tiêu đề "Đặt phòng đã xác nhận", sắc cảnh báo, không tia chúc mừng (trước: "Đặt phòng thành công!") | chỉ thị PO mục 3: nội dung theo trạng thái | chờ PO xem |
+| V7-R2-3 | Quá hạn cọc và chờ hủy không còn câu "Cảm ơn bạn đã đặt phòng" | như trên | chờ PO xem |
+| V7-R2-4 | Chờ duyệt hiện tổng tiền: trạng thái hiện tại của PMS, hoặc tổng báo giá vừa gửi (phản hồi lúc gửi không kèm tổng). Thay ánh xạ trước đó không đưa tổng ra trình duyệt | summary card gồm tổng tiền | chờ PO xem |
+| V7-R2-5 | Từ chối, hết hạn, hủy, không đến: summary card không có ô tổng tiền (giữ quy tắc mục 17); từ 768 đến 1279 ô cuối chiếm cả hàng | không đổi quy tắc nghiệp vụ | — |
+| V7-R2-6 | Icon và nền card "Lưu ý" dùng xanh lá sáng hơn primary (`--ds-result-accent`, `--ds-result-note-bg`) | đúng mockup | — |
+| V7-R2-7 | Khối đặt cọc rộng cả hàng, hai cột từ 1280; dưới 416 px nhãn đứng trên giá trị để số tài khoản không bị bẻ dòng | không còn card kỳ nghỉ bên cạnh | — |
+
+**Còn mở:** khách bấm liên kết sang Quản lý đặt phòng chưa nhận được email xác minh cho tới khi PMS bật mail (FE-08 M4).

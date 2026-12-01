@@ -11,6 +11,8 @@ const TONES = {
   success: 'bg-success-bg text-success-fg',
   warning: 'bg-warning-bg text-warning-fg',
   error: 'bg-error-bg text-error-fg',
+  info: 'bg-info-bg text-info-fg',
+  neutral: 'bg-neutral-bg text-neutral-fg',
 } as const
 
 export type Tone = keyof typeof TONES

@@ -73,6 +73,18 @@ const VIOLATIONS = [
     'features/booking',
   ],
   [
+    'Client Component import phiên quản lý đặt phòng',
+    "import { sessionCookie } from '@/features/manage-booking/session'",
+    'sessionCookie',
+    'features/manage-booking',
+  ],
+  [
+    'Client Component import cửa đổi liên kết',
+    "import { handleExchange } from '@/features/manage-booking/exchange'",
+    'handleExchange',
+    'features/manage-booking',
+  ],
+  [
     'Client Component import thẳng operation của lib/pms',
     "import { createQuote } from '@/lib/pms/operations/quote'",
     'createQuote',

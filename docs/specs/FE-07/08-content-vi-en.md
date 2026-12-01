@@ -315,3 +315,23 @@ Bộ tài liệu: [01](01-business-spec.md) · [05](05-tasks-and-readiness.md) �
 | S9 | `booking.problems.maxStay` | Khách sạn nhận tối đa {limit} đêm cho một lần đặt | {limit, plural, one {The hotel accepts at most # night per booking} other {The hotel accepts at most # nights per booking}} |
 | S9 | `booking.problems.minLeadTime` | Cần đặt trước giờ nhận phòng ít nhất {limit} giờ | {limit, plural, one {Bookings must be made at least # hour before check-in} other {Bookings must be made at least # hours before check-in}} |
 | S9 | `booking.problems.maxRooms` | Mỗi lần đặt tối đa {limit} phòng | {limit, plural, one {At most # room per booking} other {At most # rooms per booking}} |
+
+## Trạng thái hiện tại (PMS-WEB-04)
+
+Chuỗi mới, Claude Code đề xuất, **chờ PO xem**. Các trạng thái khác dùng lại `booking.status`, `manageBooking.status`, `manageBooking.deposit` (FE-08).
+
+| Khóa | Tiếng Việt | English |
+| --- | --- | --- |
+| `result.unverified.title` | Chưa xác minh được trạng thái hiện tại | Current status not verified |
+| `result.unverified.text` | Chúng tôi chưa lấy được trạng thái mới nhất của đặt phòng từ khách sạn. | We couldn’t get the latest status of this booking from the hotel. |
+| `result.unverified.badge` | Chưa xác minh | Not verified |
+| `result.unverified.doNotRebook` | Vui lòng không đặt lại. Hãy kiểm tra lại hoặc liên hệ khách sạn. | Please don’t book again. Check again or contact the hotel. |
+
+## Trang kết quả v02
+
+Chuỗi mới (PO nêu chữ nút trong chỉ thị).
+
+| Khóa | Tiếng Việt | English |
+| --- | --- | --- |
+| `result.hotel` | Khách sạn | Hotel |
+| `actions.manageBooking` | Xem đặt phòng của tôi | Manage my booking |

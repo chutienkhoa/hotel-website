@@ -89,7 +89,13 @@ function toResponse(
   if (outcome.outcome === 'confirmed' || outcome.outcome === 'request-received') {
     return reply(
       { status: 'booked', result: resultView(outcome, locale) },
-      { cookie: attemptCookie({ ...attempt, resolved: 'booked' }) },
+      {
+        cookie: attemptCookie({
+          ...attempt,
+          resolved: 'booked',
+          reference: outcome.reservationReference,
+        }),
+      },
     )
   }
   if (outcome.outcome === 'refused') {

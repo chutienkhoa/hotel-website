@@ -132,18 +132,38 @@ export function createCheckout({
     })
   }
 
-  /** Đã có kết quả, đổi ngôn ngữ: hỏi lại một lượt để định dạng theo ngôn ngữ mới. Không được thì giữ bản cũ. */
-  async function refresh(locale: Locale): Promise<void> {
-    if (store.get().phase !== 'done') return
+  const refreshing = new Map<Locale, Promise<void>>()
+
+  /**
+   * Đã có kết quả, khách đổi ngôn ngữ hoặc bấm kiểm tra: đọc lại trạng thái hiện tại, một lượt cho mỗi ngôn ngữ đang
+   * chờ. Không đọc được, hoặc cookie nay thuộc đặt phòng khác, thì "chưa xác minh"; không giữ bản cũ.
+   */
+  function refresh(locale: Locale): Promise<void> {
+    let task = refreshing.get(locale)
+    if (!task) {
+      task = readAgain(locale).finally(() => refreshing.delete(locale))
+      refreshing.set(locale, task)
+    }
+    return task
+  }
+
+  async function readAgain(locale: Locale): Promise<void> {
+    const { phase, result: shown } = store.get()
+    if (phase !== 'done' || !shown) return
     const response = await post<StatusResponse>(
       '/api/booking/status',
       { locale },
       STATUS,
       CHECK_TIMEOUT_MS,
     )
-    if (response?.status === 'booked') {
-      store.dispatch({ type: 'result/refreshed', result: response.result, locale })
-    }
+    const { reference } = shown
+    const read = response?.status === 'booked' ? response.result : undefined
+    const same = !reference || !read?.reference || read.reference === reference
+    const result =
+      read && same && read.kind !== 'unverified'
+        ? read
+        : { kind: 'unverified' as const, reference: reference ?? read?.reference }
+    store.dispatch({ type: 'result/refreshed', result, locale })
   }
 
   /** Kết quả chưa rõ: hỏi lại tối đa 5 lần, cách 2 giây; sau đó khách tự bấm kiểm tra. */

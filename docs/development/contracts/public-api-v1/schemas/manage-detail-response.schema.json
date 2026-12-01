@@ -48,6 +48,9 @@
           "items": {
             "type": "object",
             "properties": {
+              "roomTypeCode": {
+                "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/roomTypeCode"
+              },
               "roomTypeName": {
                 "type": "string"
               },

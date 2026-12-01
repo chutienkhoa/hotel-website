@@ -9,7 +9,10 @@ export type OperationDefinition = {
   timeoutMs: number
 }
 
-/** Kiểm kê DUY NHẤT của 16 operation công khai (FE-02/03 mục 1; ảnh thư viện: ADR 026; liên hệ: ADR 030). */
+/**
+ * Kiểm kê DUY NHẤT của 17 operation công khai (FE-02/03 mục 1; ảnh thư viện: ADR 026; liên hệ: ADR 030; trạng thái
+ * đặt phòng: PMS-WEB-04).
+ */
 export const OPERATIONS = {
   getSiteConfig: {
     method: 'GET',
@@ -74,6 +77,12 @@ export const OPERATIONS = {
   reconcileBooking: {
     method: 'GET',
     path: '/bookings/reconcile',
+    successStatus: 200,
+    timeoutMs: TIMEOUT_MS.reconcile,
+  },
+  getBookingStatus: {
+    method: 'GET',
+    path: '/bookings/status',
     successStatus: 200,
     timeoutMs: TIMEOUT_MS.reconcile,
   },

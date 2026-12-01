@@ -202,3 +202,23 @@ Lỗi: thông báo của ngày nhận và ngày trả cùng nằm dưới ô ng�
 ### PO Acceptance, Bug Fix 02 (2026-12-01)
 
 Lỗi: mới chọn ngày nhận thì ô ngày không có nền (thư viện chỉ đánh dấu đầu khoảng khi đủ hai ngày); nền ngày đã chọn mất khi rê chuột lên ngày không chọn được. Thêm: Enter như "Xong". Sửa ở bộ chọn ngày dùng chung. Kiểm có chọn lọc: unit booking và template 290/290; E2E bộ chọn ngày 40/40 trên Chromium và WebKit (cổng riêng vì một phiên khác đang chạy E2E); `localhost:3000` bốn nơi, `vi` 1440 Chromium và `en` 390 WebKit, không lỗi console hay API. Không chạy lại toàn bộ regression.
+
+## 8. Thẻ phòng: giá trung bình đêm (2026-12-01)
+
+| ID | Nội dung | Tệp |
+| --- | --- | --- |
+| TP6-28 | Phép chia và làm tròn (một đêm, nhiều đêm, giá đổi theo đêm, USD, số lớn); không trả đêm thì ẩn | `features/booking/views.test.ts` |
+| TP6-29 | Thẻ phòng: nhãn, đơn vị, số đúng, không còn "Giá từng đêm"; một đêm, bảy đêm, giá đổi theo đêm, hai loại phòng; 320, 390, 768, 1440 không tràn, không đè; VI, EN | `e2e/booking.spec.ts` |
+| TP6-30 | Báo giá vẫn đủ giá từng đêm; tổng là số PMS, không tính từ giá trung bình đã làm tròn | `e2e/booking.spec.ts` |
+
+Cây làm việc chưa commit trên `aa362a4`, Node 24, kiểm có chọn lọc.
+
+| Lệnh | Kết quả |
+| --- | --- |
+| `pnpm lint`, `pnpm typecheck`, `prettier --check` tệp đã đổi | đạt |
+| `vitest run src/features/booking src/templates src/features/manage-booking src/i18n` | 683/684; ca trượt có sẵn ở `theme.test.ts` (mã màu trong chú thích `editorial.ts`) |
+| `playwright test booking.spec` — `chromium`, `webkit` (bản sao tách biệt, PMS giả lập) | 55/55 mỗi trình duyệt |
+
+Một lượt Chromium trước đó trượt ca cỡ chữ báo giá ở khung 768: ca thử đọc kiểu chữ đúng lúc khối báo giá dựng lại sau khi đổi khung. Đã sửa ca thử để chờ; chạy lặp 30/30. Bản mã trước thay đổi chạy lặp 30/30, nên không khẳng định lỗi chập chờn có từ trước; giao diện báo giá không đổi.
+
+**Trên localhost với PMS Local** (`vi` 1440, 768; `en` 390, 1440; 1, 3 và 7 đêm; năm loại phòng): số trên thẻ bằng tổng của PMS chia số đêm; không còn bảng hay "Giá từng đêm" ở thẻ; không cuộn ngang; không lỗi console hay HTTP; báo giá `en` 1440 vẫn đủ giá từng đêm. Giá đổi theo từng đêm chỉ kiểm bằng PMS giả lập (giá Local của các ngày đã thử bằng nhau). Ảnh chụp tạm đã xóa. Không chạy full regression.

@@ -9,6 +9,7 @@
     "guestName": "Nguyễn Văn A",
     "rooms": [
       {
+        "roomTypeCode": "DBL-SEA",
         "roomTypeName": "Deluxe Double",
         "quantity": 1
       }

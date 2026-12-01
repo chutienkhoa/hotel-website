@@ -9,6 +9,7 @@ import {
   localizedPath,
   PRIVATE_PREFIXES,
   privateSources,
+  noReferrerSources,
 } from './public-routes'
 
 function configure(origin: string) {
@@ -53,6 +54,14 @@ describe('đường dẫn theo locale', () => {
       ]),
     )
     expect(privateSources()).toHaveLength(PRIVATE_PREFIXES.length * 3)
+  })
+
+  it('chỉ quản lý đặt phòng gắn Referrer-Policy: no-referrer', () => {
+    expect(noReferrerSources()).toEqual([
+      '/manage-booking/:path*',
+      '/vi/manage-booking/:path*',
+      '/en/manage-booking/:path*',
+    ])
   })
 })
 

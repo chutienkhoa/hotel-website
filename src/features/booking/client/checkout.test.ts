@@ -156,16 +156,44 @@ describe('xem đặt phòng và định dạng lại', () => {
     expect(store.get().phase).toBe('done')
   })
 
-  it('đổi ngôn ngữ sau khi xong: hỏi lại để định dạng; không được thì giữ kết quả đang có', async () => {
-    const { store, checkout, calls } = setup([ready, booked, new Error('offline'), booked])
+  it('đổi ngôn ngữ sau khi xong: đọc lại trạng thái; không đọc được thì chưa xác minh, giữ mã', async () => {
+    const approved = {
+      status: 'booked',
+      result: { kind: 'confirmed', reference: 'R', total: '1', deposit: { state: 'hidden' } },
+    }
+    const { store, checkout, calls } = setup([ready, booked, new Error('offline'), approved])
     await checkout.refresh('en')
     expect(calls).toHaveLength(0)
     await checkout.submit('vi')
     await checkout.refresh('en')
-    expect(store.get()).toMatchObject({ phase: 'done', resultLocale: 'vi' })
+    expect(store.get()).toMatchObject({ phase: 'done', resultLocale: 'en' })
+    expect(store.get().result).toEqual({ kind: 'unverified', reference: 'R' })
     await checkout.refresh('en')
     expect(calls.at(-1)!.body).toEqual({ locale: 'en' })
-    expect(store.get().resultLocale).toBe('en')
+    expect(store.get().result).toEqual(approved.result)
+  })
+
+  it.each([
+    ['chưa rõ', { status: 'unknown', attemptId: 'at1' }],
+    ['quá giới hạn', { status: 'limited', retryAfterSeconds: 5 }],
+    ['không còn lượt đặt', { status: 'none' }],
+    [
+      'cookie đã thuộc đặt phòng khác',
+      { status: 'booked', result: { kind: 'request-received', reference: 'KHÁC' } },
+    ],
+  ])('đọc lại mà %s: chưa xác minh, không giữ bản cũ, không gửi', async (_, answer) => {
+    const { store, checkout, paths } = setup([ready, booked, answer])
+    await checkout.submit('vi')
+    await checkout.refresh('vi')
+    expect(store.get().result).toEqual({ kind: 'unverified', reference: 'R' })
+    expect(paths()).toEqual(['attempt', 'submit', 'status'])
+  })
+
+  it('đọc lại nhiều lần cùng lúc chỉ một lượt hỏi', async () => {
+    const { checkout, paths } = setup([ready, booked, booked])
+    await checkout.submit('vi')
+    await Promise.all([checkout.refresh('en'), checkout.refresh('en')])
+    expect(paths()).toEqual(['attempt', 'submit', 'status'])
   })
 
   it('bấm lặp chỉ mở một lượt', async () => {

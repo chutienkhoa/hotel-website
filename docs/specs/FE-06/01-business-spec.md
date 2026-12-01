@@ -51,13 +51,14 @@ Chi tiết ──┘   (chi tiết: kiểm tra ngay trong khối)    │ PMS: av
 
 | ID | Quy tắc | Nguồn |
 | --- | --- | --- |
-| BR6-01 | Giá, giá từng đêm, đặt cọc, tổng, tiền tệ, tồn phòng, chế độ, điều khoản lấy nguyên từ PMS. Website **không** cộng, nhân, lấy trung bình giá hay suy ra tình trạng phòng | PO; ADR 003, 017 |
+| BR6-01 | Giá, giá từng đêm, đặt cọc, tổng, tiền tệ, tồn phòng, chế độ, điều khoản lấy nguyên từ PMS. Website **không** cộng, nhân, lấy trung bình giá hay suy ra tình trạng phòng, **trừ** giá trung bình đêm chỉ để hiển thị ở thẻ phòng (BR6-12) | PO; ADR 003, 017 |
 | BR6-02 | Ngày lưu trú là ngày lịch `YYYY-MM-DD`; không đổi theo múi giờ trình duyệt. Trả phòng sau nhận phòng, tối đa 366 đêm; người lớn 1…20, trẻ em 0…20 | ADR 009; hợp đồng |
 | BR6-03 | Đổi tiêu chí hoặc lựa chọn thì báo giá cũ **không còn hiệu lực**; phản hồi cũ đến sau bị bỏ; không lấy báo giá khi tiêu chí trên biểu mẫu khác tiêu chí của kết quả đang hiện | Issue #7, WEB-04 |
 | BR6-04 | **Hết phòng** (PMS trả `soldOut`) khác **lỗi tải**. Loại phòng PMS không trả trong kết quả thì không hiện và không gắn nhãn hết phòng | AC-04 |
 | BR6-05 | Một lần đặt chọn được **nhiều loại phòng**; số lượng mỗi loại từ 0 tới `maxSelectable`, nên không vượt số còn trống | PO; hợp đồng |
 | BR6-06 | **PMS quyết** sức chứa và tính hợp lệ của toàn bộ lựa chọn khi báo giá; website hiện sức chứa, không tự chặn | PO; ADR 006 |
-| BR6-07 | Giá ở kết quả tìm là giá của **một phòng cả kỳ**; tổng của lựa chọn chỉ có từ báo giá | Issue #7 Round 3 |
+| BR6-07 | Thẻ phòng ở kết quả tìm hiện **giá trung bình một đêm của một phòng** (thay giá cả kỳ, PO 2026-12-01); tổng của lựa chọn chỉ có từ báo giá | Issue #7 Round 3; PO 2026-12-01 |
+| BR6-12 | Giá trung bình đêm: dùng số của PMS nếu PMS trả (hợp đồng hiện hành **không** trả); nếu không, `subtotal` một phòng chia số đêm, làm tròn nửa lên tới đồng (USD: xu), một đêm thì đúng số của PMS. **Chỉ để hiển thị**: không dùng để tính, so sánh hay gửi đi; tổng và báo giá do PMS quyết | PO 2026-12-01 |
 | BR6-08 | Báo giá **không giữ phòng**. Hết hạn thì không dùng được; khách bấm lấy báo giá mới | PO; hợp đồng |
 | BR6-09 | Chỉ báo giá đúng tiêu chí và lựa chọn đang hiển thị mới được coi là hiện hành | Issue #7 |
 | BR6-10 | Đặt phòng đóng (`bookingEnabled = false` hoặc `BOOKING_UNAVAILABLE`): ô tìm vô hiệu, không hiện giá, có cách liên hệ | U-6; Q6-17 |
@@ -106,7 +107,7 @@ Giữ nguyên danh mục đã nghiệm thu (lưới thẻ, không giá). Chỉ t
 | Đầu danh sách | số loại phòng; số đêm (số dòng `nightlyBreakdown`), ngày, khách | tiêu chí của kết quả đang hiện |
 | Điều kiện | chế độ đặt, liên kết trang Chính sách hủy | từ `site-config` lúc mở trang; chế độ chốt theo báo giá |
 | Hàng phòng | ảnh bìa, tên, sức chứa, diện tích, mô tả ngắn, tiện nghi, "Xem chi tiết" | thứ tự theo PMS; thiếu trường thì ẩn, không thay chữ bịa |
-| Giá | "Cả kỳ, 1 phòng": `subtotal`; "Giá từng đêm" mở rộng tại chỗ | không giá trung bình mỗi đêm |
+| Giá | "Giá trung bình / đêm", số nổi bật, "Cho 1 phòng" (BR6-12). **Không** còn "Giá từng đêm" ở thẻ phòng (PO 2026-12-01) | giá từng đêm và tổng vẫn ở báo giá và Chi tiết loại phòng; PMS không trả đêm nào thì ẩn giá |
 | Tình trạng | "Còn phòng" hoặc "Hết phòng cho ngày đã chọn" (ảnh xám, không giá, không bộ đếm) | không nêu số phòng còn |
 | Số lượng | bộ tăng giảm 0…`maxSelectable` | hàng đã chọn viền `primary` 2px; `maxSelectable = 0` thì không có bộ đếm |
 
@@ -195,7 +196,8 @@ Không hiện mã, `message`, `requestId`, `roomTypeCode` của PMS. Không tự
 | Tìm | Tìm phòng · Xem phòng trống · Đang tìm phòng… · Xem chi tiết | Search Rooms · Check availability · Searching… · View details |
 | Chọn ngày | Chọn ngày · Chọn ngày nhận phòng, rồi ngày trả phòng · {n} đêm · Xóa · Xong | Select date · Select check-in, then check-out · {n} nights · Clear · Done |
 | Khách | {n} người lớn, {m} trẻ em · Người lớn · Trẻ em | {n} adults, {m} children · Adults · Children |
-| Kết quả | {n} loại phòng · Cả kỳ, 1 phòng · Giá từng đêm · Tối đa {n} khách | {n} room types · Whole stay, 1 room · Nightly rates · Up to {n} guests |
+| Kết quả | {n} loại phòng · Giá trung bình / đêm · Cho 1 phòng · Tối đa {n} khách | {n} room types · Average price / night · For 1 room · Up to {n} guests |
+| Báo giá, Chi tiết | Giá từng đêm · Cả kỳ, 1 phòng (khối kiểm tra kỳ lưu trú) | Nightly rates · Whole stay, 1 room (stay check) |
 | Tình trạng | Còn phòng · Hết phòng cho ngày đã chọn · Tất cả loại phòng đã hết cho ngày đã chọn · Chưa có phòng phù hợp cho ngày đã chọn | Available · Sold out for these dates · All room types are sold out for these dates · No rooms match these dates |
 | Lựa chọn | Lựa chọn của bạn · Chưa chọn phòng nào. Chọn số lượng ở từng loại phòng. · Tối đa {n} khách/phòng · Tổng giá do khách sạn tính, hiện sau khi bấm nút. · Xem tổng giá · Đang lấy báo giá… · Bỏ · {n} phòng đã chọn | Your selection · No rooms selected yet. Choose a quantity for each room type. · Up to {n} guests per room · The hotel calculates the total; press the button to see it. · See total price · Getting your quote… · Remove · {n} rooms selected |
 | Báo giá | Báo giá của bạn · Giá cho một phòng · Tổng tiền · Chính sách hủy · Xem trang Chính sách hủy · Đặt cọc · Không yêu cầu đặt cọc. · Cần đặt cọc trong {h} giờ sau khi đặt · Thông tin chuyển khoản chỉ có sau khi đặt. · Đổi lựa chọn · Xem báo giá | Your quote · Price per room · Total · Cancellation policy · View cancellation policy · Deposit · No deposit required. · Deposit due within {h} hours of booking · Transfer details are provided after booking. · Change selection · View quote |

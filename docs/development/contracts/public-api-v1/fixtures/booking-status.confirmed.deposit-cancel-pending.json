@@ -1,0 +1,29 @@
+{
+  "state": "AVAILABLE",
+  "booking": {
+    "reservationReference": "7K3M9Q2XDA",
+    "status": "CONFIRMED",
+    "totalAmount": "3300000",
+    "currency": "VND",
+    "deposit": {
+      "state": "CANCEL_PENDING",
+      "total": "3300000",
+      "required": "990000",
+      "received": "0",
+      "outstanding": "990000",
+      "depositDeadlineAt": "2026-09-01T10:00:00Z",
+      "graceEndsAt": "2026-09-01T10:30:00Z",
+      "timeZone": "Asia/Ho_Chi_Minh",
+      "instruction": {
+        "transferReference": "7K3M9Q2XDA4B",
+        "recipient": {
+          "bankName": "Vietcombank",
+          "accountNumber": "0123456789",
+          "accountHolder": "Sunset House Co., Ltd",
+          "branch": "Phu Quoc"
+        }
+      },
+      "cancellation": null
+    }
+  }
+}

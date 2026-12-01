@@ -63,7 +63,13 @@ async function settle(old: Attempt, context: PmsRequestContext): Promise<Respons
     case 'request-received':
       return reply(
         { status: 'previous-booked' },
-        { cookie: attemptCookie({ ...old, resolved: 'booked' }) },
+        {
+          cookie: attemptCookie({
+            ...old,
+            resolved: 'booked',
+            reference: outcome.reservationReference,
+          }),
+        },
       )
     case 'refused':
       return undefined

@@ -28,24 +28,59 @@ export type StatusRequestBody = {
 }
 
 export type DepositView =
+  /** PMS nói không yêu cầu đặt cọc. */
   | { state: 'none' }
   /** PMS không gửi thông tin cọc: KHÔNG được hiểu là không cần cọc. */
   | { state: 'unknown' }
+  /** Không có điều khoản cọc, hoặc cọc không còn áp dụng: không hiện gì và không kết luận đã trả hay chưa. */
+  | { state: 'hidden' }
   | {
       state: 'required'
       status: 'AWAITING_DEPOSIT' | 'GRACE' | 'CANCEL_PENDING'
       amount: string
+      /** Chỉ có khi đọc trạng thái hiện tại. */
+      received?: string
+      outstanding?: string
       deadlineAt: string
       graceEndsAt: string
       timeZone: string
-      transferReference: string
-      recipient: { bankName: string; accountNumber: string; accountHolder: string; branch?: string }
+      /** Vắng cả hai: không có hướng dẫn chuyển khoản, khách liên hệ khách sạn. */
+      transferReference?: string
+      recipient?: {
+        bankName: string
+        accountNumber: string
+        accountHolder: string
+        branch?: string
+      }
     }
+  | { state: 'paid'; amount: string; received: string }
+  /** Đã hủy vì quá hạn cọc. Vắng `refund`: PMS không nêu khoản phải hoàn. */
+  | {
+      state: 'timed-out'
+      amount: string
+      received: string
+      refund?: { amount: string; status: 'PENDING' | 'COMPLETED' }
+    }
+
+export type LifecycleStatus =
+  'REJECTED' | 'EXPIRED' | 'CANCELLED' | 'CHECKED_IN' | 'CHECKED_OUT' | 'NO_SHOW'
 
 export type BookingResultView =
   | { kind: 'confirmed'; reference: string; total: string; deposit: DepositView }
-  /** Yêu cầu đặt phòng đã tiếp nhận, CHƯA xác nhận, chưa giữ phòng. */
-  | { kind: 'request-received'; reference: string; expiresAt: string }
+  /**
+   * Yêu cầu đặt phòng đang chờ, CHƯA xác nhận, chưa giữ phòng. `expiresAt` chỉ có ở câu trả lời lúc gửi; `total` chỉ
+   * có khi đọc trạng thái hiện tại.
+   */
+  | { kind: 'request-received'; reference: string; total?: string; expiresAt?: string }
+  | {
+      kind: 'lifecycle'
+      status: LifecycleStatus
+      reference: string
+      total: string
+      deposit: DepositView
+    }
+  /** Đặt phòng đã được ghi nhận nhưng không đọc được trạng thái hiện tại. */
+  | { kind: 'unverified'; reference?: string }
 
 /** Từ chối xác định của PMS: không có đặt phòng; đặt lại cần báo giá mới. */
 export type RefusalView =

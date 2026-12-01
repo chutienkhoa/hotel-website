@@ -32,3 +32,11 @@ Chi tiết: [FE-07/02](../specs/FE-07/02-technical-design.md).
 - Môi trường ngoài local phải có bí mật mới **trước khi** triển khai mã này, nếu không website không khởi động.
 - Ràng buộc triển khai của một instance: [hướng dẫn triển khai mục 2.3](../deployment/deployment-guide.md#23-đặt-phòng-adr-034).
 - PMS, hợp đồng và database không đổi.
+
+## Sửa đổi 2026-12-01 (PMS-WEB-04)
+
+Theo quyết định của PO ([FE-07/06 mục 16, 17](../specs/FE-07/06-reconciliation-and-open-questions.md#16-trạng-thái-booking-result-sau-khi-tải-lại-po-2026-12-01)):
+
+- Quyết định 3: cookie giữ thêm mã đặt phòng công khai khi đã đặt được; vẫn không giữ thông tin khách, khóa hay trạng thái.
+- Quyết định 5: cửa `status` đọc trạng thái hiện tại bằng `GET /bookings/status` với khóa suy từ báo giá (header, phía server). Lượt đã đặt: một lời gọi; lượt chưa rõ: đối soát rồi mới đọc, tối đa hai. Đối soát và phản hồi lưu lúc gửi không đổi, và không được trình bày như trạng thái hiện tại sau khi tải lại.
+- Thời hạn cookie, quy tắc chống đặt trùng và khôi phục không đổi.

@@ -15,7 +15,7 @@ export function NightsTable({
 }: {
   nights: NightRate[]
   caption: string
-  /** Cỡ chữ 16 của các khối giá (`summary-type.ts`); hàng phòng trong danh sách giữ cỡ gọn. */
+  /** Cỡ chữ 16 của các khối giá (`summary-type.ts`). */
   large?: boolean
 }) {
   const locale = useLocale()
@@ -79,18 +79,13 @@ export function StayNights({ nights, caption }: { nights: NightRate[]; caption: 
   )
 }
 
-/**
- * Nút "Giá từng đêm" mở bảng tại chỗ. `layout`: `row` đặt nút cùng hàng tên phòng (báo giá); `stack` đặt dưới
- * giá (hàng phòng).
- */
+/** Nút "Giá từng đêm" mở bảng tại chỗ, ở báo giá và tóm tắt đặt phòng. `heading` đặt cùng hàng với nút. */
 export function NightlyRates({
   nights,
   name,
   note,
   heading,
   initiallyOpen = false,
-  className,
-  tableClassName,
   large = false,
 }: {
   nights: NightRate[]
@@ -101,8 +96,6 @@ export function NightlyRates({
   /** Nội dung cùng hàng với nút. */
   heading?: React.ReactNode
   initiallyOpen?: boolean
-  className?: string
-  tableClassName?: string
   large?: boolean
 }) {
   const t = useTranslations('booking.results')
@@ -110,7 +103,7 @@ export function NightlyRates({
   const id = useId()
   const Icon = open ? ChevronUp : ChevronDown
   return (
-    <div className={classNames('w-full', className)}>
+    <div className="w-full">
       <div
         className={classNames('flex items-center gap-2.5', Boolean(heading) && 'justify-between')}
       >
@@ -130,7 +123,7 @@ export function NightlyRates({
           <Icon aria-hidden className="size-4" />
         </button>
       </div>
-      <div id={id} hidden={!open} className={tableClassName}>
+      <div id={id} hidden={!open}>
         {note ? (
           <p className={classNames('mb-1 text-muted', large ? 'text-[15px]' : 'text-[13px]')}>
             {note}

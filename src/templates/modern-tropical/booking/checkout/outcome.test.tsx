@@ -115,6 +115,12 @@ const result = () => renderIntl(<ResultView {...props} />)
 const title = (name: string) => screen.getByRole('heading', { name })
 const queryButton = (name: string) => screen.queryByRole('button', { name })
 const text = (container: HTMLElement) => container.textContent ?? ''
+const manageLink = (name: string = checkout.actions.manageBooking) =>
+  screen.queryByRole('link', { name })
+const celebrating = (container: HTMLElement) =>
+  container.querySelector('.mt-result-sparkles') !== null
+const tone = (container: HTMLElement) =>
+  container.querySelector('.mt-result-card')?.getAttribute('data-tone')
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -163,16 +169,31 @@ describe('đang xử lý (S4)', () => {
 })
 
 describe('kết quả (S5, S6)', () => {
-  it('đã xác nhận, không cọc: mã có nút sao chép, tóm tắt, không thông tin khách, không quản lý đặt phòng', () => {
+  it('đã xác nhận, không cọc: một summary card, không card kỳ nghỉ hay tổng tiền riêng, không thông tin khách', () => {
     answered({ status: 'booked', result: confirmed({ state: 'none' }) })
     const { container } = review()
     expect(title(checkout.result.confirmedTitle)).toBeTruthy()
-    expect(text(container)).toContain('7K3M9Q2XDA')
-    expect(text(container)).toContain(checkout.result.deposit.none)
-    expect(title('Phòng đôi × 1')).toBeTruthy()
+    const summary = container.querySelector('dl')!
+    for (const value of [
+      '7K3M9Q2XDA',
+      checkout.result.statusConfirmed,
+      checkout.summary.total,
+      '1.200.000 ₫',
+      checkout.result.deposit.none,
+      checkout.result.hotel,
+      'Khách sạn Thử',
+    ]) {
+      expect(summary.textContent).toContain(value)
+    }
+    expect(container.querySelectorAll('dl')).toHaveLength(1)
+    expect(text(container).split('1.200.000')).toHaveLength(2)
+    expect(screen.queryByRole('heading', { name: 'Phòng đôi × 1' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Sao chép Mã đặt phòng' })).toBeTruthy()
+    expect(celebrating(container)).toBe(true)
+    // Liên kết thường sang FE-08: không mã, không email; khách vẫn xác minh ở đó.
+    expect(manageLink()?.getAttribute('href')).toBe('/manage-booking')
     expect(text(container)).not.toContain('an@example.com')
-    expect(text(container)).not.toMatch(/email|Quản lý đặt phòng|đã chuyển khoản/i)
+    expect(text(container)).not.toMatch(/email|đã chuyển khoản/i)
     expect(text(container)).not.toContain(checkout.result.deposit.accountNumber)
   })
 
@@ -197,9 +218,12 @@ describe('kết quả (S5, S6)', () => {
     expect(text(container)).not.toContain(checkout.result.deposit.branch)
   })
 
-  it('quá hạn còn gia hạn', () => {
+  it('quá hạn còn gia hạn: sắc cảnh báo, không chúc mừng', () => {
     answered({ status: 'booked', result: confirmed({ ...required, status: 'GRACE' }) })
     const { container } = review()
+    expect(title(MESSAGES.vi.manageBooking.status['deposit-grace'].title)).toBeTruthy()
+    expect(tone(container)).toBe('warning')
+    expect(celebrating(container)).toBe(false)
     expect(text(container)).toContain(checkout.result.statusDepositOverdue)
     expect(text(container)).toContain('Đã quá hạn chuyển khoản.')
     expect(text(container)).toContain('0123456789')
@@ -209,6 +233,7 @@ describe('kết quả (S5, S6)', () => {
     answered({ status: 'booked', result: confirmed({ ...required, status: 'CANCEL_PENDING' }) })
     const { container } = review()
     expect(title(checkout.result.cancelPendingTitle)).toBeTruthy()
+    expect(celebrating(container)).toBe(false)
     expect(text(container)).toContain(checkout.result.statusCancelPending)
     expect(text(container)).not.toContain('0123456789')
     expect(text(container)).not.toContain(checkout.result.confirmedTitle)
@@ -234,9 +259,28 @@ describe('kết quả (S5, S6)', () => {
     expect(title(checkout.result.requestTitle)).toBeTruthy()
     expect(text(container)).toContain(checkout.result.requestNotice)
     expect(text(container)).toContain('R3QUEST123')
+    // Phản hồi lúc gửi không kèm tổng: lấy tổng của báo giá PMS vừa gửi.
+    expect(text(container)).toContain('1.200.000 ₫')
+    expect(tone(container)).toBe('warning')
+    expect(celebrating(container)).toBe(false)
+    expect(manageLink()).toBeTruthy()
     expect(text(container)).not.toContain(checkout.result.statusConfirmed)
     expect(text(container)).not.toContain(checkout.result.deposit.title)
     expect(text(container)).not.toContain('02/03')
+  })
+
+  it('yêu cầu đọc lại sau khi tải trang: tổng của PMS; không có thì không tự dựng tổng', () => {
+    checked({
+      status: 'booked',
+      result: { kind: 'request-received', reference: 'R3QUEST123', total: '3.300.000 ₫' },
+    })
+    const view = result()
+    expect(text(view.container)).toContain('3.300.000 ₫')
+    view.unmount()
+    flowStore.reset()
+    flowStore.dispatch({ type: 'locale/entered', locale: 'vi' })
+    checked({ status: 'booked', result: { kind: 'request-received', reference: 'R3QUEST123' } })
+    expect(text(result().container)).not.toContain(checkout.summary.total)
   })
 
   it('sau khi tải lại: hỏi server một lượt, bản rút gọn chỉ từ câu trả lời', async () => {
@@ -485,5 +529,135 @@ describe('trạng thái của lượt gửi và trang kết quả (S11)', () => 
     })
     expect(title(checkout.result.confirmedTitle)).toBeTruthy()
     expect(paths()).toHaveLength(2)
+  })
+})
+
+describe('trạng thái hiện tại (PMS-WEB-04)', () => {
+  const { manageBooking, booking } = MESSAGES.vi
+  const { unverified } = checkout.result
+  type Lifecycle = Extract<BookingResultView, { kind: 'lifecycle' }>
+
+  function shown(view: BookingResultView) {
+    answered({ status: 'booked', result: view })
+    return result()
+  }
+  const lifecycle = (
+    status: Lifecycle['status'],
+    deposit: DepositView = { state: 'hidden' },
+  ): BookingResultView => ({
+    kind: 'lifecycle',
+    status,
+    reference: '7K3M9Q2XDA',
+    total: '1.200.000 ₫',
+    deposit,
+  })
+
+  it.each([
+    ['REJECTED', 'rejected', false],
+    ['EXPIRED', 'expired', false],
+    ['CANCELLED', 'cancelled', false],
+    ['CHECKED_IN', 'checked-in', true],
+    ['CHECKED_OUT', 'checked-out', true],
+    ['NO_SHOW', 'no-show', false],
+  ] as const)('%s: chữ của FE-08, mã, nhãn trạng thái', (status, view, stayed) => {
+    const { container } = shown(lifecycle(status))
+    expect(title(manageBooking.status[view].title)).toBeTruthy()
+    for (const value of [manageBooking.status[view].text, booking.status[status], '7K3M9Q2XDA']) {
+      expect(text(container)).toContain(value)
+    }
+    expect(text(container).includes('1.200.000')).toBe(stayed)
+    expect(celebrating(container)).toBe(false)
+    expect(manageLink()).toBeTruthy()
+    expect(text(container)).not.toContain(checkout.result.deposit.title)
+    expect(text(container)).not.toContain(checkout.result.deposit.none)
+    expect(screen.queryByRole('heading', { name: checkout.result.confirmedTitle })).toBeNull()
+  })
+
+  it('đã xác nhận, không điều khoản cọc: không khối cọc, không nói "không yêu cầu đặt cọc"', () => {
+    const { container } = shown(confirmed({ state: 'hidden' }))
+    expect(title(checkout.result.confirmedTitle)).toBeTruthy()
+    expect(text(container)).toContain(checkout.result.statusConfirmed)
+    expect(text(container)).not.toContain(checkout.result.deposit.title)
+    expect(text(container)).not.toContain(checkout.result.deposit.none)
+  })
+
+  it('đã đủ cọc: lời của PMS, không mời chuyển khoản', () => {
+    const { container } = shown(
+      confirmed({ state: 'paid', amount: '600.000 ₫', received: '100.000 ₫' }),
+    )
+    expect(text(container)).toContain(manageBooking.deposit.paid.title)
+    expect(text(container)).toContain('100.000 ₫')
+    expect(text(container)).toContain(checkout.result.statusConfirmed)
+    expect(text(container)).not.toContain(checkout.result.deposit.transferTitle)
+    expect(text(container)).not.toContain(checkout.result.deposit.autoCancel)
+  })
+
+  it('còn chờ cọc nhưng không có hướng dẫn: mời liên hệ, không tài khoản', () => {
+    const { container } = shown(
+      confirmed({
+        ...required,
+        received: '0 ₫',
+        outstanding: '600.000 ₫',
+        recipient: undefined,
+        transferReference: undefined,
+      }),
+    )
+    expect(text(container)).toContain(manageBooking.deposit.noTransfer)
+    expect(text(container)).toContain(manageBooking.deposit.outstanding)
+    expect(text(container)).not.toContain(checkout.result.deposit.accountNumber)
+    expect(text(container)).not.toContain(checkout.result.confirmedDepositText)
+  })
+
+  it('hủy vì quá hạn cọc: số hoàn của PMS, không mời chuyển khoản', () => {
+    const { container } = shown(
+      lifecycle('CANCELLED', {
+        state: 'timed-out',
+        amount: '600.000 ₫',
+        received: '300.000 ₫',
+        refund: { amount: '300.000 ₫', status: 'PENDING' },
+      }),
+    )
+    expect(title(manageBooking.status['cancelled-deposit-timeout'].title)).toBeTruthy()
+    expect(text(container)).toContain(
+      manageBooking.deposit.refundPending.replace('{amount}', '300.000 ₫'),
+    )
+    expect(text(container)).not.toContain(checkout.result.deposit.transferTitle)
+  })
+
+  it('chưa xác minh: không nói đã xác nhận hay đang chờ, không mời đặt mới; bấm kiểm tra đọc lại', async () => {
+    const { container } = shown({ kind: 'unverified', reference: '7K3M9Q2XDA' })
+    expect(title(unverified.title)).toBeTruthy()
+    expect(text(container)).toContain(unverified.doNotRebook)
+    expect(text(container)).toContain('7K3M9Q2XDA')
+    expect(celebrating(container)).toBe(false)
+    expect(manageLink()).toBeNull()
+    for (const value of [
+      checkout.result.statusConfirmed,
+      checkout.result.statusPendingApproval,
+      checkout.result.requestNotice,
+      checkout.actions.viewRooms,
+    ]) {
+      expect(text(container)).not.toContain(value)
+    }
+    answers.push({ status: 'booked', result: confirmed({ state: 'hidden' }) })
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: checkout.actions.check }))
+    })
+    expect(title(checkout.result.confirmedTitle)).toBeTruthy()
+    expect(paths()).toEqual(['/api/booking/status'])
+  })
+
+  it('đổi ngôn ngữ mà không đọc được: chưa xác minh, không giữ bản cũ', async () => {
+    answered({ status: 'booked', result: confirmed({ state: 'none' }) })
+    flowStore.dispatch({ type: 'locale/entered', locale: 'en' })
+    let view!: ReturnType<typeof renderIntl>
+    await act(async () => {
+      view = renderIntl(<ResultView {...props} />, 'en')
+    })
+    const en = MESSAGES.en.booking.checkout.result
+    expect(title(en.unverified.title)).toBeTruthy()
+    expect(text(view.container)).toContain('7K3M9Q2XDA')
+    expect(text(view.container)).not.toContain(en.confirmedTitle)
+    expect(paths()).toEqual(['/api/booking/status'])
   })
 })

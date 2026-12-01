@@ -15,6 +15,7 @@ import {
   cancelManageBooking,
   createQuote,
   exchangeManageToken,
+  getBookingStatus,
   getGalleryImage,
   getManageBooking,
   getRoomType,
@@ -32,7 +33,7 @@ import {
 } from '../index'
 import { OPERATIONS, type OperationName } from './catalog'
 
-// Kiểm kê 16 operation: method, đường dẫn, query, đúng tập header, body, timeout, status (TP-F2-06, 09).
+// Kiểm kê 17 operation: method, đường dẫn, query, đúng tập header, body, timeout, status (TP-F2-06, 09).
 
 const KEY = 'inventory-idempotency-key-0001'
 const SESSION = 'inventory-manage-session-token-0001'
@@ -162,6 +163,15 @@ const INVENTORY: Expectation[] = [
     status: 200,
   },
   {
+    operation: 'getBookingStatus',
+    run: (context) => getBookingStatus(KEY, context),
+    method: 'GET',
+    path: '/bookings/status',
+    headers: { 'idempotency-key': KEY },
+    timeout: 10_000,
+    status: 200,
+  },
+  {
     operation: 'requestManageLink',
     run: (context) => requestManageLink(fixture('manage-lookup.request'), context),
     method: 'POST',
@@ -242,8 +252,8 @@ afterAll(async () => {
 })
 
 describe('kiểm kê operation', () => {
-  it('đúng 16 operation, bằng kiểm kê của hợp đồng', () => {
-    expect(Object.keys(OPERATIONS)).toHaveLength(16)
+  it('đúng 17 operation, bằng kiểm kê của hợp đồng', () => {
+    expect(Object.keys(OPERATIONS)).toHaveLength(17)
     expect(INVENTORY.map((item) => item.operation).sort()).toEqual(Object.keys(OPERATIONS).sort())
   })
 

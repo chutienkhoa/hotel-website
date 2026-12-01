@@ -617,3 +617,51 @@ Bổ sung vào danh sách việc còn mở ở mục 27:
 | Phụ thuộc PMS | PMS-WEB-01 (tìm, hiện mã trực tuyến; chờ nghiệm thu ở PMS), PMS-WEB-02 và PMS-WEB-03 (nội dung chờ PO xác nhận) |
 | FE-07 | **chưa nghiệm thu toàn bộ** |
 | FE-08 | chưa bắt đầu; không mở đặt phòng production trước FE-08 (D9) |
+
+## 39. FE-08 M0 (2026-12-01)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| FE-08 M0 | **READY FOR PO DESIGN REVIEW**; chỉ tài liệu ([FE-08/01](../FE-08/01-business-spec.md)…07), chưa commit. Chạy song song với PMS theo chỉ thị PO; thay dòng "FE-08 chưa bắt đầu" ở mục 38. Không đồng nghĩa FE-07 đã nghiệm thu (M6 chưa làm) |
+| Backend Manage Booking | BE-19, BE-20 đã có trong mã PMS (`lookup`, `exchange`, `detail`, `cancel`); adapter website có từ FE-02. Chưa chạy với PMS thật |
+| Mốc đề xuất | M1 nền (không giao diện) · Cổng 6 · M2 giao diện · M3 hủy · M4 tích hợp và nghiệm thu ([FE-08/05](../FE-08/05-tasks-and-readiness.md)) |
+| Cổng 6 | chưa duyệt; mockup và quyết định cần có ở [FE-08/07](../FE-08/07-design-gate6-requirements.md) |
+| PMS đang tiến hành | PMS-WEB-02 (Booking Request) đang làm ở phiên PMS; PMS-WEB-03 (đặt cọc) chưa triển khai; cần cho nghiệm thu thật, không chặn M1 |
+| Phụ thuộc mới | **P1** (múi giờ khách sạn) đề xuất trước FE-08 M2; mail và scheduler PMS cần cho M4 |
+| Câu hỏi PO | Q8-1…Q8-11, đã quyết ([FE-08/06](../FE-08/06-reconciliation-and-open-questions.md#3-quyết-định-của-product-owner-2026-12-01), mục 40) |
+
+## 40. FE-08 M0 chấp nhận và M1 Foundation (2026-12-01)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| FE-08 M0 | **Accepted** (PO); quyết định Q8-1…Q8-11 ([FE-08/06 mục 3](../FE-08/06-reconciliation-and-open-questions.md#3-quyết-định-của-product-owner-2026-12-01)). Thay trạng thái ở mục 39 |
+| FE-08 M1 Foundation | **READY FOR PO ACCEPTANCE**; không giao diện; chưa commit, trên `develop` `aa362a4` ([FE-08/05](../FE-08/05-tasks-and-readiness.md), [ADR 035](../../decisions/035-manage-booking-session.md)) |
+| Kiểm | [FE-08/04 mục 4](../FE-08/04-test-plan.md#4-kết-quả-m1-2026-12-01); PMS giả lập, chưa chạy với PMS thật |
+| Design Gate 6 | chưa duyệt; danh mục S01–S11 và nội dung VI/EN ở [FE-08/07](../FE-08/07-design-gate6-requirements.md). M2 không bắt đầu trước khi ACCEPT |
+| PAY-F2 (`hotel-website#14`) | phần hiển thị cọc gộp vào FE-08 (Q8-3); Issue chưa cập nhật |
+| Phụ thuộc PMS | **P1** múi giờ khách sạn, trước nghiệm thu cuối FE-08 ([task](../FE-08/05-tasks-and-readiness.md#6-task-p1-cho-phiên-pms)); P2 email theo ngôn ngữ; mail và scheduler; PMS-WEB-02, 03 |
+| Thay đổi PMS | không |
+| FE-07 | không đổi điều kiện nghiệm thu; M6 vẫn chưa làm |
+
+## 41. Nghiệm thu FE-08 M1 (2026-12-01)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| FE-08 M1 Foundation | **ACCEPTED** về phạm vi implementation và test mục tiêu ([quyết định A1…A6](../FE-08/06-reconciliation-and-open-questions.md#nghiệm-thu-m1-po-2026-12-01)); chưa commit; Issue `#9` không đổi. Thay trạng thái ở mục 40 |
+| Design Gate 6 | **WAITING FOR PO APPROVAL** ([FE-08/07](../FE-08/07-design-gate6-requirements.md)) |
+| M2–M4 | chưa bắt đầu; M2 chờ Cổng 6 |
+| PMS thật | FE-08 **chưa** nghiệm thu với PMS thật |
+| Rủi ro còn lại | phân bổ M2–M4, FE-09, FE-11 ([FE-08/02 mục 9](../FE-08/02-technical-design.md#rủi-ro-còn-lại-và-phân-bổ)) |
+| FE-07 M6 | điều kiện nghiệm thu giữ nguyên |
+
+## 42. Design Gate 6 và FE-08 M2 + M3 (2026-12-01)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Design Gate 6 | **ACCEPTED** (PO), kèm điều chỉnh nghiệp vụ ([bản ghi](../GOV-05/13-gate-6-acceptance-record.md)). Thay trạng thái ở mục 41 |
+| FE-08 M2 + M3 | **READY FOR PO ACCEPTANCE** với PMS giả lập; chưa commit, trên `develop` `aa362a4` ([kết quả](../FE-08/04-test-plan.md#5-kết-quả-m2-và-m3-2026-12-01), [hướng dẫn nghiệm thu](../FE-08/08-po-acceptance.md)). `/manage-booking` không còn là trang chưa có |
+| Sửa liên kết email (trong M2 + M3) | `/manage` chuyển sang `/manage-booking`; PMS Local còn phải đổi mẫu liên kết ([việc cho phiên PMS](../FE-08/05-tasks-and-readiness.md#7-việc-cho-phiên-pms-mẫu-liên-kết-trong-email)) |
+| Chờ PO xác nhận | V6-02 (chữ thẻ trạng thái M07), V6-05 (trang trí), V6-15 (chữ "Chi phí"), V6-16 (màu đỏ) ([sổ sai khác](../FE-08/06-reconciliation-and-open-questions.md#6-cổng-6-sổ-sai-khác-giữa-mockup-và-bản-triển-khai)) |
+| PMS thật | FE-08 **chưa** nghiệm thu: mail và scheduler tắt nên màn chi tiết chưa mở được bằng liên kết thật |
+| M4 | chưa bắt đầu; cần nghiệm thu M2, M3, mail PMS, dữ liệu thử; **P1** trước nghiệm thu cuối |
+| FE-07 M6 | điều kiện nghiệm thu giữ nguyên |

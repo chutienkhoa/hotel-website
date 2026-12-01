@@ -20,6 +20,11 @@ export type OfferedRoom = {
   maxSelectable: number
   /** Giá cả kỳ của MỘT phòng (`subtotal`), đã định dạng. */
   price: string
+  /**
+   * Giá trung bình một đêm của MỘT phòng cho thẻ phòng, đã định dạng và làm tròn: chỉ để hiển thị. Vắng khi PMS
+   * không trả đêm nào.
+   */
+  averagePrice?: string
   nights: NightRate[]
 }
 

@@ -83,6 +83,8 @@
       "count": "{count, plural, one {# room type} other {# room types}}",
       "summary": "{nights} · {from} – {to} · {guests}",
       "stayPrice": "Whole stay, 1 room",
+      "averagePrice": "Average price / night",
+      "averageUnit": "For 1 room",
       "nightly": "Nightly rates",
       "capacity": "{count, plural, one {Up to # guest} other {Up to # guests}}",
       "available": "Available",
@@ -282,6 +284,7 @@
         "bookAnother": "Make another booking",
         "viewResult": "View booking result",
         "contact": "Contact hotel",
+        "manageBooking": "Manage my booking",
         "home": "Return to homepage",
         "viewRooms": "View other rooms",
         "selectRooms": "Select rooms",
@@ -312,6 +315,7 @@
         "nextReview": "The hotel reviews your request and room availability.",
         "nextConfirm": "You have a booking only once the hotel confirms it.",
         "nextKeep": "Keep your booking reference and contact the hotel if you need help.",
+        "hotel": "Hotel",
         "reference": "Booking reference",
         "status": "Status",
         "statusConfirmed": "Confirmed",
@@ -340,6 +344,12 @@
           "branch": "Branch",
           "transferReference": "Transfer reference",
           "exactReference": "Please enter this exact transfer reference: {reference}"
+        },
+        "unverified": {
+          "title": "Current status not verified",
+          "text": "We couldn’t get the latest status of this booking from the hotel.",
+          "badge": "Not verified",
+          "doNotRebook": "Please don’t book again. Check again or contact the hotel."
         }
       },
       "expired": {
@@ -800,6 +810,345 @@
       "checkOutInvalid": "The check-out date is not valid.",
       "adults": "Adults must be from 1 to 20.",
       "children": "Children must be from 0 to 20."
+    }
+  },
+  "manageBooking": {
+    "pageTitle": {
+      "lookup": "Manage my booking",
+      "booking": "Your booking"
+    },
+    "hero": {
+      "eyebrow": "My booking",
+      "title": "Manage My Booking",
+      "description": "View your booking status and details."
+    },
+    "lookup": {
+      "title": "Find your booking",
+      "description": "Enter your booking reference and email to receive a secure link.",
+      "reference": "Booking reference",
+      "referencePlaceholder": "e.g. 7K3M9Q2XDA",
+      "email": "Booking email",
+      "emailPlaceholder": "e.g. guest@example.com",
+      "submit": "Email me a secure link",
+      "referenceHint": "The reference has 10 characters and is in your booking email. If you don’t have one, please contact the hotel.",
+      "haveLink": "Already have the email? Open the link in it to view your booking.",
+      "resume": "View the open booking",
+      "support": "Need help? Contact the hotel.",
+      "noscript": "This page needs JavaScript. Please turn it on or contact the hotel.",
+      "errors": {
+        "reference": {
+          "required": "Enter your booking reference.",
+          "invalid": "The reference has 10 letters and numbers.",
+          "tooLong": "The reference is too long."
+        },
+        "email": {
+          "required": "Enter your email.",
+          "invalid": "Check the email format.",
+          "tooLong": "This email is too long."
+        }
+      },
+      "problems": {
+        "limited": "Too many attempts. Please wait for the countdown, then try again.",
+        "unavailable": "That didn’t go through. Please try again later.",
+        "unknown": "We’re not sure your request arrived. Check your email before trying again."
+      }
+    },
+    "guide": {
+      "eyebrow": "Booking status",
+      "title": "Understand your booking status",
+      "description": "Common booking statuses and what they mean.",
+      "cards": {
+        "PENDING_APPROVAL": "The hotel has received your request and hasn’t confirmed it yet.",
+        "CONFIRMED": "Your booking at {hotel} is confirmed.",
+        "REJECTED": "Your booking request wasn’t accepted.",
+        "CANCELLED": "The booking has been cancelled.",
+        "EXPIRED": "The booking request wasn’t confirmed in time and has expired."
+      }
+    },
+    "sent": {
+      "title": "Check your email",
+      "description": "If the reference and email match a booking, a link to view it will be sent to that address.",
+      "notesTitle": "Please note",
+      "spam": "Check your spam or promotions folder too.",
+      "sender": "Only open a link from an email sent by {hotel}.",
+      "once": "The link works once and expires soon.",
+      "wait": "The email can take a few minutes.",
+      "emailLanguage": "The email is currently sent in Vietnamese.",
+      "back": "Back to Manage My Booking",
+      "missing": "No email? Please contact the hotel for help."
+    },
+    "link": {
+      "title": "Verify your access",
+      "description": "You are opening Manage My Booking at {hotel}. Please confirm to view your booking.",
+      "safeTitle": "Secure link",
+      "safeText": "This link works once and is meant for you only. Don’t share it.",
+      "sessionTitle": "Temporary session",
+      "sessionText": "After you confirm, you can view and manage the booking for up to 20 minutes.",
+      "ignoreTitle": "If you didn’t request this",
+      "ignoreText": "You can close this page.",
+      "confirm": "Confirm access",
+      "opening": "Opening…",
+      "home": "Back to home",
+      "support": "Need help? Contact the hotel."
+    },
+    "contact": {
+      "phone": "Phone",
+      "email": "Email",
+      "page": "Contact the hotel"
+    },
+    "actions": {
+      "retry": "Try again",
+      "retryAfter": "Try again in {seconds} s",
+      "newLink": "Request a new link",
+      "requestLink": "Request a link",
+      "refresh": "Refresh",
+      "check": "Check again",
+      "resend": "Resend cancellation",
+      "cancel": "Cancel booking",
+      "viewRooms": "View rooms",
+      "close": "Close session",
+      "closeNote": "Ends your session on this browser.",
+      "closeFailed": "We couldn’t close the session. Please try again.",
+      "loadOpen": "Load the open booking"
+    },
+    "states": {
+      "loading": "Loading your booking…",
+      "invalid": {
+        "badge": "Link",
+        "title": "This link can’t be used",
+        "description": "Please request a new one."
+      },
+      "unknown": {
+        "badge": "Unconfirmed",
+        "title": "We couldn’t open your booking",
+        "description": "Open the email link again or request a new one."
+      },
+      "limited": {
+        "badge": "Rate limit",
+        "title": "Too many attempts",
+        "description": "Please wait for the countdown, then try again."
+      },
+      "unavailable": {
+        "badge": "Unavailable",
+        "title": "That didn’t go through",
+        "description": "Please try again later."
+      },
+      "unverified": {
+        "badge": "Not verified",
+        "title": "Not verified on this browser",
+        "description": "Request a link to view your booking."
+      },
+      "expired": {
+        "badge": "Session ended",
+        "title": "Your session has ended",
+        "description": "Please request a new link."
+      },
+      "closed": {
+        "badge": "Closed",
+        "title": "Session closed",
+        "description": "Your session on this browser is closed."
+      },
+      "detailUnavailable": {
+        "badge": "Unavailable",
+        "title": "We can’t show your booking right now",
+        "description": "Please try again later."
+      },
+      "superseded": {
+        "badge": "Booking changed",
+        "title": "A different booking is now open in this browser",
+        "description": "Nothing was cancelled."
+      }
+    },
+    "status": {
+      "request-waiting": {
+        "title": "Request awaiting confirmation",
+        "text": "The hotel has received your request and hasn’t confirmed it. No room is held yet."
+      },
+      "request-overdue": {
+        "title": "Request past its response time",
+        "text": "Please contact the hotel. No room is held."
+      },
+      "confirmed": {
+        "title": "Booking confirmed",
+        "text": "Your booking has been confirmed by {hotel}."
+      },
+      "deposit-awaiting": {
+        "title": "Booking confirmed",
+        "text": "Your booking is waiting for the deposit."
+      },
+      "deposit-grace": {
+        "title": "Booking confirmed",
+        "text": "The deposit is overdue and in its grace period."
+      },
+      "deposit-cancel-pending": {
+        "title": "Booking pending cancellation",
+        "text": "The deposit period has ended. Please contact the hotel."
+      },
+      "deposit-paid": {
+        "title": "Booking confirmed",
+        "text": "Your booking has been confirmed by {hotel}."
+      },
+      "rejected": {
+        "title": "Request not accepted",
+        "text": "Your booking request wasn’t accepted."
+      },
+      "expired": {
+        "title": "Request expired",
+        "text": "Your booking request has expired."
+      },
+      "cancelled": {
+        "title": "Booking cancelled",
+        "text": "This booking has been cancelled."
+      },
+      "cancelled-deposit-timeout": {
+        "title": "Booking cancelled",
+        "text": "This booking was cancelled because the full deposit wasn’t confirmed in time."
+      },
+      "checked-in": {
+        "title": "Checked in",
+        "text": "You have checked in."
+      },
+      "checked-out": {
+        "title": "Checked out",
+        "text": "Your stay has ended."
+      },
+      "no-show": {
+        "title": "No-show",
+        "text": "This booking is recorded as a no-show."
+      },
+      "cancel-success": {
+        "title": "Booking cancelled",
+        "text": "Your booking has been cancelled. Keep your reference in case you need to contact the hotel."
+      }
+    },
+    "detail": {
+      "crumb": "Booking Details",
+      "title": "Booking information",
+      "subtitle": "View and manage your booking.",
+      "requestTitle": "Booking request information",
+      "requestSubtitle": "Details of your booking request.",
+      "switched": "A different booking is now open in this browser.",
+      "reference": "Booking reference",
+      "requestReference": "Request reference",
+      "totalTitle": "Payment total",
+      "requestTotalTitle": "Cost",
+      "total": "Total",
+      "notesTitle": "Please note",
+      "requestNote": "This is a booking request, not a confirmed booking.",
+      "requestChange": "To change or withdraw your request, please contact the hotel.",
+      "infoTitle": "Booking details",
+      "requestInfoTitle": "Request details",
+      "guestName": "Contact name",
+      "status": "Status",
+      "rooms": "Rooms",
+      "roomCount": "{count, plural, one {# room} other {# rooms}}",
+      "viewRoom": "View room details",
+      "stayTitle": "Your stay",
+      "checkIn": "Check-in",
+      "checkOut": "Check-out",
+      "nights": "Nights",
+      "nightCount": "{count, plural, one {# night} other {# nights}}",
+      "guests": "Guests",
+      "adults": "{count, plural, one {# adult} other {# adults}}",
+      "children": "{count, plural, one {# child} other {# children}}"
+    },
+    "deposit": {
+      "title": "Payment information",
+      "awaiting": {
+        "title": "Awaiting deposit",
+        "text": "Please transfer the deposit to keep your booking."
+      },
+      "grace": {
+        "title": "Grace period",
+        "text": "The payment deadline has passed. You are in the grace period."
+      },
+      "cancelPending": {
+        "title": "Pending cancellation",
+        "text": "The deposit period has ended. Don’t transfer money; please contact the hotel."
+      },
+      "paid": {
+        "title": "Deposit received",
+        "text": "The hotel has confirmed your deposit."
+      },
+      "cancelled": {
+        "title": "Cancelled for missing deposit",
+        "text": "Don’t transfer any more money."
+      },
+      "refundPending": "A refund of {amount} is being processed.",
+      "refundCompleted": "The hotel has recorded a refund of {amount}.",
+      "bookingTotal": "Booking total",
+      "required": "Deposit",
+      "received": "Received",
+      "outstanding": "Outstanding",
+      "deadline": "Pay by",
+      "graceEnds": "Grace period ends",
+      "time": "{time} (hotel time, {zone})",
+      "noDeadline": "Please contact the hotel for the payment deadline.",
+      "autoCancel": "If the hotel hasn’t confirmed the full deposit in time, the booking may be cancelled automatically.",
+      "noTransfer": "Please contact the hotel for transfer instructions.",
+      "transferTitle": "Bank transfer details",
+      "bank": "Bank",
+      "accountNumber": "Account number",
+      "accountHolder": "Account holder",
+      "branch": "Branch",
+      "transferReference": "Transfer message"
+    },
+    "policy": {
+      "title": "Cancellation policy",
+      "available": "Can be cancelled",
+      "availableText": "You can cancel this booking under the cancellation policy you accepted.",
+      "unavailable": "This booking can’t be cancelled online. Please contact the hotel.",
+      "show": "View policy details",
+      "hide": "Hide policy",
+      "none": "Please contact the hotel about this booking’s cancellation terms.",
+      "viOnly": "The policy you accepted is available in Vietnamese only."
+    },
+    "cancel": {
+      "title": "Confirm cancellation",
+      "question": "Are you sure you want to cancel this booking?",
+      "reference": "Booking reference",
+      "room": "Room",
+      "stay": "Stay",
+      "stayValue": "{checkIn} – {checkOut} ({nights, plural, one {# night} other {# nights}})",
+      "total": "Total",
+      "warningTitle": "Before you cancel",
+      "policyApplies": "The cancellation follows this booking’s cancellation policy.",
+      "transferWarning": "If you have already transferred the deposit but the hotel has not confirmed it, please contact the hotel before cancelling.",
+      "irreversible": "Once cancelled, this can’t be undone.",
+      "policyTitle": "Cancellation policy",
+      "policyNone": "Please contact the hotel about this booking’s cancellation terms.",
+      "back": "Go back",
+      "confirm": "Confirm cancellation",
+      "busy": "Cancelling…"
+    },
+    "outcome": {
+      "success": {
+        "title": "Booking cancelled",
+        "text": "Your booking has been cancelled. Keep your reference in case you need to contact the hotel.",
+        "sessionEnded": "Your session has ended. Request a new link to view the booking again."
+      },
+      "pending": {
+        "title": "Your cancellation is being processed",
+        "text": "Please check again shortly."
+      },
+      "unknown": {
+        "title": "Cancellation not confirmed",
+        "text": "We can’t confirm yet whether the booking was cancelled. Please check again."
+      },
+      "refused": {
+        "title": "The booking wasn’t cancelled",
+        "windowPassed": "The free cancellation period has passed. Please contact the hotel.",
+        "notAvailable": "This booking can’t be cancelled online. Please contact the hotel."
+      },
+      "limited": {
+        "title": "Too many attempts",
+        "text": "This cancellation wasn’t sent. Please wait, then try again.",
+        "wait": "Try again in {seconds} s."
+      },
+      "unavailable": {
+        "title": "That didn’t go through",
+        "text": "Please try again later."
+      }
     }
   }
 }

@@ -34,7 +34,9 @@ Header trên ảnh banner và lớp tối sau chữ của trang chủ theo [ADR 
 | `contact-approved.png` | Liên hệ |
 
 - **PO 2026-12-01 (Cổng 5):** luồng đặt phòng dùng các tệp `FE-07-S02`…`FE-07-S11` (`…-approved.png`, 11 tệp) cùng quyết định bằng chữ ([FE-07/07](../specs/FE-07/07-design-gate5-requirements.md), [bản ghi](../specs/GOV-05/12-gate-5-acceptance-record.md); chờ ký xác nhận cuối). Chữ và nghiệp vụ trong ảnh nhường cho quyết định bằng chữ. `booking-information-approved.png` và `booking-confirmation-approved.png` chỉ còn là tham chiếu lịch sử cho FE-07; luồng này không có banner.
+- **PO 2026-12-01:** `FE-07-S05-booking-result-desktop-v02-approved.png` là chuẩn cho trang kết quả đặt phòng (mọi trạng thái), thay hai ảnh `FE-07-S05-instant-…-v01` và `FE-07-S06-request-…-v01` về bố cục ([FE-07/07 mục S5, S6 v02](../specs/FE-07/07-design-gate5-requirements.md#s5-s6--trang-kết-quả-v02-po-2026-12-01)). Dữ liệu trong ảnh là minh họa; ảnh không làm nền hay asset.
 - `PMS-0034-my-booking-detail-draft.png` là **bản nháp, chưa được duyệt**: không dùng để triển khai màn hình.
+- **PO 2026-12-01 (Cổng 6):** quản lý đặt phòng dùng `FE-08-S02`…`S06`, `S08` (desktop) và `FE-08-S11` (mobile), cùng `my-booking-lookup-approved.png` cho tra cứu; S07, S09, S10 duyệt bằng chữ ([bản ghi, SHA-256](../specs/GOV-05/13-gate-6-acceptance-record.md)). Ảnh được duyệt về bố cục và phong cách; nghiệp vụ, API và dữ liệu theo [FE-08](../specs/FE-08/01-business-spec.md), sai khác ở [FE-08/06 mục 6](../specs/FE-08/06-reconciliation-and-open-questions.md#6-cổng-6-sổ-sai-khác-giữa-mockup-và-bản-triển-khai). `my-booking-empty-state-approved.png` và `booking-status-approved.png` không dùng cho FE-08.
 - **PO 2026-12-01:** `about-v2-approved.png` là chuẩn cho thân trang Giới thiệu, thay phần thân của `PMS-0034-about-approved.png` ([ADR 028](../decisions/028-pms-managed-about-page.md#sửa-đổi-2026-12-01--about-page-uiux-enhancement)); banner và trích dẫn cuối trang không đổi. Số liệu trong dải cuối mockup chỉ minh họa.
 - Chỉ PO duyệt thiết kế mới hoặc thay đổi đáng kể. Màn hình chưa có mockup được duyệt thì xin duyệt trước khi triển khai.
 - Không sửa, ghi đè, đổi tên hay xóa mockup gốc. Duyệt hình thức không cho phép chức năng mà nghiệp vụ hoặc API không hỗ trợ.
@@ -72,7 +74,7 @@ Ghép theo nội dung ảnh đối chiếu với mockup (M01…M13 theo [danh m�
 | `destination/night-market`, `long-beach`, `dinh-cau`, `cable-car`, `rocky-beach` | M12 bốn điểm tham quan; dải "Plan Your Trip" |
 | `decoration/palms-home`, `palms-about` | Nền khối M01 "More Than a Stay"; nền trích dẫn M11 |
 | `decoration/palm-outline`, `palm-frond` | M02 góc dưới trái; M05 góc trên trái |
-| `decoration/palm-shadow`, `green-leaves`, `booking-empty` | M08 bóng lá trái; lá xanh phải; hình minh họa |
+| `decoration/palm-shadow`, `green-leaves`, `booking-empty` | M08 bóng lá trái; lá xanh phải; hình minh họa. FE-08 dùng `green-leaves` cho góc dưới phải và `palm-frond` cho góc trên trái |
 
 Chưa có ảnh khớp hẳn: M01 dải ảnh 4 (gần nhất `destination/beach-sunset`), M03 ảnh nhỏ 2 (gần nhất `rooms/double-alternate`), lá ở góc dưới M04 và mép phải M05, chữ viết tay ở banner M01, bản đồ M12.
 

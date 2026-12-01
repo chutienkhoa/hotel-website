@@ -64,6 +64,7 @@ Không xóa, không sửa nếu PO không yêu cầu. Đọc chỉ-đọc lúc 1
 | M6-C6 | AC-F7-01…18, gồm VI, EN, 320…1440 và bàn phím (AC-F7-17) | — |
 | M6-C7 | Regression đầy đủ | PO cho phép |
 | M6-C8 | P4 (mục 7) và P7 (lệch hydration, chưa tái hiện ở M4, M5) | — |
+| M6-C9 | *Thêm sau nghiệm thu M4, M5:* trang kết quả hiện trạng thái hiện tại khi tải lại và đổi ngôn ngữ ([06 mục 16](06-reconciliation-and-open-questions.md#16-trạng-thái-booking-result-sau-khi-tải-lại-po-2026-12-01)) | PMS-WEB-04 xong, website đã tích hợp (chưa commit); **chờ nghiệm thu với đặt phòng thật** ([06 mục 17](06-reconciliation-and-open-questions.md#17-tích-hợp-pms-web-04-2026-12-01)) |
 
 Điều kiện trước production không thuộc M6 giữ ở [05 mục 4](05-tasks-and-readiness.md#4-trước-m6-và-production), gồm không mở đặt phòng production trước FE-08 (D9).
 
@@ -76,6 +77,7 @@ Website không sửa PMS. Mỗi việc dưới đây là task của repo PMS.
 | PMS-WEB-01 | Mã đặt phòng trực tuyến trên PMS Admin: tìm theo và hiển thị `public_reference` (đóng backlog P5) | đặc tả kỹ thuật PMS, mục 97 | đặc tả PMS ghi "đã triển khai cục bộ, chờ PO nghiệm thu"; chưa commit ở PMS; **website chưa kiểm** | M6-C5 |
 | PMS-WEB-02 | *Nội dung chờ PO xác nhận.* Suy luận của Claude Code: màn xem, duyệt, từ chối Booking Request (P6) | không có định nghĩa trong hai repo hay Issue; mục 97.5 của PMS để Booking Request ngoài PMS-WEB-01 | chưa rõ | M6-C2, C5 |
 | PMS-WEB-03 | *Nội dung chờ PO xác nhận.* Suy luận của Claude Code: màn cấu hình đặt cọc và tài khoản nhận (phần G9) | không có định nghĩa; mục 97.5 của PMS để Deposit ngoài PMS-WEB-01 | chưa rõ | M6-C1, C5 |
+| PMS-WEB-04 | *Thêm 2026-12-01:* `GET /api/public/v1/bookings/status`, trạng thái hiện tại của đặt phòng vừa gửi ([03 mục 9](03-api-integration.md#9-trạng-thái-hiện-tại-pms-web-04)) | PO đồng ý bổ sung 2026-12-01 | PO chấp nhận hợp đồng; website đã tích hợp | M6-C9 |
 
 ## 6. Giới hạn hiện tại
 
@@ -94,7 +96,8 @@ Website không sửa PMS. Mỗi việc dưới đây là task của repo PMS.
 | L-H1 | Header | Chỉ khóa nút đặt phòng ở header và menu di động, khi trang còn nhớ lượt đang gửi, đang kiểm tra hoặc chưa rõ; liên kết khác vẫn dùng được |
 | L-H2 | Header | Tải lại ở trang khác khi chưa rõ thì nút mở lại tới khi khách vào lại luồng đặt phòng; server vẫn chặn lượt mới |
 | L-V1 | Thời hạn xem kết quả | 30 phút tính từ **lần gần nhất** server trả kết quả (mỗi lần xem lại thành công gia hạn), và không quá thời gian PMS giữ khóa (48 giờ). Sau đó trang kết quả trống; khách dựa vào mã đã lưu và email. Chưa có quản lý đặt phòng (FE-08) |
-| L-D1 | Đặt cọc | Đọc mã PMS `b86876f9`, chưa kiểm chạy: PMS tính trạng thái cọc lúc xác nhận và trả lại đúng câu trả lời đã lưu. Vì vậy trang kết quả luôn nhận "chờ đặt cọc"; "còn gia hạn" và "chờ hủy" đã làm ở website nhưng không xuất hiện với PMS hiện tại, và trang không tự đổi trạng thái khi quá hạn |
+| L-S1 | Trạng thái | *Thêm 2026-12-01, đã sửa trong mã cùng ngày:* tải lại và đổi ngôn ngữ đọc trạng thái hiện tại; không đọc được (kể cả quá 48 giờ) thì "chưa xác minh". Chờ nghiệm thu M6-C9 |
+| L-D1 | Đặt cọc | *Đã đóng 2026-12-01 (PMS-WEB-04):* sau khi tải lại hoặc đổi ngôn ngữ, trang kết quả nhận trạng thái cọc hiện tại, gồm còn gia hạn, chờ hủy, đã đủ cọc, hủy do quá hạn. Chưa nghiệm thu với PMS thật (M6-C1) |
 
 Giới hạn kỹ thuật đầy đủ: [02 mục 11](02-technical-design.md#11-giới-hạn-đã-biết-và-phương-án-tối-thiểu).
 

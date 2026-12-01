@@ -6,9 +6,11 @@ import 'server-only'
 
 export { searchAvailability } from './operations/availability'
 export {
+  getBookingStatus,
   reconcileBooking,
   submitBooking,
   type BookingOutcome,
+  type CurrentBooking,
   type DepositStatus,
   type NotProcessedReason,
 } from './operations/booking'

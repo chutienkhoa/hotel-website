@@ -382,6 +382,20 @@ describe('sau lượt gửi (M4, M5)', () => {
     expect(state.booked).toBeUndefined()
   })
 
+  it('đổi ngôn ngữ đánh dấu kết quả phải đọc lại; bản đọc lại không kèm kỳ nghỉ cũ', () => {
+    const done = flowReducer(reply({ status: 'booked', result }), {
+      type: 'locale/entered',
+      locale: 'en',
+    })
+    expect(done.resultLocale).toBeUndefined()
+    const read = flowReducer(done, {
+      type: 'result/refreshed',
+      result: { kind: 'unverified' },
+      locale: 'en',
+    })
+    expect(read).toMatchObject({ phase: 'done', resultLocale: 'en', booked: undefined })
+  })
+
   it('định dạng lại kết quả chỉ khi đã xong', () => {
     const event: FlowEvent = { type: 'result/refreshed', result, locale: 'en' }
     expect(flowReducer(reply({ status: 'booked', result }), event).resultLocale).toBe('en')

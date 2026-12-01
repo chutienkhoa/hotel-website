@@ -34,7 +34,8 @@ function nameError(name: string): GuestError | undefined {
   return CONTROL.test(name) ? 'invalid' : undefined
 }
 
-function emailError(email: string): GuestError | undefined {
+/** Quy tắc email của PMS (`GuestContactRules`), dùng cả ở tra cứu quản lý đặt phòng. Nhận chuỗi đã `trim`. */
+export function emailError(email: string): GuestError | undefined {
   if (!email) return 'required'
   if (email.length > EMAIL_MAX) return 'tooLong'
   const parts = email.split('@')

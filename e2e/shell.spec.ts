@@ -94,7 +94,7 @@ test.describe('vỏ website trên bản build production', () => {
 
   test('đường dẫn chưa có trang trả 404 trong vỏ, đúng ngôn ngữ', async ({ page, request }) => {
     expect((await request.get('/fr', { maxRedirects: 0 })).status()).toBe(404)
-    const response = await page.goto('/en/manage-booking')
+    const response = await page.goto('/en/khong-co-trang')
     expect(response?.status()).toBe(404)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(en.states.notFound.title)
     await expect(page.locator('footer')).toBeVisible()

@@ -141,3 +141,16 @@ Refs #7"
 Trước khi push: nếu `git status` cho thấy phiên Public Pages đã sửa thêm tệp trong `src/features`, `src/app/[locale]` hay `rooms`, tách riêng chúng. Cây **chỉ gồm commit 2** chưa được kiểm riêng; nên chạy lint, typecheck, test trên một bản sao đúng commit đó.
 
 Repo PMS (`develop-v2`, 7 tài liệu và 2 tệp mẫu, không lẫn phạm vi khác lúc 11:30): `docs/deployment`, `docs/operations`, `docs/release`, `docs/specs/BE-22`, `scripts/deploy/caddy/website.Caddyfile.example`, `scripts/deploy/compose.website.example.yaml`.
+
+## 8. Điều chỉnh thẻ phòng ở kết quả tìm (2026-12-01)
+
+Chỉ thị "FE-06 — Room Search Results UI Improvement". Trạng thái: **chờ PO nghiệm thu**; chưa commit.
+
+| Hạng mục | Ở đâu |
+| --- | --- |
+| "Giá trung bình / đêm", "Cho 1 phòng"; phép chia chỉ để hiển thị | `money.ts`, `availability-view.ts`, `view-model.ts`, `ResultRow` |
+| Bỏ "Giá từng đêm" ở thẻ phòng, dọn thuộc tính không còn dùng | `ResultRow`, `NightlyRates` |
+| Chuỗi VI, EN | `messages/*.json` → `booking.results.averagePrice`, `averageUnit` |
+| Ca thử | [04 mục 8](04-test-plan.md#8-thẻ-phòng-giá-trung-bình-đêm-2026-12-01) |
+
+Quy tắc và sai khác: [01 BR6-07, BR6-12](01-business-spec.md#4-quy-tắc-nghiệp-vụ), [06 V6-13](06-reconciliation-and-open-questions.md#v6-13--thẻ-phòng-hiện-giá-trung-bình-đêm-po-2026-12-01-fe-06--room-search-results-ui-improvement).

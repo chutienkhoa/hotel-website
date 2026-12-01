@@ -11,7 +11,7 @@ Bộ tài liệu: [01](01-business-spec.md) · [02](02-technical-design.md) · *
 | Lấy báo giá (FE-06, thêm `token`) | 2 (EN: 3), không đổi | `listRoomTypes`, `createQuote` |
 | Mở lần đặt | 0; 1 khi lần trước chưa rõ | `reconcileBooking` |
 | Gửi | đúng 1 | `submitBooking` với `Idempotency-Key` |
-| Kiểm tra kết quả | tối đa 1 | `reconcileBooking` |
+| Kiểm tra kết quả, tải lại, đổi ngôn ngữ | lượt đã đặt: 1 · lượt chưa rõ: 1, thêm 1 khi đối soát biết đã đặt | `getBookingStatus`; lượt chưa rõ: `reconcileBooking` trước ([mục 9](#9-trạng-thái-hiện-tại-pms-web-04)) |
 
 Địa chỉ khách đi kèm như FE-06.1. Adapter (`lib/pms/operations/booking.ts`) giữ nguyên hành vi; M1 chỉ sửa chú thích: "chưa xử lý" của đối soát không đủ để kết luận không có đặt phòng.
 
@@ -32,7 +32,7 @@ Dữ liệu submit: `quoteId`, tiêu chí, phòng (`roomTypeCode`, `quantity`), 
 | `ready` {attemptId} | 200 | ✓ | | | lần đặt sẵn sàng |
 | `new-quote` {reason: `expired`\|`used`} | 200 | ✓ | ✓ | | cần báo giá mới |
 | `previous-booked` | 200 | ✓ | ✓ | | lần trước đã thành công |
-| `booked` {result} | 200 | | ✓ | ✓ | `confirmed` hoặc `request-received` |
+| `booked` {result} | 200 | | ✓ | ✓ | `confirmed`, `request-received`; ở `status` thêm `lifecycle`, `unverified` |
 | `refused` {refusal} | 200 | | ✓ | ✓ | từ chối xác định |
 | `pending` | 200 | ✓ | ✓ | ✓ (+attemptId) | đang xử lý |
 | `unknown` | 200 | | ✓ | ✓ (+attemptId) | chưa rõ |
@@ -45,7 +45,7 @@ Dữ liệu submit: `quoteId`, tiêu chí, phòng (`roomTypeCode`, `quantity`), 
 | `closed` | 503 | | ✓ | | khách sạn tạm không nhận đặt |
 | `unavailable` | 502; 403, 415, 413, 503 ở biên | ✓ | ✓ | ✓ | gián đoạn hoặc bị từ chối ở biên |
 
-`result.confirmed`: `reference`, `total` (đã định dạng), `deposit`: `none` · `unknown` · `required` {`status` `AWAITING_DEPOSIT`\|`GRACE`\|`CANCEL_PENDING`, `amount`, `deadlineAt`, `graceEndsAt`, `timeZone`, `transferReference`, `recipient`}. `result.request-received`: `reference`, `expiresAt` (UTC; không có múi giờ, xem P1).
+`result.confirmed`: `reference`, `total` (đã định dạng), `deposit`: `none` · `unknown` · `hidden` · `required` {`status` `AWAITING_DEPOSIT`\|`GRACE`\|`CANCEL_PENDING`, `amount`, `received?`, `outstanding?`, `deadlineAt`, `graceEndsAt`, `timeZone`, `transferReference?`, `recipient?`} · `paid` {`amount`, `received`} · `timed-out` {`amount`, `received`, `refund?`}. `result.request-received`: `reference`, `expiresAt?` (chỉ ở câu trả lời lúc gửi; UTC, xem P1). `result.lifecycle`: `status` `REJECTED`\|`EXPIRED`\|`CANCELLED`\|`CHECKED_IN`\|`CHECKED_OUT`\|`NO_SHOW`, `reference`, `total`, `deposit`. `result.unverified`: `reference?`.
 
 `refusal.reason`: `quote-expired`, `quote-invalid`, `price-changed` {newTotal?}, `mode-changed` {mode?}, `policy-changed`, `deposit-changed`, `sold-out` {slug?}, `not-published` {slug?}, `capacity`, `stay-rule` {rule, limit}, `other`.
 
@@ -102,3 +102,27 @@ Instant và Request; cọc (cần API đặt chính sách, tài khoản nhận v
 **Chưa kiểm với PMS thật:** Instant có cọc, Request, từ chối khi gửi (giá, chính sách, hết phòng, quy tắc), báo giá hết hạn, đóng đặt phòng, `429`, gửi trùng đồng thời, khóa trùng nội dung khác.
 
 **Đọc mã, chưa kiểm chạy:** PMS tính trạng thái cọc tại thời điểm xác nhận và đối soát trả lại câu trả lời đã lưu, nên `result.confirmed.deposit.status` luôn là `AWAITING_DEPOSIT` với PMS `b86876f9` ([02 mục 11, L9](02-technical-design.md#11-giới-hạn-đã-biết-và-phương-án-tối-thiểu)). PO nghiệm thu 2026-12-01: Instant không cọc và khôi phục với PMS Local **Accepted**; Instant có cọc và Request **Pending Real PMS Acceptance** ([09 mục 3](09-acceptance-record.md#3-nghiệm-thu-tích-hợp-với-pms-thật)).
+
+## 9. Trạng thái hiện tại (PMS-WEB-04)
+
+Hợp đồng chính thức: `hotel/docs/specs/PMS-WEB-04/01-api-contract.md` (PMS, 2026-12-01; PO chấp nhận). Schema, 19 fixture và dòng manifest đã đưa vào [hợp đồng canonical](../../development/contracts/public-api-v1/README.md#trạng-thái-hiện-tại-của-đặt-phòng-pms-web-04-2026-12-01), giống từng byte với bản PMS giao. Bảng đề xuất trước đây của website ở mục này đã được hợp đồng chính thức thay.
+
+`GET /bookings/status`, header `X-PMS-Service-Key` và `Idempotency-Key` (chỉ phía server; không URL, log hay trình duyệt). Adapter: `getBookingStatus`.
+
+| PMS trả | Website |
+| --- | --- |
+| `PENDING_APPROVAL` | chờ khách sạn xác nhận; không tự suy hết hạn |
+| `CONFIRMED` | màn đã xác nhận, tổng tiền hiện tại |
+| `REJECTED`, `EXPIRED`, `CANCELLED`, `CHECKED_IN`, `CHECKED_OUT`, `NO_SHOW` | cùng khối giao diện, chữ của FE-08; tổng tiền chỉ ở đã nhận, đã trả phòng |
+| `NOT_AVAILABLE`, mọi lỗi, giá trị ngoài schema | chưa xác minh được trạng thái hiện tại |
+
+| `deposit.state` | Trang kết quả |
+| --- | --- |
+| `NO_TERMS`, `CLOSED` | không khối cọc, không kết luận gì (kể cả không nói "không yêu cầu đặt cọc") |
+| `ZERO_DEPOSIT` | "Không yêu cầu đặt cọc" cạnh tổng tiền |
+| `AWAITING_DEPOSIT`, `GRACE` | số yêu cầu, đã nhận, còn thiếu, hạn theo `timeZone`; tài khoản chỉ khi `CONFIRMED` và có `instruction`, thiếu thì mời liên hệ |
+| `CANCEL_PENDING` | chờ hủy; không đưa tài khoản ra trình duyệt |
+| `DEPOSIT_PAID` | đã đặt cọc, theo `state`, không so số tiền |
+| `CANCELLED_DEPOSIT_TIMEOUT` | đã hủy do thiếu cọc; khoản hoàn đúng như PMS nêu |
+
+Giới hạn truy cập: PMS trả `NOT_AVAILABLE` sau 48 giờ kể từ lần gửi; cookie của website không đổi (L10). Giới hạn tần suất website: [FE-07/02 mục 5.3](02-technical-design.md#53-status-trạng-thái-hiện-tại-pms-web-04-tối-đa-hai-lời-gọi); trần cả website 455 lời gọi đặt phòng và tìm phòng mỗi phút trong trường hợp xấu nhất.

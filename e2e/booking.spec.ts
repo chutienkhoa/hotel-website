@@ -216,14 +216,16 @@ for (const { locale, messages, prefix } of [
       'href',
       `${E2E_ORIGIN}${prefix}/rooms`,
     )
-    // Thứ Năm 1.000.000 + hai đêm cuối tuần 1.200.000: đúng số của PMS.
+    // Thứ Năm 1.000.000 + hai đêm cuối tuần 1.200.000: thẻ phòng hiện trung bình 3.400.000 / 3 đêm.
+    await expect(row(page, 'double-room')).toContainText(messages.booking.results.averagePrice)
+    await expect(row(page, 'double-room')).toContainText(messages.booking.results.averageUnit)
     await expect(row(page, 'double-room')).toContainText(
-      locale === 'vi' ? '3.400.000' : '3,400,000',
+      locale === 'vi' ? '1.133.333' : '1,133,333',
     )
-    await row(page, 'double-room')
-      .getByRole('button', { name: new RegExp(messages.booking.results.nightly) })
-      .click()
-    await expect(row(page, 'double-room').locator('tbody tr')).toHaveCount(3)
+    await expect(
+      rows(page).getByRole('button', { name: new RegExp(messages.booking.results.nightly) }),
+    ).toHaveCount(0)
+    await expect(rows(page).getByRole('table')).toHaveCount(0)
 
     await expect(quoteButton(page, messages)).toBeDisabled()
     await forget(request)
@@ -970,6 +972,120 @@ test('bộ chọn ngày bằng bàn phím: mở, di chuyển, chọn, Escape tr�
   await expect(field(page, vi.search.checkOut)).toBeFocused()
 })
 
+const stayOf = (rates: string[], extra = '') =>
+  `checkIn=${IN}&checkOut=${day(3 + rates.length)}&adults=2&children=0${extra}`
+
+for (const { locale, messages, prefix } of [
+  { locale: 'vi', messages: vi, prefix: '' },
+  { locale: 'en', messages: en, prefix: '/en' },
+]) {
+  for (const { label, rates, subtotal, average } of [
+    { label: 'một đêm', rates: ['1000000'], subtotal: '1000000', average: '1000000' },
+    {
+      label: 'bảy đêm cùng giá',
+      rates: Array<string>(7).fill('1000000'),
+      subtotal: '7000000',
+      average: '1000000',
+    },
+    {
+      label: 'giá đổi theo đêm',
+      rates: ['1000000', '1200000', '1500000'],
+      subtotal: '3700000',
+      average: '1233333',
+    },
+  ]) {
+    test(`thẻ phòng: giá trung bình một đêm, ${label}, nhiều loại phòng (${locale})`, async ({
+      page,
+      request,
+    }) => {
+      const text = messages.booking.results
+      await page.setViewportSize(DESKTOP)
+      const seen = watch(page)
+      const nights = nightly(rates)
+      await enqueue(
+        request,
+        'searchAvailability',
+        availability(
+          offer('DBL', { nightlyBreakdown: nights, subtotal }),
+          offer('FAM', { nightlyBreakdown: nights, subtotal }),
+        ),
+        1,
+      )
+      await open(page, `${prefix}/rooms?${stayOf(rates)}`)
+      await expect(rows(page)).toHaveCount(2)
+      for (const slug of ['double-room', 'family-room']) {
+        const card = row(page, slug)
+        await expect(card.getByText(text.averagePrice, { exact: true })).toBeVisible()
+        await expect(card.getByText(text.averageUnit, { exact: true })).toBeVisible()
+        const price = card.locator('p', { hasText: text.averagePrice }).locator('span').nth(1)
+        expect(digits(await price.innerText())).toBe(average)
+        await expect(price).toHaveCSS('font-size', '22px')
+        await expect(card).not.toContainText(text.stayPrice)
+        await expect(card.getByRole('table')).toHaveCount(0)
+        await expect(card.getByRole('button', { name: new RegExp(text.nightly) })).toHaveCount(0)
+        await expect(increase(page, slug)).toBeVisible()
+      }
+      for (const width of [320, 390, 768, 1440]) {
+        await page.setViewportSize({ width, height: 900 })
+        expect(await overflow(page), `cuộn ngang ở ${width}`).toBeLessThanOrEqual(0)
+        for (const slug of ['double-room', 'family-room']) {
+          // Giá và bộ chọn số lượng nằm trong thẻ, không đè lên nhau.
+          const card = (await row(page, slug).boundingBox())!
+          const price = (await row(page, slug)
+            .locator('p', { hasText: text.averagePrice })
+            .boundingBox())!
+          const add = (await increase(page, slug).boundingBox())!
+          for (const box of [price, add]) {
+            expect(box.x, `tràn trái ở ${width}`).toBeGreaterThanOrEqual(card.x)
+            expect(box.x + box.width, `tràn phải ở ${width}`).toBeLessThanOrEqual(
+              card.x + card.width + 0.5,
+            )
+          }
+          const apart =
+            add.x >= price.x + price.width - 0.5 || add.y >= price.y + price.height - 0.5
+          expect(apart, `đè nhau ở ${width}`).toBe(true)
+        }
+      }
+      expect(seen.errors).toEqual([])
+    })
+  }
+}
+
+test('báo giá vẫn có giá từng đêm và tổng của PMS, không tính từ giá trung bình', async ({
+  page,
+  request,
+}) => {
+  await page.setViewportSize(DESKTOP)
+  const rates = ['1000000', '1200000', '1500000']
+  await enqueue(
+    request,
+    'searchAvailability',
+    availability(offer('DBL', { nightlyBreakdown: nightly(rates), subtotal: '3700000' })),
+    1,
+  )
+  await enqueue(
+    request,
+    'createQuote',
+    quoted({
+      total: '7400000',
+      rooms: [{ roomTypeCode: 'DBL', quantity: 2, nightlyBreakdown: nightly(rates) }],
+    }),
+    1,
+  )
+  await open(page, `/rooms?${stayOf(rates)}`)
+  await expect(row(page, 'double-room')).toContainText('1.233.333')
+  await increase(page, 'double-room').click()
+  await increase(page, 'double-room').click()
+  await quoteButton(page, vi).click()
+  await expect(panel(page).getByRole('heading', { name: vi.booking.quote.title })).toBeVisible()
+  // Tổng của PMS (7.400.000), không phải 1.233.333 nhân số đêm và số phòng (7.399.998).
+  await expect(panel(page)).toContainText('7.400.000')
+  await expect(panel(page)).not.toContainText('1.233.333')
+  expect(
+    (await panel(page).getByRole('table').locator('td').allTextContents()).map(digits),
+  ).toEqual(rates)
+})
+
 for (const timezoneId of ['Pacific/Kiritimati', 'America/Los_Angeles']) {
   test.describe(`múi giờ ${timezoneId}`, () => {
     test.use({ timezoneId })
@@ -979,12 +1095,7 @@ for (const timezoneId of ['Pacific/Kiritimati', 'America/Los_Angeles']) {
       await open(page, `/rooms?${query()}`)
       const [year, month, date] = IN.split('-')
       await expect(field(page, vi.search.checkIn)).toContainText(`Th 5, ${date}/${month}/${year}`)
-      await row(page, 'double-room')
-        .getByRole('button', { name: new RegExp(vi.booking.results.nightly) })
-        .click()
-      expect(
-        (await row(page, 'double-room').locator('tbody tr td').allTextContents()).map(digits),
-      ).toEqual(['1000000', '1200000', '1200000'])
+      await expect(row(page, 'double-room')).toContainText('1.133.333')
       await field(page, vi.search.checkIn).click()
       await expect(cell(page, IN).first()).toHaveText(String(Number(date)))
     })
@@ -1002,7 +1113,9 @@ test.describe('không có JavaScript', () => {
     await page.getByRole('button', { name: en.search.submit }).click()
     await expect(page).toHaveURL(new RegExp(`/en/rooms\\?checkIn=${IN}&checkOut=${OUT}&adults=3`))
     await expect(page.locator('main article[data-slug]')).toHaveCount(3)
-    await expect(page.locator('main')).toContainText('₫3,400,000')
+    // Giá trung bình một đêm của Double Room (3.400.000 / 3 đêm), dựng ở server.
+    await expect(page.locator('main')).toContainText('₫1,133,333')
+    await expect(page.locator('main')).toContainText(en.booking.results.averagePrice)
   })
 })
 
@@ -1139,25 +1252,30 @@ for (const { locale, messages, prefix } of [
       }
       const at = `ở ${width}`
       const room = block.getByText(/ × 1$/).first()
-      expect(await type(room), at).toEqual([18, 27])
+      // Đổi khung thì khối báo giá dựng lại: mọi lần đọc kiểu chữ đều chờ cho khối mới ổn định.
+      const size = (item: Locator) => expect.poll(() => type(item), { message: at })
+      await size(room).toEqual([18, 27])
       await expect(room).toHaveCSS('font-weight', '600')
       const toggle = block.getByRole('button', { name: new RegExp(`^${text.results.nightly}:`) })
-      expect((await type(toggle))[0], at).toBe(16)
-      expect((await type(block.getByText(text.quote.perRoom)))[0], at).toBe(15)
+      await expect(toggle, at).toHaveCSS('font-size', '16px')
+      await expect(block.getByText(text.quote.perRoom), at).toHaveCSS('font-size', '15px')
       const nights = block.getByRole('table')
-      expect(await type(nights.locator('th').first()), at).toEqual([16, 24])
-      expect(await type(nights.locator('td').first()), at).toEqual([16, 24])
-      expect((await type(block.getByText(text.results.modeInstant, { exact: true })))[0]).toBe(15)
+      await size(nights.locator('th').first()).toEqual([16, 24])
+      await size(nights.locator('td').first()).toEqual([16, 24])
+      await expect(block.getByText(text.results.modeInstant, { exact: true }), at).toHaveCSS(
+        'font-size',
+        '15px',
+      )
       for (const name of [text.quote.cancellation, text.quote.deposit]) {
         const title = block.getByRole('heading', { level: 3, name, exact: true })
-        expect(await type(title), at).toEqual([16, 24])
+        await size(title).toEqual([16, 24])
         await expect(title).toHaveCSS('font-weight', '600')
       }
       for (const words of ['Hủy trước 24 giờ', 'Đặt cọc 50% bằng chuyển khoản.']) {
-        expect(await type(block.getByText(words)), at).toEqual([16, 24])
+        await size(block.getByText(words)).toEqual([16, 24])
       }
       const policy = block.getByRole('link', { name: text.quote.cancellationLink })
-      expect((await type(policy))[0], at).toBe(16)
+      await expect(policy, at).toHaveCSS('font-size', '16px')
       // Tổng tiền và nút chính giữ cỡ.
       await expect(block.locator('b', { hasText: /123[.,]400[.,]000/ })).toHaveCSS(
         'font-size',

@@ -127,14 +127,10 @@ test.describe('chuyển trang client-side', () => {
       await footer.getByRole('link', { name: 'Sunrise Boutique Hotel' }).click()
       await expectClientNavigation(page, home)
 
-      // Nút của trang chưa dựng (404 trong vỏ): Đặt phòng của tôi.
-      const unbuilt = footer.locator(`nav a[href="${path('/manage-booking')}"]`)
-      await unbuilt.click()
-      await page.locator('main').getByRole('link', { name: messages.states.viewRooms }).click()
-      await expectClientNavigation(page, path('/rooms'))
-      await unbuilt.click()
+      // Đặt phòng của tôi từ chân trang.
+      await footer.locator(`nav a[href="${path('/manage-booking')}"]`).click()
       await expectClientNavigation(page, path('/manage-booking'))
-      await page.locator('main').getByRole('link', { name: messages.states.backHome }).click()
+      await header.getByRole('link', { name: 'Sunrise Boutique Hotel' }).click()
       await expectClientNavigation(page, home)
 
       // Nút đặt phòng khi đặt trực tuyến mở (fixture mặc định) dẫn tới trang phòng.
@@ -213,8 +209,8 @@ test.describe('không tải trước (PMS giới hạn tần suất)', () => {
     // Quyền riêng tư: cấu hình và nội dung. Chính sách hủy: chỉ cấu hình.
     { path: '/privacy', limit: 2 },
     { path: '/cancellation-policy', limit: 1 },
-    // Trang chưa dựng: chỉ cấu hình của vỏ.
-    { path: '/manage-booking', limit: 2 },
+    // Quản lý đặt phòng: chỉ cấu hình. Hỏi phiên khi chưa có cookie không gọi PMS.
+    { path: '/manage-booking', limit: 1 },
   ]) {
     test(`mở ${path}, cuộn, rê chuột: không request tải trước`, async ({ page, request }) => {
       await page.setViewportSize(DESKTOP)
@@ -232,7 +228,7 @@ test.describe('không tải trước (PMS giới hạn tần suất)', () => {
     })
   }
 
-  test('một lần chuyển tới trang chưa dựng tốn tối đa một lời gọi PMS', async ({
+  test('một lần chuyển tới "Đặt phòng của tôi" tốn tối đa một lời gọi PMS', async ({
     page,
     request,
   }) => {
@@ -425,7 +421,7 @@ test.describe('PMS lỗi trong lúc chuyển trang', () => {
   })
 
   test('mở trực tiếp đường dẫn không tồn tại vẫn trả HTTP 404', async ({ request }) => {
-    for (const path of ['/manage-booking', '/en/khong-co-trang']) {
+    for (const path of ['/khong-co-trang', '/en/khong-co-trang']) {
       expect((await request.get(path)).status()).toBe(404)
     }
   })

@@ -1,0 +1,12 @@
+{
+  "state": "AVAILABLE",
+  "booking": {
+    "reservationReference": "7K3M9Q2XDA",
+    "status": "CONFIRMED",
+    "totalAmount": "3300000",
+    "currency": "VND",
+    "deposit": {
+      "state": "NO_TERMS"
+    }
+  }
+}

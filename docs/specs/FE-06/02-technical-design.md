@@ -169,3 +169,13 @@ Cấu trúc thực tế khác mục 3 ở các điểm sau; hành vi theo thiế
 | `SiteView` | thêm `bookingMode`; nút "Đặt phòng" trỏ `/rooms` |
 | Bàn giao FE-07 | `BookingHandoffProvider` ở layout `[locale]`; giữ khi chuyển trang trong website, xóa khi đổi tiêu chí hoặc lựa chọn |
 | PMS giả lập | chế độ trình diễn có phòng trống và báo giá; `POST /__mock/demo?booking=open` mở đặt phòng |
+
+## 13. Giá trung bình đêm ở thẻ phòng (PO 2026-12-01)
+
+| Điểm | Cách làm |
+| --- | --- |
+| Tính | ở server: `averagePerNight` (`money.ts`) chia `subtotal` cho số dòng `nightlyBreakdown` bằng số nguyên (`BigInt`), không qua `number`; một đêm trả nguyên chuỗi PMS |
+| View model | `OfferedRoom.averagePrice` (chuỗi đã định dạng, tùy chọn); `price` (cả kỳ) giữ cho khối kiểm tra kỳ lưu trú; `nights` giữ để so với báo giá |
+| Thẻ phòng | `ResultRow`: nhãn, giá 22 đậm, "Cho 1 phòng"; bỏ `NightlyRates`. Dưới 1280: giá trái, tình trạng và bộ đếm phải; mobile xếp dọc; từ 1280 ở cột phải |
+| Không đổi | báo giá (`QuoteSummary`), Chi tiết loại phòng (`StayCheck`), luồng đặt phòng, hợp đồng và lời gọi PMS |
+| Nếu PMS sau này trả giá trung bình | dùng số của PMS thay phép chia (đổi hợp đồng: website nhận trường mới trước) |

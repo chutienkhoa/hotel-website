@@ -106,8 +106,8 @@ describe('detail', () => {
     .filter((row) => row.schema === 'schemas/manage-detail-response.schema.json')
     .map((row) => row.fixture.replace(/^fixtures\//, '').replace(/\.json$/, ''))
 
-  it('có 9 fixture chi tiết', () => {
-    expect(details).toHaveLength(9)
+  it('có 10 fixture chi tiết', () => {
+    expect(details).toHaveLength(10)
   })
 
   it.each(details)('%s đi qua nguyên văn', async (name) => {
@@ -122,6 +122,32 @@ describe('detail', () => {
       failure: { category: 'session-invalid' },
     })
   })
+
+  const withRoomLine = (extra: Record<string, unknown>) => {
+    const data = fixture('manage-detail.cancellable')
+    data.booking.rooms = [{ roomTypeName: 'Deluxe Double', quantity: 1, ...extra }]
+    mock.enqueue('getManageBooking', {
+      kind: 'raw',
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    })
+    return getManageBooking(SESSION)
+  }
+
+  it('roomTypeCode tùy chọn (PMS-WEB-05): phản hồi của PMS cũ không có trường này vẫn nhận', async () => {
+    expect((await withRoomLine({})).ok).toBe(true)
+  })
+
+  it.each([null, '', 1, 'CO KHOANG TRANG'])(
+    'roomTypeCode = %j: ngoài hợp đồng, không nhận',
+    async (code) => {
+      expect(await withRoomLine({ roomTypeCode: code })).toMatchObject({
+        ok: false,
+        failure: { kind: 'invalid-response' },
+      })
+    },
+  )
 })
 
 describe('cancel', () => {

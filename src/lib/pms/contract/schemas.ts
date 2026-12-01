@@ -1,10 +1,11 @@
 import 'server-only'
-// 27 JSON Schema canonical, import trực tiếp từ nơi sở hữu hợp đồng (không sao chép sang `src/`).
+// 28 JSON Schema canonical, import trực tiếp từ nơi sở hữu hợp đồng (không sao chép sang `src/`).
 // Vì vậy `docs/development/contracts/` PHẢI có mặt khi build (FE-11: gồm trong Docker build context).
 import availabilitySearchRequest from '../../../../docs/development/contracts/public-api-v1/schemas/availability-search-request.schema.json'
 import availabilitySearchResponse from '../../../../docs/development/contracts/public-api-v1/schemas/availability-search-response.schema.json'
 import bookingSubmitRequest from '../../../../docs/development/contracts/public-api-v1/schemas/booking-submit-request.schema.json'
 import bookingSubmitResponse from '../../../../docs/development/contracts/public-api-v1/schemas/booking-submit-response.schema.json'
+import bookingStatusResponse from '../../../../docs/development/contracts/public-api-v1/schemas/booking-status-response.schema.json'
 import common from '../../../../docs/development/contracts/public-api-v1/schemas/common.schema.json'
 import contactInquiryRequest from '../../../../docs/development/contracts/public-api-v1/schemas/contact-inquiry-request.schema.json'
 import contactInquiryResponse from '../../../../docs/development/contracts/public-api-v1/schemas/contact-inquiry-response.schema.json'
@@ -37,6 +38,7 @@ export const CONTRACT_SCHEMAS = {
   'availability-search-request': availabilitySearchRequest,
   'availability-search-response': availabilitySearchResponse,
   'booking-submit-request': bookingSubmitRequest,
+  'booking-status-response': bookingStatusResponse,
   'booking-submit-response': bookingSubmitResponse,
   common: common,
   'contact-inquiry-request': contactInquiryRequest,

@@ -126,7 +126,7 @@ export type FlowEvent =
   | { type: 'status/answered'; response: StatusResponse; locale?: Locale }
   /** Khách muốn xem đặt phòng vừa tạo (sau thông báo "vừa đặt phòng"). */
   | { type: 'result/requested' }
-  /** Cùng kết quả, định dạng lại theo ngôn ngữ trang. */
+  /** Trạng thái vừa đọc lại (hoặc "chưa xác minh"), theo ngôn ngữ trang. */
   | { type: 'result/refreshed'; result: BookingResultView; locale: Locale }
   | { type: 'flow/reset' }
 
@@ -368,6 +368,8 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
         quote: undefined,
         replaced: undefined,
         facts: languageNeutral(state.facts),
+        // Kết quả đang có phải đọc lại, kể cả khi khách đổi qua đổi lại trước khi có trả lời.
+        resultLocale: undefined,
         consent: false,
         phase: state.phase === 'review' ? 'editing' : state.phase,
         notice: undefined,
@@ -452,8 +454,9 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
         ? { ...state, phase: 'checking', consent: false, sent: undefined, notice: undefined }
         : state
     case 'result/refreshed':
+      // Kỳ nghỉ nhớ từ lúc gửi không đi cùng dữ liệu mới đọc.
       return state.phase === 'done'
-        ? { ...state, result: event.result, resultLocale: event.locale }
+        ? { ...state, result: event.result, resultLocale: event.locale, booked: undefined }
         : state
     case 'flow/reset':
       return state.phase === 'submitting' ||

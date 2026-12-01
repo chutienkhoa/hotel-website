@@ -29,11 +29,20 @@ export function languageAlternates(path: string): Record<string, string> {
   }
 }
 
-/** Nguồn cho header `X-Robots-Tag` (cú pháp đường dẫn của Next.js), gồm mọi tiền tố locale. */
-export function privateSources(): string[] {
-  return PRIVATE_PREFIXES.flatMap((prefix) =>
+/** Trang không gửi `Referer` đi đâu: quản lý đặt phòng nhận liên kết một lần và hiện dữ liệu khách (FE-08). */
+export const NO_REFERRER_PREFIXES = ['/manage-booking'] as const
+
+/** Cú pháp đường dẫn của Next.js, gồm mọi tiền tố locale. */
+function localizedSources(prefixes: readonly string[]): string[] {
+  return prefixes.flatMap((prefix) =>
     ['', ...routing.locales.map((locale) => `/${locale}`)].map(
       (localePrefix) => `${localePrefix}${prefix}/:path*`,
     ),
   )
 }
+
+/** Nguồn cho header `X-Robots-Tag`. */
+export const privateSources = (): string[] => localizedSources(PRIVATE_PREFIXES)
+
+/** Nguồn cho header `Referrer-Policy: no-referrer`. */
+export const noReferrerSources = (): string[] => localizedSources(NO_REFERRER_PREFIXES)

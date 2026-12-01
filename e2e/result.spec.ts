@@ -208,7 +208,12 @@ for (const { locale, messages, prefix } of [
     await expect(main(page)).toContainText(REFERENCE)
     await expect(main(page)).toContainText(text.result.statusConfirmed)
     await expect(main(page)).toContainText(text.result.deposit.none)
-    await expect(main(page).getByRole('heading', { name: / × 1$/ })).toHaveCount(2)
+    // Mockup v02: một summary card, không card kỳ nghỉ; liên kết thường sang Quản lý đặt phòng.
+    await expect(main(page).locator('dl')).toHaveCount(1)
+    await expect(main(page).getByRole('heading', { name: / × 1$/ })).toHaveCount(0)
+    await expect(
+      main(page).getByRole('link', { name: text.actions.manageBooking }),
+    ).toHaveAttribute('href', `${prefix}/manage-booking`)
     await expect(main(page)).not.toContainText(text.result.deposit.accountNumber)
     await expect(main(page)).not.toContainText(guest.email)
     await expect(
@@ -224,13 +229,25 @@ for (const { locale, messages, prefix } of [
     await expect(heading(page, text.result.confirmedTitle)).toBeVisible()
     await expect(action(page, text.actions.submitInstant)).toHaveCount(0)
 
-    // Tải lại: server hỏi PMS bằng cookie; bản rút gọn, không còn kỳ nghỉ.
+    // Tải lại: server đọc trạng thái hiện tại bằng cookie.
     await page.reload()
     await expect(heading(page, text.result.confirmedTitle)).toBeVisible()
     await expect(main(page)).toContainText(REFERENCE)
     await expect(main(page).getByRole('heading', { name: / × 1$/ })).toHaveCount(0)
     expect(await count(request, 'submitBooking')).toBe(1)
-    expect(await count(request, 'reconcileBooking')).toBeGreaterThanOrEqual(1)
+    expect(await count(request, 'getBookingStatus')).toBe(1)
+    expect(await count(request, 'reconcileBooking')).toBe(0)
+
+    // Sang Quản lý đặt phòng: chuyển trang phía trình duyệt, không mang mã theo; Back hiện lại kết quả.
+    seen.documents.length = 0
+    await main(page).getByRole('link', { name: text.actions.manageBooking }).click()
+    await expect(page).toHaveURL(`${E2E_ORIGIN}${prefix}/manage-booking`)
+    await expect(button(page, messages.manageBooking.lookup.submit)).toBeVisible()
+    await expect(field(page, messages.manageBooking.lookup.reference)).toHaveValue('')
+    await page.goBack()
+    await expect(heading(page, text.result.confirmedTitle)).toBeVisible()
+    expect(seen.documents).toEqual([])
+    expect(await count(request, 'submitBooking')).toBe(1)
     expect(seen.urls.join('\n')).not.toContain('e2e.guest')
     expect(seen.prefetches).toEqual([])
     expect(seen.errors).toEqual([])
@@ -697,6 +714,119 @@ test('đổi ngôn ngữ trên trang kết quả: vẫn đúng đặt phòng, s�
   await expect(page).toHaveURL(`${E2E_ORIGIN}/en/booking/result`)
   await expect(heading(page, en.booking.checkout.result.confirmedTitle)).toBeVisible()
   await expect(main(page)).toContainText('₫3,300,000')
+  expect(await count(request, 'getBookingStatus')).toBe(1)
   expect(await count(request, 'submitBooking')).toBe(1)
   expect(seen.errors).toEqual([])
 })
+
+/** Gửi một yêu cầu đặt phòng và chờ màn "đã tiếp nhận". */
+async function sendRequest(
+  page: Page,
+  request: APIRequestContext,
+  messages: typeof vi,
+  prefix: string,
+) {
+  const text = messages.booking.checkout
+  await quoteAs(request, { mode: 'REQUEST' })
+  await open(page, `${prefix}/rooms?${query}`)
+  await panel(page).getByRole('button', { name: messages.booking.selection.submit }).click()
+  await panel(page).getByRole('link', { name: text.actions.start }).click()
+  await field(page, text.guest.fullName).fill(guest.fullName)
+  await field(page, text.guest.email).fill(guest.email)
+  await field(page, text.guest.phone).fill(guest.phone)
+  await button(page, text.actions.continue).click()
+  await page.getByRole('checkbox').check()
+  await send(page, text.actions.submitRequest)
+  await expect(heading(page, text.result.requestTitle)).toBeVisible()
+}
+
+const current = (request: APIRequestContext, name: string) =>
+  enqueue(request, 'getBookingStatus', { kind: 'current', fixture: `booking-status.${name}` }, 1)
+
+for (const { locale, messages, prefix } of [
+  { locale: 'vi', messages: vi, prefix: '' },
+  { locale: 'en', messages: en, prefix: '/en' },
+]) {
+  const text = messages.booking.checkout
+
+  test(`yêu cầu được duyệt: tải lại hiện trạng thái mới; không đọc được thì chưa xác minh (${locale})`, async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize(DESKTOP)
+    const seen = watch(page)
+    await sendRequest(page, request, messages, prefix)
+
+    // PMS chưa đổi: vẫn chờ duyệt.
+    await page.reload()
+    await expect(heading(page, text.result.requestTitle)).toBeVisible()
+
+    // Khách sạn duyệt: đã xác nhận, không điều khoản cọc.
+    await current(request, 'confirmed.no-terms')
+    await page.reload()
+    await expect(heading(page, text.result.confirmedTitle)).toBeVisible()
+    await expect(main(page)).toContainText(REFERENCE)
+    await expect(main(page)).toContainText(text.result.statusConfirmed)
+    await expect(main(page)).not.toContainText(text.result.requestNotice)
+    await expect(main(page)).not.toContainText(text.result.deposit.title)
+    await expect(main(page)).not.toContainText(text.result.deposit.none)
+
+    // Không đọc được: không giữ "đã xác nhận".
+    await enqueue(
+      request,
+      'getBookingStatus',
+      { kind: 'fixture', fixture: 'booking-status.not-available' },
+      1,
+    )
+    await page.reload()
+    await expect(heading(page, text.result.unverified.title)).toBeVisible()
+    await expect(main(page)).toContainText(REFERENCE)
+    await expect(main(page)).not.toContainText(text.result.statusConfirmed)
+    await expect(main(page)).not.toContainText(text.result.requestNotice)
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      expect(await overflow(page), `cuộn ngang ở ${width}`).toBeLessThanOrEqual(0)
+    }
+    await current(request, 'confirmed.no-terms')
+    await button(page, text.actions.check).click()
+    await expect(heading(page, text.result.confirmedTitle)).toBeVisible()
+
+    // Không polling: chỉ đọc khi tải lại và khi bấm.
+    const reads = await count(request, 'getBookingStatus')
+    expect(reads).toBe(4)
+    await page.waitForTimeout(3_000)
+    expect(await count(request, 'getBookingStatus')).toBe(reads)
+    expect(await count(request, 'submitBooking')).toBe(1)
+    expect(await count(request, 'reconcileBooking')).toBe(0)
+    await noGuestDataStored(page)
+    expect(seen.errors).toEqual([])
+  })
+
+  test(`trạng thái sau đó: từ chối, hết hạn, hủy do thiếu cọc, đã trả phòng (${locale})`, async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize(DESKTOP)
+    const seen = watch(page)
+    await sendRequest(page, request, messages, prefix)
+    const wording = messages.manageBooking.status
+    for (const [name, view, status] of [
+      ['rejected', 'rejected', 'REJECTED'],
+      ['expired', 'expired', 'EXPIRED'],
+      ['cancelled.deposit-timeout-refund', 'cancelled-deposit-timeout', 'CANCELLED'],
+      ['checked-out', 'checked-out', 'CHECKED_OUT'],
+    ] as const) {
+      await current(request, name)
+      await page.reload()
+      await expect(heading(page, wording[view].title)).toBeVisible()
+      await expect(main(page)).toContainText(messages.booking.status[status])
+      await expect(main(page)).toContainText(REFERENCE)
+      await expect(main(page)).not.toContainText(text.result.deposit.transferTitle)
+      await page.setViewportSize({ width: 320, height: 900 })
+      expect(await overflow(page), `cuộn ngang: ${name}`).toBeLessThanOrEqual(0)
+      await page.setViewportSize(DESKTOP)
+    }
+    expect(await count(request, 'submitBooking')).toBe(1)
+    expect(seen.errors).toEqual([])
+  })
+}

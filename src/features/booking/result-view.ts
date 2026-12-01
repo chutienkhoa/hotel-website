@@ -1,5 +1,5 @@
 import 'server-only'
-import type { BookingOutcome, DepositStatus, FieldProblem } from '@/lib/pms'
+import type { BookingOutcome, CurrentBooking, DepositStatus, FieldProblem } from '@/lib/pms'
 import type { BookingResultView, DepositView, Locale, RefusalView } from './checkout-model'
 import type { GuestErrors, GuestField } from './guest'
 import { formatMoney } from './money'
@@ -51,6 +51,72 @@ export function resultView(
     total: formatMoney(outcome.totalAmount, outcome.currency, locale),
     deposit: depositView(outcome.deposit, outcome.currency, locale),
   }
+}
+
+/** Cọc hiện tại: phân nhánh theo `state` của PMS, không so số tiền. */
+function currentDeposit(
+  { deposit, currency, status }: CurrentBooking,
+  locale: Locale,
+): DepositView {
+  const money = (amount: string) => formatMoney(amount, currency, locale)
+  switch (deposit.state) {
+    case 'NO_TERMS':
+    case 'CLOSED':
+      return { state: 'hidden' }
+    case 'ZERO_DEPOSIT':
+      return { state: 'none' }
+    case 'DEPOSIT_PAID':
+      return { state: 'paid', amount: money(deposit.required), received: money(deposit.received) }
+    case 'CANCELLED_DEPOSIT_TIMEOUT': {
+      const { refund } = deposit.cancellation
+      return {
+        state: 'timed-out',
+        amount: money(deposit.required),
+        received: money(deposit.received),
+        ...(refund ? { refund: { amount: money(refund.amount), status: refund.status } } : {}),
+      }
+    }
+    case 'AWAITING_DEPOSIT':
+    case 'GRACE':
+    case 'CANCEL_PENDING': {
+      // Chỉ đưa hướng dẫn chuyển khoản cho đặt phòng đã xác nhận và còn thời gian nhận cọc.
+      const instruction =
+        status === 'CONFIRMED' && deposit.state !== 'CANCEL_PENDING' ? deposit.instruction : null
+      const account = instruction?.recipient
+      return {
+        state: 'required',
+        status: deposit.state,
+        amount: money(deposit.required),
+        received: money(deposit.received),
+        outstanding: money(deposit.outstanding),
+        deadlineAt: deposit.depositDeadlineAt,
+        graceEndsAt: deposit.graceEndsAt,
+        timeZone: deposit.timeZone,
+        ...(instruction && account
+          ? {
+              transferReference: instruction.transferReference,
+              recipient: {
+                bankName: account.bankName,
+                accountNumber: account.accountNumber,
+                accountHolder: account.accountHolder,
+                ...(account.branch === undefined ? {} : { branch: account.branch }),
+              },
+            }
+          : {}),
+      }
+    }
+  }
+}
+
+/** Trạng thái hiện tại của PMS (PMS-WEB-04) → view model. Không suy trạng thái từ thời hạn hay số tiền. */
+export function currentView(booking: CurrentBooking, locale: Locale): BookingResultView {
+  const { status, reservationReference: reference } = booking
+  const total = formatMoney(booking.totalAmount, booking.currency, locale)
+  if (status === 'PENDING_APPROVAL') return { kind: 'request-received', reference, total }
+  const deposit = currentDeposit(booking, locale)
+  return status === 'CONFIRMED'
+    ? { kind: 'confirmed', reference, total, deposit }
+    : { kind: 'lifecycle', status, reference, total, deposit }
 }
 
 const PLAIN = {

@@ -29,6 +29,7 @@ Response: `currency`, `roomTypes[{roomTypeCode, soldOut, availableQuantity, maxS
 | `maxSelectable` = nhỏ nhất của phòng trống, 20, số phòng tối đa mỗi đặt phòng | dùng nguyên |
 | Phòng bảo trì, ngừng sử dụng không tính; phòng bẩn hay đang có khách vẫn tính nếu không trùng ngày | không suy diễn thêm |
 | Giá đêm = giá ngoại lệ của đêm, không có thì giá cơ bản; `subtotal` là một phòng | không nhân với số lượng |
+| Không có trường giá trung bình đêm | thẻ phòng tự chia `subtotal` cho số đêm, chỉ để hiển thị ([02 mục 13](02-technical-design.md#13-giá-trung-bình-đêm-ở-thẻ-phòng-po-2026-12-01)) |
 | Quy tắc lưu trú không áp ở tìm phòng | chỉ lộ khi báo giá |
 
 ## 3. Báo giá

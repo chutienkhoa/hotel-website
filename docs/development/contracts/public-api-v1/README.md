@@ -23,9 +23,10 @@
 | `POST /quotes` | `quote-request` | `quote-response` (có `deposit`, BE-17) | 201 | `quote.request`, `quote.request.v1-code-compat`, `quote.request.code-boundaries`, `quote.ok` (chưa cấu hình cọc: `type = NONE`), `quote.ok.deposit-required` (30%, bắt buộc), `quote.ok.mode-request` (chế độ Request: giữ chính sách nhưng `required = false`) |
 | `POST /bookings` | `booking-submit-request` (thêm `acceptedDepositPolicyRevision`, bắt buộc) | `booking-submit-response` (`CONFIRMED` có thể mang `deposit`) | **201 cho cả `CONFIRMED` và `PENDING_APPROVAL`** (M3) | `booking-submit.request`, `booking-submit.request-mode-request`, `booking-submit.confirmed` (không có khối `deposit`: dạng câu trả lời đã lưu trước BE-17), `booking-submit.confirmed.deposit-none`, `booking-submit.confirmed.deposit-awaiting`, `booking-submit.confirmed.deposit-grace`, `booking-submit.pending-approval` |
 | `GET /bookings/reconcile` | — | `reconcile-response` (phân biệt theo `state`, M1) | 200 | `reconcile.succeeded`, `reconcile.succeeded.pending-approval`, `reconcile.succeeded.deposit`, `reconcile.rejected`, `reconcile.rejected.price-changed`, `reconcile.rejected.deposit-policy-changed`, `reconcile.processing`, `reconcile.failed-retryable`, `reconcile.not-found` |
+| `GET /bookings/status` (PMS-WEB-04, [mục riêng](#trạng-thái-hiện-tại-của-đặt-phòng-pms-web-04-2026-12-01)) | — (header `Idempotency-Key`) | `booking-status-response` (phân biệt theo `state`) | 200 | 17 tệp `booking-status.*`; lỗi khóa: `error.booking-status.missing-key`, `error.booking-status.malformed-key` |
 | `POST /manage-booking/lookup` | `manage-lookup-request` | `manage-lookup-response` | 202 | `manage-lookup.request`, `manage-lookup.accepted` |
 | `POST /manage-booking/exchange` | `manage-exchange-request` | `manage-exchange-response` | 200 | `manage-exchange.request`, `manage-exchange.ok` |
-| `GET /manage-booking/detail` | — (header `X-Manage-Session`) | `manage-detail-response` | 200 | `manage-detail.cancellable`, `manage-detail.legacy-no-snapshot`, `manage-detail.pending-approval` (không tự hủy, PO-Q8), `manage-detail.expired` (PO-Q9), `manage-detail.rejected`, `manage-detail.deposit-awaiting`, `manage-detail.deposit-paid`, `manage-detail.cancelled-deposit-timeout`, `manage-detail.cancelled` (BE-19) |
+| `GET /manage-booking/detail` | — (header `X-Manage-Session`) | `manage-detail-response` | 200 | `manage-detail.cancellable`, `manage-detail.legacy-no-snapshot`, `manage-detail.pending-approval` (không tự hủy, PO-Q8), `manage-detail.expired` (PO-Q9), `manage-detail.rejected`, `manage-detail.deposit-awaiting`, `manage-detail.deposit-paid`, `manage-detail.cancelled-deposit-timeout`, `manage-detail.cancelled` (BE-19); `manage-detail.room-type-code-unavailable` ([PMS-WEB-05](#mã-loại-phòng-trong-chi-tiết-đặt-phòng-pms-web-05-2026-12-01)) |
 | `POST /manage-booking/cancel` | Không thân (rỗng hoặc `{}`); header `X-Manage-Session` + `Idempotency-Key` | `manage-cancel-response` | 200 (replay: cùng status/body + `Idempotency-Replayed: true`) | `manage-cancel.ok` (manifest có biến thể `REPLAY`) |
 | `POST /contact-inquiries` (FE-05, [mục Trang Liên hệ](#trang-liên-hệ-và-lời-nhắn-fe-05-2026-11-30)) | `contact-inquiry-request` | `contact-inquiry-response` | 202 | `contact-inquiry.request`, `contact-inquiry.accepted`; chưa nhận được ⇒ `503` (`error.contact-unavailable`) |
 | Mọi phản hồi non-2xx | — | `error-envelope` | theo mã | `error.<code>` cho từng mã |
@@ -184,3 +185,19 @@ Cần PMS có migration `V104`. Quyết định: [ADR 030](../../../decisions/03
 - **`include`** nhận thêm đúng giá trị `contact`, một lần, kèm `locale`; không kết hợp với phần khác.
 - **Tương thích:** không xin `contact` thì phản hồi và `ETag` như trước; website cũ không gọi thao tác gửi. PMS cũ **từ chối** `include=contact`: triển khai PMS trước, website sau; hoàn tác website trước.
 - 27 schema; fixture `website-content.localized-{vi,en}.contact`, `contact-inquiry.request`, `contact-inquiry.accepted`, `error.contact-unavailable`; `manifest.json` 99 dòng, negative control 125 mục (`NC-116`…`NC-125`).
+
+## Trạng thái hiện tại của đặt phòng (PMS-WEB-04, 2026-12-01)
+
+Mô tả hành vi: `hotel-system/docs/specs/PMS-WEB-04/01-api-contract.md` (hợp đồng chính thức của PMS, PO chấp nhận). `GET /bookings/status` trả đặt phòng **hiện tại** của lần gửi mang khóa trong header; `Cache-Control: no-store`; hết hạn sau 48 giờ ⇒ `NOT_AVAILABLE`, và `NOT_AVAILABLE` không có nghĩa "không có đặt phòng". `deposit` luôn là object, phân biệt theo `state`. `reconcile` không đổi.
+
+- Thêm schema `booking-status-response`, 19 fixture và 19 dòng `manifest.json` (nối vào cuối), chép từng byte từ bản mở rộng của PMS (`src/test/resources/contracts/public-api-v1/pms-web-04/`).
+- Không thêm negative control; website kiểm `deposit: null`, trạng thái lạ và trường thừa ở test adapter.
+- **Việc của phía PMS:** đồng bộ lại bản sao `canonical/` và bỏ thư mục mở rộng.
+
+## Mã loại phòng trong chi tiết đặt phòng (PMS-WEB-05, 2026-12-01)
+
+Mô tả hành vi: `hotel-system/docs/specs/PMS-WEB-05/01-api-contract.md` (hợp đồng chính thức của PMS, PO chấp nhận). `GET /manage-booking/detail` thêm `booking.rooms[].roomTypeCode`: **tùy chọn, không nullable**; không có mã công khai thì trường vắng hẳn. Website ghép đúng mã với `GET /room-types` để lấy slug và ảnh; mã không đi vào URL và không ra trình duyệt. Mã có thể thuộc loại phòng đã ngừng công bố, khi đó không khớp.
+
+- Thay schema `manage-detail-response` (thêm đúng một thuộc tính, cùng `$id`), cập nhật 9 fixture `manage-detail.*`, thêm `manage-detail.room-type-code-unavailable` và một dòng cuối `manifest.json` (119 dòng), chép từng byte từ `src/test/resources/contracts/public-api-v1/pms-web-05/`.
+- Schema mới vẫn nhận phản hồi cũ: website đi trước, PMS sau. Không thêm negative control; website kiểm `null`, chuỗi rỗng và giá trị sai mẫu ở test adapter.
+- **Việc của phía PMS:** đồng bộ lại bản sao `canonical/` và bỏ thư mục mở rộng.

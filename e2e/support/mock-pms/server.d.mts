@@ -13,6 +13,8 @@ export type MockScenario =
       bodyBase64?: string
     }
   | { kind: 'disconnect' }
+  /** Chỉ cho `getBookingStatus`: fixture trạng thái, mang mã đặt phòng của lần gửi cùng khóa. */
+  | { kind: 'current'; fixture: string }
   /** Chỉ cho submit và cancel: lưu kết quả như PMS đã xử lý, rồi ngắt kết nối. */
   | { kind: 'lost-response'; fixture?: string }
   | { kind: 'truncate'; status?: number; contentType?: string }

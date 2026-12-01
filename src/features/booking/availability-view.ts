@@ -1,10 +1,11 @@
 // Ghép phòng trống của PMS với danh sách loại phòng công bố thành view model. Thứ tự theo PMS; website không tính
-// lại giá (BR6-01). Loại phòng PMS không trả thì không hiện; mã không có trong danh sách công bố thì bỏ (BR6-04).
+// lại giá (BR6-01), trừ giá trung bình đêm chỉ để hiển thị ở thẻ phòng. Loại phòng PMS không trả thì không hiện; mã
+// không có trong danh sách công bố thì bỏ (BR6-04).
 
 import { roomImageUrl } from '@/features/rooms/image-url'
 import type { AvailabilitySearchResponse, RoomTypeListLocalized } from '@/lib/pms'
 import { MAX_QUANTITY } from './criteria'
-import { formatMoney } from './money'
+import { averagePerNight, formatMoney } from './money'
 import type { NightRate, OfferedRoom } from './view-model'
 
 type Listed = RoomTypeListLocalized['roomTypes'][number]
@@ -34,6 +35,7 @@ export function toOfferedRooms(
     if (!room) continue
     const cover = room.coverImage
     matched.push(room)
+    const nights = offer.nightlyBreakdown.length
     rooms.push({
       slug: room.slug,
       name: room.name,
@@ -43,6 +45,14 @@ export function toOfferedRooms(
       soldOut: offer.soldOut,
       maxSelectable: offer.soldOut ? 0 : Math.max(0, Math.min(offer.maxSelectable, MAX_QUANTITY)),
       price: formatMoney(offer.subtotal, availability.currency, locale),
+      averagePrice:
+        nights > 0
+          ? formatMoney(
+              averagePerNight(offer.subtotal, nights, availability.currency),
+              availability.currency,
+              locale,
+            )
+          : undefined,
       nights: nightRates(offer.nightlyBreakdown, availability.currency, locale),
     })
   }

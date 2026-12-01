@@ -2,12 +2,24 @@ import 'server-only'
 import { createCipheriv, createDecipheriv, createHmac, hkdfSync, randomBytes } from 'node:crypto'
 import { getServerConfig } from '@/lib/config/server'
 
-// Mật mã của lần đặt phòng (ADR 034). Từ `BOOKING_ATTEMPT_SECRET` suy ra khóa riêng cho từng việc (HKDF-SHA256):
-// niêm phong báo giá, mã hóa cookie (AES-256-GCM) và suy khóa chống đặt trùng (HMAC-SHA256). Chưa cấu hình bí
-// mật thì mọi hàm trả `undefined`: người gọi đóng cửa, không lùi về bản không mã hóa.
+// Mật mã của lần đặt phòng (ADR 034) và của phiên quản lý đặt phòng (ADR 035). Từ `BOOKING_ATTEMPT_SECRET` suy ra
+// khóa riêng cho từng việc (HKDF-SHA256): niêm phong báo giá, mã hóa cookie (AES-256-GCM) và suy khóa chống lặp
+// (HMAC-SHA256). Chưa cấu hình bí mật thì mọi hàm trả `undefined`: người gọi đóng cửa, không lùi về bản không mã hóa.
 
-export type SealPurpose = 'quote' | 'attempt'
-type Purpose = SealPurpose | 'idempotency'
+export type SealPurpose = 'quote' | 'attempt' | 'manage-session'
+type Purpose = SealPurpose | 'idempotency' | 'manage-cancel'
+
+/**
+ * Nhãn dẫn xuất khóa: mỗi việc một nhãn, nên khóa của việc này không mở được dữ liệu của việc kia. Đổi nhãn đang
+ * dùng làm mất hiệu lực cookie và báo giá đang mở.
+ */
+const LABEL: Record<Purpose, string> = {
+  quote: 'booking:quote:v1',
+  attempt: 'booking:attempt:v1',
+  idempotency: 'booking:idempotency:v1',
+  'manage-session': 'manage-booking:session:v1',
+  'manage-cancel': 'manage-booking:cancel-key:v1',
+}
 
 const IV_BYTES = 12
 const TAG_BYTES = 16
@@ -17,7 +29,7 @@ const TOKEN = /^[A-Za-z0-9_-]+$/
 function keyFor(purpose: Purpose): Buffer | undefined {
   const secret = getServerConfig().bookingAttemptSecret
   if (secret === undefined) return undefined
-  return Buffer.from(hkdfSync('sha256', secret, 'hotel-website', `booking:${purpose}:v1`, 32))
+  return Buffer.from(hkdfSync('sha256', secret, 'hotel-website', LABEL[purpose], 32))
 }
 
 export const attemptSecretConfigured = (): boolean =>
@@ -65,4 +77,13 @@ export function unseal(purpose: SealPurpose, token: string): unknown {
 export function idempotencyKeyFor(quoteId: string): string | undefined {
   const key = keyFor('idempotency')
   return key && createHmac('sha256', key).update(quoteId.toLowerCase()).digest('base64url')
+}
+
+/**
+ * Khóa chống lặp của MỘT lần hủy trong phiên quản lý đặt phòng (ADR 035): cùng phiên và cùng `nonce` luôn ra cùng
+ * khóa, nên gửi lại khi chưa rõ kết quả được PMS trả lại câu trả lời cũ. Khóa là bí mật.
+ */
+export function manageCancelKeyFor(sessionToken: string, nonce: string): string | undefined {
+  const key = keyFor('manage-cancel')
+  return key && createHmac('sha256', key).update(`${nonce}\n${sessionToken}`).digest('base64url')
 }

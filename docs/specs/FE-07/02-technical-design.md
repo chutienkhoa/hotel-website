@@ -41,8 +41,8 @@ Cửa báo giá (FE-06) thêm `quote.token` khi `BOOKING_ATTEMPT_SECRET` đã c�
 | Tên, đường dẫn | `hb_attempt`, `/api/booking` |
 | Cờ | `HttpOnly`, `SameSite=Strict`, `Secure` khi `CANONICAL_ORIGIN` là https |
 | Thời hạn | 24 giờ khi chưa có kết quả cuối (ngắn hơn 48 giờ PMS giữ khóa); 30 phút sau kết quả cuối |
-| Nội dung (mã hóa) | `{id, quote (như mục 3), createdAt, resolved?: booked \| refused \| not-booked}` |
-| Không chứa | thông tin khách, khóa chống đặt trùng, mã đặt phòng |
+| Nội dung (mã hóa) | `{id, quote (như mục 3), createdAt, resolved?: booked \| refused \| not-booked, reference?}`; `reference` (mã đặt phòng công khai) ghi khi biết đã đặt được |
+| Không chứa | thông tin khách, khóa chống đặt trùng, trạng thái đặt phòng |
 | Cỡ | ≤ 3800 ký tự; giỏ nhiều dòng thì bỏ slug (chỉ mất tên loại phòng trong thông báo hết phòng) |
 
 Mỗi trình duyệt giữ **một** lần đặt. `id` ngẫu nhiên được trả cho trang; cửa gửi đòi đúng `id` của cookie, nên tab giữ lần cũ nhận `superseded`.
@@ -71,9 +71,11 @@ Thứ tự, trước khi gọi PMS: cùng origin (403) → JSON (415) → thân 
 
 Nếu một lần trước **có thể đã đặt được** (hoặc sổ không đủ), mọi lỗi "chưa xử lý" của lần này được trả là `unknown`, để giao diện không bao giờ nói như chưa có gì xảy ra.
 
-### 5.3 `status`: tối đa một lời gọi đối soát
+### 5.3 `status`: trạng thái hiện tại (PMS-WEB-04), tối đa hai lời gọi
 
-Đang gửi → `pending` (không gọi PMS). Không có `attemptId` (trang mới mở) mà sổ đủ và chưa lần nào có thể đã đặt → `not-booked` ngay, không gọi PMS, và lần đặt bị bỏ để request cũ tới muộn không gửi được. Còn lại: `SUCCEEDED` → `booked`; `REJECTED` → `refused`; `PROCESSING` → `pending`; không trả lời được → `unknown`; `NOT_FOUND`, `FAILED_RETRYABLE` → `not-booked` nếu thỏa mục 7, nếu không `retryable` (hoặc `exhausted`). Dùng cả sau khi tải lại (không cần `attemptId`).
+Đang gửi → `pending` (không gọi PMS). Không có `attemptId` (trang mới mở) mà sổ đủ và chưa lần nào có thể đã đặt → `not-booked` ngay, không gọi PMS, và lần đặt bị bỏ để request cũ tới muộn không gửi được. Lần đã `booked` → chỉ đọc `GET /bookings/status` (một lời gọi). Còn lại đối soát trước: `SUCCEEDED` → đọc tiếp trạng thái hiện tại rồi `booked`; `REJECTED` → `refused`; `PROCESSING` → `pending`; không trả lời được → `unknown`; `NOT_FOUND`, `FAILED_RETRYABLE` → `not-booked` nếu thỏa mục 7, nếu không `retryable` (hoặc `exhausted`). Dùng cả sau khi tải lại (không cần `attemptId`).
+
+`booked` chỉ mang trạng thái vừa đọc. Lỗi, quá hạn chờ, trả lời sai hợp đồng hay `NOT_AVAILABLE` → `result.kind = unverified` (kèm mã nếu cookie hoặc đối soát có), **không** lấy phản hồi lúc gửi và không kết luận "chưa đặt". Cookie: đọc được thì ghi lại như trước (30 phút); lượt đã `booked` mà không đọc được thì không ghi lại; lượt vừa được đối soát xác nhận thì ghi `booked` như trước. Trang kết quả đọc lại khi tải lại, đổi ngôn ngữ (kết quả cũ bị đánh dấu phải đọc lại và không được hiện trong lúc chờ) và khi khách bấm "Kiểm tra lại"; không polling. Nếu cookie nay thuộc đặt phòng khác với trang đang hiện thì trang nói chưa xác minh.
 
 ## 6. Sổ lần gửi
 
@@ -150,8 +152,8 @@ Với (3): mọi lần chạy bắt đầu sau hạn đều bị từ chối `QU
 | L5 | PMS kẹt `PROCESSING` (G7) hoặc hết 5 lượt của khóa (G6): khách không tự giải quyết được | website dừng ở 3 lần gửi lại, mời liên hệ | khách sạn tra trong PMS |
 | L6 | Đổi `BOOKING_ATTEMPT_SECRET` làm mất khả năng theo dõi lượt đang mở và đổi khóa suy ra | — | đóng đặt phòng ở PMS, chờ quá hạn báo giá dài nhất (1 giờ), rồi đổi |
 | L7 | Sau khi tải lại, kết quả "PMS chưa ghi nhận" không gửi lại được; khách chờ tới hạn báo giá cộng 2 phút | — | chấp nhận (an toàn hơn M0) |
-| L8 | Định dạng tiền của kết quả theo ngôn ngữ lúc hỏi; đổi ngôn ngữ cần hỏi lại | — | **đã xử lý ở M5**: trang kết quả hỏi lại một lượt |
-| L9 | Trạng thái cọc ở trang kết quả là bản PMS lưu lúc đặt (luôn `AWAITING_DEPOSIT` với mã PMS `b86876f9`); `GRACE`, `CANCEL_PENDING` không tới được website qua gửi hay đối soát, trang không tự đổi khi quá hạn | cảnh báo tự hủy và hạn theo giờ khách sạn luôn hiện | PMS trả trạng thái hiện thời khi đối soát, hoặc khách xem ở Manage Booking (FE-08). Cần quyết định khi nghiệm thu cọc (M6-C1) |
+| L8 | Định dạng tiền của kết quả theo ngôn ngữ lúc hỏi; đổi ngôn ngữ cần hỏi lại | — | **đã xử lý ở M5**: trang kết quả đọc lại một lượt |
+| L9 | *Đã đóng 2026-12-01 (PMS-WEB-04).* Trạng thái và cọc sau khi tải lại hoặc đổi ngôn ngữ là bản PMS đọc lúc đó. Trang đang mở không tự đổi (không polling); quá 48 giờ kể từ lần gửi thì chỉ còn "chưa xác minh" | nút "Kiểm tra lại" khi chưa xác minh; hạn cọc theo giờ khách sạn luôn hiện | Manage Booking (FE-08) |
 | L10 | Kết quả xem lại được 30 phút kể từ lần trả lời thành công gần nhất (mỗi lần xem lại gia hạn cookie), không quá 48 giờ PMS giữ khóa | mã đặt phòng có nút sao chép; email của PMS | Manage Booking (FE-08) |
 
 ## 12. Màn của lượt đặt (M4, M5)

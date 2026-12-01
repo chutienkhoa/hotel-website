@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { PmsFailure, QuoteResponse, SiteConfigLocalized } from '@/lib/pms'
 import { toOfferedRooms } from './availability-view'
 import { toProblem } from './errors'
-import { formatMoney } from './money'
+import { averagePerNight, formatMoney } from './money'
 import { toQuoteView } from './quote-view'
 import { pricesDiffer, pruneSelection } from './client/results'
 import { toHandoff } from './handoff'
@@ -51,6 +51,57 @@ describe('tiền (TP6-04)', () => {
     expect(formatMoney('1234567890123456789', 'VND', 'en')).toBe('₫1,234,567,890,123,456,789')
     expect(plain(formatMoney('1000.50', 'VND', 'vi'))).toBe('1.000,5 ₫')
     expect(formatMoney('12.5', 'USD', 'en')).toBe('$12.50')
+  })
+})
+
+describe('giá trung bình một đêm của thẻ phòng (TP6-28)', () => {
+  it.each([
+    ['một đêm: đúng số của PMS', '1000000', 1, 'VND', '1000000'],
+    ['một đêm có phần lẻ: không làm tròn', '1000000.50', 1, 'VND', '1000000.50'],
+    ['bảy đêm chia hết', '7000000', 7, 'VND', '1000000'],
+    ['giá đổi theo đêm, làm tròn xuống', '3400000', 3, 'VND', '1133333'],
+    ['làm tròn lên', '3500000', 3, 'VND', '1166667'],
+    ['đúng nửa đồng thì lên', '3000001', 2, 'VND', '1500001'],
+    ['tổng nhỏ hơn số đêm', '1', 3, 'VND', '0'],
+    ['phần lẻ của PMS tính đủ', '10.000001', 2, 'VND', '5'],
+    ['USD hai số lẻ', '100', 3, 'USD', '33.33'],
+    ['USD nửa xu thì lên', '0.01', 2, 'USD', '0.01'],
+    ['số lớn không mất độ chính xác', '9007199254740993', 3, 'VND', '3002399751580331'],
+  ] as const)('%s', (_label, subtotal, count, currency, expected) => {
+    expect(averagePerNight(subtotal, count, currency)).toBe(expected)
+  })
+
+  it('chia tổng một phòng của PMS cho số đêm; tổng và giá đêm giữ nguyên', () => {
+    const week = Array.from({ length: 7 }, (_, index) => ({
+      date: `2026-12-0${index + 1}`,
+      rate: '1000000',
+    }))
+    const { rooms } = toOfferedRooms(
+      {
+        currency: 'VND',
+        roomTypes: [
+          offer('DBL-CODE', { nightlyBreakdown: week, subtotal: '7000000' }),
+          offer('FAM-CODE'),
+        ],
+      },
+      listed,
+      'vi',
+    )
+    expect(rooms.map((room) => [plain(room.averagePrice!), plain(room.price)])).toEqual([
+      ['1.000.000 ₫', '7.000.000 ₫'],
+      // Tổng của PMS (không phải tổng các đêm) chia hai đêm: 1.499.999,5 làm tròn lên.
+      ['1.500.000 ₫', '2.999.999 ₫'],
+    ])
+    expect(rooms[0]!.nights).toHaveLength(7)
+  })
+
+  it('PMS không trả đêm nào: không bịa giá trung bình', () => {
+    const { rooms } = toOfferedRooms(
+      { currency: 'VND', roomTypes: [offer('DBL-CODE', { nightlyBreakdown: [] })] },
+      listed,
+      'en',
+    )
+    expect(rooms[0]!.averagePrice).toBeUndefined()
   })
 })
 

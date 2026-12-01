@@ -47,6 +47,10 @@
   --ds-info-fg: #17325c;
   --ds-note-bg: #eff1db;
 
+  /* Trang kết quả đặt phòng (mockup FE-07-S05 v02): icon xanh lá và nền xanh nhạt của card "Lưu ý". */
+  --ds-result-accent: #23813a;
+  --ds-result-note-bg: #f2f8f1;
+
   /* Thân trang Giới thiệu (mockup about-v2, PO 2026-12-01): chữ nội dung, dải đặc trưng olive nhạt, nền icon. */
   --ds-about-text: #52574f;
   --ds-about-band: #f0f0e5;
@@ -708,4 +712,204 @@
   .theme-modern-tropical:has([data-booking-bar]) {
     scroll-padding-bottom: 5.5rem;
   }
+}
+
+/*
+ * Quản lý đặt phòng (FE-08, Cổng 6: S02–S06): lá ở góc trên trái và dưới phải, từ ảnh trang trí sẵn có. Nền kem của
+ * ảnh hòa vào nền trang bằng `multiply` và mép mờ dần; luôn nằm dưới nội dung.
+ */
+.mt-shell > main:has(> .mt-centered) {
+  display: flex;
+  flex-direction: column;
+}
+
+.mt-centered {
+  flex: 1;
+}
+
+.mt-leaves {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.mt-leaf {
+  position: absolute;
+  height: auto;
+  mix-blend-mode: multiply;
+  filter: brightness(1.05);
+  /* Mờ dần về hai mép quay vào trang: không lộ khung chữ nhật của ảnh. */
+  mask-image:
+    linear-gradient(var(--mt-leaf-fade-x), black 62%, transparent),
+    linear-gradient(var(--mt-leaf-fade-y), black 62%, transparent);
+  mask-composite: intersect;
+}
+
+.mt-leaf-top {
+  top: 0;
+  left: 0;
+  width: 96px;
+  --mt-leaf-fade-x: to right;
+  --mt-leaf-fade-y: to bottom;
+}
+
+.mt-leaf-bottom {
+  right: 0;
+  bottom: 0;
+  width: 96px;
+  --mt-leaf-fade-x: to left;
+  --mt-leaf-fade-y: to top;
+}
+
+/* Trang chi tiết: chỉ có lề cho lá khi đủ rộng. */
+.mt-leaves[data-corner='top'] {
+  display: none;
+}
+
+@media (width >= 48rem) {
+  .mt-leaf-top {
+    width: 170px;
+  }
+
+  .mt-leaf-bottom {
+    width: 190px;
+  }
+}
+
+@media (width >= 80rem) {
+  .mt-leaf-top {
+    width: 280px;
+  }
+
+  .mt-leaf-bottom {
+    width: 300px;
+  }
+}
+
+/* Nội dung trang chi tiết canh theo khung 1440 (lề 72): lá chỉ rộng bằng phần lề còn trống, không đè chữ. */
+@media (width >= 90rem) {
+  .mt-leaves[data-corner='top'] {
+    display: block;
+  }
+
+  .mt-leaves[data-corner='top'] .mt-leaf-top {
+    width: min(112px, calc((100vw - 90rem) / 2 + 64px));
+  }
+}
+
+/*
+ * Trang kết quả đặt phòng (FE-07-S05 v02). Sắc độ của card đổi theo trạng thái: nền chuyển nhạt, đồi và khách sạn
+ * trang trí, dấu trạng thái. Trang trí nằm dưới chữ và đủ nhạt để chữ giữ tương phản.
+ */
+.mt-result-card {
+  --mt-result-wash: #eef7ee;
+  --mt-result-art: #79bd82;
+  --mt-result-medal-from: #a5d6a7;
+  --mt-result-medal-to: #4f9f5a;
+}
+
+.mt-result-card[data-tone='warning'] {
+  --mt-result-wash: #fcf3df;
+  --mt-result-art: #dcb25c;
+  --mt-result-medal-from: #f2cf7e;
+  --mt-result-medal-to: #b87a12;
+}
+
+.mt-result-card[data-tone='error'] {
+  --mt-result-wash: #fcedeb;
+  --mt-result-art: #d98e87;
+  --mt-result-medal-from: #eea29b;
+  --mt-result-medal-to: #b73a31;
+}
+
+.mt-result-card[data-tone='info'] {
+  --mt-result-wash: #ebf1fa;
+  --mt-result-art: #86a2cd;
+  --mt-result-medal-from: #a6bee3;
+  --mt-result-medal-to: #44649c;
+}
+
+.mt-result-card[data-tone='neutral'] {
+  --mt-result-wash: #f1f0ee;
+  --mt-result-art: #a5a39f;
+  --mt-result-medal-from: #bdbbb7;
+  --mt-result-medal-to: #6d6b68;
+}
+
+.mt-result-scenery {
+  position: absolute;
+  inset: 0 0 -40px;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--ds-surface-card) 10%, var(--mt-result-wash) 80%);
+  color: var(--mt-result-art);
+  /* Chân cảnh mờ dần vào card, sau summary card: không có đường ngang. */
+  mask-image: linear-gradient(to bottom, black calc(100% - 72px), transparent);
+}
+
+.mt-result-hills {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  width: 100%;
+  height: 82%;
+}
+
+/* Khách sạn chỉ hiện khi đủ rộng để không nằm sau chữ. */
+.mt-result-hotel {
+  display: none;
+  position: absolute;
+  right: 24px;
+  bottom: 40px;
+  width: 230px;
+}
+
+.mt-result-windows {
+  fill: var(--ds-surface-card);
+  opacity: 0.8;
+}
+
+@media (width >= 64rem) {
+  .mt-result-hotel {
+    display: block;
+  }
+}
+
+@media (width >= 80rem) {
+  .mt-result-hotel {
+    right: 32px;
+    width: 340px;
+  }
+}
+
+.mt-result-medal {
+  background: linear-gradient(to bottom, var(--mt-result-medal-from), var(--mt-result-medal-to));
+  color: var(--ds-on-primary);
+}
+
+.mt-result-sparkles {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 240px;
+  max-width: none;
+  transform: translate(-50%, -50%);
+  color: var(--ds-result-accent);
+  pointer-events: none;
+}
+
+@media (width >= 48rem) {
+  .mt-result-sparkles {
+    width: 290px;
+  }
+}
+
+.mt-result-icon {
+  color: var(--ds-result-accent);
+}
+
+.mt-result-note {
+  background: var(--ds-result-note-bg);
 }

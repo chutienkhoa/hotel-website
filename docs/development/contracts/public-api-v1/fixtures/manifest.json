@@ -505,5 +505,105 @@
     "fixture": "fixtures/error.contact-unavailable.json",
     "schema": "schemas/error-envelope.schema.json",
     "httpStatus": 503
+  },
+  {
+    "fixture": "fixtures/booking-status.pending-approval.json",
+    "schema": "schemas/booking-status-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/booking-status.rejected.json",
+    "schema": "schemas/booking-status-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/booking-status.expired.json",
+    "schema": "schemas/booking-status-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/booking-status.confirmed.no-terms.json",
+    "schema": "schemas/booking-status-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/booking-status.confirmed.zero-deposit.json",
+    "schema": "schemas/booking-status-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/booking-status.confirmed.deposit-awaiting.json",
+    "schema": "schemas/booking-status-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/booking-status.confirmed.deposit-grace.json",
+    "schema": "schemas/booking-status-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/booking-status.confirmed.deposit-cancel-pending.json",
+    "schema": "schemas/booking-status-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/booking-status.confirmed.deposit-paid.json",
+    "schema": "schemas/booking-status-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/booking-status.cancelled.zero-deposit.json",
+    "schema": "schemas/booking-status-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/booking-status.cancelled.deposit-closed.json",
+    "schema": "schemas/booking-status-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/booking-status.cancelled.deposit-timeout.json",
+    "schema": "schemas/booking-status-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/booking-status.cancelled.deposit-timeout-refund.json",
+    "schema": "schemas/booking-status-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/booking-status.checked-in.json",
+    "schema": "schemas/booking-status-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/booking-status.checked-out.json",
+    "schema": "schemas/booking-status-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/booking-status.no-show.json",
+    "schema": "schemas/booking-status-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/booking-status.not-available.json",
+    "schema": "schemas/booking-status-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/error.booking-status.missing-key.json",
+    "schema": "schemas/error-envelope.schema.json",
+    "httpStatus": 400
+  },
+  {
+    "fixture": "fixtures/error.booking-status.malformed-key.json",
+    "schema": "schemas/error-envelope.schema.json",
+    "httpStatus": 400
+  },
+  {
+    "fixture": "fixtures/manage-detail.room-type-code-unavailable.json",
+    "schema": "schemas/manage-detail-response.schema.json",
+    "httpStatus": 200
   }
 ]

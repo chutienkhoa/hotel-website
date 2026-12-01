@@ -202,3 +202,83 @@ Số `expectedCurrentRevision` phải khớp số đang xem được; khác thì
 
 **Không kỳ vọng** thấy "còn gia hạn" hay "chờ hủy" ở trang kết quả: PMS hiện tại trả lại trạng thái cọc lúc đặt ([02 mục 11, L9](02-technical-design.md#11-giới-hạn-đã-biết-và-phương-án-tối-thiểu)).
 
+## 5. Kết quả tích hợp PMS-WEB-04 (2026-12-01, Node 24.22.3, cây chưa commit trên `aa362a4`)
+
+Chỉ kiểm mục tiêu theo chỉ thị; không full regression, không Codex audit.
+
+| Kiểm | Kết quả |
+| --- | --- |
+| typecheck, lint tệp liên quan, `format:check` | đạt |
+| Vitest `features/booking`, `lib/pms`, `templates/…/booking` | 1318/1318; gồm `booking-status.test.ts` (adapter, ánh xạ trạng thái và cọc, cửa `status`), màn kết quả, đọc lại khi đổi ngôn ngữ |
+| Vitest `features/manage-booking`, `templates`, `seo`, `i18n` | 525/526; một ca trượt có sẵn `theme.test.ts` (P4) |
+| E2E Chromium `result`, `checkout` (bản sao ngoài repo, PMS giả lập) | 57/57 |
+| E2E WebKit `result` (build sạch) | 27/27 |
+| `node-checks secret-leak`, kiểm ranh giới | 3/3, đạt |
+| PMS Local `:8080`, adapter thật, khóa ngẫu nhiên (chỉ đọc) | `200 NOT_AVAILABLE`, đúng schema |
+| `:3000` `/booking/result`, `/en/booking/result` | hiện trạng thái trống, không lỗi console. Dựng các màn mới bằng câu trả lời giả ở trình duyệt (VI, EN, 1440 và 390): không lỗi console, không cuộn ngang. **Không phải dữ liệu PMS** |
+
+**Chưa kiểm với PMS thật:** trạng thái của một đặt phòng thật trên trang kết quả (cần phiên trình duyệt đã gửi đặt phòng).
+
+## 6. Trang kết quả v02 (2026-12-01, Node 24.22.3, cây chưa commit trên `aa362a4`)
+
+Chỉ kiểm mục tiêu theo chỉ thị; không full regression, không Codex audit.
+
+| Kiểm | Kết quả |
+| --- | --- |
+| E2E `result.spec.ts`, Chromium và WebKit (bản sao ngoài repo, PMS giả lập) | 54/54 |
+| `:3000` trang kết quả, câu trả lời giả trong trình duyệt: 18 trạng thái tiếng Anh ở 320–1440, một phần tiếng Việt, WebKit hai trạng thái | không cuộn ngang, không lỗi console (kiểm trước ba chỉnh bố cục cuối; ba trạng thái bị ảnh hưởng đã kiểm lại) |
+| `:3000` đường API thật, không phiên đặt phòng, `/booking/result` và `/en/booking/result` | trạng thái trống, không lỗi console hay API |
+| Liên kết sang Quản lý đặt phòng, `/` và `/en` | không tải tài liệu, không tải trước, biểu mẫu trống, Back hiện lại kết quả |
+
+**Chưa kiểm với PMS thật:** kết quả của một đặt phòng thật trên giao diện mới (cần phiên trình duyệt đã gửi đặt phòng).
+
+### Xem từng trạng thái trên `localhost:3000` (PO)
+
+Dữ liệu giả chỉ trong tab đang mở: không gọi PMS cho trạng thái, không tạo đặt phòng; tải lại trang là hết.
+
+1. Mở `http://localhost:3000/booking/result`.
+2. DevTools → Console, dán đoạn mã dưới (Chrome có thể đòi gõ `allow pasting`).
+3. Gõ `xem('grace')`, rồi bấm đổi ngôn ngữ (VI/EN) để trang đọc lại. Tên: `confirmed`, `awaiting`, `grace`, `cancelpending`, `paid`, `unknown`, `pending`, `rejected`, `expired`, `cancelled`, `timeout`, `checkedin`, `checkedout`, `noshow`, `unverified`.
+
+```js
+;(() => {
+  const real = window.fetch
+  const base = { reference: '7K3M9Q2XDA', total: '1.200.000 ₫' }
+  const open = {
+    state: 'required', status: 'AWAITING_DEPOSIT', amount: '600.000 ₫', received: '0 ₫', outstanding: '600.000 ₫',
+    deadlineAt: '2027-03-01T07:00:00Z', graceEndsAt: '2027-03-01T07:30:00Z', timeZone: 'Asia/Ho_Chi_Minh',
+    transferReference: '7K3M9Q2XDA4B',
+    recipient: { bankName: 'Ngân hàng Thử', accountNumber: '0000000000', accountHolder: 'KHACH SAN THU' },
+  }
+  const confirmed = (deposit) => ({ kind: 'confirmed', ...base, deposit })
+  const life = (status, deposit = { state: 'hidden' }) => ({ kind: 'lifecycle', status, ...base, deposit })
+  const states = {
+    confirmed: confirmed({ state: 'none' }),
+    awaiting: confirmed(open),
+    grace: confirmed({ ...open, status: 'GRACE' }),
+    cancelpending: confirmed({ ...open, status: 'CANCEL_PENDING' }),
+    paid: confirmed({ state: 'paid', amount: '600.000 ₫', received: '600.000 ₫' }),
+    unknown: confirmed({ state: 'unknown' }),
+    pending: { kind: 'request-received', ...base },
+    rejected: life('REJECTED'),
+    expired: life('EXPIRED'),
+    cancelled: life('CANCELLED'),
+    timeout: life('CANCELLED', { state: 'timed-out', amount: '600.000 ₫', received: '300.000 ₫', refund: { amount: '300.000 ₫', status: 'PENDING' } }),
+    checkedin: life('CHECKED_IN', { state: 'none' }),
+    checkedout: life('CHECKED_OUT', { state: 'none' }),
+    noshow: life('NO_SHOW'),
+    unverified: { kind: 'unverified', reference: base.reference },
+  }
+  let shown = 'confirmed'
+  window.fetch = (input, init) =>
+    String(input).includes('/api/booking/status')
+      ? Promise.resolve(Response.json({ status: 'booked', result: states[shown] }))
+      : real(input, init)
+  window.xem = (name) => {
+    if (!states[name]) return 'Tên trạng thái: ' + Object.keys(states).join(', ')
+    shown = name
+    return 'Đã chọn ' + name + '. Bấm đổi ngôn ngữ (VI/EN) trên header để đọc lại.'
+  }
+  return 'Sẵn sàng. Gõ xem("grace") rồi đổi ngôn ngữ.'
+})()
+```

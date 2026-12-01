@@ -6,7 +6,6 @@ import { ImageFrame } from '@/components/ui/ImageFrame'
 import { classNames } from '@/components/ui/class-names'
 import type { OfferedRoom, RoomExtra } from '@/features/booking/view-model'
 import { Link } from '@/i18n/navigation'
-import { NightlyRates } from './NightlyRates'
 import { Stepper } from './Stepper'
 
 /** Một loại phòng trong kết quả (M02, G1). Trường chưa có dữ liệu thì ẩn, không thay chữ khác. */
@@ -90,20 +89,17 @@ export function ResultRow({
           </p>
         ) : (
           <>
-            {/* Tablet: nhãn, giá, nút giá đêm và số lượng trên một hàng (T1); bảng giá đêm xuống hàng riêng. */}
-            <p className="min-w-0 md:contents xl:block">
-              <span className="block text-[13px] text-muted">{t('stayPrice')}</span>
-              <span className="block text-[22px] font-bold break-words text-heading">
-                {room.price}
-              </span>
-            </p>
-            <NightlyRates
-              nights={room.nights}
-              name={room.name}
-              className="md:contents xl:block xl:[&>div:first-child]:justify-end"
-              tableClassName="md:order-last md:basis-full xl:order-none xl:basis-auto"
-            />
-            <div className="flex w-full flex-wrap items-center justify-between gap-2.5 md:w-auto md:justify-end xl:mt-1">
+            {/* Giá trung bình đêm chỉ để so phòng; tổng chính thức ở báo giá. Tablet: giá trái, số lượng phải. */}
+            {room.averagePrice ? (
+              <p className="min-w-0">
+                <span className="block text-[13px] text-muted">{t('averagePrice')}</span>
+                <span className="block text-[22px] font-bold break-words text-heading">
+                  {room.averagePrice}
+                </span>
+                <span className="block text-[13px] text-muted">{t('averageUnit')}</span>
+              </p>
+            ) : null}
+            <div className="flex w-full flex-wrap items-center justify-between gap-2.5 md:ml-auto md:w-auto md:justify-end xl:mt-2 xl:ml-0">
               <p className="rounded-full bg-success-bg px-3 py-0.5 text-[13px] font-semibold text-success-fg">
                 {t('available')}
               </p>
