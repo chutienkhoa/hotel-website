@@ -14,4 +14,6 @@ export const VALID_CONFIG_ENV = {
   ALLOWED_HOSTS: `localhost:${E2E_PORT}`,
   // E2E đóng vai reverse proxy: ca kiểm địa chỉ khách tự gửi header này (FE-06.1). Ca khác không gửi.
   TRUSTED_CLIENT_IP_HEADER: 'x-client-ip',
+  // Bí mật tổng hợp cho E2E, không dùng ở môi trường thật.
+  BOOKING_ATTEMPT_SECRET: 'Zr4-Nq8Wv2-Tk6Jm3-Hx9Pb5-Lc7Gd1-Sf0-ATTEMPT',
 } as const

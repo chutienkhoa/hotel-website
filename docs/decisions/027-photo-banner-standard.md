@@ -42,3 +42,7 @@ Mọi trang có banner ảnh: Trang chủ, Phòng, Thư viện ảnh, Giới thi
 - Ảnh nền, màu, nội dung hai ngôn ngữ và lớp tối của các trang con không đổi. Chỗ tương phản chưa đạt AA phải báo PO trước khi đổi lớp tối hay lớp phủ header, **không ghi là đạt** ([FE-05/04 mục 9](../specs/FE-05/04-test-plan.md#9-kết-quả-chuẩn-banner-ảnh-2026-11-29)).
 - Nét phông viết tay mảnh và x-height nhỏ nên chữ khó đọc hơn Reddit Sans ở cùng cỡ. Nội dung nhập toàn chữ hoa vẫn hiện chữ hoa.
 - Từ 2026-11-30 `headerWash` của instance vẫn được đọc nhưng không còn tác dụng lên header.
+
+## Sửa đổi 2026-12-01 — luồng đặt phòng không banner
+
+PO quyết ở "FE-07 — Design Gate 5 Final Handover": các trang của luồng đặt phòng (thông tin khách, xem lại, đang xử lý, kết quả, trạng thái lỗi) **không dùng banner ảnh**, giữ header nền kem. Chuẩn banner ở trên không đổi cho các trang khác, gồm "Đặt phòng của tôi". Vị trí ảnh `booking` của instance chưa được trang nào dùng.

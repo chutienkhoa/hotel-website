@@ -5,9 +5,22 @@ import { CONTROL_CLASS, Field, fieldIds, type FieldTextProps } from './Field'
 import { classNames } from './class-names'
 
 type Props = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'id' | 'required'> &
-  FieldTextProps & { id?: string }
+  FieldTextProps & {
+    id?: string
+    /** Chữ của bộ đếm khi cần định dạng theo ngôn ngữ; mặc định `số / trần`. */
+    counter?: (length: number, max: number) => string
+  }
 
-export function TextareaField({ id, label, hint, error, required, maxLength, ...rest }: Props) {
+export function TextareaField({
+  id,
+  label,
+  hint,
+  error,
+  required,
+  maxLength,
+  counter,
+  ...rest
+}: Props) {
   const generated = useId()
   const inputId = id ?? generated
   const { describedBy } = fieldIds(inputId, hint, error)
@@ -32,7 +45,7 @@ export function TextareaField({ id, label, hint, error, required, maxLength, ...
       />
       {maxLength ? (
         <p aria-hidden className="mt-1 text-right text-sm text-muted">
-          {length} / {maxLength}
+          {counter ? counter(length, maxLength) : `${length} / ${maxLength}`}
         </p>
       ) : null}
     </Field>

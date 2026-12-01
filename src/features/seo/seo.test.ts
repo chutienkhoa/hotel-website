@@ -17,6 +17,7 @@ function configure(origin: string) {
   vi.stubEnv('CANONICAL_ORIGIN', origin)
   vi.stubEnv('ALLOWED_HOSTS', new URL(origin).host)
   vi.stubEnv('TRUSTED_CLIENT_IP_HEADER', 'x-client-ip')
+  vi.stubEnv('BOOKING_ATTEMPT_SECRET', 'Vt6-Hq2Mx8-Ln4Rc9-Dw3Kp7-Zs1Bf5-Ey0-SECRET')
   resetServerConfigForTests()
 }
 

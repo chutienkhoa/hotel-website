@@ -49,7 +49,7 @@ export default async function RootLayout({ children, params }: Props) {
         <NextIntlClientProvider>
           <NavigationTracker />
           {/* Báo giá đang dùng được giữ trong bộ nhớ trang để bước đặt phòng đọc (FE-07). */}
-          <BookingHandoffProvider>
+          <BookingHandoffProvider locale={locale}>
             {state.kind === 'ready' ? <Shell site={state.site}>{children}</Shell> : <Unavailable />}
           </BookingHandoffProvider>
         </NextIntlClientProvider>

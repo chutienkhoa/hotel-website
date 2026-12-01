@@ -33,6 +33,7 @@ Header trên ảnh banner và lớp tối sau chữ của trang chủ theo [ADR 
 | `location-approved.png` | Vị trí |
 | `contact-approved.png` | Liên hệ |
 
+- **PO 2026-12-01 (Cổng 5):** luồng đặt phòng dùng các tệp `FE-07-S02`…`FE-07-S11` (`…-approved.png`, 11 tệp) cùng quyết định bằng chữ ([FE-07/07](../specs/FE-07/07-design-gate5-requirements.md), [bản ghi](../specs/GOV-05/12-gate-5-acceptance-record.md); chờ ký xác nhận cuối). Chữ và nghiệp vụ trong ảnh nhường cho quyết định bằng chữ. `booking-information-approved.png` và `booking-confirmation-approved.png` chỉ còn là tham chiếu lịch sử cho FE-07; luồng này không có banner.
 - `PMS-0034-my-booking-detail-draft.png` là **bản nháp, chưa được duyệt**: không dùng để triển khai màn hình.
 - **PO 2026-12-01:** `about-v2-approved.png` là chuẩn cho thân trang Giới thiệu, thay phần thân của `PMS-0034-about-approved.png` ([ADR 028](../decisions/028-pms-managed-about-page.md#sửa-đổi-2026-12-01--about-page-uiux-enhancement)); banner và trích dẫn cuối trang không đổi. Số liệu trong dải cuối mockup chỉ minh họa.
 - Chỉ PO duyệt thiết kế mới hoặc thay đổi đáng kể. Màn hình chưa có mockup được duyệt thì xin duyệt trước khi triển khai.

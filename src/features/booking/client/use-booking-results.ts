@@ -2,6 +2,7 @@
 
 // Booking Engine của trang kết quả, dùng chung cho mọi template (ADR 002, 033): tìm tại chỗ, đồng bộ URL, lựa
 // chọn nhiều phòng và báo giá. Mỗi thao tác hủy lượt trước và bỏ phản hồi cũ; không cache, không tự gọi lại.
+// Quay lại trang với tiêu chí và lựa chọn không đổi, báo giá còn hạn thì giữ báo giá (FE-07, D4).
 
 import { useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -19,8 +20,9 @@ import {
   type StayCriteria,
 } from '../criteria'
 import { earliestCheckIn } from '../dates'
-import { toHandoff, useBookingHandoff } from '../handoff'
-import type { SearchResponse } from '../view-model'
+import { flowStore } from '../flow/store'
+import { isQuoteFor, toHandoff, useBookingHandoff, type BookingHandoff } from '../handoff'
+import type { OfferedRoom, RoomExtras, RoomFacts, SearchResponse } from '../view-model'
 import { requestQuote, requestSearch } from './api'
 import { deadlineIn, secondsUntil } from './countdown'
 import {
@@ -68,6 +70,48 @@ const shownFor = (stay: StayCriteria, response: SearchResponse): Shown => ({
   wait: response.status === 'limited' ? deadlineIn(response.retryAfterSeconds) : undefined,
 })
 
+/** D4: báo giá đang giữ còn dùng được cho đúng ngôn ngữ, tiêu chí và lựa chọn này. */
+function keptQuote(
+  locale: ResultsStart['locale'],
+  stay: StayCriteria,
+  selection: readonly SelectionLine[],
+): BookingHandoff | undefined {
+  const flow = flowStore.get()
+  const quote = flow.locale === locale ? flow.quote : undefined
+  return quote && isQuoteFor(quote, stay, selection) && secondsUntil(quote.expires) > 0
+    ? quote
+    : undefined
+}
+
+const readyFrom = (kept: BookingHandoff): QuoteState => ({
+  phase: 'ready',
+  quote: kept.quote,
+  expires: kept.expires,
+})
+
+/** Thông tin hiện lại ở bước đặt phòng, của đúng các phòng trong báo giá. */
+function roomFacts(
+  rooms: readonly OfferedRoom[],
+  selection: readonly SelectionLine[],
+  extras: RoomExtras,
+): Record<string, RoomFacts> {
+  return Object.fromEntries(
+    rooms
+      .filter((room) => selection.some((line) => line.slug === room.slug))
+      .map((room) => {
+        const extra = extras[room.slug]
+        const facts: RoomFacts = {
+          capacity: room.capacity,
+          area: room.area,
+          image: room.image,
+          description: extra?.description,
+          descriptionLang: extra?.descriptionLang,
+        }
+        return [room.slug, facts]
+      }),
+  )
+}
+
 function initialState(start: ResultsStart): State {
   const { stay, response } = start
   const base: State = {
@@ -84,11 +128,13 @@ function initialState(start: ResultsStart): State {
   if (response.status === 'invalid') return { ...base, errors: response.fields }
   if (response.status !== 'ok') return { ...base, shown: shownFor(stay, response) }
   const pruned = pruneSelection(start.selection.lines, response.result.rooms)
+  const kept = keptQuote(start.locale, stay, pruned.lines)
   return {
     ...base,
     shown: shownFor(stay, response),
     selection: pruned.lines,
     selectionDropped: pruned.changed || start.selection.dropped,
+    quote: kept ? readyFrom(kept) : IDLE,
   }
 }
 
@@ -104,11 +150,13 @@ type SearchOptions = {
   history?: 'pushState' | 'replaceState'
   /** Làm mới danh sách sau báo giá: giữ trang, không hiện khung chờ. */
   refresh?: 'price' | 'refused'
+  /** Tìm lại vì khách quay lại trang (không đổi gì): giữ báo giá còn dùng được (D4). */
+  keep?: boolean
 }
 
-export function useBookingResults(start: ResultsStart) {
+export function useBookingResults(start: ResultsStart, extras: RoomExtras = {}) {
   const { locale, open } = start
-  const { setHandoff } = useBookingHandoff()
+  const { setHandoff } = useBookingHandoff(locale)
   const [state, setState] = useState(() => initialState(start))
   const [restored] = useState(() => seenRenders.has(start.renderId))
   const latest = useRef(state)
@@ -131,13 +179,15 @@ export function useBookingResults(start: ResultsStart) {
   }, [setHandoff, update])
 
   const search = useCallback(
-    async (stay: StayCriteria, { selection, history, refresh }: SearchOptions = {}) => {
+    async (stay: StayCriteria, { selection, history, refresh, keep }: SearchOptions = {}) => {
       const run = searchRun.current
       const id = (run.id += 1)
       run.abort?.abort()
       const abort = (run.abort = new AbortController())
+      const kept = keep ? keptQuote(locale, stay, selection ?? latest.current.selection) : undefined
       if (!refresh) {
-        dropQuote()
+        if (kept) update(() => ({ quote: readyFrom(kept), priceUpdated: false }))
+        else dropQuote()
         update((s) => ({
           requested: stay,
           searching: true,
@@ -167,8 +217,8 @@ export function useBookingResults(start: ResultsStart) {
         return
       }
       const pruned = pruneSelection(latest.current.selection, response.result.rooms)
-      // Giá đã đổi mà lựa chọn không còn khớp thì báo giá vừa nhận cũng bỏ.
-      if (refresh === 'price' && pruned.changed) dropQuote()
+      // Giá đã đổi mà lựa chọn không còn khớp thì báo giá vừa nhận cũng bỏ; báo giá giữ lại cũng vậy.
+      if ((refresh === 'price' || kept) && pruned.changed) dropQuote()
       update(() => ({
         searching: false,
         shown: shownFor(stay, response),
@@ -207,9 +257,15 @@ export function useBookingResults(start: ResultsStart) {
         }))
         return
       }
-      void search(read.stay, { selection: read.selection.lines, history: 'replaceState' })
+      void search(read.stay, {
+        selection: read.selection.lines,
+        history: 'replaceState',
+        keep: true,
+      })
       return
     }
+    // Trang mới dựng cho tiêu chí hoặc lựa chọn khác: báo giá đang giữ không còn hiệu lực (BR6-03).
+    if (mounting && !keptQuote(locale, current.requested, current.selection)) setHandoff(undefined)
     if (current.shown?.response.status !== 'ok' || current.searching) return
     const wanted = pruneSelection(read.selection.lines, current.shown.response.result.rooms).lines
     if (mounting) {
@@ -223,14 +279,14 @@ export function useBookingResults(start: ResultsStart) {
       dropQuote()
       update(() => ({ selection: wanted }))
     }
-  }, [query, open, restored, start.renderId, search, dropQuote, update])
+  }, [query, open, restored, start.renderId, locale, search, setHandoff, dropQuote, update])
 
   useEffect(() => {
     alive.current = true
     // Khôi phục từ bộ nhớ của trình duyệt (bfcache): phòng trống có thể đã cũ.
     const onShow = (event: PageTransitionEvent) => {
       const { shown, requested } = latest.current
-      if (event.persisted && open && shown) void search(requested)
+      if (event.persisted && open && shown) void search(requested, { keep: true })
     }
     window.addEventListener('pageshow', onShow)
     return () => {
@@ -267,7 +323,7 @@ export function useBookingResults(start: ResultsStart) {
   const retrySearch = useCallback(() => {
     const { shown, searching } = latest.current
     if (!open || searching || !shown || (shown.wait && secondsUntil(shown.wait) > 0)) return
-    void search(shown.stay, { history: 'replaceState' })
+    void search(shown.stay, { history: 'replaceState', keep: true })
   }, [open, search])
 
   const setQuantity = useCallback(
@@ -314,7 +370,10 @@ export function useBookingResults(start: ResultsStart) {
       const expires = deadlineIn(response.quote.secondsLeft)
       const current = latest.current.shown?.response
       const changed = current?.status === 'ok' && pricesDiffer(response.quote, current.result.rooms)
-      setHandoff(toHandoff(stay, response.quote, expires))
+      setHandoff(
+        toHandoff(stay, response.quote, expires),
+        roomFacts(shown.response.result.rooms, selection, extras),
+      )
       update(() => ({
         quote: { phase: 'ready', quote: response.quote, expires },
         priceUpdated: changed,
@@ -340,7 +399,7 @@ export function useBookingResults(start: ResultsStart) {
     if (response.status === 'sold-out' || response.status === 'not-published') {
       void search(stay, { refresh: 'refused', history: 'replaceState' })
     }
-  }, [locale, open, search, setHandoff, update])
+  }, [extras, locale, open, search, setHandoff, update])
 
   return {
     ...state,

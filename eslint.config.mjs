@@ -14,6 +14,17 @@ const serverOnlyModules = [
   '@/features/booking/quote',
   '@/features/booking/load-search',
   '@/features/booking/page-start',
+  // Lần đặt phòng (FE-07): mật mã, cookie, sổ theo dõi, quy tắc khôi phục và ba cửa chỉ chạy ở server.
+  '@/features/booking/seal',
+  '@/features/booking/quote-token',
+  '@/features/booking/attempt-cookie',
+  '@/features/booking/ledger',
+  '@/features/booking/recovery',
+  '@/features/booking/result-view',
+  '@/features/booking/checkout-api',
+  '@/features/booking/attempt',
+  '@/features/booking/submit',
+  '@/features/booking/status',
 ]
 
 export default defineConfig([

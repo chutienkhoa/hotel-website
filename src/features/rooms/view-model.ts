@@ -92,8 +92,3 @@ export function mainFeatures({ amenities, view, viewLang }: RoomDetail): RoomFea
   if (view) features.push({ kind: 'view', text: view, lang: viewLang })
   return features.slice(0, FEATURE_LIMIT)
 }
-
-/** Ảnh rộng cạnh phần thông tin (M03): ảnh đầu tiên không phải ảnh mở đầu; gallery một ảnh thì không có. */
-export function widePhoto({ photos, coverIndex }: RoomDetail): RoomPhoto | undefined {
-  return photos.find((_, index) => index !== coverIndex)
-}

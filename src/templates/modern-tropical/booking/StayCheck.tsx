@@ -14,8 +14,9 @@ import { routing } from '@/i18n/routing'
 import { localeHref } from '../navigation'
 import { ContactHotelLink } from '../rooms/ContactHotelLink'
 import { Alert } from './Alert'
-import { NightsTable } from './NightlyRates'
+import { StayNights } from './NightlyRates'
 import { SearchForm } from './SearchForm'
+import { SECTION_TITLE } from './summary-type'
 
 export function StayCheck({
   slug,
@@ -78,8 +79,8 @@ export function StayCheck({
               <CircleCheck aria-hidden className="size-5" />
               {t('results.available')}
             </p>
-            <p className="mt-3 mb-1 text-sm font-semibold">{t('stayCheck.nightly')}</p>
-            <NightsTable nights={result.room.nights} caption={t('stayCheck.nightly')} />
+            <p className={classNames('mt-3 mb-1', SECTION_TITLE)}>{t('stayCheck.nightly')}</p>
+            <StayNights nights={result.room.nights} caption={t('stayCheck.nightly')} />
             <p className="mt-2 flex flex-wrap items-baseline justify-between gap-2 rounded-control bg-note-bg px-3.5 py-2.5 font-semibold text-primary">
               <span>{t('results.stayPrice')}</span>
               <b className="text-[22px] break-all">{result.room.price}</b>

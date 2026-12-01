@@ -14,6 +14,7 @@ export const CONFIG_VARIABLES = [
   'CANONICAL_ORIGIN',
   'ALLOWED_HOSTS',
   'TRUSTED_CLIENT_IP_HEADER',
+  'BOOKING_ATTEMPT_SECRET',
 ] as const
 
 export type ConfigVariable = (typeof CONFIG_VARIABLES)[number]
@@ -34,6 +35,11 @@ export type ServerConfig = {
    * đọc địa chỉ khách; chỉ được vắng khi `CANONICAL_ORIGIN` là loopback.
    */
   trustedClientIpHeader?: string
+  /**
+   * Bí mật của lần đặt phòng (ADR 034): mã hóa cookie, niêm phong báo giá và suy khóa chống trùng. Vắng (chỉ được
+   * phép trên loopback): các cửa đặt phòng trả "tạm không nhận".
+   */
+  bookingAttemptSecret?: string
 }
 
 export type ParseResult = { ok: true; config: ServerConfig } | { ok: false; issues: ConfigIssue[] }
@@ -53,6 +59,8 @@ const RULES = {
     'phải là tên một header riêng do reverse proxy ghi đè (chữ, số, gạch nối, tối đa 64 ký tự; không dùng forwarded, x-forwarded-*, host, cookie, authorization)',
   clientIpHeaderRequired:
     'bắt buộc khi CANONICAL_ORIGIN không phải localhost, 127.0.0.1 hoặc [::1]',
+  attemptSecretRequired: 'bắt buộc khi CANONICAL_ORIGIN không phải localhost, 127.0.0.1 hoặc [::1]',
+  attemptSecretDistinct: 'phải khác PMS_PUBLIC_SERVICE_KEY',
 } as const
 
 // Phản chiếu quy tắc của PMS cho PMS_PUBLIC_SERVICE_KEY (hotel-system BE-22, 02-configuration-reference).
@@ -98,14 +106,25 @@ const originSchema = requiredString.superRefine((value, ctx) => {
   if (!result.ok) ctx.addIssue({ code: 'custom', message: result.rule })
 })
 
-const keySchema = requiredString.superRefine((value, ctx) => {
+function secretStrength(value: string, ctx: z.RefinementCtx): void {
   if (value.length < 32) ctx.addIssue({ code: 'custom', message: RULES.keyLength })
   if (new Set(value).size < 8) ctx.addIssue({ code: 'custom', message: RULES.keyVariety })
   const lower = value.toLowerCase()
   if (KEY_PLACEHOLDERS.some((placeholder) => lower.includes(placeholder))) {
     ctx.addIssue({ code: 'custom', message: RULES.keyPlaceholder })
   }
-})
+}
+
+const keySchema = requiredString.superRefine(secretStrength)
+
+// Tùy chọn: vắng hoặc chỉ khoảng trắng đều là "chưa cấu hình".
+const attemptSecretSchema = z
+  .string()
+  .optional()
+  .transform((value) => value?.trim() || undefined)
+  .superRefine((value, ctx) => {
+    if (value !== undefined) secretStrength(value, ctx)
+  })
 
 const hostsSchema = requiredString.superRefine((value, ctx) => {
   const entries = value.split(',').map((entry) => entry.trim().toLowerCase())
@@ -135,6 +154,7 @@ const envSchema = z.object({
   CANONICAL_ORIGIN: originSchema,
   ALLOWED_HOSTS: hostsSchema,
   TRUSTED_CLIENT_IP_HEADER: clientIpHeaderSchema,
+  BOOKING_ATTEMPT_SECRET: attemptSecretSchema,
 })
 
 function isConfigVariable(value: unknown): value is ConfigVariable {
@@ -177,6 +197,13 @@ export function parseServerConfig(
   if (!local && trustedClientIpHeader === undefined) {
     issues.push({ variable: 'TRUSTED_CLIENT_IP_HEADER', rule: RULES.clientIpHeaderRequired })
   }
+  const bookingAttemptSecret = parsed.data.BOOKING_ATTEMPT_SECRET
+  if (!local && bookingAttemptSecret === undefined) {
+    issues.push({ variable: 'BOOKING_ATTEMPT_SECRET', rule: RULES.attemptSecretRequired })
+  }
+  if (bookingAttemptSecret !== undefined && bookingAttemptSecret === PMS_PUBLIC_SERVICE_KEY) {
+    issues.push({ variable: 'BOOKING_ATTEMPT_SECRET', rule: RULES.attemptSecretDistinct })
+  }
   if (issues.length > 0) return { ok: false, issues }
 
   return {
@@ -187,6 +214,7 @@ export function parseServerConfig(
       canonicalOrigin: canonical.origin,
       allowedHosts,
       ...(trustedClientIpHeader === undefined ? {} : { trustedClientIpHeader }),
+      ...(bookingAttemptSecret === undefined ? {} : { bookingAttemptSecret }),
     },
   }
 }

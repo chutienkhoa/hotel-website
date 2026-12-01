@@ -1,9 +1,10 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, sep } from 'node:path'
 import { expect, test } from '@playwright/test'
-import { SECRET_SENTINEL } from './support/env'
+import { SECRET_SENTINEL, VALID_CONFIG_ENV } from './support/env'
 
-// Máy chủ E2E được build và chạy với PMS_PUBLIC_SERVICE_KEY = SECRET_SENTINEL (playwright.config.ts).
+// Máy chủ E2E được build và chạy với PMS_PUBLIC_SERVICE_KEY = SECRET_SENTINEL và một bí mật đặt phòng tổng hợp
+// (playwright.config.ts).
 const nextDir = join(process.cwd(), '.next')
 
 /**
@@ -34,8 +35,10 @@ function walk(dir: string, skip: (path: string) => boolean): string[] {
 const contains = (file: string, needle: string) =>
   unlessVanished(file, () => readFileSync(file).includes(needle), false)
 
+const SECRETS = [SECRET_SENTINEL, VALID_CONFIG_ENV.BOOKING_ATTEMPT_SECRET]
+
 function filesContaining(files: string[]): string[] {
-  return files.filter((file) => contains(file, SECRET_SENTINEL))
+  return files.filter((file) => SECRETS.some((secret) => contains(file, secret)))
 }
 
 test.describe('rò bí mật trong bản build', () => {

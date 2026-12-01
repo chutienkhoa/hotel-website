@@ -80,6 +80,16 @@ const cases: Array<{ name: string; env: Record<string, string | undefined>; vari
       variables: ['TRUSTED_CLIENT_IP_HEADER'],
     },
     {
+      name: 'website ngoài localhost thiếu BOOKING_ATTEMPT_SECRET',
+      env: {
+        ...VALID_CONFIG_ENV,
+        CANONICAL_ORIGIN: `https://${SENTINEL}.test.invalid`.toLowerCase(),
+        ALLOWED_HOSTS: `${SENTINEL}.test.invalid`,
+        BOOKING_ATTEMPT_SECRET: undefined,
+      },
+      variables: ['BOOKING_ATTEMPT_SECRET'],
+    },
+    {
       name: 'TRUSTED_CLIENT_IP_HEADER là header trình duyệt tự gửi được',
       env: { ...VALID_CONFIG_ENV, TRUSTED_CLIENT_IP_HEADER: 'x-forwarded-for' },
       variables: ['TRUSTED_CLIENT_IP_HEADER'],

@@ -25,6 +25,10 @@
 
 Với mỗi khả năng, ghi phiên bản tài liệu hoặc revision hai bên đã thống nhất, method và path, cơ chế xác thực và quyền, schema request/response, các lỗi dự kiến và fixture đã lọc. Đối chiếu theo từng operation trên PMS test. Khi thiếu xác nhận, ghi rõ phần đang chờ và dùng fixture cho kiểm tra UI tương ứng. Trước khi đổi hợp đồng, xác định các bản website và PMS cần chạy cùng nhau trong lúc triển khai hoặc rollback.
 
+## Gửi đặt phòng và đối soát (FE-07)
+
+Hợp đồng giữa trình duyệt và website, ánh xạ kết quả PMS, ngữ nghĩa idempotency đã đối chiếu và việc còn phải kiểm với PMS thật: [FE-07/03](../specs/FE-07/03-api-integration.md), [ADR 034](../decisions/034-booking-submission-and-recovery.md). Điểm cần nhớ: `NOT_FOUND` hay `FAILED_RETRYABLE` của đối soát **không** đủ để kết luận không có đặt phòng; chỉ tạo khóa mới theo [quy tắc khôi phục](../specs/FE-07/02-technical-design.md#7-khôi-phục). Đã kiểm bằng PMS giả lập; **chưa** kiểm ghi với PMS thật.
+
 ## Ánh xạ từ PMS sang website
 
 - Giữ thông tin kết nối trong adapter `server-only`. Server Components gọi adapter trực tiếp. Tương tác HTTP từ trình duyệt qua Route Handler cùng origin dành riêng cho thao tác đó. Validate đầu vào và decode cả payload thành công lẫn lỗi mà website sử dụng. Trả DTO công khai theo danh sách trường cho phép. [Quy tắc frontend](../coding-rules/frontend.md)

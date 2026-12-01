@@ -60,3 +60,36 @@ export function formatDate(iso: string, locale: Locale, style: DateStyle): strin
   if (style === 'plain') return plain
   return `${WEEKDAYS[locale][date.getUTCDay()]}, ${style === 'full' ? plain : dayMonth}`
 }
+
+/**
+ * Mốc thời gian của PMS (UTC) viết theo giờ khách sạn, kèm tên múi giờ PMS nêu. Chỉ để HIỂN THỊ. Múi giờ mà trình
+ * duyệt không biết thì giữ nguyên chuỗi của PMS.
+ */
+export function formatHotelTime(
+  instant: string,
+  timeZone: string,
+  locale: Locale,
+): { text: string; zone: string } {
+  try {
+    const date = new Date(instant)
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+      timeZoneName: 'shortOffset',
+    }).formatToParts(date)
+    const part = (type: Intl.DateTimeFormatPartTypes) =>
+      parts.find((item) => item.type === type)?.value ?? ''
+    const day = `${part('year')}-${part('month')}-${part('day')}`
+    return {
+      text: `${part('hour')}:${part('minute')}, ${formatDate(day, locale, 'full')}`,
+      zone: `${timeZone} (${part('timeZoneName')})`,
+    }
+  } catch {
+    return { text: instant, zone: timeZone }
+  }
+}

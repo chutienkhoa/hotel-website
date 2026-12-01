@@ -11,12 +11,16 @@ const TONES = {
 
 const ICONS = { info: Info, warning: TriangleAlert, error: TriangleAlert, offline: CloudOff }
 
-/** Thông báo gọn trong panel và danh sách kết quả (G3–G5). `announce`: xuất hiện sau khi trang đã tải. */
+/**
+ * Thông báo gọn trong panel và danh sách kết quả (G3–G5). `announce`: xuất hiện sau khi trang đã tải. `size`: `base`
+ * cho thông báo trong nội dung trang đặt phòng (chữ 16).
+ */
 export function Alert({
   tone,
   icon,
   title,
   announce = false,
+  size = 'sm',
   className,
   children,
 }: {
@@ -24,6 +28,7 @@ export function Alert({
   icon?: LucideIcon
   title: string
   announce?: boolean
+  size?: 'sm' | 'base'
   className?: string
   children?: ReactNode
 }) {
@@ -31,7 +36,12 @@ export function Alert({
   return (
     <div
       role={announce ? (tone === 'error' ? 'alert' : 'status') : undefined}
-      className={classNames('flex gap-2.5 rounded-panel p-3 text-sm', TONES[tone], className)}
+      className={classNames(
+        'flex gap-2.5 rounded-panel p-3',
+        size === 'sm' ? 'text-sm' : 'text-base leading-normal',
+        TONES[tone],
+        className,
+      )}
     >
       <Icon aria-hidden className="mt-0.5 size-5 shrink-0" strokeWidth={1.7} />
       <div className="min-w-0">

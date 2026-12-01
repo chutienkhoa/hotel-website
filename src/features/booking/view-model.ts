@@ -33,12 +33,29 @@ export type RoomExtra = {
 
 export type RoomExtras = Record<string, RoomExtra>
 
+/** Thông tin phòng đã thấy ở kết quả tìm, để bước đặt phòng hiện lại (FE-07 S2). Không phải một phần của báo giá. */
+export type RoomFacts = {
+  capacity: number
+  area?: number
+  image?: RoomImage
+  description?: string
+  descriptionLang?: 'vi'
+}
+
+/** Mô tả phòng theo ngôn ngữ trang, theo slug. */
+export type RoomDescriptions = Record<string, Pick<RoomFacts, 'description' | 'descriptionLang'>>
+
 export type SearchResult = { stay: StayCriteria; rooms: OfferedRoom[] }
 
 export type QuoteLine = { slug: string; name: string; quantity: number; nights: NightRate[] }
 
 export type QuoteView = {
   quoteId: string
+  /**
+   * Báo giá niêm phong cho bước đặt phòng (FE-07): trình duyệt chỉ giữ và gửi lại, không đọc được. Vắng khi
+   * website chưa cấu hình bí mật đặt phòng.
+   */
+  token?: string
   /** Số giây còn hiệu lực tính tại server; trình duyệt đếm tiếp bằng đồng hồ của nó. */
   secondsLeft: number
   bookingMode: BookingMode

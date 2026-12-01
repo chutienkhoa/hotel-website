@@ -1,10 +1,12 @@
 'use client'
 
 // Báo giá của PMS (S5, G2, G4): từng loại phòng, tổng, chế độ, chính sách hủy, đặt cọc, hiệu lực. Mọi số lấy từ
-// báo giá; website không tính lại. Chưa có bước đặt (FE-07): khách liên hệ khách sạn.
+// báo giá; website không tính lại. Còn hạn và đặt được trên website (FE-07, S1): "Tiếp tục đặt phòng" là nút chính,
+// liên hệ khách sạn là nút phụ. `pinned` (cột trái từ 1280): chi tiết cuộn, tổng tiền và nút chính luôn nhìn thấy.
 
 import { Info } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { useRef, type FocusEvent } from 'react'
 import { Button, buttonClass } from '@/components/ui/Button'
 import { classNames } from '@/components/ui/class-names'
 import { useSecondsLeft, type Deadline } from '@/features/booking/client/countdown'
@@ -15,9 +17,10 @@ import { Link } from '@/i18n/navigation'
 import { Alert } from './Alert'
 import { HotelLink } from './HotelLink'
 import { NightlyRates } from './NightlyRates'
+import { MODE_BADGE, ROOM_TITLE, SECTION_TITLE } from './summary-type'
 
-const BOX = 'mt-2.5 rounded-control border border-border-soft px-3 py-2.5 text-sm'
-const TERMS = 'mt-1 text-[13.5px] leading-[1.6] break-words whitespace-pre-line'
+const BOX = 'mt-2.5 rounded-control border border-border-soft px-3 py-2.5 text-base leading-normal'
+const TERMS = 'mt-1 break-words whitespace-pre-line'
 
 function Deposit({ quote }: { quote: QuoteView }) {
   const t = useTranslations('booking.quote')
@@ -25,7 +28,7 @@ function Deposit({ quote }: { quote: QuoteView }) {
   const request = bookingMode === 'REQUEST'
   return (
     <section className={classNames(BOX, deposit.required && 'bg-surface')}>
-      <h3 className="font-body text-sm font-semibold">{t('deposit')}</h3>
+      <h3 className={SECTION_TITLE}>{t('deposit')}</h3>
       {request ? (
         <p className={TERMS}>{t('request')}</p>
       ) : (
@@ -58,23 +61,33 @@ export function QuoteSummary({
   expires,
   priceUpdated,
   contact,
+  continueHref,
+  onContinue,
   onRenew,
   onChangeSelection,
+  pinned = false,
 }: {
   quote: QuoteView
   expires: Deadline
   priceUpdated: boolean
   contact: ContactLink
+  /** Trang thông tin khách cho báo giá này; vắng khi chưa đặt được trên website. */
+  continueHref?: string
+  onContinue?: () => void
   onRenew: () => void
   onChangeSelection: () => void
+  pinned?: boolean
 }) {
   const t = useTranslations('booking.quote')
+  const checkout = useTranslations('booking.checkout.actions')
   const selection = useTranslations('booking.selection')
   const results = useTranslations('booking.results')
   const seconds = useSecondsLeft(expires)
   const expired = seconds === 0
   const instant = quote.bookingMode === 'INSTANT'
-  return (
+  const footer = useRef<HTMLDivElement>(null)
+
+  const heading = (
     <>
       <h2 className="font-body text-xl font-semibold">{t('title')}</h2>
       {priceUpdated && !expired ? (
@@ -95,8 +108,9 @@ export function QuoteSummary({
               name={line.name}
               note={t('perRoom')}
               initiallyOpen={index === 0}
+              large
               heading={
-                <span className="min-w-0 text-[15px] font-semibold break-words">
+                <span className={classNames('min-w-0', ROOM_TITLE)}>
                   {selection('line', { room: line.name, quantity: line.quantity })}
                 </span>
               }
@@ -104,27 +118,34 @@ export function QuoteSummary({
           </li>
         ))}
       </ul>
+    </>
+  )
+  const total = (
+    <p
+      className={classNames(
+        'my-2 flex flex-wrap items-baseline justify-between gap-2 rounded-control px-3.5 py-2.5 font-semibold',
+        expired ? 'bg-neutral-bg text-neutral-fg' : 'bg-note-bg text-primary',
+      )}
+    >
+      <span>{t('total')}</span>
+      <b className={classNames('text-[22px] break-all', expired && 'line-through')}>
+        {quote.total}
+      </b>
+    </p>
+  )
+  const terms = (
+    <>
       <p
         className={classNames(
-          'my-2 flex flex-wrap items-baseline justify-between gap-2 rounded-control px-3.5 py-2.5 font-semibold',
-          expired ? 'bg-neutral-bg text-neutral-fg' : 'bg-note-bg text-primary',
-        )}
-      >
-        <span>{t('total')}</span>
-        <b className={classNames('text-[22px] break-all', expired && 'line-through')}>
-          {quote.total}
-        </b>
-      </p>
-      <p
-        className={classNames(
-          'inline-block rounded-full px-3 py-0.5 text-[13px] font-semibold',
+          'inline-block',
+          MODE_BADGE,
           instant ? 'bg-success-bg text-success-fg' : 'bg-warning-bg text-warning-fg',
         )}
       >
         {results(instant ? 'modeInstant' : 'modeRequest')}
       </p>
       <section className={BOX}>
-        <h3 className="font-body text-sm font-semibold">{t('cancellation')}</h3>
+        <h3 className={SECTION_TITLE}>{t('cancellation')}</h3>
         <LegalFallbackNotice lang={quote.cancellation.lang} />
         <p lang={quote.cancellation.lang} className={TERMS}>
           {quote.cancellation.text}
@@ -139,9 +160,9 @@ export function QuoteSummary({
       <Deposit quote={quote} />
       <p
         aria-live="polite"
-        className={classNames('mt-3 flex gap-2 text-[13.5px]', expired && 'hidden')}
+        className={classNames('mt-3 flex gap-2 text-base leading-normal', expired && 'hidden')}
       >
-        <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+        <Info aria-hidden className="mt-1 size-4 shrink-0" />
         <span>
           {t.rich('valid', {
             minutes: Math.max(1, Math.floor(seconds / 60)),
@@ -149,23 +170,87 @@ export function QuoteSummary({
           })}
         </span>
       </p>
+    </>
+  )
+  const full = buttonClass({ size: 'lg' }, 'mt-2.5 w-full')
+  const primary = expired ? (
+    <Button size="lg" className="mt-2.5 w-full" onClick={onRenew}>
+      {t('renew')}
+    </Button>
+  ) : continueHref ? (
+    <Link href={continueHref} onClick={onContinue} className={full}>
+      {checkout('start')}
+    </Link>
+  ) : (
+    <HotelLink contact={contact} className={full}>
+      {t('contact')}
+    </HotelLink>
+  )
+  const secondary = (
+    <>
       {expired ? (
-        <>
-          <Button size="lg" className="mt-2.5 w-full" onClick={onRenew}>
-            {t('renew')}
-          </Button>
-          <button type="button" disabled className={buttonClass({ size: 'lg' }, 'mt-2.5 w-full')}>
-            {t('contact')}
-          </button>
-        </>
-      ) : (
-        <HotelLink contact={contact} className={buttonClass({ size: 'lg' }, 'mt-2.5 w-full')}>
+        <button type="button" disabled className={full}>
+          {t('contact')}
+        </button>
+      ) : continueHref ? (
+        <HotelLink
+          contact={contact}
+          className={buttonClass({ size: 'lg', variant: 'secondary' }, 'mt-2.5 w-full')}
+        >
           {t('contact')}
         </HotelLink>
-      )}
+      ) : null}
       <Button variant="secondary" size="lg" className="mt-2.5 w-full" onClick={onChangeSelection}>
         {t('change')}
       </Button>
     </>
+  )
+
+  if (!pinned) {
+    return (
+      <>
+        {heading}
+        {total}
+        {terms}
+        {primary}
+        {secondary}
+      </>
+    )
+  }
+
+  /**
+   * Mục được focus bằng bàn phím mà nằm khuất sau phần ghim thì đưa lên chỗ nhìn thấy. Không làm với chuột: cuộn giữa
+   * lúc nhấn và nhả sẽ mất cú bấm.
+   */
+  const reveal = (event: FocusEvent<HTMLDivElement>) => {
+    if (!event.target.matches(':focus-visible')) return
+    const edge = footer.current?.getBoundingClientRect().top
+    if (edge !== undefined && event.target.getBoundingClientRect().bottom > edge) {
+      event.target.scrollIntoView({ block: 'center' })
+    }
+  }
+  // Khối không cao quá màn hình, phần chi tiết cuộn riêng. Phần ghim còn dính đáy màn hình khi khối chưa cuộn hết vào
+  // khung nhìn (đầu trang, màn thấp).
+  return (
+    <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
+      {/* Cuộn được nhưng không hiện thanh cuộn và không chừa chỗ cho nó, chỉ ở vùng này. */}
+      <div
+        data-quote-details
+        onFocus={reveal}
+        className="min-h-0 flex-1 overflow-y-auto p-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {heading}
+        <div className="mt-2">{terms}</div>
+        {secondary}
+      </div>
+      <div
+        ref={footer}
+        data-quote-pinned
+        className="sticky bottom-0 shrink-0 rounded-b-panel border-t border-border-soft bg-surface-card px-5 pt-1 pb-4 shadow-[0_-6px_18px_rgb(3_15_13/0.08)]"
+      >
+        {total}
+        <div className="-mt-0.5">{primary}</div>
+      </div>
+    </div>
   )
 }

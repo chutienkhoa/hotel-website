@@ -1,0 +1,176 @@
+// Bộ điều khiển trình duyệt khi mạng hỏng (FE-07/04: TP7-11; AC-F7-13, 16).
+import { describe, expect, it, vi } from 'vitest'
+import { flowReducer, INITIAL_FLOW } from '../flow/reducer'
+import { createFlowStore } from '../flow/store'
+import type { BookingHandoff } from '../handoff'
+import { AUTO_CHECKS, createCheckout, SUBMIT_TIMEOUT_MS } from './checkout'
+
+type Step = unknown | Error | 'hang'
+
+function setup(script: Step[], lock?: (task: () => Promise<void>) => Promise<void>) {
+  const store = createFlowStore()
+  store.dispatch({
+    type: 'quote/received',
+    locale: 'vi',
+    quote: { quoteId: 'q1', quote: { token: 'sealed' } } as unknown as BookingHandoff,
+  })
+  for (const [field, value] of [
+    ['fullName', 'An'],
+    ['email', 'an@example.com'],
+    ['phone', '0905123456'],
+  ] as const) {
+    store.dispatch({ type: 'guest/changed', field, value })
+  }
+  store.dispatch({ type: 'guest/continued' })
+  store.dispatch({ type: 'consent/changed', accepted: true })
+  const calls: { path: string; body: Record<string, unknown>; init: RequestInit }[] = []
+  const fetcher = vi.fn(async (path: RequestInfo | URL, init?: RequestInit) => {
+    calls.push({ path: String(path), body: JSON.parse(init!.body as string), init: init! })
+    const step = script.shift() ?? new Error('offline')
+    if (step === 'hang') {
+      return new Promise<Response>((_resolve, reject) =>
+        init!.signal!.addEventListener('abort', () => reject(new Error('aborted'))),
+      )
+    }
+    if (step instanceof Error) throw step
+    return typeof step === 'string' ? new Response(step, { status: 502 }) : Response.json(step)
+  })
+  const sleep = vi.fn(async () => {})
+  const checkout = createCheckout({
+    store,
+    fetcher,
+    sleep,
+    exclusive: lock ?? ((task) => task()),
+  })
+  const paths = () => calls.map((call) => call.path.replace('/api/booking/', ''))
+  return { store, checkout, calls, paths, sleep }
+}
+
+const ready = { status: 'ready', attemptId: 'at1' }
+const booked = {
+  status: 'booked',
+  result: { kind: 'request-received', reference: 'R', expiresAt: '2027-01-01T00:00:00Z' },
+}
+
+describe('gửi đặt phòng', () => {
+  it('mở lần đặt rồi gửi, trong một khóa; không đưa gì lên URL', async () => {
+    const lock = vi.fn((task: () => Promise<void>) => task())
+    const { store, checkout, calls, paths } = setup([ready, booked], lock)
+    await checkout.submit('vi')
+    expect(paths()).toEqual(['attempt', 'submit'])
+    expect(lock).toHaveBeenCalledTimes(1)
+    expect(calls[0]!.body).toEqual({ token: 'sealed' })
+    expect(calls[1]!.body).toEqual({
+      attemptId: 'at1',
+      locale: 'vi',
+      guest: { fullName: 'An', email: 'an@example.com', phone: '0905123456' },
+      consent: true,
+    })
+    expect(calls.every((call) => call.init.cache === 'no-store')).toBe(true)
+    expect(store.get().phase).toBe('done')
+  })
+
+  it('không mở được lần đặt thì không gửi', async () => {
+    const { store, checkout, paths } = setup([new Error('offline')])
+    await checkout.submit('vi')
+    expect(paths()).toEqual(['attempt'])
+    expect(store.get()).toMatchObject({ phase: 'review', notice: { kind: 'unavailable' } })
+  })
+
+  it.each([
+    ['mất mạng', new Error('offline')],
+    ['trang lỗi của proxy', '<html>bad gateway</html>'],
+    ['thân lạ', { status: 'ok' }],
+    ['thiếu kết quả', { status: 'booked' }],
+  ])('gửi mà nhận %s: chưa rõ, tự hỏi %s lần rồi dừng, không tự gửi lại', async (_label, step) => {
+    const checks = Array.from({ length: 9 }, () => ({ status: 'pending', attemptId: 'at1' }))
+    const { store, checkout, paths, sleep } = setup([ready, step, ...checks])
+    await checkout.submit('vi')
+    expect(paths()).toEqual(['attempt', 'submit', ...Array(AUTO_CHECKS).fill('status')])
+    expect(sleep).toHaveBeenCalledTimes(AUTO_CHECKS)
+    expect(store.get()).toMatchObject({ phase: 'unresolved', unresolved: 'pending' })
+    // Khách bấm kiểm tra: đúng một lần hỏi.
+    await checkout.check('vi')
+    expect(paths()).toHaveLength(2 + AUTO_CHECKS + 1)
+  })
+
+  it('quá hạn chờ của trình duyệt cũng là chưa rõ', async () => {
+    vi.useFakeTimers()
+    try {
+      const { store, checkout } = setup([ready, 'hang', { status: 'retryable', attemptId: 'at1' }])
+      const running = checkout.submit('vi')
+      await vi.advanceTimersByTimeAsync(SUBMIT_TIMEOUT_MS)
+      await running
+      expect(store.get()).toMatchObject({ phase: 'unresolved', unresolved: 'retryable' })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('bị giới hạn khi đang hỏi thì ngừng tự hỏi', async () => {
+    const { checkout, paths } = setup([
+      ready,
+      { status: 'unknown' },
+      { status: 'limited', retryAfterSeconds: 30 },
+    ])
+    await checkout.submit('vi')
+    expect(paths()).toEqual(['attempt', 'submit', 'status'])
+  })
+
+  it('khóa giữa các tab lỗi: trang không kẹt ở "đang gửi"', async () => {
+    const { store, checkout, paths } = setup([], () => Promise.reject(new Error('no lock')))
+    await checkout.submit('vi')
+    expect(paths()).toEqual([])
+    expect(store.get().phase).toBe('review')
+  })
+})
+
+describe('mở lại trang', () => {
+  it('hỏi theo cookie (không gửi mã) và đọc kết quả', async () => {
+    const { calls } = setup([])
+    expect(calls).toHaveLength(0)
+    const store = createFlowStore()
+    const bodies: unknown[] = []
+    const checkout = createCheckout({
+      store,
+      sleep: async () => {},
+      fetcher: async (_path, init) => {
+        bodies.push(JSON.parse(init!.body as string))
+        return Response.json(booked)
+      },
+    })
+    await checkout.resume('en')
+    expect(bodies).toEqual([{ locale: 'en' }])
+    expect(store.get().phase).toBe('done')
+    expect(flowReducer(INITIAL_FLOW, { type: 'status/started' }).phase).toBe('checking')
+  })
+})
+
+describe('xem đặt phòng và định dạng lại', () => {
+  it('sau "vừa đặt phòng": hỏi đúng một lượt rồi hiện kết quả, không gửi', async () => {
+    const { store, checkout, paths } = setup([{ status: 'previous-booked' }, booked])
+    await checkout.submit('vi')
+    expect(store.get().notice).toEqual({ kind: 'previous-booked' })
+    await checkout.showBooked('vi')
+    expect(paths()).toEqual(['attempt', 'status'])
+    expect(store.get().phase).toBe('done')
+  })
+
+  it('đổi ngôn ngữ sau khi xong: hỏi lại để định dạng; không được thì giữ kết quả đang có', async () => {
+    const { store, checkout, calls } = setup([ready, booked, new Error('offline'), booked])
+    await checkout.refresh('en')
+    expect(calls).toHaveLength(0)
+    await checkout.submit('vi')
+    await checkout.refresh('en')
+    expect(store.get()).toMatchObject({ phase: 'done', resultLocale: 'vi' })
+    await checkout.refresh('en')
+    expect(calls.at(-1)!.body).toEqual({ locale: 'en' })
+    expect(store.get().resultLocale).toBe('en')
+  })
+
+  it('bấm lặp chỉ mở một lượt', async () => {
+    const { checkout, paths } = setup([ready, booked])
+    await Promise.all([checkout.submit('vi'), checkout.submit('vi')])
+    expect(paths()).toEqual(['attempt', 'submit'])
+  })
+})

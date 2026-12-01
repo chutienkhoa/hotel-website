@@ -1,0 +1,236 @@
+// Trình duyệt chạy luồng đặt phòng qua ba cửa của website (FE-07/02 mục 9). Không tự gửi lại lần đặt: chỉ tự HỎI
+// trạng thái vài lần khi kết quả chưa rõ. Không giữ gì ngoài bộ nhớ của trang.
+
+import type { AttemptResponse, Locale, StatusResponse, SubmitResponse } from '../checkout-model'
+import { canCheck, canSubmit } from '../flow/reducer'
+import type { FlowStore } from '../flow/store'
+
+/** Dài hơn hạn 20 giây của lời gọi gửi đặt phòng tới PMS. */
+export const SUBMIT_TIMEOUT_MS = 30_000
+export const CHECK_TIMEOUT_MS = 20_000
+export const AUTO_CHECKS = 5
+export const AUTO_CHECK_DELAY_MS = 2_000
+const LOCK_NAME = 'hotel-booking-attempt'
+
+export type CheckoutDeps = {
+  store: FlowStore
+  fetcher?: typeof fetch
+  sleep?: (milliseconds: number) => Promise<void>
+  /** Chạy lần lượt giữa các tab: mở lần đặt và gửi không đan vào nhau. */
+  exclusive?: (task: () => Promise<void>) => Promise<void>
+}
+
+async function browserLock(task: () => Promise<void>): Promise<void> {
+  const locks = typeof navigator === 'undefined' ? undefined : navigator.locks
+  if (!locks) return task()
+  await locks.request(LOCK_NAME, task)
+}
+
+type Shapes<S extends string> = Record<S, (value: Record<string, unknown>) => boolean>
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null
+const bare = () => true
+const withAttempt = (value: Record<string, unknown>) => typeof value.attemptId === 'string'
+const withResult = (value: Record<string, unknown>) => isObject(value.result)
+const withRefusal = (value: Record<string, unknown>) => isObject(value.refusal)
+const withWait = (value: Record<string, unknown>) => typeof value.retryAfterSeconds === 'number'
+const withReason = (value: Record<string, unknown>) => typeof value.reason === 'string'
+
+const ATTEMPT: Shapes<AttemptResponse['status']> = {
+  ready: withAttempt,
+  'new-quote': withReason,
+  'previous-booked': bare,
+  pending: bare,
+  invalid: bare,
+  limited: withWait,
+  unavailable: bare,
+}
+const SUBMIT: Shapes<SubmitResponse['status']> = {
+  booked: withResult,
+  refused: withRefusal,
+  invalid: (value) => isObject(value.fields),
+  pending: bare,
+  unknown: bare,
+  exhausted: bare,
+  superseded: bare,
+  none: bare,
+  'previous-booked': bare,
+  'new-quote': withReason,
+  closed: bare,
+  limited: withWait,
+  unavailable: bare,
+}
+const STATUS: Shapes<StatusResponse['status']> = {
+  booked: withResult,
+  refused: withRefusal,
+  pending: withAttempt,
+  unknown: withAttempt,
+  retryable: withAttempt,
+  exhausted: withAttempt,
+  'not-booked': bare,
+  superseded: bare,
+  none: bare,
+  invalid: bare,
+  limited: withWait,
+  unavailable: bare,
+}
+
+export function createCheckout({
+  store,
+  fetcher = (input, init) => fetch(input, init),
+  sleep = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)),
+  exclusive = browserLock,
+}: CheckoutDeps) {
+  /** `undefined`: không nhận được câu trả lời đúng dạng của website (mất mạng, quá hạn, proxy lỗi). */
+  async function post<R extends { status: string }>(
+    path: string,
+    body: object,
+    shapes: Shapes<R['status']>,
+    timeout: number,
+  ): Promise<R | undefined> {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), timeout)
+    try {
+      const response = await fetcher(path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        cache: 'no-store',
+        credentials: 'same-origin',
+        signal: controller.signal,
+      })
+      const value: unknown = await response.json()
+      if (!isObject(value) || typeof value.status !== 'string') return undefined
+      const status = value.status as R['status']
+      return Object.hasOwn(shapes, status) && shapes[status](value) ? (value as R) : undefined
+    } catch {
+      return undefined
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+
+  async function check(locale: Locale): Promise<void> {
+    if (!canCheck(store.get())) return
+    store.dispatch({ type: 'status/started' })
+    await ask(locale)
+  }
+
+  async function ask(locale: Locale): Promise<void> {
+    const attemptId = store.get().sent?.attemptId
+    const response = await post<StatusResponse>(
+      '/api/booking/status',
+      { locale, ...(attemptId ? { attemptId } : {}) },
+      STATUS,
+      CHECK_TIMEOUT_MS,
+    )
+    store.dispatch({
+      type: 'status/answered',
+      response: response ?? { status: 'unavailable' },
+      locale,
+    })
+  }
+
+  /** Đã có kết quả, đổi ngôn ngữ: hỏi lại một lượt để định dạng theo ngôn ngữ mới. Không được thì giữ bản cũ. */
+  async function refresh(locale: Locale): Promise<void> {
+    if (store.get().phase !== 'done') return
+    const response = await post<StatusResponse>(
+      '/api/booking/status',
+      { locale },
+      STATUS,
+      CHECK_TIMEOUT_MS,
+    )
+    if (response?.status === 'booked') {
+      store.dispatch({ type: 'result/refreshed', result: response.result, locale })
+    }
+  }
+
+  /** Kết quả chưa rõ: hỏi lại tối đa 5 lần, cách 2 giây; sau đó khách tự bấm kiểm tra. */
+  async function followUp(locale: Locale): Promise<void> {
+    for (let count = 0; count < AUTO_CHECKS; count += 1) {
+      const { phase, unresolved, notice } = store.get()
+      if (phase !== 'unresolved' || notice?.kind === 'limited') return
+      if (unresolved !== 'pending' && unresolved !== 'unknown') return
+      await sleep(AUTO_CHECK_DELAY_MS)
+      await check(locale)
+    }
+  }
+
+  async function send(locale: Locale): Promise<void> {
+    const { sent, acknowledged } = store.get()
+    if (!sent?.attemptId) {
+      const token = sent?.quote?.quote.token
+      const response = token
+        ? await post<AttemptResponse>(
+            '/api/booking/attempt',
+            { token, ...(acknowledged ? { acknowledge: true } : {}) },
+            ATTEMPT,
+            CHECK_TIMEOUT_MS,
+          )
+        : undefined
+      store.dispatch({ type: 'attempt/answered', response: response ?? { status: 'unavailable' } })
+    }
+    const { phase, sent: ready } = store.get()
+    if (phase !== 'submitting' || !ready?.attemptId || !ready.guest) return
+    const response = await post<SubmitResponse>(
+      '/api/booking/submit',
+      { attemptId: ready.attemptId, locale, guest: ready.guest, consent: true },
+      SUBMIT,
+      SUBMIT_TIMEOUT_MS,
+    )
+    // Không nhận được câu trả lời: không biết website đã gửi tới PMS hay chưa.
+    store.dispatch({ type: 'submit/answered', response: response ?? { status: 'unknown' }, locale })
+  }
+
+  /** Lượt gửi dừng giữa chừng vì lỗi ngoài dự kiến: không để trang kẹt ở "đang gửi". */
+  function release(): void {
+    const { phase, sent } = store.get()
+    if (phase !== 'submitting') return
+    if (sent?.attemptId) {
+      store.dispatch({ type: 'submit/answered', response: { status: 'unknown' } })
+    } else {
+      store.dispatch({ type: 'attempt/answered', response: { status: 'unavailable' } })
+    }
+  }
+
+  /** Một thao tác bấm của khách. Bấm lặp trong lúc đang gửi không làm gì. */
+  async function submit(locale: Locale): Promise<void> {
+    if (!canSubmit(store.get())) return
+    store.dispatch({ type: 'submit/started' })
+    try {
+      await exclusive(() => send(locale))
+    } catch {
+      // `release` quyết định trạng thái.
+    } finally {
+      release()
+    }
+    await followUp(locale)
+  }
+
+  /**
+   * Mở lại trang (tải lại, vào trang kết quả): hỏi lần đặt đang giữ trong cookie, rồi hỏi tiếp nếu chưa rõ. Lượt
+   * hỏi đầu chờ khóa, để không chen vào giữa lúc tab khác đang mở lần đặt và gửi.
+   */
+  async function resume(locale: Locale): Promise<void> {
+    try {
+      await exclusive(() => check(locale))
+    } catch {
+      await check(locale)
+    }
+    await followUp(locale)
+  }
+
+  /** Sau thông báo "vừa đặt phòng": khách muốn xem đặt phòng đó. */
+  async function showBooked(locale: Locale): Promise<void> {
+    if (store.get().notice?.kind !== 'previous-booked') return
+    store.dispatch({ type: 'result/requested' })
+    await ask(locale)
+    await followUp(locale)
+  }
+
+  /** `check`: một lần hỏi theo thao tác của khách. */
+  return { submit, check, resume, refresh, showBooked }
+}
+
+export type Checkout = ReturnType<typeof createCheckout>

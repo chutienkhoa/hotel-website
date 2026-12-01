@@ -115,6 +115,8 @@ Thứ tự theo PMS. Cả hàng bấm được tới `/rooms/{slug}`; một liê
 
 Thứ tự theo M03: breadcrumb → [gallery | thông tin | khối kỳ lưu trú] → tab và ảnh rộng → "Explore More Rooms". Không banner.
 
+> **Thay đổi 2026-12-01 (PO):** hai vùng độc lập ở desktop, bỏ ảnh rộng cạnh tab, giá từng đêm hiện tối đa 5 đêm ([05 mục 19](05-tasks-and-readiness.md#19-điều-chỉnh-room-detail-2026-12-01)).
+
 | Khối | Dữ liệu | Quy tắc | Khi thiếu |
 | --- | --- | --- | --- |
 | Breadcrumb | "Trang chủ › Phòng › `name`" | | — |

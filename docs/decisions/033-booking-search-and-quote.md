@@ -21,3 +21,16 @@ Website cần cho khách tìm phòng, chọn một hay nhiều loại phòng và
 - Mỗi lần lấy báo giá ghi một bản ghi ở PMS.
 - Trang đặt phòng tiếp theo thuộc FE-07; trước đó khách được hướng tới liên hệ khách sạn, production chỉ phát hành cùng FE-07.
 - Backlog hợp đồng: quy tắc lưu trú và múi giờ khách sạn (B6-1), `locale` cho báo giá (B6-2).
+
+## Sửa đổi 2026-12-01 — FE-07 (D4, D5)
+
+PO quyết ở "FE-07 M0 Decision & M1 Foundation". Thay phần tương ứng của quyết định 6 và hệ quả đầu tiên.
+
+| Điều | Quy định | Triển khai |
+| --- | --- | --- |
+| D4 | Quay lại trang kết quả với tiêu chí và lựa chọn không đổi, báo giá còn hạn: **giữ báo giá** | **Đã triển khai ở FE-07 M2** (2026-12-01); tồn phòng vẫn tìm lại |
+| D5 | Đổi ngôn ngữ: **giữ thông tin khách** của bước đặt phòng, vẫn **bỏ báo giá** và yêu cầu lấy lại | M1: bộ nhớ trang; M2: giao diện |
+| Bàn giao | Báo giá giữ trong bộ nhớ trang của luồng đặt phòng thay React context; trả lời báo giá thêm `token` niêm phong ([ADR 034](034-booking-submission-and-recovery.md)) | M1; hành vi khách thấy không đổi |
+| Cookie | Mã báo giá nằm trong chuỗi **mã hóa** của cookie lần đặt (`HttpOnly`), chỉ từ lúc khách mở một lần đặt. Câu "không vào URL, cookie hay bộ nhớ lưu bền" tiếp tục đúng với URL, bộ nhớ lưu bền và mọi dạng đọc được | M1 |
+
+Tải lại trang vẫn mất báo giá và thông tin khách.

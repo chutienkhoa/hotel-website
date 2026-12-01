@@ -4,12 +4,15 @@ import { CONFIG_VARIABLES, checkOrigin, formatConfigIssues, parseServerConfig } 
 // Khóa tổng hợp cho test, không phải khóa thật của PMS.
 const KEY = 'kqzv7-Wm3Xn9-Rt5Hp2-Ub8Ld4-Fy6Gc1-Sj0'
 
+const ATTEMPT_SECRET = 'Vt6-Hq2Mx8-Ln4Rc9-Dw3Kp7-Zs1Bf5-Ey0-SECRET'
+
 const valid = {
   PMS_ORIGIN: 'https://pms.test.invalid',
   PMS_PUBLIC_SERVICE_KEY: KEY,
   CANONICAL_ORIGIN: 'https://hotel.test.invalid',
   ALLOWED_HOSTS: 'hotel.test.invalid',
   TRUSTED_CLIENT_IP_HEADER: 'x-client-ip',
+  BOOKING_ATTEMPT_SECRET: ATTEMPT_SECRET,
 }
 
 function issuesOf(input: Record<string, string | undefined>) {
@@ -32,6 +35,7 @@ describe('parseServerConfig: cấu hình hợp lệ', () => {
         canonicalOrigin: 'https://hotel.test.invalid',
         allowedHosts: ['hotel.test.invalid', 'www.test.invalid'],
         trustedClientIpHeader: 'x-client-ip',
+        bookingAttemptSecret: ATTEMPT_SECRET,
       },
     })
   })
@@ -68,8 +72,12 @@ describe('parseServerConfig: biến thiếu hoặc rỗng', () => {
 
   it('nhiều lỗi cùng lúc được báo gộp, không dừng ở lỗi đầu', () => {
     // Việc "bắt buộc" của header chỉ xét được khi biết CANONICAL_ORIGIN, nên ở đây đưa vào một tên không hợp lệ.
+    // Bí mật đặt phòng cũng vậy: đưa vào một giá trị chỉ phạm một quy tắc.
     expect(
-      issuesOf({ TRUSTED_CLIENT_IP_HEADER: 'forwarded' })
+      issuesOf({
+        TRUSTED_CLIENT_IP_HEADER: 'forwarded',
+        BOOKING_ATTEMPT_SECRET: `${ATTEMPT_SECRET}-changeme`,
+      })
         .map((i) => i.variable)
         .sort(),
     ).toEqual([...CONFIG_VARIABLES].sort())
@@ -174,6 +182,7 @@ describe('không rò giá trị đầu vào', () => {
       CANONICAL_ORIGIN: `ftp://${secretish}.test.invalid`,
       ALLOWED_HOSTS: `https://${secretish}.test.invalid/${secretish}`,
       TRUSTED_CLIENT_IP_HEADER: `bad header ${secretish}`,
+      BOOKING_ATTEMPT_SECRET: `short-${secretish}`,
     }
     const issues = issuesOf(bad)
     const text = `${formatConfigIssues(issues)} ${JSON.stringify(issues)}`
@@ -237,5 +246,45 @@ describe('TRUSTED_CLIENT_IP_HEADER (ADR 032)', () => {
         (issue) => issue.variable,
       ),
     ).toEqual(['ALLOWED_HOSTS', 'TRUSTED_CLIENT_IP_HEADER'])
+  })
+})
+
+describe('BOOKING_ATTEMPT_SECRET (ADR 034)', () => {
+  const rules = (input: Record<string, string | undefined>) =>
+    issuesOf(input)
+      .filter((issue) => issue.variable === 'BOOKING_ATTEMPT_SECRET')
+      .map((issue) => issue.rule)
+
+  it.each([undefined, '', '   '])('ngoài loopback mà vắng (%j) thì từ chối', (value) => {
+    expect(rules({ ...valid, BOOKING_ATTEMPT_SECRET: value })).toEqual([
+      expect.stringContaining('bắt buộc khi CANONICAL_ORIGIN'),
+    ])
+  })
+
+  it('cục bộ được để trống: không có trường bí mật', () => {
+    const result = parseServerConfig({
+      ...valid,
+      CANONICAL_ORIGIN: 'http://localhost:3000',
+      ALLOWED_HOSTS: 'localhost:3000',
+      BOOKING_ATTEMPT_SECRET: '',
+    })
+    expect(result.ok).toBe(true)
+    expect(result.ok && 'bookingAttemptSecret' in result.config).toBe(false)
+  })
+
+  it.each([
+    ['ngắn', 'Ab3-short'],
+    ['ít ký tự khác nhau', 'abab'.repeat(12)],
+    ['mẫu giữ chỗ', `${ATTEMPT_SECRET}-changeme`],
+    ['trùng khóa dịch vụ PMS', KEY],
+  ])('từ chối giá trị %s, kể cả khi chạy cục bộ; không lộ giá trị', (_label, value) => {
+    const input = {
+      ...valid,
+      CANONICAL_ORIGIN: 'http://localhost:3000',
+      ALLOWED_HOSTS: 'localhost:3000',
+      BOOKING_ATTEMPT_SECRET: value,
+    }
+    expect(rules(input).length).toBeGreaterThan(0)
+    expect(JSON.stringify(issuesOf(input))).not.toContain(value)
   })
 })

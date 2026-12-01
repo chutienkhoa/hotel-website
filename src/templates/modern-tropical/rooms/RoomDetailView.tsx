@@ -1,10 +1,9 @@
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
-import { ImageFrame } from '@/components/ui/ImageFrame'
 import { Tabs, type TabItem } from '@/components/ui/Tabs'
 import { LegalFallbackNotice } from '@/features/localization/LegalFallbackNotice'
-import { mainFeatures, widePhoto, type RoomDetail } from '@/features/rooms/view-model'
+import { mainFeatures, type RoomDetail } from '@/features/rooms/view-model'
 import type { ContactLink, SiteView } from '@/features/website-config/view-model'
 import { Link } from '@/i18n/navigation'
 import { StayCheck } from '../booking/StayCheck'
@@ -97,7 +96,6 @@ export function RoomDetailView({
 }) {
   const t = useTranslations('rooms')
   const nav = useTranslations('shell.nav')
-  const wide = widePhoto(room)
   const features = mainFeatures(room)
 
   const tabs: TabItem[] = [
@@ -134,7 +132,11 @@ export function RoomDetailView({
             ]}
           />
         </div>
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,612fr)_minmax(0,330fr)_minmax(0,340fr)] xl:items-start">
+        {/*
+         * Desktop: vùng trái (ảnh, giới thiệu, tab) và cột đặt phòng độc lập. Cột đặt phòng trải hai hàng, hàng sau
+         * co giãn, nên bảng giá dài không đẩy các tab xuống. Thứ tự trong tài liệu giữ cho tablet và mobile.
+         */}
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,612fr)_minmax(0,330fr)_minmax(0,340fr)] xl:grid-rows-[auto_1fr] xl:items-start xl:gap-y-4">
           <RoomGallery key={room.slug} photos={room.photos} coverIndex={room.coverIndex} />
           <div className="min-w-0 xl:pt-1">
             <p className="text-[13px] font-semibold tracking-[0.18em] text-eyebrow uppercase">
@@ -163,28 +165,17 @@ export function RoomDetailView({
               </div>
             ) : null}
           </div>
-          <StayCheck
-            key={`stay-${room.slug}`}
-            slug={room.slug}
-            contact={contact}
-            open={bookingOpen}
-          />
-        </div>
-        <div className="mt-6 xl:mt-4">
-          <Tabs
-            label={t('detail.tabs.label')}
-            items={tabs}
-            aside={
-              wide ? (
-                <ImageFrame
-                  src={wide.src}
-                  alt={wide.alt}
-                  sizes="(min-width: 90rem) 630px, (min-width: 80rem) 45vw, 100vw"
-                  className="aspect-[3.56/1] self-start rounded-image"
-                />
-              ) : null
-            }
-          />
+          <div className="min-w-0 xl:col-start-3 xl:row-span-2 xl:row-start-1">
+            <StayCheck
+              key={`stay-${room.slug}`}
+              slug={room.slug}
+              contact={contact}
+              open={bookingOpen}
+            />
+          </div>
+          <div className="min-w-0 xl:col-span-2 xl:col-start-1 xl:row-start-2">
+            <Tabs label={t('detail.tabs.label')} items={tabs} />
+          </div>
         </div>
       </div>
       {more}

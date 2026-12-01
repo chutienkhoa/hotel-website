@@ -9,6 +9,9 @@ import type { HomeContent, RoomsState } from '@/features/home/view-model'
 import type { CatalogRoom, MoreRoom, RoomDetail } from '@/features/rooms/view-model'
 import type { GalleryPage } from '@/features/website-config/gallery-view'
 import type { BookingAction, ContactLink, SiteView } from '@/features/website-config/view-model'
+import type { GuestViewProps } from './modern-tropical/booking/checkout/GuestView'
+import type { ResultViewProps } from './modern-tropical/booking/checkout/ResultView'
+import type { ReviewViewProps } from './modern-tropical/booking/checkout/ReviewView'
 import type { HeroProps } from './modern-tropical/HeroBanner'
 
 /** Hợp đồng của một template: bố cục và theme. Luồng nghiệp vụ nằm ở feature, dùng chung (ADR 002). */
@@ -26,6 +29,18 @@ export type TemplateModule = {
   location: LocationTemplate
   contact: ContactTemplate
   policy: PolicyTemplate
+  booking: BookingTemplate
+}
+
+export type BookingTemplate = {
+  /** `/booking`: thông tin khách và các trạng thái của bước đó (FE-07 M2). */
+  Guest: ComponentType<GuestViewProps>
+  /** `/booking/review`: xem lại và đồng ý trước khi gửi (FE-07 M3). */
+  Review: ComponentType<ReviewViewProps>
+  /** `/booking/result`: kết quả, chưa rõ và khôi phục (FE-07 M4, M5). */
+  Result: ComponentType<ResultViewProps>
+  /** Cấu hình site không đọc được: trạng thái gián đoạn bên trong vỏ. */
+  Unavailable: ComponentType
 }
 
 export type PolicyTemplate = {

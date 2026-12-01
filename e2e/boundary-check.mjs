@@ -61,6 +61,18 @@ const VIOLATIONS = [
     'features/booking',
   ],
   [
+    'Client Component import cửa gửi đặt phòng',
+    "import { handleSubmit } from '@/features/booking/submit'",
+    'handleSubmit',
+    'features/booking',
+  ],
+  [
+    'Client Component import mật mã của lần đặt phòng',
+    "import { idempotencyKeyFor } from '@/features/booking/seal'",
+    'idempotencyKeyFor',
+    'features/booking',
+  ],
+  [
     'Client Component import thẳng operation của lib/pms',
     "import { createQuote } from '@/lib/pms/operations/quote'",
     'createQuote',

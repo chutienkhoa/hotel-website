@@ -1,5 +1,6 @@
 import type { TemplateModule } from '../types'
 import { about } from './about'
+import { checkout } from './booking/checkout'
 import { contact } from './contact'
 import { fontVariables } from './fonts'
 import { gallery } from './gallery'
@@ -25,4 +26,5 @@ export const modernTropical: TemplateModule = {
   location,
   contact,
   policy,
+  booking: checkout,
 }

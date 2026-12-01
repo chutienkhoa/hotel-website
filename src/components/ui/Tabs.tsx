@@ -6,17 +6,9 @@ export type TabItem = { key: string; label: string; content: ReactNode }
 
 /**
  * Tab theo mẫu WAI-ARIA, kích hoạt ngay khi chuyển bằng phím mũi tên, Home, End. Nội dung mọi tab được server
- * dựng sẵn; tab không chọn chỉ bị ẩn. `aside` đứng cạnh nội dung từ desktop và không đổi theo tab (M03).
+ * dựng sẵn; tab không chọn chỉ bị ẩn. Nội dung dùng hết bề ngang của khối.
  */
-export function Tabs({
-  label,
-  items,
-  aside,
-}: {
-  label: string
-  items: TabItem[]
-  aside?: ReactNode
-}) {
+export function Tabs({ label, items }: { label: string; items: TabItem[] }) {
   const id = useId()
   const [selected, setSelected] = useState(items[0]?.key)
   const current = items.some((item) => item.key === selected) ? selected : items[0]?.key
@@ -45,7 +37,7 @@ export function Tabs({
         onKeyDown={onKeyDown}
         // Không phải vùng cuộn: đường kẻ vẽ bằng bóng trong để viền tab đang chọn đè lên mà không cần lề âm;
         // màn rất hẹp thì chữ tab xuống dòng.
-        className="flex shadow-[inset_0_-1px_0_var(--ds-border-soft)] xl:w-[73%]"
+        className="flex shadow-[inset_0_-1px_0_var(--ds-border-soft)]"
       >
         {items.map((item) => (
           <button
@@ -63,22 +55,19 @@ export function Tabs({
           </button>
         ))}
       </div>
-      <div className="mt-4 grid gap-6 xl:grid-cols-2 xl:gap-12">
-        <div className="min-w-0">
-          {items.map((item) => (
-            <div
-              key={item.key}
-              id={`${id}-panel-${item.key}`}
-              role="tabpanel"
-              aria-labelledby={`${id}-tab-${item.key}`}
-              hidden={item.key !== current}
-              tabIndex={0}
-            >
-              {item.content}
-            </div>
-          ))}
-        </div>
-        {aside}
+      <div className="mt-4 min-w-0">
+        {items.map((item) => (
+          <div
+            key={item.key}
+            id={`${id}-panel-${item.key}`}
+            role="tabpanel"
+            aria-labelledby={`${id}-tab-${item.key}`}
+            hidden={item.key !== current}
+            tabIndex={0}
+          >
+            {item.content}
+          </div>
+        ))}
       </div>
     </div>
   )

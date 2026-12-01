@@ -55,6 +55,8 @@ Mọi biến chỉ đọc **phía server lúc chạy**, qua `src/lib/config/serv
 | `PMS_PUBLIC_SERVICE_KEY` | Khóa dịch vụ gửi tới PMS. **Bí mật**; ≥ 32 ký tự, không chứa mẫu giữ chỗ |
 | `CANONICAL_ORIGIN` | Origin công khai của website |
 | `ALLOWED_HOSTS` | Danh sách host được chấp nhận, phải chứa host của `CANONICAL_ORIGIN` |
+| `TRUSTED_CLIENT_IP_HEADER` | Header địa chỉ khách do reverse proxy ghi đè. Bắt buộc ngoài localhost; cục bộ để trống |
+| `BOOKING_ATTEMPT_SECRET` | Bí mật của bước đặt phòng (ADR 034). **Bí mật**; bắt buộc ngoài localhost; cục bộ để trống thì các cửa đặt phòng đóng |
 
 Chạy cục bộ: đặt `http://localhost:3000` cho `CANONICAL_ORIGIN`, `localhost:3000` cho `ALLOWED_HOSTS`. `.env.example` chỉ chứa giá trị mẫu; giá trị khóa mẫu cố ý không hợp lệ để buộc bạn thay bằng khóa thật. Không commit `.env*` (trừ `.env.example`).
 

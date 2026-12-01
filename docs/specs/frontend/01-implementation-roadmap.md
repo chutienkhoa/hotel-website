@@ -526,3 +526,94 @@ Bổ sung vào danh sách việc còn mở ở mục 27:
 | Task | ID | Việc | Gốc |
 | --- | --- | --- | --- |
 | **Sau FE-07** (chưa có Issue) | B5-9 | PMS và website: khách sạn tự sửa phần mở đầu Thư viện ảnh và khối đặc trưng trang Giới thiệu (VI, EN). Phát hành **website trước, PMS sau**; kiểm tương thích ngược và hoàn tác trước khi nhập nội dung mới | [FE-05/11](../FE-05/11-pms-section-intro-proposal.md) |
+
+## 32. FE-07 M0 và M1 Foundation (2026-12-01)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| FE-07 M0 | **APPROVED WITH CONDITIONS**, quyết định D1–D14 ([FE-07/01](../FE-07/01-business-spec.md#5-quyết-định-của-po-2026-12-01)) |
+| FE-07 M1 Foundation | Đã triển khai, không giao diện mới, chưa commit ([FE-07/05](../FE-07/05-tasks-and-readiness.md), [ADR 034](../../decisions/034-booking-submission-and-recovery.md)) |
+| Design Gate 5 | **chờ**; yêu cầu và danh mục màn hình ở [FE-07/07](../FE-07/07-design-gate5-requirements.md). M2 không bắt đầu trước khi duyệt |
+| Phụ thuộc BE-17, BE-18 | đã đóng; các mục trước đó ghi BE-18 còn mở là lỗi thời |
+| PAY-F1 (`hotel-website#13`) | phần hiển thị cọc gộp vào FE-07 (D10); đề xuất nội dung Issue ở [FE-07/06 mục 6](../FE-07/06-reconciliation-and-open-questions.md#6-nội-dung-đề-xuất-cho-issue-chưa-cập-nhật-github), chưa cập nhật GitHub |
+| Thay đổi PMS | không |
+
+**Backlog mới** ([FE-07/06 mục 5](../FE-07/06-reconciliation-and-open-questions.md#5-backlog-riêng-p1-p2-và-đề-xuất); chưa tạo Issue):
+
+| ID | Việc | Thời điểm |
+| --- | --- | --- |
+| P1 | PMS: múi giờ khách sạn trong `site-config` (D7) | task riêng |
+| P2 | PMS và website: ngôn ngữ đặt phòng và email (D8) | sau FE-07, trước production |
+| P3 | PMS: phát hiện đặt trùng giữa các khóa (Q7-2, mục 33) | **trước production** |
+| F11-BK-1 | Đặt `BOOKING_ATTEMPT_SECRET` ở mọi môi trường **trước** khi triển khai mã FE-07 | FE-11 |
+| F11-BK-2 | Một instance website; không triển khai chồng khi đang mở đặt phòng; PMS giữ khóa ≥ 48 giờ | FE-11, cổng phát hành |
+
+**Điều kiện production:** không mở đặt phòng trước khi FE-08 hoàn thành (D9); giữ `hotel-system#154`, F11-IP-1…6, F11-STG-1.
+
+## 33. Nghiệm thu FE-07 M1 và bàn giao Design Gate 5 (2026-12-01)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| FE-07 M1 Foundation | **ACCEPTED FOR NEXT MILESTONE**; chưa commit; Issue #8 chưa đổi |
+| ADR 034 | PO chấp nhận hướng thiết kế; một instance website cho V2A (Q7-3, [ràng buộc triển khai](../../deployment/deployment-guide.md#23-đặt-phòng-adr-034)) |
+| P3 | vào backlog **trước production** (Q7-2), chưa triển khai |
+| Design Gate 5 | [bản bàn giao](../FE-07/07-design-gate5-requirements.md) sẵn sàng: mockup, ánh xạ S1…S11, thay đổi trên M04 và M05, yêu cầu từng màn, câu hỏi G5-Q1…Q7; chuỗi duyệt cùng từng mockup (Q7-4). **Chưa duyệt** |
+| M2 | chờ cả Cổng 5 được duyệt và chỉ thị triển khai |
+| Kiểm | PMS thật từ M4; WebKit khi có giao diện luồng đặt phòng |
+
+## 34. Design Gate 5 của FE-07 (2026-12-01)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Giao diện S1–S11 | **PO duyệt UI/UX**; **chờ PO ký xác nhận cuối** ([bản ghi](../GOV-05/12-gate-5-acceptance-record.md)) |
+| Yêu cầu và sổ sai khác | [FE-07/07](../FE-07/07-design-gate5-requirements.md), [FE-07/06 mục 8](../FE-07/06-reconciliation-and-open-questions.md#8-cổng-5-sổ-sai-khác-giữa-mockup-và-nghiệp-vụ) |
+| Nội dung VI/EN | [FE-07/08](../FE-07/08-content-vi-en.md); Q7-4 **chờ PO** |
+| Còn mở | G5-Q2, G5-Q8…Q13 |
+| M2 | chưa bắt đầu; [điều kiện](../FE-07/07-design-gate5-requirements.md#6-điều-kiện-bắt-đầu-m2) |
+| Mockup | 11 tệp `FE-07-*` mới, chưa commit; M04, M05 giữ làm lịch sử |
+
+## 35. Cổng 5 được chấp nhận và FE-07 M2 (2026-12-01)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Design Gate 5 | **ACCEPTED** (PO sign-off, [bản ghi](../GOV-05/12-gate-5-acceptance-record.md)); G5-Q1…Q13 đã quyết; Q7-4 chấp nhận theo phạm vi đã trình |
+| FE-07 M2 (S1, S2, S7 ở S2, S11, D4) | **READY FOR PO ACCEPTANCE** ở Local; chưa commit ([FE-07/05 mục 3](../FE-07/05-tasks-and-readiness.md#3-m2-đã-làm)) |
+| Kiểm | [FE-07/04 mục 3.1](../FE-07/04-test-plan.md#31-kết-quả-m2-2026-12-01) |
+| M3–M5 | chưa bắt đầu; chờ chỉ thị |
+| Thay đổi PMS | không |
+
+## 36. FE-07 M2 follow-up và M3 (2026-12-01)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| M2 | PO chấp nhận kết quả kỹ thuật; ghim tổng tiền và nút tiếp tục ở `/rooms`, khôi phục mô tả phòng theo ngôn ngữ đã làm |
+| M3 (S3, S7 ở S3) | **READY FOR PO ACCEPTANCE** cùng M2 ở Local; chưa gửi đặt phòng; chưa commit ([FE-07/05 mục 3A](../FE-07/05-tasks-and-readiness.md#3a-m2-follow-up-và-m3-2026-12-01)) |
+| Kiểm | [FE-07/04 mục 3.2](../FE-07/04-test-plan.md#32-kết-quả-m2-follow-up-và-m3-2026-12-01) |
+| M4–M6 | chưa bắt đầu |
+| Thay đổi PMS | không |
+
+## 37. FE-07 M4 và M5 (2026-12-01)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| M2, M3 | **ACCEPTED WITH DEFERRED INTEGRATION CHECKS** (PO) |
+| M4 (gửi, S4, S8, S9, S11) | **READY FOR PO ACCEPTANCE** ở Local; chưa commit ([FE-07/05 mục 3B](../FE-07/05-tasks-and-readiness.md#3b-m4-và-m5-2026-12-01)) |
+| M5 (S5, S6, S10, trang kết quả) | **READY FOR PO ACCEPTANCE** ở Local; chưa commit |
+| Kiểm | [FE-07/04 mục 3.4](../FE-07/04-test-plan.md#34-kết-quả-m4-và-m5-2026-12-01) |
+| Điều tra tích hợp | đặt phòng website có trong PMS nhưng không tìm được bằng mã website: thiếu sót PMS ([FE-07/06 mục 12](../FE-07/06-reconciliation-and-open-questions.md#12-điều-tra-tích-hợp-đặt-phòng-website-không-tìm-thấy-ở-pms-2026-12-01)) |
+| Backlog mới | P4 (test `editorial.ts`), **P5** (PMS tìm, hiện `public_reference`), **P6** (PMS màn Booking Request), P7 (hydration) |
+| M6 | chưa bắt đầu; thêm điều kiện AC-F7-19 (nhân viên PMS tìm và quản lý được đặt phòng website) |
+| FE-07 | **chưa hoàn thành** |
+| Thay đổi PMS | không |
+
+## 38. Nghiệm thu FE-07 M4, M5 (2026-12-01)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| M4, M5 | **ACCEPTED về phạm vi implementation** (PO, [bản ghi](../FE-07/09-acceptance-record.md)); chưa commit; Issue #8 không đổi. Thay trạng thái ở mục 37 |
+| Instant không cọc, khôi phục với PMS Local | Accepted |
+| Instant có cọc, Request | **Pending Real PMS Acceptance** |
+| M6 | chưa bắt đầu; điều kiện M6-C1…C8 ([FE-07/09 mục 4](../FE-07/09-acceptance-record.md#4-điều-kiện-còn-lại-của-m6)) |
+| Phụ thuộc PMS | PMS-WEB-01 (tìm, hiện mã trực tuyến; chờ nghiệm thu ở PMS), PMS-WEB-02 và PMS-WEB-03 (nội dung chờ PO xác nhận) |
+| FE-07 | **chưa nghiệm thu toàn bộ** |
+| FE-08 | chưa bắt đầu; không mở đặt phòng production trước FE-08 (D9) |

@@ -4,6 +4,7 @@ import { pmsContextFrom } from '@/lib/request/pms-context'
 import { acceptRequest, answer, quoteBody } from './api'
 import { toProblem } from './errors'
 import { toQuoteView } from './quote-view'
+import { sealQuote } from './quote-token'
 
 type Line = QuoteRequest['rooms'][number]
 
@@ -47,5 +48,21 @@ export async function handleQuote(request: Request): Promise<Response> {
     locale,
     english: english?.ok ? english.data : undefined,
   })
-  return answer(view ? { status: 'ok', quote: view } : { status: 'unavailable' })
+  if (!view) return answer({ status: 'unavailable' })
+  const token = sealQuote({
+    quoteId: view.quoteId,
+    issuedAt: Date.now(),
+    expiresAt: Date.parse(quote.data.quote.expiresAt),
+    stay: { checkIn, checkOut, adults, children },
+    // `view.lines` cùng thứ tự với phòng của báo giá.
+    rooms: quote.data.quote.rooms.map((room, index) => ({
+      slug: view.lines[index]!.slug,
+      code: room.roomTypeCode,
+      quantity: room.quantity,
+    })),
+    mode: view.bookingMode,
+    cancellationRevision: view.cancellation.revision,
+    depositRevision: view.deposit.policyRevision,
+  })
+  return answer({ status: 'ok', quote: token === undefined ? view : { ...view, token } })
 }

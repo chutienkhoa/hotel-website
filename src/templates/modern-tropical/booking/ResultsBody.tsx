@@ -11,6 +11,7 @@ import { Button, buttonClass } from '@/components/ui/Button'
 import { classNames } from '@/components/ui/class-names'
 import { useSecondsLeft } from '@/features/booking/client/countdown'
 import { useBookingResults, type ResultsStart } from '@/features/booking/client/use-booking-results'
+import { searchQuery } from '@/features/booking/criteria'
 import { formatDate, nightsBetween } from '@/features/booking/dates'
 import type { BookingMode, RoomExtras, SearchResult } from '@/features/booking/view-model'
 import { BookingClosedNotice } from '@/features/website-config/BookingClosedNotice'
@@ -23,7 +24,7 @@ import { localeHref } from '../navigation'
 import { ContactHotelLink } from '../rooms/ContactHotelLink'
 import { Alert } from './Alert'
 import { BookingBar } from './BookingBar'
-import { FROM_TABLET, useMediaQuery } from './hooks'
+import { FROM_DESKTOP, FROM_TABLET, useMediaQuery } from './hooks'
 import { QuoteSheet } from './QuoteSheet'
 import { QuoteSummary } from './QuoteSummary'
 import { ResultRow } from './ResultRow'
@@ -45,9 +46,10 @@ export function ResultsBody({ start, extras, bookingMode, contact }: ResultsBody
   const states = useTranslations('states')
   const rooms = useTranslations('rooms')
   const locale = useLocale()
-  const booking = useBookingResults(start)
+  const booking = useBookingResults(start, extras)
   const [sheet, setSheet] = useState(false)
   const wide = useMediaQuery(FROM_TABLET)
+  const desktop = useMediaQuery(FROM_DESKTOP)
   const form = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLElement>(null)
   const sheetBody = useRef<HTMLDivElement>(null)
@@ -58,6 +60,15 @@ export function ResultsBody({ start, extras, bookingMode, contact }: ResultsBody
   const showPanel = !closed && result !== undefined && result.rooms.length > 0
   const wait = useSecondsLeft(booking.shown?.wait)
   const link = contactLink(contact)
+  // Đặt tiếp được khi báo giá đang hiện có bản niêm phong; tiêu chí là tiêu chí của chính báo giá đó.
+  const continueHref =
+    !closed && quote.phase === 'ready' && quote.quote.token && booking.shown
+      ? `/booking?${searchQuery(
+          booking.shown.stay,
+          quote.quote.lines.map(({ slug, quantity }) => ({ slug, quantity })),
+        )}`
+      : undefined
+  const leaving = () => setSheet(false)
 
   // Nút vừa bấm biến mất khi panel đổi nội dung: giữ focus trong panel (hoặc tấm trượt).
   const phase = quote.phase
@@ -101,14 +112,20 @@ export function ResultsBody({ start, extras, bookingMode, contact }: ResultsBody
     showQuote()
   }
 
-  const content = (rows: SearchResult) =>
+  // Cột trái từ 1280: khối báo giá ghim tổng tiền và nút chính, chỉ phần chi tiết cuộn.
+  const pinned = desktop && quote.phase === 'ready'
+
+  const content = (rows: SearchResult, pin = false) =>
     quote.phase === 'ready' ? (
       <QuoteSummary
         key={quote.quote.quoteId}
+        pinned={pin}
         quote={quote.quote}
         expires={quote.expires}
         priceUpdated={booking.priceUpdated}
         contact={link}
+        continueHref={continueHref}
+        onContinue={leaving}
         onRenew={() => void booking.getQuote()}
         onChangeSelection={() => {
           booking.clearQuote()
@@ -289,14 +306,23 @@ export function ResultsBody({ start, extras, bookingMode, contact }: ResultsBody
                 ref={panel}
                 tabIndex={-1}
                 aria-label={t('selection.title')}
-                className="hidden scroll-mt-4 rounded-panel border border-border-soft bg-surface-card p-5 shadow-panel md:block xl:sticky xl:top-4 xl:col-start-1 xl:row-start-1 xl:max-h-[calc(100dvh-2rem)] xl:overflow-y-auto"
+                className={classNames(
+                  'hidden scroll-mt-4 rounded-panel border border-border-soft bg-surface-card shadow-panel md:block xl:sticky xl:top-4 xl:col-start-1 xl:row-start-1',
+                  !pinned && 'p-5 xl:max-h-[calc(100dvh-2rem)] xl:overflow-y-auto',
+                )}
               >
-                {content(result)}
+                {content(result, pinned)}
               </aside>
             ) : null}
           </div>
           {showPanel ? (
-            <BookingBar booking={booking} onQuote={askQuote} onView={showQuote} />
+            <BookingBar
+              booking={booking}
+              continueHref={continueHref}
+              onContinue={leaving}
+              onQuote={askQuote}
+              onView={showQuote}
+            />
           ) : null}
         </div>
       )}

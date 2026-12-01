@@ -14,6 +14,7 @@ export function pointWebsiteAt(pmsOrigin: string, serviceKey = TEST_SERVICE_KEY)
   vi.stubEnv('CANONICAL_ORIGIN', 'http://localhost:3000')
   vi.stubEnv('ALLOWED_HOSTS', 'localhost:3000')
   vi.stubEnv('TRUSTED_CLIENT_IP_HEADER', '')
+  vi.stubEnv('BOOKING_ATTEMPT_SECRET', '')
   resetServerConfigForTests()
   resetEtagStoreForTests()
 }

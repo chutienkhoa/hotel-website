@@ -53,7 +53,7 @@ Cấu hình đầy đủ (Caddyfile, Compose, `.env`) và cùng bộ điều ki�
 | Caddy, khối toàn cục | `trusted_proxies static <IP website>/32` |
 | Caddy, log | **bắt buộc** bỏ `request>headers` và địa chỉ khỏi log (nếu không, lỗi upstream ghi khóa dịch vụ PMS và địa chỉ khách); khối `log` có trong tệp mẫu |
 | Mạng Docker | `web` (IPv4): chỉ Caddy và website; website không có `ports:`; Caddy mang bí danh tên miền PMS trong `web` |
-| Website | `TRUSTED_CLIENT_IP_HEADER=x-client-ip`, `PMS_ORIGIN=https://<tên-miền-PMS>`, `CANONICAL_ORIGIN=https://<tên-miền-website>`, `ALLOWED_HOSTS`, `PMS_PUBLIC_SERVICE_KEY` |
+| Website | `TRUSTED_CLIENT_IP_HEADER=x-client-ip`, `PMS_ORIGIN=https://<tên-miền-PMS>`, `CANONICAL_ORIGIN=https://<tên-miền-website>`, `ALLOWED_HOSTS`, `PMS_PUBLIC_SERVICE_KEY`, `BOOKING_ATTEMPT_SECRET` ([mục 2.3](#23-đặt-phòng-adr-034)) |
 | PMS | `LOGIN_THROTTLE_TRUSTED_PROXIES=<IP Caddy mạng backend>/32,<IP website>/32` |
 
 Cấu hình phía website cần: **image website** (chưa có `Dockerfile` trong repo; FE-11 quyết cách build, Node 24, `pnpm build` rồi `next start`).
@@ -64,6 +64,8 @@ Cấu hình phía website cần: **image website** (chưa có `Dockerfile` trong
 | PMS cả khóa dịch vụ | 600 | không đổi |
 | Website theo khách: tìm · báo giá | 20 · 6 (và 30 báo giá/giờ) | áp ở hai cửa đặt phòng (FE-06) |
 | Website cả instance: tìm · báo giá | 100 · 30 | như trên |
+| Website theo khách: mở lần đặt · gửi · kiểm tra | 10 · 5 (và 20 lượt gửi/giờ) · 30 | ba cửa đặt phòng (FE-07) |
+| Website cả instance: mở lần đặt · gửi · kiểm tra | 30 · 15 · 60 | như trên |
 
 **Một instance website** trong phạm vi V1 (PO, 2026-12-01). Bộ đếm website nằm trong bộ nhớ: nhiều instance thì mỗi instance đếm riêng và khởi động lại thì xóa. Không chạy nhiều instance khi chưa có quyết định mới.
 
@@ -76,6 +78,29 @@ sudo docker compose logs caddy | grep -ci 'x-pms-service-key'
 Kiểm cả bản log đã sao lưu hoặc gom đi nơi khác. Kết quả khác `0` là khóa đã bị ghi: đổi `PMS_PUBLIC_SERVICE_KEY` ở cả PMS và website, rồi xử lý bản log chứa khóa cũ.
 
 **Bắt buộc kiểm trên staging trước production** (RL-09; các bước chi tiết ở hướng dẫn PMS mục 14.11): (0) khởi động lại `app` khi có truy cập rồi tìm trong log Caddy: không có khóa, header hay địa chỉ; (1) không cổng website nào được publish; (2) danh sách tin cậy đúng hai `/32`; (3) không có log `Ignoring X-Forwarded-For` ở PMS và `client_ip_unavailable` ở website; (4) hai mạng có IP công khai khác nhau, một bên vượt mức không ảnh hưởng bên kia; (5) tự gửi `X-Client-IP`, `X-Forwarded-For` giả không thoát được giới hạn; (6) kiểm lại giới hạn đăng nhập quản trị. Xác minh NAT: Caddy nhận địa chỉ công khai thật của khách, không phải địa chỉ gateway Docker. Có IPv6 thì lặp (4) bằng IPv6; chưa kiểm thì không tạo bản ghi AAAA.
+
+### 2.3 Đặt phòng (ADR 034)
+
+Bổ sung 2026-12-01 (FE-07 M1). PO chấp nhận **một instance website** cho V2A cùng ngày (Q7-3). **Chưa áp dụng cho môi trường nào.**
+
+| Điều kiện | Vì sao |
+| --- | --- |
+| Đặt `BOOKING_ATTEMPT_SECRET` (khác nhau giữa các môi trường, khác khóa dịch vụ) **trước khi** triển khai bản website có mã FE-07 | thiếu biến thì website ngoài localhost **không khởi động** |
+| PMS giữ khóa idempotency ≥ 48 giờ, báo giá ≤ 1 giờ (`security.public-api` của PMS); đồng hồ hai bên đồng bộ (NTP, lệch dưới 2 phút) | quy tắc khôi phục dựa vào các điều này |
+| Không mở đặt phòng production trước khi FE-08 hoàn thành, chống bot (`hotel-system#154`) đã xử lý, hạng mục đặt trùng khi mất cookie (P3, backlog trước production) đã xử lý | D9, D13, Q7-2 |
+
+**Ràng buộc một instance.** Sổ lần gửi chống đặt trùng và bộ đếm giới hạn nằm trong bộ nhớ của **một tiến trình** Node.
+
+| Ràng buộc | Cụ thể |
+| --- | --- |
+| Đúng một tiến trình phục vụ website | một container, một `next start`; không `replicas` > 1, không chế độ cluster, không cân bằng tải qua nhiều bản, không nền tảng serverless tự nhân bản |
+| Thay bản khi đặt phòng đang mở | **dừng bản cũ rồi mới chạy bản mới**; không blue-green hay rolling có hai bản cùng phục vụ. Muốn chạy chồng: đóng đặt phòng trong PMS Admin trước, chờ ≥ 1 giờ |
+| Khởi động lại | an toàn nhưng khách đang chưa rõ kết quả phải chờ lâu hơn (website hỏi lại PMS và chờ hết hạn báo giá); bộ đếm giới hạn về 0 |
+| Quay lui về bản không có FE-07 | đóng đặt phòng trước, chờ ≥ 1 giờ: bản cũ không kiểm tra được lượt đang mở |
+| Đổi `BOOKING_ATTEMPT_SECRET` | đóng đặt phòng, chờ ≥ 1 giờ: lượt đang mở mất khả năng theo dõi |
+| Cần hơn một instance | quyết định mới: sổ lần gửi và bộ đếm phải chuyển sang kho dùng chung |
+
+**Kiểm trước khi mở đặt phòng:** số container website đang phục vụ bằng 1; hai giá trị của PMS ở bảng trên đúng; biến bí mật đã đặt (không in giá trị).
 
 ## 3. Đưa vào phục vụ và theo dõi
 

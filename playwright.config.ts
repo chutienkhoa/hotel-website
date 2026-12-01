@@ -23,13 +23,13 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
       testMatch:
-        /(shell|home|navigation|loading|content|rooms|gallery|about|location|contact|policy|booking)\.spec\.ts/,
+        /(shell|home|navigation|loading|content|rooms|gallery|about|location|contact|policy|booking|checkout|result)\.spec\.ts/,
     },
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
       testMatch:
-        /(shell|home|navigation|loading|content|rooms|gallery|about|location|contact|policy|booking)\.spec\.ts/,
+        /(shell|home|navigation|loading|content|rooms|gallery|about|location|contact|policy|booking|checkout|result)\.spec\.ts/,
     },
     // Kiểm tra không phụ thuộc trình duyệt: quét rò bí mật, hành vi khi cấu hình sai, địa chỉ khách gửi tới PMS.
     { name: 'node-checks', testMatch: /(secret-leak|config-failure|client-ip)\.spec\.ts/ },

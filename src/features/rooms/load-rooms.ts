@@ -124,6 +124,26 @@ export async function loadRoom(slug: string, locale: AppLocale): Promise<RoomDet
   return { kind: missing ? 'not-found' : 'unavailable' }
 }
 
+/** Số loại phòng tối đa được đọc mô tả cho trang đặt phòng: URL do khách sửa được, không nhân lời gọi PMS vô hạn. */
+const DESCRIBED_ROOMS_LIMIT = 5
+
+/**
+ * Mô tả (theo ngôn ngữ trang) của các phòng đang đặt: một lời gọi chi tiết mỗi loại phòng. Đọc không được thì chỉ
+ * thiếu mô tả của phòng đó.
+ */
+export async function loadRoomDescriptions(slugs: readonly string[], locale: AppLocale) {
+  const rooms = await Promise.all(
+    slugs.slice(0, DESCRIBED_ROOMS_LIMIT).map((slug) => loadRoom(slug, locale)),
+  )
+  return Object.fromEntries(
+    rooms.flatMap((result) => {
+      if (result.kind !== 'ready') return []
+      const { slug, description, descriptionLang } = result.room
+      return description ? [[slug, { description, descriptionLang }]] : []
+    }),
+  )
+}
+
 /** Tối đa ba loại phòng khác, theo thứ tự PMS; chỉ cần danh sách. */
 export async function loadMoreRooms(slug: string, locale: AppLocale): Promise<MoreRoom[]> {
   const list = await listRoomTypes(locale, await pagePmsContext())

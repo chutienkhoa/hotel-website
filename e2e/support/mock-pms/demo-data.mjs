@@ -1,6 +1,7 @@
 // Dữ liệu TRÌNH DIỄN cho mock PMS (FE-04, Q4-12): tương đương nội dung M01 để xem và so giao diện trên
 // localhost. Toàn bộ là dữ liệu giả lập; chỉ dùng cho dev, test, E2E, không vào bản build sản phẩm.
 // Ảnh phòng lấy từ ảnh đã tạo cho Modern Tropical và đi qua route ảnh như ảnh của PMS thật.
+import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -712,7 +713,8 @@ export function demoQuote(request, now = Date.now()) {
   }))
   return {
     quote: {
-      quoteId: 'a1b2c3d4-0000-4000-8000-000000000001',
+      // Như PMS: mỗi báo giá một mã (website suy khóa chống đặt trùng từ mã này).
+      quoteId: randomUUID(),
       currency: 'VND',
       total: String(
         rooms.reduce((total, line) => total + line.quantity * sum(line.nightlyBreakdown), 0),

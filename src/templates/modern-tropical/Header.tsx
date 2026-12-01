@@ -1,6 +1,8 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { bookingPending } from '@/features/booking/flow/reducer'
+import { useBookingFlow } from '@/features/booking/flow/store'
 import type { BookingAction } from '@/features/website-config/view-model'
 import { Link, usePathname } from '@/i18n/navigation'
 import { BookingLink } from './BookingLink'
@@ -13,6 +15,7 @@ import { NAV_ITEMS, isActivePath } from './navigation'
 export function Header({ hotelName, action }: { hotelName: string; action: BookingAction }) {
   const t = useTranslations('shell.nav')
   const pathname = usePathname()
+  const bookingBusy = bookingPending(useBookingFlow())
   return (
     <header className="mt-header">
       <div className="mx-auto flex h-(--ds-header-height) max-w-[1440px] items-center justify-between gap-2 px-4 md:gap-4 md:px-8 min-[90rem]:px-18">
@@ -37,11 +40,16 @@ export function Header({ hotelName, action }: { hotelName: string; action: Booki
           <div className="hidden xl:block">
             <LanguageSwitcher variant="menu" />
           </div>
-          <BookingLink action={action} size="header" className="min-[90rem]:min-w-33" />
+          <BookingLink
+            action={action}
+            size="header"
+            className="min-[90rem]:min-w-33"
+            disabled={bookingBusy}
+          />
           <div className="hidden md:block xl:hidden">
             <LanguageSwitcher variant="menu" />
           </div>
-          <MobileMenu hotelName={hotelName} action={action} />
+          <MobileMenu hotelName={hotelName} action={action} bookingBusy={bookingBusy} />
         </div>
       </div>
     </header>

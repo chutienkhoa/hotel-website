@@ -291,21 +291,25 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
     const fingerprint = createHash('sha256')
       .update(operation === 'cancelManageBooking' ? request.headers['x-manage-session'] : body)
       .digest('hex')
+    // `lost-response`: PMS xử lý và lưu như thường, rồi mất kết nối trước khi trả lời.
+    const lost = scenario?.kind === 'lost-response'
+    const reply = (name, headers) =>
+      lost ? request.socket.destroy() : sendFixture(response, name, headers)
     const stored = idempotency.get(slot)
     if (stored) {
       if (stored.fingerprint !== fingerprint) {
-        return sendFixture(response, 'error.idempotency-key-reused')
+        return reply('error.idempotency-key-reused')
       }
       const replay = contract.replayHeaders.get(stored.name) ?? { 'Idempotency-Replayed': 'true' }
-      return sendFixture(response, stored.name, replay)
+      return reply(stored.name, replay)
     }
-    const name = scenario?.kind === 'fixture' ? scenario.fixture : defaultName
+    const name = scenario?.fixture ?? defaultName
     const answer = fixture(name)
     // Như PMS: kết quả cuối (thành công hoặc từ chối xác định) được lưu; lỗi hạ tầng thì không.
     const final =
       answer.status < 300 || STORED_REFUSALS.includes(JSON.parse(answer.body).error.code)
     if (final) idempotency.set(slot, { fingerprint, name })
-    return sendFixture(response, name, scenario?.headers)
+    return reply(name, scenario?.headers)
   }
 
   function answer(context) {
@@ -474,9 +478,9 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
     }
     context.respondNormally = () => answer({ ...context, scenario: undefined })
 
-    // Kịch bản `fixture` của submit/cancel đi qua kho idempotency để replay được.
+    // Kịch bản `fixture` và `lost-response` của submit/cancel đi qua kho idempotency để replay được.
     const idempotent = ['submitBooking', 'cancelManageBooking'].includes(route.operation)
-    if (scenario && !(idempotent && scenario.kind === 'fixture')) {
+    if (scenario && !(idempotent && ['fixture', 'lost-response'].includes(scenario.kind))) {
       return runScenario(scenario, context)
     }
 
@@ -507,6 +511,11 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
     if (request.method === 'POST' && url.pathname === '/__mock/demo') {
       demoMode = true
       bookingOpen = url.searchParams.get('booking') === 'open'
+      return send(response, 204)
+    }
+    // Bỏ kịch bản đang chờ, giữ nguyên kho idempotency (như PMS trả lời lại được).
+    if (request.method === 'POST' && url.pathname === '/__mock/scenarios/clear') {
+      queued = new Map()
       return send(response, 204)
     }
     if (request.method === 'POST' && url.pathname === '/__mock/scenarios') {

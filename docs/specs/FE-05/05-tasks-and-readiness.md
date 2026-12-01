@@ -291,3 +291,17 @@ Chính sách hủy chưa có bản tiếng Anh nên `/en/cancellation-policy` hi
 **Chỉ thị PO:** "FE-05 Closure & FE-06 M0 Refinement". Ghi nhận nghiệm thu giao diện Thư viện ảnh và Liên hệ; lập [bản chấp nhận Cổng 3](../GOV-05/10-gate-3-acceptance-record.md); Staging giữ trống Quyền riêng tư, Điều khoản; không đồng bộ văn bản demo; đóng đặt phòng trước khi phát hành website nếu FE-07 chưa xong; gửi thư thật, khả năng tiếp cận và regression còn thiếu chuyển FE-10. Mã Policies đã được chủ repo commit (`abcda33`). Không đổi dữ liệu nghiệp vụ Local hay Staging. Bộ đóng Issue: [10 mục 10](10-final-report.md#10-bộ-đóng-issue-6).
 
 **Quyết định cuối ("FE-05 Closure & FE-06 Final M0 Decisions", 2026-11-30):** Thư viện ảnh và Liên hệ **PO ACCEPTED** về giao diện; **Design Gate 3 ACCEPTED**; điều kiện production còn thiếu giữ trong backlog; không review hay kiểm thử lại FE-05; không đổi Staging. Commit và đóng Issue #6 chờ PO thực hiện hoặc cho phép riêng.
+
+## 19. Điều chỉnh Room Detail (2026-12-01)
+
+Chỉ thị PO gửi trong phiên FE-07 M3. Chỉ giao diện; API, PMS, cách tính giá và ảnh trong PMS không đổi. Thay các điểm tương ứng của [01, P2](01-business-spec.md#p2--chi-tiết-loại-phòng-roomsslug-m03) và M03.
+
+| Điểm | Áp dụng |
+| --- | --- |
+| Bố cục từ 1280 | vùng trái (ảnh, giới thiệu, tiện nghi, tab) và cột "Kiểm tra kỳ lưu trú" độc lập; giữ bề rộng ba cột cũ (cột phải khoảng một phần tư). Chiều cao cột phải không đẩy các tab |
+| Tablet, mobile | giữ một cột: ảnh → giới thiệu → kiểm tra lưu trú → tab |
+| Ảnh rộng cạnh tab | **bỏ**; nội dung tab dùng hết bề ngang vùng trái. Gallery chính giữ nguyên |
+| Giá từng đêm | hiện tối đa 5 đêm; dài hơn có "Xem tất cả giá từng đêm" / "View all nightly rates" và thu gọn; tổng là số PMS trả cho cả kỳ |
+| Cỡ chữ bảng giá | tiêu đề 16 semibold, ngày 16, số tiền 16 semibold, dòng 24 |
+
+Kiểm: [FE-07/04 mục 3.3](../FE-07/04-test-plan.md#33-điều-chỉnh-giao-diện-fe-06-và-room-detail-2026-12-01). Chờ PO nghiệm thu.

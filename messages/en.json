@@ -182,9 +182,286 @@
       "choose": "Choose this room",
       "notListed": "We can't show a price for this room, please contact the hotel",
       "nightly": "Nightly rates (1 room)",
+      "showAll": "View all nightly rates",
+      "showFewer": "Show fewer nightly rates",
       "failed": {
         "title": "We couldn't check availability",
         "description": "Please try again."
+      }
+    },
+    "checkout": {
+      "pageTitle": {
+        "booking": "Book your stay",
+        "review": "Review your booking",
+        "result": "Booking result"
+      },
+      "breadcrumb": "Booking",
+      "stepsLabel": "Booking steps",
+      "steps": {
+        "guest": "Guest details",
+        "review": "Review",
+        "result": "Result"
+      },
+      "stepDone": "Completed",
+      "guest": {
+        "title": "Your details",
+        "description": "Enter your details so the hotel can contact you.",
+        "fullName": "Full name",
+        "email": "Email",
+        "phone": "Phone number",
+        "notes": "Special requests",
+        "optional": "optional",
+        "counter": "{count, number} / {max, number}",
+        "errors": {
+          "fullName": {
+            "required": "Enter your full name.",
+            "tooLong": "Full name can be up to {max, number} characters.",
+            "invalid": "Full name contains characters that are not allowed."
+          },
+          "email": {
+            "required": "Enter your email.",
+            "tooLong": "Email can be up to {max, number} characters.",
+            "invalid": "Enter a valid email address."
+          },
+          "phone": {
+            "required": "Enter your phone number.",
+            "tooLong": "The phone number is too long.",
+            "invalid": "Use 9 to 14 digits, optionally starting with +."
+          },
+          "notes": {
+            "required": "Enter your special requests.",
+            "tooLong": "Special requests can be up to {max, number} characters.",
+            "invalid": "Special requests contain characters that are not allowed."
+          }
+        }
+      },
+      "summary": {
+        "title": "Booking summary",
+        "selectedTitle": "Selected rooms",
+        "checkIn": "Check-in",
+        "checkOut": "Check-out",
+        "nights": "Nights",
+        "guests": "Guests",
+        "priceDetails": "Price details",
+        "total": "Total",
+        "previousTotal": "Price from the previous quote",
+        "cancellation": "Cancellation policy",
+        "deposit": "Deposit",
+        "viewDetails": "View details",
+        "depositAmount": "Deposit amount: {amount}",
+        "expand": "Show booking summary",
+        "collapse": "Hide booking summary",
+        "validityTitle": "Quote validity"
+      },
+      "review": {
+        "importantTitle": "Please note",
+        "instantNotice": "This booking is confirmed as soon as it is successfully sent.",
+        "notHeld": "Rooms are not held until the booking is confirmed.",
+        "checkDetails": "Please check your details carefully before booking.",
+        "requestNotice": "This is a booking request. Rooms are not held until the hotel confirms.",
+        "consent": "I have read and agree to the hotel's <cancellation>Cancellation Policy</cancellation>, <terms>Booking Terms</terms> and <privacy>Privacy Policy</privacy>.",
+        "consentWithDeposit": "I have read and agree to the deposit terms above and the hotel's <cancellation>Cancellation Policy</cancellation>, <terms>Booking Terms</terms> and <privacy>Privacy Policy</privacy>.",
+        "consentChanged": "I have read and agree to the new price and terms and the hotel's <cancellation>Cancellation Policy</cancellation>, <terms>Booking Terms</terms> and <privacy>Privacy Policy</privacy>.",
+        "consentChangedWithDeposit": "I have read and agree to the new price, deposit terms and conditions and the hotel's <cancellation>Cancellation Policy</cancellation>, <terms>Booking Terms</terms> and <privacy>Privacy Policy</privacy>.",
+        "consentRequired": "Tick the agreement box to continue."
+      },
+      "actions": {
+        "start": "Continue booking",
+        "continue": "Continue to review",
+        "backToRooms": "Return to room selection",
+        "backToEdit": "Back to edit",
+        "edit": "Edit",
+        "submitInstant": "Book now",
+        "submitRequest": "Send request",
+        "newQuote": "Get a new quote",
+        "newTerms": "View updated price and terms",
+        "check": "Check again",
+        "resend": "Send again",
+        "retry": "Try again",
+        "retryAfter": "{seconds, plural, one {Try again in # second} other {Try again in # seconds}}",
+        "bookAnother": "Make another booking",
+        "viewResult": "View booking result",
+        "contact": "Contact hotel",
+        "home": "Return to homepage",
+        "viewRooms": "View other rooms",
+        "selectRooms": "Select rooms",
+        "copy": "Copy {label}",
+        "copied": "Copied"
+      },
+      "processing": {
+        "sendingTitle": "Sending your booking…",
+        "sendingRequestTitle": "Sending your request…",
+        "checkingTitle": "Checking the result…",
+        "description": "We are sending your booking details to the hotel.",
+        "checkingDescription": "We are asking the hotel about the booking result.",
+        "keepOpen": "Please keep this page open, don't go back and don't send again, to avoid a duplicate booking.",
+        "checkingKeep": "Please wait a moment.",
+        "note": "The result will appear here as soon as it is available."
+      },
+      "result": {
+        "confirmedTitle": "Booking confirmed!",
+        "confirmedThanks": "Thank you for booking with {hotel}.",
+        "confirmedText": "Your booking is confirmed.",
+        "confirmedDepositText": "Your booking is confirmed. Please transfer the deposit using the details below.",
+        "cancelPendingTitle": "Booking awaiting cancellation",
+        "requestTitle": "Booking request received",
+        "requestBadge": "Awaiting hotel confirmation",
+        "requestThanks": "Thank you for your booking request at {hotel}.",
+        "requestNotice": "Your request is not confirmed yet and rooms are not held.",
+        "nextTitle": "What happens next",
+        "nextReview": "The hotel reviews your request and room availability.",
+        "nextConfirm": "You have a booking only once the hotel confirms it.",
+        "nextKeep": "Keep your booking reference and contact the hotel if you need help.",
+        "reference": "Booking reference",
+        "status": "Status",
+        "statusConfirmed": "Confirmed",
+        "statusAwaitingDeposit": "Deposit due",
+        "statusDepositOverdue": "Deposit overdue",
+        "statusCancelPending": "Awaiting cancellation",
+        "statusPendingApproval": "Pending confirmation",
+        "keepReference": "Please keep your booking reference.",
+        "help": "If you need help, please contact the hotel.",
+        "deposit": {
+          "title": "Deposit details",
+          "none": "No deposit required.",
+          "unknown": "Deposit information is not available. Please contact the hotel to confirm.",
+          "amount": "Deposit amount",
+          "deadlineLabel": "Transfer deadline",
+          "deadline": "Before {deadline} (hotel time)",
+          "timeZoneLabel": "Hotel time zone",
+          "graceEnds": "Grace period ends {deadline} (hotel time)",
+          "overdue": "The transfer deadline has passed. The hotel still accepts the deposit until {deadline} (hotel time).",
+          "cancelPending": "The time to pay the deposit has passed. The booking is awaiting cancellation; please contact the hotel.",
+          "autoCancel": "If the hotel has not received the deposit before the grace period ends, the booking is cancelled automatically.",
+          "transferTitle": "Bank transfer details",
+          "bank": "Bank",
+          "accountNumber": "Account number",
+          "accountHolder": "Account holder",
+          "branch": "Branch",
+          "transferReference": "Transfer reference",
+          "exactReference": "Please enter this exact transfer reference: {reference}"
+        }
+      },
+      "expired": {
+        "title": "This quote has expired",
+        "description": "This quote is no longer valid. Please get a new quote to continue.",
+        "note": "Prices, policies and availability may have changed.",
+        "needTitle": "A new quote is needed",
+        "needDescription": "The details you entered are still on this page.",
+        "newTitle": "Your new quote is ready",
+        "newTotal": "New total: {total}",
+        "oldTotal": "Price from the previous quote: {total}",
+        "changed": "The price or terms differ from the previous quote. Please review them."
+      },
+      "changes": {
+        "titlePrice": "The price has changed",
+        "titleMode": "How bookings are confirmed has changed",
+        "titleCancellation": "The cancellation policy has changed",
+        "titleDeposit": "The deposit terms have changed",
+        "titleMany": "Price and policies have changed",
+        "description": "The price or booking terms have been updated. Please review the new information and agree again before booking.",
+        "compareTitle": "What changed",
+        "previous": "Previously",
+        "current": "Now",
+        "newTotal": "New total",
+        "mode": "Confirmation",
+        "previousMode": "Previous confirmation",
+        "currentMode": "New confirmation",
+        "unchanged": "Your rooms, dates and guests are unchanged.",
+        "same": "Unchanged"
+      },
+      "unavailable": {
+        "titleSoldOut": "Not enough rooms left",
+        "titleNotPublished": "Room type no longer bookable",
+        "titleCapacity": "Not enough space for your guests",
+        "titleStayRule": "Stay rules not met",
+        "titleOther": "This booking could not be made",
+        "suggestionTitle": "What you can do next",
+        "suggestion": "Please return to room selection. Contact the hotel if you need help."
+      },
+      "refused": {
+        "quoteExpired": "The quote has expired.",
+        "quoteInvalid": "The quote can no longer be used.",
+        "priceChanged": "The price has changed.",
+        "priceChangedTotal": "The price has changed. The new total is {total}.",
+        "modeChanged": "The way bookings are confirmed has changed.",
+        "policyChanged": "The cancellation policy has changed. Please review the new terms.",
+        "depositChanged": "The deposit terms have changed. Please review the new terms.",
+        "soldOut": "A selected room type no longer has enough rooms.",
+        "soldOutRoom": "Not enough {room} rooms left.",
+        "notPublished": "A selected room type can no longer be booked online.",
+        "capacity": "The selected rooms cannot accommodate your guests.",
+        "other": "This quote could not be booked.",
+        "nothingBooked": "No booking was created.",
+        "badge": "Not booked"
+      },
+      "recovery": {
+        "title": "We can't confirm your booking result yet",
+        "badgeChecking": "Checking",
+        "doNotRebookTitle": "Please don't make a new booking",
+        "doNotRebook": "To avoid a duplicate booking, press “Check again” or contact the hotel.",
+        "doNotRebookLost": "To avoid a duplicate booking, please contact the hotel.",
+        "nextTitle": "What you can do",
+        "nextCheck": "Press “Check again” to update the result.",
+        "nextContact": "If there is still no result, please contact the hotel.",
+        "nextNew": "Only make a new booking once it is certain this one was not created.",
+        "reasons": {
+          "pending": "An earlier booking attempt has no result yet.",
+          "unknown": "The connection may have dropped while sending. We don't know whether the booking was created.",
+          "retryable": "No result has been recorded. You can send the same details again; this will not create a second booking.",
+          "retryableAfterReload": "No result has been recorded and this page no longer has the details you sent. Please wait a few minutes and check again, or contact the hotel.",
+          "exhausted": "This can't be sent again. Please contact the hotel before making a new booking.",
+          "lost": "This page can no longer check the booking. Please contact the hotel before making a new booking."
+        }
+      },
+      "notices": {
+        "previousBooked": "You have just booked in this browser. Continue only if you want an additional booking.",
+        "newQuoteExpired": "The quote has expired. Get a new quote to continue.",
+        "newQuoteUsed": "This quote has already been used. Get a new quote to book again.",
+        "notBooked": "Your previous attempt did not create a booking. Get a new quote to try again.",
+        "stayPast": "The check-in date has passed. Choose other dates and search again.",
+        "superseded": "This attempt was replaced by another one. Please check your details before sending."
+      },
+      "states": {
+        "closed": {
+          "badge": "Booking paused",
+          "title": "Online booking is paused",
+          "description": "The hotel is not taking online bookings right now. Please come back later or contact the hotel."
+        },
+        "outage": {
+          "badge": "Interruption",
+          "title": "Temporarily unavailable",
+          "description": "We couldn't complete that. Please try again in a few minutes.",
+          "dataKept": "The details you entered are still on this page.",
+          "resultNote": "If you have just sent a booking, don't book again. Try again or contact the hotel."
+        },
+        "limited": {
+          "badge": "Too many requests",
+          "title": "You've tried too many times",
+          "description": "Please wait for the countdown to finish, then try again."
+        },
+        "noSelection": {
+          "badge": "No rooms selected",
+          "title": "Choose your rooms first",
+          "description": "Choose rooms and see the price to continue booking."
+        },
+        "noResult": {
+          "badge": "Nothing to show",
+          "title": "No booking result to show",
+          "description": "There is no booking to show."
+        },
+        "support": {
+          "title": "Need help?",
+          "description": "If you need help with your booking, please contact the hotel.",
+          "phone": "Phone",
+          "email": "Email",
+          "hours": "Support hours"
+        }
+      },
+      "concluded": {
+        "usedTitle": "This quote has been used",
+        "notBookedTitle": "No booking was created",
+        "stayPastTitle": "The check-in date has passed"
       }
     }
   },

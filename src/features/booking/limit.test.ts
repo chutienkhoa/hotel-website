@@ -32,11 +32,33 @@ describe('mức theo khách và trần đúng FE-06/08 mục 5', () => {
         { limit: 6, windowMs: 60_000 },
         { limit: 30, windowMs: 3_600_000 },
       ],
+      attempt: [{ limit: 10, windowMs: 60_000 }],
+      submit: [
+        { limit: 5, windowMs: 60_000 },
+        { limit: 20, windowMs: 3_600_000 },
+      ],
+      status: [{ limit: 30, windowMs: 60_000 }],
     })
     expect(SYSTEM_RULES).toEqual({
       availability: [{ limit: 100, windowMs: 60_000 }],
       quote: [{ limit: 30, windowMs: 60_000 }],
+      attempt: [{ limit: 30, windowMs: 60_000 }],
+      submit: [{ limit: 15, windowMs: 60_000 }],
+      status: [{ limit: 60, windowMs: 60_000 }],
     })
+  })
+
+  it('đặt phòng: 5 lượt gửi mỗi phút và 20 mỗi giờ cho một khách', () => {
+    for (let minute = 0; minute < 4; minute += 1) {
+      expect(admitted(take('submit', client(1), 6, T0 + minute * 60_000))).toBe(5)
+    }
+    expect(takeSlot('submit', client(1), T0 + 4 * 60_000)).toEqual({
+      allowed: false,
+      retryAfterSeconds: 3_360,
+    })
+    // Kiểm trạng thái và mở lần đặt đếm riêng.
+    expect(admitted(take('status', client(1), 31))).toBe(30)
+    expect(admitted(take('attempt', client(1), 11))).toBe(10)
   })
 
   it('tìm phòng: 20 lượt mỗi phút, lượt sau nêu số giây còn lại', () => {
@@ -115,6 +137,7 @@ describe('mức theo khách và trần đúng FE-06/08 mục 5', () => {
 
 describe('hết hạn và giới hạn bộ nhớ', () => {
   const unlimited = {
+    ...SYSTEM_RULES,
     availability: [{ limit: Number.MAX_SAFE_INTEGER, windowMs: 60_000 }],
     quote: [{ limit: Number.MAX_SAFE_INTEGER, windowMs: 60_000 }],
   }

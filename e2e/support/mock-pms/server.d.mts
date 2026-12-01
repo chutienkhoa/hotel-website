@@ -13,6 +13,8 @@ export type MockScenario =
       bodyBase64?: string
     }
   | { kind: 'disconnect' }
+  /** Chỉ cho submit và cancel: lưu kết quả như PMS đã xử lý, rồi ngắt kết nối. */
+  | { kind: 'lost-response'; fixture?: string }
   | { kind: 'truncate'; status?: number; contentType?: string }
   | { kind: 'delay'; ms: number }
   | { kind: 'stall-body'; ms: number; status?: number; contentType?: string }

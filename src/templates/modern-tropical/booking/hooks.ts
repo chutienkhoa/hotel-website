@@ -31,6 +31,8 @@ export function useMediaQuery(query: string): boolean {
 
 /** Mốc tablet của Tailwind (`md`). */
 export const FROM_TABLET = '(width >= 48rem)'
+/** Mốc desktop hai cột của Tailwind (`xl`). */
+export const FROM_DESKTOP = '(width >= 80rem)'
 
 /**
  * Bảng nổi không modal: đóng bằng Escape (trả focus), khi bấm ra ngoài hoặc khi focus rời khỏi bảng. `inside`:

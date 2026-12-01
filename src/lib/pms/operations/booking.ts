@@ -25,7 +25,13 @@ export type DepositStatus =
   | ({ status: 'required' } & Omit<RequiredDeposit, 'required'>)
   | { status: 'unknown' }
 
-/** Vì sao CHẮC CHẮN chưa có booking nào được tạo; gửi lại phải dùng CÙNG khóa và cùng nội dung. */
+/**
+ * Vì sao lời gọi này không để lại kết quả; gửi lại phải dùng CÙNG khóa và cùng nội dung.
+ * Với submit (`rate-limited`, `configuration`, `payload-too-large`, `not-sent`): chính lần gửi đó không tới được
+ * nghiệp vụ; nó không nói gì về các lần gửi trước của cùng khóa.
+ * Với đối soát (`failed-retryable`, `not-found`): KHÔNG đủ để kết luận không có booking (khóa còn chạy lại được,
+ * hoặc đã bị dọn). Feature quyết định theo hạn báo giá và thời gian PMS giữ khóa (ADR 034).
+ */
 export type NotProcessedReason =
   | 'rate-limited'
   | 'configuration'

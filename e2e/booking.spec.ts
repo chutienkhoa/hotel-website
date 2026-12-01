@@ -308,7 +308,7 @@ test('đổi tiêu chí tìm tại chỗ tốn hai lời gọi; Back, Forward t�
   expect(seen.errors).toEqual([])
 })
 
-test('trang phục hồi từ bộ đệm router thì tìm lại; báo giá cũ không còn', async ({
+test('trang phục hồi từ bộ đệm router thì tìm lại; báo giá còn hạn được giữ (D4)', async ({
   page,
   request,
 }) => {
@@ -322,8 +322,9 @@ test('trang phục hồi từ bộ đệm router thì tìm lại; báo giá cũ 
   await expect(page).toHaveURL(/\/rooms\/double-room$/)
   await forget(request)
   await page.goBack()
-  await expect(panel(page).getByRole('heading', { name: vi.booking.selection.title })).toBeVisible()
+  await expect(panel(page).getByRole('heading', { name: vi.booking.quote.title })).toBeVisible()
   await expect(row(page, 'double-room')).toHaveAttribute('data-selected', 'true')
+  // Tìm lại tồn phòng, không tạo báo giá mới.
   await expect.poll(() => operations(request)).toEqual(['listRoomTypes', 'searchAvailability'])
 })
 
@@ -1074,3 +1075,254 @@ test('tablet: một cột, panel dưới danh sách, thanh dính đáy đưa t�
   await expect(panel(page).getByRole('heading', { name: vi.booking.quote.title })).toBeInViewport()
   await expect(page.locator('dialog[open]')).toHaveCount(0)
 })
+
+/** Cỡ chữ và giãn dòng đang hiển thị (px). */
+const type = (locator: Locator) =>
+  locator.evaluate((node) => {
+    const style = getComputedStyle(node)
+    return [parseFloat(style.fontSize), Math.round(parseFloat(style.lineHeight) * 10) / 10]
+  })
+
+/** Chữ của các phần tử vượt mép phải của khối. */
+const spill = (block: Locator) =>
+  block.evaluate((node) => {
+    const edge = node.getBoundingClientRect().right + 0.5
+    return [...node.querySelectorAll('*')]
+      .filter((item) => item.getClientRects().length > 0 && !item.closest('.sr-only, caption'))
+      .filter((item) => item.getBoundingClientRect().right > edge)
+      .map((item) => item.textContent?.trim().slice(0, 40))
+  })
+
+for (const { locale, messages, prefix } of [
+  { locale: 'vi', messages: vi, prefix: '' },
+  { locale: 'en', messages: en, prefix: '/en' },
+]) {
+  test(`cỡ chữ của báo giá ở /rooms, 1440 → 320 (${locale})`, async ({ page, request }) => {
+    const text = messages.booking
+    await page.setViewportSize(DESKTOP)
+    const seen = watch(page)
+    await open(page, `${prefix}/rooms?${query('&room=double-room:1')}`)
+    await enqueue(
+      request,
+      'createQuote',
+      quoted({
+        total: '123400000',
+        deposit: {
+          policyRevision: 4,
+          type: 'PERCENTAGE',
+          percentage: '50',
+          required: true,
+          requiredAmount: '61700000',
+          currency: 'VND',
+          depositDeadlineHours: 24,
+          graceMinutes: 30,
+          text: 'Đặt cọc 50% bằng chuyển khoản.',
+        },
+      }),
+      1,
+    )
+    await quoteButton(page, messages).click()
+    await expect(panel(page).getByRole('heading', { name: text.quote.title })).toBeVisible()
+    for (const width of [1440, 768, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 })
+      let block = panel(page)
+      if (width < 768) {
+        const sheet = page.locator('dialog[open]')
+        if ((await sheet.count()) === 0) {
+          await page
+            .locator('[data-booking-bar]')
+            .getByRole('button', { name: new RegExp(`^${text.quote.view}`) })
+            .click()
+        }
+        block = sheet
+        await expect(sheet.getByRole('heading', { name: text.quote.title })).toBeVisible()
+      }
+      const at = `ở ${width}`
+      const room = block.getByText(/ × 1$/).first()
+      expect(await type(room), at).toEqual([18, 27])
+      await expect(room).toHaveCSS('font-weight', '600')
+      const toggle = block.getByRole('button', { name: new RegExp(`^${text.results.nightly}:`) })
+      expect((await type(toggle))[0], at).toBe(16)
+      expect((await type(block.getByText(text.quote.perRoom)))[0], at).toBe(15)
+      const nights = block.getByRole('table')
+      expect(await type(nights.locator('th').first()), at).toEqual([16, 24])
+      expect(await type(nights.locator('td').first()), at).toEqual([16, 24])
+      expect((await type(block.getByText(text.results.modeInstant, { exact: true })))[0]).toBe(15)
+      for (const name of [text.quote.cancellation, text.quote.deposit]) {
+        const title = block.getByRole('heading', { level: 3, name, exact: true })
+        expect(await type(title), at).toEqual([16, 24])
+        await expect(title).toHaveCSS('font-weight', '600')
+      }
+      for (const words of ['Hủy trước 24 giờ', 'Đặt cọc 50% bằng chuyển khoản.']) {
+        expect(await type(block.getByText(words)), at).toEqual([16, 24])
+      }
+      const policy = block.getByRole('link', { name: text.quote.cancellationLink })
+      expect((await type(policy))[0], at).toBe(16)
+      // Tổng tiền và nút chính giữ cỡ.
+      await expect(block.locator('b', { hasText: /123[.,]400[.,]000/ })).toHaveCSS(
+        'font-size',
+        '22px',
+      )
+      const main = block.getByRole('link', { name: text.quote.contact })
+      expect((await main.boundingBox())!.height, at).toBeGreaterThanOrEqual(48)
+      await expect(main).toHaveCSS('font-size', '16px')
+      expect(await spill(block), `tràn khối ${at}`).toEqual([])
+      expect(await overflow(page), `cuộn ngang ${at}`).toBeLessThanOrEqual(0)
+      if (width === 1440) expect((await panel(page).boundingBox())!.width).toBe(336)
+    }
+    expect(seen.errors).toEqual([])
+  })
+
+  test(`cỡ chữ của kiểm tra kỳ lưu trú ở chi tiết phòng, 1440 → 320 (${locale})`, async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize(DESKTOP)
+    const seen = watch(page)
+    await open(page, `${prefix}/rooms/double-room`)
+    const stay = page.getByRole('region', { name: messages.rooms.stay.title })
+    await pickRange(page, messages)
+    await enqueue(
+      request,
+      'searchAvailability',
+      availability(
+        offer('DBL', {
+          nightlyBreakdown: nightly(['11000000', '12200000', '12200000']),
+          subtotal: '35400000',
+        }),
+      ),
+      1,
+    )
+    await stay.getByRole('button', { name: messages.search.check }).click()
+    await expect(stay).toContainText(messages.booking.results.available)
+    for (const width of [1440, 768, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 })
+      const at = `ở ${width}`
+      const title = stay.locator('p', { hasText: messages.booking.stayCheck.nightly })
+      expect(await type(title), at).toEqual([16, 24])
+      await expect(title).toHaveCSS('font-weight', '600')
+      const date = stay.getByRole('table').locator('th').first()
+      const price = stay.getByRole('table').locator('td').first()
+      expect(await type(date), at).toEqual([16, 24])
+      expect(await type(price), at).toEqual([16, 24])
+      await expect(price).toHaveCSS('font-weight', '600')
+      // Hàng giá một dòng, không đệm thêm.
+      expect((await price.boundingBox())!.height, at).toBeLessThanOrEqual(30)
+      await expect(stay.locator('b', { hasText: /35[.,]400[.,]000/ })).toHaveCSS(
+        'font-size',
+        '22px',
+      )
+      expect(await spill(stay), `tràn khối ${at}`).toEqual([])
+      expect(await overflow(page), `cuộn ngang ${at}`).toBeLessThanOrEqual(0)
+    }
+    expect(seen.errors).toEqual([])
+  })
+}
+
+const boxOf = async (locator: Locator) => (await locator.boundingBox())!
+
+for (const { locale, messages, prefix } of [
+  { locale: 'vi', messages: vi, prefix: '' },
+  { locale: 'en', messages: en, prefix: '/en' },
+]) {
+  test(`chi tiết phòng: cột đặt phòng độc lập, giá đêm tối đa 5 dòng (chưa chọn, 1, 5, 10, 30 đêm; ${locale})`, async ({
+    page,
+  }) => {
+    test.slow()
+    const text = messages.booking.stayCheck
+    await page.setViewportSize(DESKTOP)
+    const seen = watch(page)
+    await open(page, `${prefix}/rooms/double-room`)
+    const gallery = page.getByRole('group', { name: messages.rooms.gallery.label })
+    const stay = page.getByRole('region', { name: messages.rooms.stay.title })
+    const tabs = page.getByRole('tablist')
+    const rows = stay.getByRole('table').locator('tr')
+    const total = stay.locator('b', { hasText: /\d/ })
+    const showAll = stay.getByRole('button', { name: text.showAll })
+    const showFewer = stay.getByRole('button', { name: text.showFewer })
+
+    // Chưa chọn ngày: hai vùng, cột phải khoảng một phần tư; tab nằm ngay dưới ảnh và giới thiệu.
+    const intro = await boxOf(page.locator('main h1').locator('..'))
+    const photo = await boxOf(gallery)
+    const start = await boxOf(tabs)
+    const side = await boxOf(stay)
+    const below = Math.max(photo.y + photo.height, intro.y + intro.height)
+    expect(start.y - below).toBeGreaterThanOrEqual(0)
+    expect(start.y - below).toBeLessThanOrEqual(17)
+    expect(start.x + start.width).toBeLessThanOrEqual(side.x - 23)
+    expect(Math.round(start.width)).toBe(Math.round(intro.x + intro.width - photo.x))
+    expect(side.width / (side.x + side.width - photo.x)).toBeGreaterThan(0.23)
+    expect(side.width / (side.x + side.width - photo.x)).toBeLessThan(0.28)
+    await expect(stay.getByRole('table')).toHaveCount(0)
+
+    for (const nights of [1, 5, 10, 30]) {
+      await pickRange(page, messages, IN, day(3 + nights))
+      await stay.getByRole('button', { name: messages.search.check }).click()
+      await expect(stay).toContainText(messages.booking.results.available)
+      await expect(rows, `${nights} đêm`).toHaveCount(Math.min(nights, 5))
+      await expect(showAll).toHaveCount(nights > 5 ? 1 : 0)
+      const price = await total.innerText()
+      const unmoved = async () => {
+        const now = await boxOf(tabs)
+        const scrolled = await page.evaluate(() => window.scrollY)
+        expect(Math.round(now.y + scrolled), `${nights} đêm: tab đứng yên`).toBe(
+          Math.round(start.y),
+        )
+      }
+      await page.evaluate(() => window.scrollTo(0, 0))
+      await unmoved()
+      if (nights > 5) {
+        await showAll.click()
+        await expect(rows).toHaveCount(nights)
+        await expect(showFewer).toHaveAttribute('aria-expanded', 'true')
+        // Tổng của PMS là cho cả kỳ, không đổi theo số dòng đang thấy.
+        expect(await total.innerText()).toBe(price)
+        const shown = await stay.getByRole('table').locator('td').allInnerTexts()
+        expect(shown.reduce((sum, item) => sum + Number(digits(item)), 0)).toBe(
+          Number(digits(price)),
+        )
+        await page.evaluate(() => window.scrollTo(0, 0))
+        await unmoved()
+        expect((await boxOf(stay)).height).toBeGreaterThan(side.height)
+        await showFewer.click()
+        await expect(rows).toHaveCount(5)
+        expect(await total.innerText()).toBe(price)
+        await showAll.click()
+      } else {
+        const shown = await stay.getByRole('table').locator('td').allInnerTexts()
+        expect(shown.reduce((sum, item) => sum + Number(digits(item)), 0)).toBe(
+          Number(digits(price)),
+        )
+      }
+      expect(await overflow(page)).toBeLessThanOrEqual(0)
+    }
+
+    // Tablet, mobile giữ thứ tự một cột: ảnh, giới thiệu, kiểm tra lưu trú, tab. Đang mở 30 đêm.
+    for (const width of [1280, 768, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 })
+      const [a, b, c] = [await boxOf(gallery), await boxOf(stay), await boxOf(tabs)]
+      if (width >= 1280) {
+        expect(c.y).toBeLessThan(b.y + b.height)
+        expect(c.x + c.width).toBeLessThanOrEqual(b.x - 23)
+      } else {
+        const about = await boxOf(page.locator('main h1').locator('..'))
+        expect(about.y).toBeGreaterThanOrEqual(a.y + a.height)
+        expect(b.y).toBeGreaterThanOrEqual(about.y + about.height)
+        expect(c.y).toBeGreaterThanOrEqual(b.y + b.height)
+        expect(Math.round(c.width)).toBe(Math.round(b.width))
+      }
+      // Không còn ảnh phụ trong khối tab; nội dung tab dùng hết bề ngang vùng trái.
+      const panels = page.locator('main [role="tabpanel"]')
+      await expect(panels.locator('img')).toHaveCount(0)
+      await expect(tabs.locator('..').locator('img')).toHaveCount(0)
+      const shownPanel = await boxOf(page.getByRole('tabpanel'))
+      expect(Math.round(shownPanel.width), `bề ngang nội dung tab ở ${width}`).toBe(
+        Math.round(c.width),
+      )
+      expect(await gallery.locator('img').count()).toBeGreaterThan(0)
+      expect(await spill(stay), `tràn khối ở ${width}`).toEqual([])
+      expect(await overflow(page), `cuộn ngang ở ${width}`).toBeLessThanOrEqual(0)
+    }
+    expect(seen.errors).toEqual([])
+  })
+}

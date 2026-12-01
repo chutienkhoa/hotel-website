@@ -1,6 +1,6 @@
 # Cấu hình môi trường Hotel Website
 
-**Trạng thái:** áp dụng từ FE-01 (2026-11-27). Bốn biến đầu đã được PO duyệt tên và ngữ nghĩa (Q-05); `TRUSTED_CLIENT_IP_HEADER` thêm ở FE-06.1 (2026-11-30, [ADR 032](../decisions/032-trusted-client-ip-and-booking-limits.md)). Tất cả được triển khai trong `src/lib/config/`. Các kiểm soát vận hành khác (kích thước body, nguồn ảnh, làm mới cache) **chưa có cấu hình** vì thuộc các task sau; xem mục "Chưa cấu hình".
+**Trạng thái:** áp dụng từ FE-01 (2026-11-27). Bốn biến đầu đã được PO duyệt tên và ngữ nghĩa (Q-05); `TRUSTED_CLIENT_IP_HEADER` thêm ở FE-06.1 (2026-11-30, [ADR 032](../decisions/032-trusted-client-ip-and-booking-limits.md)); `BOOKING_ATTEMPT_SECRET` thêm ở FE-07 M1 (2026-12-01, [ADR 034](../decisions/034-booking-submission-and-recovery.md)). Tất cả được triển khai trong `src/lib/config/`. Các kiểm soát vận hành khác (kích thước body, nguồn ảnh, làm mới cache) **chưa có cấu hình** vì thuộc các task sau; xem mục "Chưa cấu hình".
 
 Mỗi instance phục vụ một khách sạn. Giá trị gắn với đúng khách sạn và đúng môi trường (local, test, staging, production).
 
@@ -15,8 +15,9 @@ Tất cả là biến **server**, đọc lúc **chạy** qua `getServerConfig()`
 | `CANONICAL_ORIGIN` | Có | Không | Cùng quy tắc origin | Dựng URL tuyệt đối, metadata, canonical, sitemap (FE-04) |
 | `ALLOWED_HOSTS` | Có | Không | Danh sách phân cách dấu phẩy, mỗi mục `host` hoặc `host:port` (chữ thường, không scheme và path). **Phải chứa host của `CANONICAL_ORIGIN`** | Đối chiếu host (FE-09). Origin cho thao tác ghi sẽ suy từ danh sách này |
 | `TRUSTED_CLIENT_IP_HEADER` | **Có, khi `CANONICAL_ORIGIN` không phải loopback** | Không | Tên một header riêng (chữ, số, gạch nối, ≤ 64; chuẩn hóa chữ thường) mà reverse proxy **ghi đè** bằng địa chỉ khách, ví dụ `x-client-ip`. Không nhận `forwarded`, `x-forwarded-*`, `host`, `cookie`, `authorization`. Cục bộ để trống | Website đọc đúng header này và gửi địa chỉ cho PMS (`X-Forwarded-For`) để PMS và website giới hạn theo từng khách ([hướng dẫn triển khai mục 2.2](../deployment/deployment-guide.md#22-địa-chỉ-khách-và-giới-hạn-tần-suất-adr-032)) |
+| `BOOKING_ATTEMPT_SECRET` | **Có, khi `CANONICAL_ORIGIN` không phải loopback** | **Có** | Cùng quy tắc độ mạnh với khóa dịch vụ (≥ 32 ký tự, ≥ 8 ký tự khác nhau, không mẫu giữ chỗ) và **khác** `PMS_PUBLIC_SERVICE_KEY`. Cục bộ để trống được: các cửa đặt phòng trả `503`, báo giá không kèm bản niêm phong | Niêm phong báo giá, mã hóa cookie lần đặt, suy khóa chống đặt trùng ([FE-07/02](../specs/FE-07/02-technical-design.md#3-báo-giá-niêm-phong)) |
 
-Cấu hình đã chuẩn hóa mà `getServerConfig()` trả về: `pmsOrigin`, `pmsServiceKey`, `canonicalOrigin`, `allowedHosts` và, khi có, `trustedClientIpHeader`.
+Cấu hình đã chuẩn hóa mà `getServerConfig()` trả về: `pmsOrigin`, `pmsServiceKey`, `canonicalOrigin`, `allowedHosts` và, khi có, `trustedClientIpHeader`, `bookingAttemptSecret`.
 
 **Chỉ đặt biến này khi website chỉ nhận request qua proxy đó.** Không có proxy ghi đè header thì trình duyệt tự chọn được địa chỉ của mình. Host từ request chỉ dùng để đối chiếu allowlist, không chọn khách sạn hay PMS upstream.
 
@@ -48,6 +49,7 @@ Timeout website → PMS là hằng trong `src/lib/pms/config.ts` (PO-3, [FE-02/0
 - `PMS_PUBLIC_SERVICE_KEY` chỉ nằm trong `src/lib/config/server.ts` (`import 'server-only'`): import từ Client Component làm `next build` thất bại (`pnpm test:boundary`).
 - Không `NEXT_PUBLIC_*`, không đưa vào props của Client Component, log, URL hay HTML. Quét bản build: `.next/static`, HTML dựng sẵn và toàn bộ `.next` (trừ cache) không chứa khóa mẫu (`e2e/secret-leak.spec.ts`).
 - Cấp khóa riêng cho từng môi trường, khác nhau giữa các môi trường, có cách thu hồi và đổi khóa. Cơ chế cấp và quay vòng do vận hành quyết định cùng BE-22 và FE-11.
+- `BOOKING_ATTEMPT_SECRET` cũng chỉ ở server; tạo bằng `openssl rand -base64 48`, riêng cho từng instance. **Đổi giá trị** làm mất khả năng theo dõi lượt đặt đang mở: đóng đặt phòng ở PMS, chờ ít nhất 1 giờ (hạn báo giá dài nhất) rồi đổi.
 - Không dùng khóa PMS thật khi phát triển hay chạy test. Test dùng khóa tổng hợp (`e2e/support/env.ts` và các tệp `*.test.ts`).
 
 ## Thiết lập cục bộ
@@ -64,6 +66,7 @@ PMS_PUBLIC_SERVICE_KEY=<khóa ≥ 32 ký tự, riêng cho local>
 CANONICAL_ORIGIN=http://localhost:3000
 ALLOWED_HOSTS=localhost:3000
 TRUSTED_CLIENT_IP_HEADER=                 # để trống: chạy cục bộ không có proxy ghi đè header
+BOOKING_ATTEMPT_SECRET=<chuỗi ngẫu nhiên ≥ 32 ký tự>   # cần để chạy bước đặt phòng
 ```
 
 - `.env.example` là tệp duy nhất được commit; giá trị khóa mẫu trong đó **cố ý không hợp lệ**, và có test bảo đảm sao chép nguyên văn sẽ bị từ chối.
@@ -75,7 +78,7 @@ TRUSTED_CLIENT_IP_HEADER=                 # để trống: chạy cục bộ kh�
 | Cấu hình cần quản lý | Task | Ghi chú |
 | --- | --- | --- |
 | Nguồn ảnh được phép | FE-05 | **Không có nguồn ảnh từ xa** (Q-06): `images.remotePatterns` để trống. Ảnh phòng đi qua route cùng origin; Next.js 16 yêu cầu `images.localPatterns` có `search` cho URL ảnh có query. Cấu hình ảnh được cố định lúc **build**, không phải runtime |
-| Kích thước body, chống bot | FE-09 | Giới hạn tần suất đặt phòng: mức nằm trong mã (`src/features/booking/limit.ts`, ADR 032), không phải biến |
+| Kích thước body, chống bot | FE-09 | Giới hạn tần suất và cỡ thân của các cửa đặt phòng nằm trong mã (`src/features/booking/limit.ts`, `api.ts`, `checkout-api.ts`; ADR 032, 034), không phải biến |
 | Proxy và danh sách tin cậy trên máy chủ thật | FE-11 | Website đã gửi địa chỉ khách (FE-06.1). Caddy, Compose và `LOGIN_THROTTLE_TRUSTED_PROXIES` của PMS áp khi triển khai; kiểm trên staging (OPS-2) **chặn phát hành** |
 | Làm mới cache nội dung công bố | FE-04, FE-11 | Khớp cơ chế `ETag` của PMS (BE-05) |
 | Origin cho thao tác ghi | FE-09 | Suy từ `ALLOWED_HOSTS` và scheme của `CANONICAL_ORIGIN`; có cần biến riêng hay không do FE-09 quyết |
