@@ -8,6 +8,7 @@ function stubValidEnv() {
   vi.stubEnv('PMS_PUBLIC_SERVICE_KEY', KEY)
   vi.stubEnv('CANONICAL_ORIGIN', 'https://hotel.test.invalid')
   vi.stubEnv('ALLOWED_HOSTS', 'hotel.test.invalid')
+  vi.stubEnv('TRUSTED_CLIENT_IP_HEADER', 'x-client-ip')
 }
 
 describe('getServerConfig', () => {

@@ -1,6 +1,6 @@
 # ADR 030 — Trang Liên hệ quản lý ở PMS, lời nhắn qua email outbox
 
-**Trạng thái** — **Đã chốt** theo Product Owner ngày 2026-11-30 ("FE-05 Contact – M0 Decisions & Implementation": C1–C9 theo đề xuất; C10–C17 theo chỉ thị; câu hỏi ở [FE-05/08](../specs/FE-05/08-contact-m0.md#8-câu-hỏi-cho-po)). **Đã triển khai, chờ PO nghiệm thu.** Thay đề xuất Q5-12 (`DV-40`): không còn bỏ form và dải bốn mục. Sửa đổi [ADR 027](027-photo-banner-standard.md) (bỏ `headerWash` của `contact`).
+**Trạng thái** — **Đã chốt** theo Product Owner ngày 2026-11-30 ("FE-05 Contact – M0 Decisions & Implementation": C1–C9 theo đề xuất; C10–C17 theo chỉ thị; câu hỏi ở [FE-05/08](../specs/FE-05/08-contact-m0.md#8-câu-hỏi-cho-po)). **PO ACCEPTED về giao diện, 2026-11-30** ([GOV-05/10](../specs/GOV-05/10-gate-3-acceptance-record.md)); gửi thư thật chưa kiểm (FE-10). Thay đề xuất Q5-12 (`DV-40`): không còn bỏ form và dải bốn mục. Sửa đổi [ADR 027](027-photo-banner-standard.md) (bỏ `headerWash` của `contact`).
 
 ## Nội dung trang
 

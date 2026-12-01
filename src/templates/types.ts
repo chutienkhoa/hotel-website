@@ -1,12 +1,14 @@
 import type { ComponentType, ReactNode } from 'react'
 import type { ContactContent } from '@/features/contact/view-model'
+import type { ResultsStart } from '@/features/booking/client/use-booking-results'
+import type { BookingMode, RoomExtras } from '@/features/booking/view-model'
 import type { LocationContent } from '@/features/content/location-view'
 import type { PolicyKind } from '@/features/content/policy'
 import type { AboutContent, Text } from '@/features/content/view-model'
 import type { HomeContent, RoomsState } from '@/features/home/view-model'
 import type { CatalogRoom, MoreRoom, RoomDetail } from '@/features/rooms/view-model'
 import type { GalleryPage } from '@/features/website-config/gallery-view'
-import type { ContactLink, SiteView } from '@/features/website-config/view-model'
+import type { BookingAction, ContactLink, SiteView } from '@/features/website-config/view-model'
 import type { HeroProps } from './modern-tropical/HeroBanner'
 
 /** Hợp đồng của một template: bố cục và theme. Luồng nghiệp vụ nằm ở feature, dùng chung (ADR 002). */
@@ -89,11 +91,23 @@ export type RoomsTemplate = {
     hotelName: string
     image?: HeroProps['image']
     contact: ContactLink
+    /** Đặt trực tuyến đóng thì thanh tìm vô hiệu. */
+    booking: BookingAction
+  }>
+  /** Trang kết quả: URL `/rooms` có tiêu chí lưu trú. */
+  Results: ComponentType<{
+    start: ResultsStart
+    extras: RoomExtras
+    bookingMode: BookingMode
+    contact: SiteView['contact']
+    hotelName: string
+    image?: HeroProps['image']
   }>
   /** `more` do route truyền vào để phần phòng khác stream riêng, không chặn thông tin phòng. */
   Detail: ComponentType<{
     room: RoomDetail
     contact: ContactLink
+    bookingOpen: boolean
     cancellation: Pick<SiteView, 'cancellationText' | 'cancellationTextLang'>
     more: ReactNode
   }>
@@ -106,7 +120,7 @@ export type RoomsTemplate = {
 
 export type HomeTemplate = {
   /** `rooms` do route truyền vào để phần phòng stream riêng, không chặn banner. */
-  View: ComponentType<{ content: HomeContent; rooms: ReactNode }>
+  View: ComponentType<{ content: HomeContent; booking: BookingAction; rooms: ReactNode }>
   Rooms: ComponentType<{ state: RoomsState }>
   /** Khối chờ của mục phòng, chỉ dùng khi tải cả tài liệu. */
   RoomsLoading: ComponentType

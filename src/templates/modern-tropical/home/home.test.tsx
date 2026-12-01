@@ -9,7 +9,7 @@ import { StorySection } from './StorySection'
 
 vi.mock('next/navigation', async () => (await import('@/test/navigation-mock')).navigationModule)
 
-const { home } = MESSAGES.vi
+const { home, search } = MESSAGES.vi
 
 const full: HomeContent = {
   hero: { title: 'Tiêu đề', description: 'Mô tả' },
@@ -26,14 +26,16 @@ const empty: HomeContent = {
   gallery: [],
 }
 
+const OPEN = { kind: 'book', href: '/rooms' } as const
+
 const sectionTitles = () => screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
 
 describe('trang chủ Modern Tropical', () => {
   it('đủ mục theo thứ tự M01, một H1', () => {
-    renderIntl(<HomeView content={full} rooms={null} />)
+    renderIntl(<HomeView booking={OPEN} content={full} rooms={null} />)
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     expect(sectionTitles()).toEqual([
-      home.search.title,
+      search.title,
       home.highlights.title,
       home.story.title,
       home.gallery.title,
@@ -52,7 +54,7 @@ describe('trang chủ Modern Tropical', () => {
         descriptionLang: 'vi' as const,
       },
     ]
-    renderIntl(<HomeView content={{ ...empty, highlights }} rooms={null} />)
+    renderIntl(<HomeView booking={OPEN} content={{ ...empty, highlights }} rooms={null} />)
     const items = within(screen.getByRole('region', { name: home.highlights.title })).getAllByRole(
       'listitem',
     )
@@ -65,33 +67,52 @@ describe('trang chủ Modern Tropical', () => {
   })
 
   it('không dữ liệu tùy chọn: chỉ còn banner và thanh tìm phòng', () => {
-    renderIntl(<HomeView content={empty} rooms={null} />)
-    expect(sectionTitles()).toEqual([home.search.title])
+    renderIntl(<HomeView booking={OPEN} content={empty} rooms={null} />)
+    expect(sectionTitles()).toEqual([search.title])
     expect(screen.queryAllByRole('link')).toEqual([])
     expect(screen.queryAllByRole('img')).toEqual([])
   })
 
-  it('thanh tìm phòng chỉ trình bày: mọi điều khiển bị vô hiệu, không form, có thông báo', () => {
-    const { container } = renderIntl(<HomeView content={empty} rooms={null} />)
-    const controls = container.querySelectorAll<HTMLInputElement>('input, select, button')
-    expect(controls).toHaveLength(4)
-    for (const control of controls) expect(control.matches(':disabled')).toBe(true)
-    expect(container.querySelector('form, a[href]')).toBeNull()
-    const group = screen.getByRole('group')
-    const described = group.getAttribute('aria-describedby') ?? ''
-    expect(document.getElementById(described)?.textContent).toBe(home.search.unavailable)
-    // Không ngày hay số khách mẫu của mockup.
-    for (const input of container.querySelectorAll('input')) expect(input.value).toBe('')
+  it('thanh tìm phòng hoạt động: biểu mẫu tới trang phòng, không điền sẵn ngày, 2 người lớn', () => {
+    const { container } = renderIntl(<HomeView booking={OPEN} content={empty} rooms={null} />)
+    const form = container.querySelector('form')
+    expect(form?.getAttribute('action')).toBe('/rooms')
+    expect(screen.getByRole('button', { name: search.submit }).matches(':disabled')).toBe(false)
+    expect(screen.getByRole('button', { name: new RegExp(search.checkIn) }).textContent).toContain(
+      search.selectDate,
+    )
+    expect(screen.getByRole('button', { name: new RegExp(search.guests) }).textContent).toContain(
+      '2 người lớn, 0 trẻ em',
+    )
+    // Không ngày mẫu của mockup.
+    expect(container.textContent).not.toMatch(/\d{2}\/\d{2}/)
+  })
+
+  it('đặt trực tuyến đóng: mọi ô vô hiệu, thông báo và liên hệ', () => {
+    const { container } = renderIntl(
+      <HomeView
+        booking={{ kind: 'contact', href: 'tel:0900000000', external: true }}
+        content={empty}
+        rooms={null}
+      />,
+    )
+    for (const control of container.querySelectorAll('button, input, select')) {
+      expect(control.matches(':disabled')).toBe(true)
+    }
+    expect(screen.getByText(MESSAGES.vi.states.bookingClosed.title)).toBeTruthy()
+    expect(
+      screen.getByRole('link', { name: MESSAGES.vi.shell.cta.contactToBook }).getAttribute('href'),
+    ).toBe('tel:0900000000')
   })
 
   it('văn bản của PMS hiển thị nguyên văn, không thành HTML', () => {
-    const { container } = renderIntl(<HomeView content={full} rooms={null} />)
+    const { container } = renderIntl(<HomeView booking={OPEN} content={full} rooms={null} />)
     expect(screen.getByText(full.about ?? '')).toBeTruthy()
     expect(container.querySelector('p b')).toBeNull()
   })
 
   it('liên kết: bản đồ mở tab mới an toàn; trang đích đúng', () => {
-    renderIntl(<HomeView content={full} rooms={null} />)
+    renderIntl(<HomeView booking={OPEN} content={full} rooms={null} />)
     const map = screen.getByRole('link', { name: new RegExp(home.location.directions) })
     expect(map.getAttribute('href')).toBe('https://maps.example/a')
     expect(map.getAttribute('target')).toBe('_blank')
@@ -105,7 +126,11 @@ describe('trang chủ Modern Tropical', () => {
 
   it('vị trí chỉ có địa chỉ thì không có nút chỉ đường', () => {
     renderIntl(
-      <HomeView content={{ ...empty, location: { address: 'Chỉ địa chỉ' } }} rooms={null} />,
+      <HomeView
+        booking={OPEN}
+        content={{ ...empty, location: { address: 'Chỉ địa chỉ' } }}
+        rooms={null}
+      />,
     )
     expect(screen.getByText('Chỉ địa chỉ')).toBeTruthy()
     expect(screen.queryByRole('link')).toBeNull()
@@ -121,7 +146,9 @@ describe('hero eyebrow và slogan (UI-01)', () => {
   }
 
   it('theo thứ tự eyebrow, H1, mô tả, slogan; giữ xuống dòng', () => {
-    const { container } = renderIntl(<HomeView content={{ ...empty, hero }} rooms={null} />)
+    const { container } = renderIntl(
+      <HomeView booking={OPEN} content={{ ...empty, hero }} rooms={null} />,
+    )
     const copy = container.querySelector('.mt-hero-copy')
     expect([...(copy?.children ?? [])].map((node) => node.textContent)).toEqual([
       'Dòng dẫn',
@@ -133,14 +160,18 @@ describe('hero eyebrow và slogan (UI-01)', () => {
   })
 
   it('thiếu thì không dựng phần tử nào', () => {
-    const { container } = renderIntl(<HomeView content={empty} rooms={null} />)
+    const { container } = renderIntl(<HomeView booking={OPEN} content={empty} rooms={null} />)
     expect(container.querySelector('.mt-hero-copy')?.children).toHaveLength(1)
     expect(container.querySelector('.mt-hero-slogan, .mt-hero-eyebrow')).toBeNull()
   })
 
   it('chữ dùng bản gốc mang lang="vi"', () => {
     const { container } = renderIntl(
-      <HomeView content={{ ...empty, hero: { ...hero, sloganLang: 'vi' } }} rooms={null} />,
+      <HomeView
+        booking={OPEN}
+        content={{ ...empty, hero: { ...hero, sloganLang: 'vi' } }}
+        rooms={null}
+      />,
     )
     expect(container.querySelector('.mt-hero-slogan')?.getAttribute('lang')).toBe('vi')
     expect(container.querySelector('.mt-hero-eyebrow')?.hasAttribute('lang')).toBe(false)

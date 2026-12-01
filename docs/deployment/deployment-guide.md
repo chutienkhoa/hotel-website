@@ -23,8 +23,8 @@ Bổ sung 2026-11-29 (FE-04 Closeout, CL-2). Chạy với đúng PMS của bản
 | --- | --- | --- |
 | 1 | Nội dung đã công bố đúng [schema canonical](../development/contracts/public-api-v1/README.md): trên staging, mở trang chủ và mọi trang công khai **ở cả `vi` và `en`** (gồm chi tiết từng loại phòng khi đã có), rồi đọc log website | Không bản ghi `pms_call` nào có `outcome` bắt đầu bằng `invalid-response`. Nếu có `invalid-response:schema`, `invalidPaths` nêu trường sai (mỗi lần thường một trường): sửa tại PMS, công bố lại và kiểm lại. Operation chưa có trang nào gọi tới thì ghi rõ là chưa kiểm |
 | 2 | `heroTitle` của bản đã công bố hợp lệ và không rỗng (lệnh bên dưới) | Lệnh thoát mã 0 |
-| 3 | `bookingEnabled` ở `site-config` | `false` cho tới khi luồng đặt phòng (FE-06, FE-07) hoàn thành; PO đặt trong PMS Admin |
-| 4 | Giới hạn tần suất PMS ([số đo](../specs/FE-04/03-api-integration.md#5-ngân-sách-lời-gọi-và-giới-hạn-tần-suất)) | **Chặn phát hành production**: xử lý ở FE-09, kiểm chứng ở FE-11 |
+| 3 | `bookingEnabled` ở `site-config` | `false` cho tới khi luồng đặt phòng (FE-06, FE-07) hoàn thành. PO yêu cầu ngày 2026-11-30: nếu FE-07 chưa xong thì **tạm đóng đặt phòng trước khi phát hành website**, cả Staging; PO đặt trong PMS Admin |
+| 4 | Giới hạn tần suất theo từng khách ([mục 2.2](#22-địa-chỉ-khách-và-giới-hạn-tần-suất-adr-032), [số đo](../specs/FE-04/03-api-integration.md#5-ngân-sách-lời-gọi-và-giới-hạn-tần-suất)) | Các bước kiểm ở mục 2.2 đạt trên staging bằng hai mạng thật. **Chặn phát hành production**; phần chống bot còn lại đánh giá ở FE-09, kiểm ở FE-11 |
 
 Lệnh cho mục 2. Đặt `PMS_ORIGIN` và `PMS_PUBLIC_SERVICE_KEY` trong shell từ nơi giữ bí mật của môi trường đó; không gõ khóa vào dòng lệnh (khóa đi qua stdin của `curl`):
 
@@ -35,6 +35,47 @@ printf 'header = "X-PMS-Service-Key: %s"\n' "$PMS_PUBLIC_SERVICE_KEY" |
     if(typeof t!=="string"||!t.trim()){console.error("heroTitle không hợp lệ");process.exit(1)}
     console.log("heroTitle hợp lệ")'
 ```
+
+### 2.2 Địa chỉ khách và giới hạn tần suất (ADR 032)
+
+Bổ sung 2026-11-30 (FE-06.1; PO nghiệm thu ở phạm vi Local ngày 2026-12-01). Áp dụng khi triển khai website cùng VPS với PMS (FE-11). **Chưa áp dụng cho môi trường nào.** Các điều kiện bắt buộc trước production: F11-IP-1…6 ở [lộ trình mục 29](../specs/frontend/01-implementation-roadmap.md#29-nghiệm-thu-fe-061-2026-12-01).
+
+```text
+Khách ─▶ Caddy ─▶ website:3000 ─▶ Caddy (tên miền PMS, mạng nội bộ) ─▶ app:8080
+          ghi đè X-Client-IP        giữ X-Forwarded-For của website        PMS tin Caddy và website
+```
+
+Cấu hình đầy đủ (Caddyfile, Compose, `.env`) và cùng bộ điều kiện F11-IP-1…6 do **repo PMS** giữ: `docs/deployment/HOTEL_PMS_OVHCLOUD_DEPLOYMENT_GUIDE.md` mục 14.11, `scripts/deploy/caddy/website.Caddyfile.example`, `scripts/deploy/compose.website.example.yaml`.
+
+| Nơi | Giá trị |
+| --- | --- |
+| Caddy, site website | `header_up X-Client-IP {remote_host}` |
+| Caddy, khối toàn cục | `trusted_proxies static <IP website>/32` |
+| Caddy, log | **bắt buộc** bỏ `request>headers` và địa chỉ khỏi log (nếu không, lỗi upstream ghi khóa dịch vụ PMS và địa chỉ khách); khối `log` có trong tệp mẫu |
+| Mạng Docker | `web` (IPv4): chỉ Caddy và website; website không có `ports:`; Caddy mang bí danh tên miền PMS trong `web` |
+| Website | `TRUSTED_CLIENT_IP_HEADER=x-client-ip`, `PMS_ORIGIN=https://<tên-miền-PMS>`, `CANONICAL_ORIGIN=https://<tên-miền-website>`, `ALLOWED_HOSTS`, `PMS_PUBLIC_SERVICE_KEY` |
+| PMS | `LOGIN_THROTTLE_TRUSTED_PROXIES=<IP Caddy mạng backend>/32,<IP website>/32` |
+
+Cấu hình phía website cần: **image website** (chưa có `Dockerfile` trong repo; FE-11 quyết cách build, Node 24, `pnpm build` rồi `next start`).
+
+| Giới hạn | Mức mỗi phút | Ghi chú |
+| --- | --- | --- |
+| PMS theo khách: dữ liệu · ảnh | 60 · 300 | không đổi |
+| PMS cả khóa dịch vụ | 600 | không đổi |
+| Website theo khách: tìm · báo giá | 20 · 6 (và 30 báo giá/giờ) | áp ở hai cửa đặt phòng (FE-06) |
+| Website cả instance: tìm · báo giá | 100 · 30 | như trên |
+
+**Một instance website** trong phạm vi V1 (PO, 2026-12-01). Bộ đếm website nằm trong bộ nhớ: nhiều instance thì mỗi instance đếm riêng và khởi động lại thì xóa. Không chạy nhiều instance khi chưa có quyết định mới.
+
+**Kiểm log cũ trước khi áp cấu hình** (F11-IP-3). Làm **trước** `docker compose up -d`: tạo lại container Caddy thì log của container cũ mất. Chỉ đếm, không in dòng log hay khóa:
+
+```bash
+sudo docker compose logs caddy | grep -ci 'x-pms-service-key'
+```
+
+Kiểm cả bản log đã sao lưu hoặc gom đi nơi khác. Kết quả khác `0` là khóa đã bị ghi: đổi `PMS_PUBLIC_SERVICE_KEY` ở cả PMS và website, rồi xử lý bản log chứa khóa cũ.
+
+**Bắt buộc kiểm trên staging trước production** (RL-09; các bước chi tiết ở hướng dẫn PMS mục 14.11): (0) khởi động lại `app` khi có truy cập rồi tìm trong log Caddy: không có khóa, header hay địa chỉ; (1) không cổng website nào được publish; (2) danh sách tin cậy đúng hai `/32`; (3) không có log `Ignoring X-Forwarded-For` ở PMS và `client_ip_unavailable` ở website; (4) hai mạng có IP công khai khác nhau, một bên vượt mức không ảnh hưởng bên kia; (5) tự gửi `X-Client-IP`, `X-Forwarded-For` giả không thoát được giới hạn; (6) kiểm lại giới hạn đăng nhập quản trị. Xác minh NAT: Caddy nhận địa chỉ công khai thật của khách, không phải địa chỉ gateway Docker. Có IPv6 thì lặp (4) bằng IPv6; chưa kiểm thì không tạo bản ghi AAAA.
 
 ## 3. Đưa vào phục vụ và theo dõi
 

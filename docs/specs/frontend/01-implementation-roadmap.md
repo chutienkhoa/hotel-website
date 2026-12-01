@@ -327,6 +327,11 @@ Chỉ thị PO ngày 2026-11-30: các chỗ chưa đạt AA được ghi vào FE
 | F10-08 | Trang Vị trí: header trên ảnh và chữ banner mobile | Tên khách sạn 1,3–1,7 (1440, 820, trên tán cọ); menu "vi" 1,7 ở mức 5% (1440); eyebrow mobile 3,7–4,1 (390, 320) | [FE-05/04 mục 11](../FE-05/04-test-plan.md#11-kết-quả-trang-vị-trí-2026-11-30) |
 | F10-09 | E2E Thư viện ảnh trên WebKit | Hai ảnh thành "Không hiển thị được ảnh" khi chạy chung server với Chromium hoặc dùng lại bộ đệm `.next`; WebKit riêng trên bản build sạch 15/15 đạt. Nguyên nhân chưa khẳng định (PO chuyển FE-10, 2026-11-30) | [FE-05/04 mục 11](../FE-05/04-test-plan.md#11-kết-quả-trang-vị-trí-2026-11-30) |
 | F10-10 | Tắt JavaScript: mục phòng của trang chủ và mục phòng khác của trang phòng chỉ hiện khung chờ | Từ 2026-11-30 không còn `loading.tsx` nên nội dung trang, gồm biểu mẫu Liên hệ, hiện không cần script; hai mục stream trong trang vẫn cần | [FE-05/02 mục 12](../FE-05/02-technical-design.md#12-chuyển-trang-giữ-trang-cũ-và-spinner-yêu-cầu-po-2026-11-30) |
+| F10-11 | Gửi thư thử thật qua SMTP của biểu mẫu Liên hệ (địa chỉ override ở môi trường thử, kiểm hộp thư). Chuyển từ FE-11 theo PO 2026-11-30 | chưa kiểm (Local dùng SMTP giả) | [FE-05/04 mục 12](../FE-05/04-test-plan.md#12-kết-quả-trang-liên-hệ-2026-11-30) |
+| F10-12 | Một lượt regression đầy đủ sau FE-05: toàn bộ E2E hai trình duyệt (gồm `gallery`, `content`), `test:pms-build`, `test:pms-live` (cần PO cho phép) | đợt cuối chỉ chạy bộ liên quan | [FE-05/10 mục 4](../FE-05/10-final-report.md#4-kiểm-thử) |
+| F10-13 | Kiểm trên PMS thật: đổi phiên bản chính sách hủy thì trang đổi theo (AC-PL-03); trạng thái chưa công bố, PMS ngắt (cần PO cho phép đổi dữ liệu thử) | chưa kiểm trực tiếp | [FE-05/10 mục 3](../FE-05/10-final-report.md#3-tiêu-chí-nghiệm-thu) |
+| F10-14 | E2E `loading.spec`, spinner tablet trên WebKit chập chờn (so `0` với `-0`). Lỗi có sẵn, chưa sửa (PO giữ ở FE-10, 2026-12-01) | lặp 8 lần: 4 lỗi; trên `HEAD` chưa có thay đổi FE-06.1: 3 lỗi | [FE-06/04 mục 6](../FE-06/04-test-plan.md#6-kết-quả-fe-061-2026-11-30) |
+| F10-15 | FE-06: tương phản chữ trên ảnh và lớp phủ ở trang đặt phòng chưa kết luận; nền ngày đã chọn của bộ chọn ngày rất nhẹ (I6-09, PO chấp nhận) | axe không vi phạm, phần "chưa kết luận" không ghi là đạt; nền hai đầu so nền trắng khoảng 1,1:1, ngày giữa thấp hơn | [FE-06/04 mục 7](../FE-06/04-test-plan.md#7-kết-quả-fe-062068-2026-12-01) |
 
 ## 23. Trang Giới thiệu của FE-05 và About Management (2026-11-30)
 
@@ -393,7 +398,7 @@ Chỉ thị PO ngày 2026-11-30: các chỗ chưa đạt AA được ghi vào FE
 | ID | Việc |
 | --- | --- |
 | F11-CON-1 | Phát hành PMS (`V104`) trước website; hoàn tác website trước |
-| F11-CON-2 | Mail production: bật mail và scheduler, bỏ địa chỉ override đúng môi trường, email khách sạn đúng; gửi thử và kiểm hộp thư |
+| F11-CON-2 | Mail production: bật mail và scheduler, bỏ địa chỉ override đúng môi trường, email khách sạn đúng (gửi thử thật chuyển F10-11) |
 | F11-CON-3 | Theo dõi `OUTBOX_EVENT_FAILED` (thư thất bại không có màn hình đọc lại) và `CONTACT_INQUIRY_LIMIT_REACHED` |
 | F11-CON-4 | Trên Staging: đối chiếu địa chỉ, `mapUrl`, điện thoại, email, giờ lễ tân trước khi phát hành (C17); nhập nội dung Liên hệ |
 
@@ -427,40 +432,97 @@ F9-CON-3: trang quyền riêng tư và liên kết dưới nút gửi đã có; 
 
 ## 27. Đóng FE-05 và phân loại backlog (2026-11-30)
 
-FE-05 đã triển khai đủ 9 trang; báo cáo: [FE-05/10](../FE-05/10-final-report.md). Bảng dưới là danh sách việc còn mở hiện hành; nội dung chi tiết ở mục gốc. Chưa tạo hay sửa Issue trên GitHub.
+FE-05 đã triển khai đủ 9 trang; **Design Gate 3 ACCEPTED** 2026-11-30 ([bản chấp nhận](../GOV-05/10-gate-3-acceptance-record.md)); báo cáo: [FE-05/10](../FE-05/10-final-report.md). Bảng dưới là danh sách việc còn mở hiện hành; nội dung chi tiết ở mục gốc. Chưa tạo hay sửa Issue trên GitHub.
 
 | Task | ID | Việc | Gốc |
 | --- | --- | --- | --- |
-| **FE-06** | Q5-03, Q5-04 | Bật tìm phòng ở trang chủ, danh mục, chi tiết; vai trò `/rooms` | FE-05/06 |
-| | B5-2 | Giá tham khảo ở danh mục (đề xuất: chỉ có giá sau khi chọn ngày) | FE-05/06 |
-| | ML-B4, ML-B2 | Ngôn ngữ của tên phòng, điều khoản hủy và cọc trong báo giá | UI-01-02/06 |
-| | F6-CTA | Nút "Đặt phòng" dẫn tới `/booking` chưa dựng khi đặt phòng mở | FE-04/06 |
 | **FE-07** | B5-8 | Loại chính sách hủy ngoài 24/48/72 giờ không biểu diễn được (**chặn**) | mục 26 |
 | | F7-POL-1 | Liên kết Điều khoản, Chính sách hủy, quyền riêng tư và đồng ý ở bước đặt | mục 26 |
 | | ML-B2, ML-B4 | Ngôn ngữ điều khoản và kết quả đặt phòng | UI-01-02/06 |
+| | F7-F6-1…7 | Kiểm với PMS thật: chế độ yêu cầu, đặt cọc, quy tắc lưu trú, đóng đặt phòng, hết phòng, giá đổi và `429`, dữ liệu bàn giao | [FE-06/10](../FE-06/10-fe-06-acceptance-record.md#5-việc-chuyển-tiếp) |
 | **FE-08** | F8-POL-1, ML-B4 | Điều khoản đã ghi nhận chỉ có tiếng Việt | mục 26 |
-| **FE-09** | B-4 (OPS-2) | Địa chỉ khách tin cậy, giới hạn tần suất (**chặn phát hành**) | FE-04/06 |
+| **Hợp đồng** | B6-1, B6-2 (ML-B2, ML-B4) | Quy tắc lưu trú và múi giờ trong Public API; `locale` cho báo giá, bản dịch điều khoản cọc | [FE-06/06 mục 5](../FE-06/06-reconciliation-and-open-questions.md#5-backlog-đề-xuất) |
+| **FE-09** | B-4 (OPS-2) phần còn lại | Chống bot, giới hạn nhiều instance, hardening (**chặn phát hành** theo đánh giá ở FE-09) | FE-04/06, FE-06/08 mục 10 |
 | | B-5 | Route ảnh nhận mọi `v` nguyên dương | FE-04/06 |
 | | B-3 | HTTP 503 khi gián đoạn (kiểm ở FE-11) | FE-04/06 |
 | | F9-MAP-1, 2 | CSP và quyền riêng tư của bản đồ nhúng | mục 24 |
 | | F9-CON-1, 2, 3 | Giới hạn và gia cố biểu mẫu; nội dung đồng ý xử lý dữ liệu | mục 25, 26 |
 | **FE-10** | F10-01…10 | Tương phản, trình đọc màn hình, trình duyệt và thiết bị, WebKit gallery, tắt JavaScript | mục 22 |
+| | F10-11, 12, 13 | Gửi thư thật; regression đầy đủ; kiểm đổi chính sách hủy và trạng thái lỗi trên PMS thật | mục 22 |
+| | F10-14 | Test spinner WebKit chập chờn | mục 22 |
+| | F10-15 | Tương phản FE-06 | mục 22 |
 | **FE-11** | B-6, B-8 | Kiểm nội dung công bố; ảnh instance trong bản triển khai | FE-04/06 |
+| | F11-IP-1…6 | Địa chỉ khách, log Caddy, kiểm Staging, một instance (**bắt buộc trước production**) | mục 29 |
 | | F11-LOC-1…5 | Thứ tự phát hành, dữ liệu Vị trí trên Staging, vị trí thật | mục 24 |
 | | F11-CON-1…4 | Mail, theo dõi thư lỗi, dữ liệu Liên hệ | mục 25 |
-| | F11-POL-1 | Văn bản chính thức VI, EN; tiếng Anh của chính sách hủy; Staging hiện chưa có Quyền riêng tư, Điều khoản | mục 26 |
-| | F11-STG-1 | Quyết trạng thái công tắc đặt phòng Staging trước khi triển khai website | FE-05/10 mục 7 |
+| | F11-POL-1 | Văn bản chính thức VI, EN; tiếng Anh của chính sách hủy. **PO 2026-11-30:** Staging giữ trống Quyền riêng tư, Điều khoản tới khi có văn bản chính thức; không đồng bộ văn bản demo | mục 26 |
+| | F11-STG-1 | **PO 2026-11-30:** tạm đóng đặt phòng trước khi phát hành website nếu FE-07 chưa xong (PO thao tác trong PMS Admin) | FE-05/10 mục 7 |
 | **Chưa gán** | B5-6 | Trình xem ảnh lớn | FE-05/06 |
 | | B-7, ML-B3 | Xem trước bản nháp trên website | FE-04/06 |
 | **PMS** | ML-B1 | Mô tả ảnh phòng theo ngôn ngữ | UI-01-02/06 |
 | | PMS-CON-BL-1…5 | Test lỗi có sẵn; thư lỗi không có màn hình | đặc tả Liên hệ ở repo PMS |
 
-**Đã xong, không còn là backlog:** B-1 (UI-03), B-2 (ADR 026), B5-1 (`V100`), B5-3 (ADR 028), B5-4 (ADR 029), B5-5 (ADR 030). **Đã đóng bằng quyết định:** B5-7 (không hiện ngày cập nhật, ADR 031).
+**Đã xong, không còn là backlog:** Q5-03, Q5-04, B5-2, F6-CTA, AC-F6-23 (FE-06, 2026-12-01), B-1 (UI-03), B-2 (ADR 026), B5-1 (`V100`), B5-3 (ADR 028), B5-4 (ADR 029), B5-5 (ADR 030). **Đã đóng bằng quyết định:** B5-7 (không hiện ngày cập nhật, ADR 031).
 
-## 28. FE-06 M0 (2026-11-30)
+## 28. FE-06 M0 và 06.1 (2026-11-30)
 
 | Hạng mục | Trạng thái |
 | --- | --- |
-| Tài liệu | [FE-06/01…06](../FE-06/01-business-spec.md) |
-| Trạng thái | **M0 xong, chờ PO** (Cổng 4 và [bảng câu hỏi](../FE-06/06-reconciliation-and-open-questions.md#3-câu-hỏi-cần-po-quyết-định)); chưa triển khai |
-| Backend, hợp đồng | Đủ cho đề xuất; không đổi PMS |
+| Tài liệu | [FE-06/01…06](../FE-06/01-business-spec.md), [bản nháp thiết kế Cổng 4](../FE-06/07-gate4-design-draft.html), [địa chỉ khách và giới hạn](../FE-06/08-client-ip-and-rate-limit.md), [ADR 032](../../decisions/032-trusted-client-ip-and-booking-limits.md) |
+| Design Gate 4 | **PO APPROVED 2026-12-01** (mục 30) |
+| **FE-06.1** | **PO ACCEPTED / COMPLETED** ở phạm vi Local ngày 2026-12-01 ([bản nghiệm thu](../FE-06/09-fe-06-1-acceptance-record.md), mục 29), chưa commit |
+| Đã quyết (R-2…R-4) | `react-day-picker` v10 (đã thử đạt); tìm tại chỗ, giữ đủ thông tin phòng; giữ hợp đồng, PMS kiểm quy tắc lưu trú khi báo giá |
+| Backend, hợp đồng | không đổi mã PMS hay hợp đồng; repo PMS có tài liệu và hai tệp cấu hình mẫu chưa commit |
+| Nhóm việc | [06.0–06.8](../FE-06/05-tasks-and-readiness.md#2-nhóm-việc-060068) |
+| Chuyển FE-11 | F11-IP-1…6 (mục 29, **bắt buộc trước production**); image website |
+| Chuyển FE-09 | phần hardening còn lại ([FE-06/08 mục 10](../FE-06/08-client-ip-and-rate-limit.md#10-rủi-ro-còn-lại-và-phần-thuộc-fe-09)) |
+| Chuyển FE-10 | F10-14, test chập chờn có sẵn `loading.spec` spinner tablet trên WebKit (mục 22) |
+| Backlog | B6-1…B6-4 ([FE-06/06 mục 5](../FE-06/06-reconciliation-and-open-questions.md#5-backlog-đề-xuất)) |
+
+## 29. Nghiệm thu FE-06.1 (2026-12-01)
+
+PO ACCEPTED / COMPLETED cho phạm vi implementation FE-06.1 ở Local; không yêu cầu kiểm thử hoặc review lại ([bản nghiệm thu](../FE-06/09-fe-06-1-acceptance-record.md)).
+
+| Việc | Trạng thái |
+| --- | --- |
+| AC-F6-23 phần trên route | chuyển 06.4 (Search) và 06.6 (Quote), kiểm trên route thật |
+| Spinner WebKit | giữ ở FE-10 (F10-14) |
+| FE-06 từ 06.2 | tiếp tục theo [nhóm việc 06.0–06.8](../FE-06/05-tasks-and-readiness.md#2-nhóm-việc-060068) **sau khi PO duyệt Design Gate 4**; không mở thêm vòng M0 |
+| Design Gate 4 | **PO APPROVED 2026-12-01** (mục 30) |
+
+### Điều kiện của FE-11, bắt buộc trước production
+
+Chưa điều kiện nào được thực hiện. Cách làm: [hướng dẫn triển khai mục 2.2](../../deployment/deployment-guide.md#22-địa-chỉ-khách-và-giới-hạn-tần-suất-adr-032).
+
+| ID | Điều kiện |
+| --- | --- |
+| F11-IP-1 | Áp dụng cấu hình trusted proxy, Caddy và Docker Compose đã chuẩn bị |
+| F11-IP-2 | Áp dụng cấu hình lọc service key và địa chỉ khách khỏi log Caddy |
+| F11-IP-3 | Kiểm log cũ; đổi service key nếu phát hiện đã bị ghi vào log |
+| F11-IP-4 | Kiểm thử bằng hai mạng thật trên Staging (RL-09) |
+| F11-IP-5 | Xác minh NAT, IPv6 và đăng nhập quản trị PMS |
+| F11-IP-6 | Trong phạm vi V1 chỉ triển khai một instance website |
+
+## 30. Design Gate 4 và triển khai FE-06 (2026-12-01)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Design Gate 4 | **PO APPROVED** ([bản chấp nhận](../GOV-05/11-gate-4-acceptance-record.md), [ADR 033](../../decisions/033-booking-search-and-quote.md)) |
+| **FE-06** (`hotel-website#7`) | **PO ACCEPTED** 2026-12-01, gồm Bug Fix 01, 02 ([bản nghiệm thu](../FE-06/10-fe-06-acceptance-record.md)); chưa commit, Issue chưa đóng |
+| Kiểm tiếp | FE-07: F7-F6-1…7 với PMS thật; deferred giữ ở FE-09, FE-10 (F10-14, 15), FE-11 |
+| Git | chờ phiên Public Pages hoàn thành, tách phạm vi theo [hướng dẫn](../FE-06/05-tasks-and-readiness.md#7-bàn-giao-và-nghiệm-thu-fe-06) |
+| Điều kiện production | F11-IP-1…6 (mục 29) giữ nguyên, đã đồng bộ sang hướng dẫn triển khai PMS mục 14.11 |
+| Backlog | F10-14, F10-15 ở FE-10 |
+
+## 31. Public Pages UI/UX Enhancement (2026-12-01)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Trang Giới thiệu (mockup `about-v2-approved.png`) và phần mở đầu Thư viện ảnh | Đã triển khai ở Local, **chờ PO nghiệm thu**, chưa commit ([ADR 028](../../decisions/028-pms-managed-about-page.md#sửa-đổi-2026-12-01--about-page-uiux-enhancement), [ADR 026](../../decisions/026-pms-managed-hotel-gallery.md#sửa-đổi-2026-12-01--phần-mở-đầu-thư-viện-ảnh)). Tiêu đề dùng Reddit Sans 600 |
+| Dải số liệu khách sạn trong mockup | PO chấp nhận không triển khai |
+
+Bổ sung vào danh sách việc còn mở ở mục 27:
+
+| Task | ID | Việc | Gốc |
+| --- | --- | --- | --- |
+| **Sau FE-07** (chưa có Issue) | B5-9 | PMS và website: khách sạn tự sửa phần mở đầu Thư viện ảnh và khối đặc trưng trang Giới thiệu (VI, EN). Phát hành **website trước, PMS sau**; kiểm tương thích ngược và hoàn tác trước khi nhập nội dung mới | [FE-05/11](../FE-05/11-pms-section-intro-proposal.md) |

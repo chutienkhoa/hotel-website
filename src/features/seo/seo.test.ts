@@ -16,6 +16,7 @@ function configure(origin: string) {
   vi.stubEnv('PMS_PUBLIC_SERVICE_KEY', 'kqzv7-Wm3Xn9-Rt5Hp2-Ub8Ld4-Fy6Gc1-Sj0-SEO')
   vi.stubEnv('CANONICAL_ORIGIN', origin)
   vi.stubEnv('ALLOWED_HOSTS', new URL(origin).host)
+  vi.stubEnv('TRUSTED_CLIENT_IP_HEADER', 'x-client-ip')
   resetServerConfigForTests()
 }
 
@@ -24,6 +25,7 @@ const content = vi.hoisted(() => ({ loadContentPaths: vi.fn() }))
 vi.mock('@/features/content/load-content', () => content)
 vi.mock('@/lib/pms', () => pms)
 vi.mock('next/server', () => ({ connection: vi.fn() }))
+vi.mock('@/lib/request/pms-context', () => ({ pagePmsContext: async () => ({}) }))
 
 afterEach(() => {
   vi.resetAllMocks()

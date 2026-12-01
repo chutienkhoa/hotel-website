@@ -8,7 +8,7 @@ describe('bookingAction (U-6)', () => {
   it('đặt trực tuyến mở ⇒ trang đặt phòng, bất kể thông tin liên hệ', () => {
     expect(bookingAction({ bookingEnabled: true, contact: { phone: '+842838000000' } })).toEqual({
       kind: 'book',
-      href: '/booking',
+      href: '/rooms',
     })
   })
 

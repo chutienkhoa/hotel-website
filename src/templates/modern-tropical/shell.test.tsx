@@ -18,6 +18,7 @@ const SITE: SiteView = {
   tagline: 'Câu khẩu hiệu thử',
   templateCode: 'modern-tropical',
   bookingEnabled: true,
+  bookingMode: 'INSTANT',
   contact: { phone: '+842838000000' },
 }
 
@@ -73,14 +74,14 @@ describe('vỏ: header, nội dung, footer', () => {
     }
   })
 
-  it('nút đặt phòng mở trỏ tới /booking', () => {
+  it('nút đặt phòng mở trỏ tới trang phòng', () => {
     renderShell()
     expect(header().getAllByRole('link', { name: shell.cta.book })[0]?.getAttribute('href')).toBe(
-      '/booking',
+      '/rooms',
     )
   })
 
-  it('đặt trực tuyến đóng (DV-15): nút thành liên hệ, không còn đường tới /booking', () => {
+  it('đặt trực tuyến đóng (DV-15): nút thành liên hệ, không còn đường đặt phòng', () => {
     const { container } = renderShell({ ...SITE, bookingEnabled: false })
     expect(
       header().getAllByRole('link', { name: shell.cta.contactToBook })[0]?.getAttribute('href'),

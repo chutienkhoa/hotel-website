@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { NextIntlClientProvider } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 import type { ReactNode } from 'react'
+import { BookingHandoffProvider } from '@/features/booking/handoff'
 import { NavigationTracker } from '@/features/navigation/react'
 import { loadSite } from '@/features/website-config/load-site'
 import { isAppLocale } from '@/i18n/messages'
@@ -47,7 +48,10 @@ export default async function RootLayout({ children, params }: Props) {
         {/* Component client cần ngữ cảnh i18n; thông điệp UI tĩnh không chứa bí mật. */}
         <NextIntlClientProvider>
           <NavigationTracker />
-          {state.kind === 'ready' ? <Shell site={state.site}>{children}</Shell> : <Unavailable />}
+          {/* Báo giá đang dùng được giữ trong bộ nhớ trang để bước đặt phòng đọc (FE-07). */}
+          <BookingHandoffProvider>
+            {state.kind === 'ready' ? <Shell site={state.site}>{children}</Shell> : <Unavailable />}
+          </BookingHandoffProvider>
         </NextIntlClientProvider>
       </body>
     </html>

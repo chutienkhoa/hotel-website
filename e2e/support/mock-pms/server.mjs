@@ -15,7 +15,7 @@ import { createServer } from 'node:http'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { Ajv2020 } from 'ajv/dist/2020.js'
-import { demoBody, demoGalleryImage, demoImage } from './demo-data.mjs'
+import { demoAvailability, demoBody, demoGalleryImage, demoImage, demoQuote } from './demo-data.mjs'
 
 const CONTRACT_DIR = resolve(
   import.meta.dirname,
@@ -149,6 +149,8 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
   let idempotency = new Map()
   let inquiries = new Map()
   let demoMode = demo
+  // Dữ liệu trình diễn mặc định đóng đặt phòng (Q4-07); ca thử đặt phòng mở rõ ràng.
+  let bookingOpen = false
   const openTimers = new Set()
 
   function reset() {
@@ -157,6 +159,7 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
     idempotency = new Map()
     inquiries = new Map()
     demoMode = demo
+    bookingOpen = false
   }
 
   /** Áp kịch bản cho `times` request kế tiếp của một operation. */
@@ -382,6 +385,16 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
       })
     }
 
+    if (demoMode && operation === 'searchAvailability') {
+      return send(response, 200, JSON.stringify(demoAvailability(JSON.parse(body))))
+    }
+    if (demoMode && operation === 'createQuote') {
+      const quote = demoQuote(JSON.parse(body))
+      return quote
+        ? send(response, 201, JSON.stringify(quote))
+        : sendFixture(response, 'error.capacity-exceeded')
+    }
+
     // Như PMS: không có `locale` thì trả hình dạng cũ; giá trị khác `vi`/`en` hoặc lặp lại là đầu vào sai.
     let locale
     if (LOCALIZED_FIXTURES[operation] && url.searchParams.has('locale')) {
@@ -408,7 +421,13 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
         : undefined
       if (demoMode && demoContent === undefined) return sendFixture(response, 'error.not-found')
       const { status, body: content } = demoMode
-        ? { status: 200, body: demoContent }
+        ? {
+            status: 200,
+            body:
+              bookingOpen && operation === 'getSiteConfig'
+                ? JSON.stringify({ ...JSON.parse(demoContent), bookingEnabled: true })
+                : demoContent,
+          }
         : include.length > 0
           ? included(name, include)
           : fixture(name)
@@ -487,6 +506,7 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
     }
     if (request.method === 'POST' && url.pathname === '/__mock/demo') {
       demoMode = true
+      bookingOpen = url.searchParams.get('booking') === 'open'
       return send(response, 204)
     }
     if (request.method === 'POST' && url.pathname === '/__mock/scenarios') {

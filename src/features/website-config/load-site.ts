@@ -3,6 +3,7 @@ import { connection } from 'next/server'
 import { fallbackLang } from '@/features/localization/content'
 import type { AppLocale } from '@/i18n/messages'
 import { getSiteConfig, type SiteConfigLocalized } from '@/lib/pms'
+import { pagePmsContext } from '@/lib/request/pms-context'
 import type { SiteView } from './view-model'
 
 export type SiteState = { kind: 'ready'; site: SiteView } | { kind: 'unavailable' }
@@ -19,6 +20,7 @@ export function toSiteView(config: SiteConfigLocalized): SiteView | undefined {
     taglineLang: fallbackLang(config.localization, 'tagline'),
     templateCode: config.template,
     bookingEnabled: config.bookingEnabled,
+    bookingMode: config.bookingMode,
     contact: {
       phone: optional(config.contact.phone),
       email: optional(config.contact.email),
@@ -36,7 +38,7 @@ export function toSiteView(config: SiteConfigLocalized): SiteView | undefined {
 export async function loadSite(locale: AppLocale): Promise<SiteState> {
   // Buộc render theo request: bản build không bao giờ gọi PMS.
   await connection()
-  const result = await getSiteConfig(locale)
+  const result = await getSiteConfig(locale, await pagePmsContext())
   if (!result.ok) return { kind: 'unavailable' }
   const site = toSiteView(result.data)
   return site ? { kind: 'ready', site } : { kind: 'unavailable' }

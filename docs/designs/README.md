@@ -34,6 +34,7 @@ Header trên ảnh banner và lớp tối sau chữ của trang chủ theo [ADR 
 | `contact-approved.png` | Liên hệ |
 
 - `PMS-0034-my-booking-detail-draft.png` là **bản nháp, chưa được duyệt**: không dùng để triển khai màn hình.
+- **PO 2026-12-01:** `about-v2-approved.png` là chuẩn cho thân trang Giới thiệu, thay phần thân của `PMS-0034-about-approved.png` ([ADR 028](../decisions/028-pms-managed-about-page.md#sửa-đổi-2026-12-01--about-page-uiux-enhancement)); banner và trích dẫn cuối trang không đổi. Số liệu trong dải cuối mockup chỉ minh họa.
 - Chỉ PO duyệt thiết kế mới hoặc thay đổi đáng kể. Màn hình chưa có mockup được duyệt thì xin duyệt trước khi triển khai.
 - Không sửa, ghi đè, đổi tên hay xóa mockup gốc. Duyệt hình thức không cho phép chức năng mà nghiệp vụ hoặc API không hỗ trợ.
 - Triển khai một màn hình vẫn cần **bản chấp nhận cổng** (người duyệt, ngày, SHA-256, sai khác được duyệt; [ADR 019](../decisions/019-website-visual-baseline-and-staged-mockup-gates.md)), ví dụ [Cổng 1](../specs/GOV-05/07-gate-1-acceptance-record.md).

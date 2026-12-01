@@ -9,6 +9,7 @@ const valid = {
   PMS_PUBLIC_SERVICE_KEY: KEY,
   CANONICAL_ORIGIN: 'https://hotel.test.invalid',
   ALLOWED_HOSTS: 'hotel.test.invalid',
+  TRUSTED_CLIENT_IP_HEADER: 'x-client-ip',
 }
 
 function issuesOf(input: Record<string, string | undefined>) {
@@ -30,6 +31,7 @@ describe('parseServerConfig: cấu hình hợp lệ', () => {
         pmsServiceKey: KEY,
         canonicalOrigin: 'https://hotel.test.invalid',
         allowedHosts: ['hotel.test.invalid', 'www.test.invalid'],
+        trustedClientIpHeader: 'x-client-ip',
       },
     })
   })
@@ -47,7 +49,7 @@ describe('parseServerConfig: cấu hình hợp lệ', () => {
     }
   })
 
-  it('chỉ đọc bốn biến đã biết, bỏ qua biến khác', () => {
+  it('chỉ đọc các biến đã biết, bỏ qua biến khác', () => {
     const result = parseServerConfig({ ...valid, UNRELATED: 'x' })
     expect(result.ok).toBe(true)
   })
@@ -65,8 +67,9 @@ describe('parseServerConfig: biến thiếu hoặc rỗng', () => {
   })
 
   it('nhiều lỗi cùng lúc được báo gộp, không dừng ở lỗi đầu', () => {
+    // Việc "bắt buộc" của header chỉ xét được khi biết CANONICAL_ORIGIN, nên ở đây đưa vào một tên không hợp lệ.
     expect(
-      issuesOf({})
+      issuesOf({ TRUSTED_CLIENT_IP_HEADER: 'forwarded' })
         .map((i) => i.variable)
         .sort(),
     ).toEqual([...CONFIG_VARIABLES].sort())
@@ -170,6 +173,7 @@ describe('không rò giá trị đầu vào', () => {
       PMS_PUBLIC_SERVICE_KEY: `short-${secretish}`,
       CANONICAL_ORIGIN: `ftp://${secretish}.test.invalid`,
       ALLOWED_HOSTS: `https://${secretish}.test.invalid/${secretish}`,
+      TRUSTED_CLIENT_IP_HEADER: `bad header ${secretish}`,
     }
     const issues = issuesOf(bad)
     const text = `${formatConfigIssues(issues)} ${JSON.stringify(issues)}`
@@ -177,5 +181,61 @@ describe('không rò giá trị đầu vào', () => {
     expect(text).not.toContain(secretish)
     expect(text).not.toContain('token=')
     for (const name of CONFIG_VARIABLES) expect(text).toContain(name)
+  })
+})
+
+describe('TRUSTED_CLIENT_IP_HEADER (ADR 032)', () => {
+  const rule = (input: Record<string, string | undefined>) =>
+    issuesOf(input).filter((issue) => issue.variable === 'TRUSTED_CLIENT_IP_HEADER')
+
+  it('chuẩn hóa chữ thường và bỏ khoảng trắng', () => {
+    const result = parseServerConfig({ ...valid, TRUSTED_CLIENT_IP_HEADER: ' X-Client-IP ' })
+    expect(result.ok && result.config.trustedClientIpHeader).toBe('x-client-ip')
+  })
+
+  it.each([undefined, '', '   '])('ngoài loopback mà vắng (%j) thì từ chối', (value) => {
+    expect(rule({ ...valid, TRUSTED_CLIENT_IP_HEADER: value })).toEqual([
+      {
+        variable: 'TRUSTED_CLIENT_IP_HEADER',
+        rule: expect.stringContaining('bắt buộc khi CANONICAL_ORIGIN'),
+      },
+    ])
+  })
+
+  it.each(['http://localhost:3000', 'http://127.0.0.1:3000', 'http://[::1]:3000'])(
+    'cục bộ %s được để trống, không có trường header',
+    (origin) => {
+      const result = parseServerConfig({
+        ...valid,
+        CANONICAL_ORIGIN: origin,
+        ALLOWED_HOSTS: new URL(origin).host,
+        TRUSTED_CLIENT_IP_HEADER: '',
+      })
+      expect(result.ok).toBe(true)
+      expect(result.ok && 'trustedClientIpHeader' in result.config).toBe(false)
+    },
+  )
+
+  it.each([
+    'x-forwarded-for',
+    'X-Forwarded-For',
+    'forwarded',
+    'x-forwarded-host',
+    'host',
+    'cookie',
+    'authorization',
+    'x client ip',
+    'x-client-ip:1',
+    'x'.repeat(65),
+  ])('không nhận tên header %s', (value) => {
+    expect(rule({ ...valid, TRUSTED_CLIENT_IP_HEADER: value })).toHaveLength(1)
+  })
+
+  it('thiếu cả header lẫn host canonical: báo gộp hai lỗi', () => {
+    expect(
+      issuesOf({ ...valid, ALLOWED_HOSTS: 'other.test.invalid', TRUSTED_CLIENT_IP_HEADER: '' }).map(
+        (issue) => issue.variable,
+      ),
+    ).toEqual(['ALLOWED_HOSTS', 'TRUSTED_CLIENT_IP_HEADER'])
   })
 })

@@ -5,13 +5,14 @@ import { languageAlternates, localizedPath, PUBLIC_PATHS } from '@/features/seo/
 import { routing } from '@/i18n/routing'
 import { getServerConfig } from '@/lib/config/server'
 import { listRoomTypes } from '@/lib/pms'
+import { pagePmsContext } from '@/lib/request/pms-context'
 
 // Render theo request: bản build không có cấu hình instance và không gọi PMS.
 export const dynamic = 'force-dynamic'
 
 /** Danh mục và từng loại phòng đang công bố; đọc lỗi hoặc không có phòng thì bỏ, sitemap vẫn trả được. */
 async function roomPaths(): Promise<string[]> {
-  const list = await listRoomTypes(routing.defaultLocale)
+  const list = await listRoomTypes(routing.defaultLocale, await pagePmsContext())
   if (!list.ok || list.data.roomTypes.length === 0) return []
   return ['/rooms', ...list.data.roomTypes.map((room) => `/rooms/${room.slug}`)]
 }

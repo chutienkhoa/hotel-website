@@ -4,9 +4,11 @@ import {
   IMAGE_VARIANTS,
   type ImageVariant,
   type PmsFailure,
+  type PmsRequestContext,
   type PmsResult,
   type RoomTypeImage,
 } from '@/lib/pms'
+import { pmsContextFrom } from '@/lib/request/pms-context'
 
 /**
  * Phục vụ ảnh phòng cùng origin (hợp đồng PMS 3.2): khóa dịch vụ không rời server, không redirect sang
@@ -49,7 +51,7 @@ export async function servePublicImage(
   request: Request,
   load: (
     image: { variant: ImageVariant; ifNoneMatch?: string },
-    options: { signal: AbortSignal },
+    context: PmsRequestContext,
   ) => Promise<PmsResult<RoomTypeImage>>,
 ): Promise<Response> {
   const query = new URL(request.url).searchParams
@@ -68,8 +70,9 @@ export async function servePublicImage(
       variant,
       ...(ifNoneMatch && SINGLE_ETAG.test(ifNoneMatch) ? { ifNoneMatch } : {}),
     },
-    // Trình duyệt ngắt kết nối thì hủy luôn lời gọi và luồng byte tới PMS.
-    { signal: request.signal },
+    // Trình duyệt ngắt kết nối thì hủy luôn lời gọi và luồng byte tới PMS. Bộ tối ưu ảnh của Next.js gọi route
+    // này không kèm header của khách, nên vắng địa chỉ ở đây là bình thường.
+    { signal: request.signal, ...pmsContextFrom(request.headers, { expected: false }) },
   )
   if (!result.ok) return responseFor(result.failure)
 

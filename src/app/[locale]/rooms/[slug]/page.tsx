@@ -72,6 +72,7 @@ export default async function RoomPage({ params }: Props) {
     <template.Detail
       room={result.room}
       contact={contactLink(state.site.contact)}
+      bookingOpen={state.site.bookingEnabled}
       cancellation={{ cancellationText, cancellationTextLang }}
       more={
         // Tải tài liệu: phần phòng khác stream riêng. Chuyển trang client-side: chờ đủ rồi mới thay trang.

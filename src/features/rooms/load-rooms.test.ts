@@ -8,6 +8,9 @@ import { mainFeatures, toAmenities, widePhoto, type RoomDetail } from './view-mo
 
 const pms = vi.hoisted(() => ({ listRoomTypes: vi.fn(), getRoomType: vi.fn() }))
 vi.mock('@/lib/pms', () => pms)
+// Địa chỉ khách của request đang dựng trang: loader phải đưa nó vào mọi lời gọi PMS (AC-F6-21).
+const CONTEXT = vi.hoisted(() => ({ clientIp: '203.0.113.7' }))
+vi.mock('@/lib/request/pms-context', () => ({ pagePmsContext: async () => CONTEXT }))
 
 const fixture = (name: string) =>
   JSON.parse(
@@ -74,7 +77,7 @@ describe('loadCatalog', () => {
     pms.listRoomTypes.mockResolvedValue(ok({ roomTypes: [5, 3, 1, 2, 4].map(listed) }))
     pms.getRoomType.mockResolvedValue(ok(detail))
     const state = await loadCatalog('en')
-    expect(pms.listRoomTypes).toHaveBeenCalledWith('en')
+    expect(pms.listRoomTypes).toHaveBeenCalledWith('en', CONTEXT)
     expect(pms.getRoomType).toHaveBeenCalledTimes(5)
     expect(state.kind === 'ready' && state.rooms.map((room) => room.slug)).toEqual(
       [5, 3, 1, 2, 4].map((n) => `phong-${n}`),

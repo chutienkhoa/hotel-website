@@ -7,12 +7,12 @@ import { LegalFallbackNotice } from '@/features/localization/LegalFallbackNotice
 import { mainFeatures, widePhoto, type RoomDetail } from '@/features/rooms/view-model'
 import type { ContactLink, SiteView } from '@/features/website-config/view-model'
 import { Link } from '@/i18n/navigation'
+import { StayCheck } from '../booking/StayCheck'
 import { CONTAINER } from '../home/layout'
 import { POLICY_ITEMS } from '../navigation'
 import { AmenityList, amenityFeatures } from './AmenityList'
 import { RoomFacts } from './RoomFacts'
 import { RoomGallery } from './RoomGallery'
-import { StayPanel } from './StayPanel'
 
 type Cancellation = Pick<SiteView, 'cancellationText' | 'cancellationTextLang'>
 
@@ -79,17 +79,19 @@ function InformationPanel({ room }: { room: RoomDetail }) {
 }
 
 /**
- * Chi tiết loại phòng theo M03. Hợp đồng không có giá nên không có giá; khối kỳ lưu trú chỉ trình bày. `more`
- * (phòng khác) do route truyền vào để stream riêng.
+ * Chi tiết loại phòng theo M03. Hợp đồng chi tiết không có giá; khối kỳ lưu trú hỏi giá theo ngày khách chọn.
+ * `more` (phòng khác) do route truyền vào để stream riêng.
  */
 export function RoomDetailView({
   room,
   contact,
+  bookingOpen,
   cancellation,
   more,
 }: {
   room: RoomDetail
   contact: ContactLink
+  bookingOpen: boolean
   cancellation: Cancellation
   more: ReactNode
 }) {
@@ -161,7 +163,12 @@ export function RoomDetailView({
               </div>
             ) : null}
           </div>
-          <StayPanel contact={contact} />
+          <StayCheck
+            key={`stay-${room.slug}`}
+            slug={room.slug}
+            contact={contact}
+            open={bookingOpen}
+          />
         </div>
         <div className="mt-6 xl:mt-4">
           <Tabs

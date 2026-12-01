@@ -49,6 +49,18 @@ const VIOLATIONS = [
     'lib/pms',
   ],
   [
+    'Client Component import ngữ cảnh địa chỉ khách',
+    "import { pagePmsContext } from '@/lib/request/pms-context'",
+    'pagePmsContext',
+    'lib/request',
+  ],
+  [
+    'Client Component import thân cửa báo giá',
+    "import { handleQuote } from '@/features/booking/quote'",
+    'handleQuote',
+    'features/booking',
+  ],
+  [
     'Client Component import thẳng operation của lib/pms',
     "import { createQuote } from '@/lib/pms/operations/quote'",
     'createQuote',

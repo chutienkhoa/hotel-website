@@ -51,7 +51,7 @@ describe('trang chủ (FE-04)', () => {
     expect(loadHome).toHaveBeenCalledWith(ready.site, 'vi')
     // Phần phòng là component bất đồng bộ (stream ở server): thay bằng `null` khi dựng trong jsdom.
     if (!isValidElement<ComponentProps<typeof HomeView>>(page)) throw new Error('thiếu nội dung')
-    const { container } = renderIntl(<HomeView content={page.props.content} rooms={null} />)
+    const { container } = renderIntl(<HomeView {...page.props} rooms={null} />)
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Tiêu đề công bố')
     expect(container.querySelector('section')?.getAttribute('data-header')).toBe('transparent')
   })

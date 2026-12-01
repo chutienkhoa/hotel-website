@@ -5,6 +5,7 @@ import type { RoomsState } from '@/features/home/view-model'
 import { isDocumentLoad } from '@/features/navigation/document-load'
 import { metaDescription, publicPageMetadata } from '@/features/seo/metadata'
 import { loadSite } from '@/features/website-config/load-site'
+import { bookingAction } from '@/features/website-config/view-model'
 import { isAppLocale } from '@/i18n/messages'
 import { resolveTemplate } from '@/templates/registry'
 
@@ -58,6 +59,7 @@ export default async function HomePage({ params }: Props) {
   return (
     <template.View
       content={home.content}
+      booking={bookingAction(state.site)}
       rooms={
         // Phòng cần thêm tối đa 4 lời gọi PMS. Tải tài liệu: stream riêng để banner hiện trước. Chuyển trang
         // client-side: chờ đủ, trang đang mở được giữ nguyên tới lúc đó.

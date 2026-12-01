@@ -8,7 +8,7 @@ import { RoomsCatalog } from './RoomsCatalog'
 
 vi.mock('next/navigation', async () => (await import('@/test/navigation-mock')).navigationModule)
 
-const { rooms: text, home, shell } = MESSAGES.vi
+const { rooms: text, shell } = MESSAGES.vi
 const phone = { href: 'tel:+84900000000', external: true }
 
 const card: CatalogRoom = {
@@ -33,11 +33,14 @@ const detail: RoomDetail = {
   photos: [photo(1), photo(2), photo(3)],
   coverIndex: 1,
 }
+const OPEN = { kind: 'book', href: '/rooms' } as const
+
 const renderDetail = (room: Partial<RoomDetail> = {}, cancellationText?: string) =>
   renderIntl(
     <RoomDetailView
       room={{ ...detail, ...room }}
       contact={phone}
+      bookingOpen
       cancellation={{ cancellationText }}
       more={null}
     />,
@@ -46,7 +49,7 @@ const renderDetail = (room: Partial<RoomDetail> = {}, cancellationText?: string)
 describe('danh mục phòng', () => {
   it('một H1, số loại phòng, mỗi thẻ một liên kết tới chi tiết; không giá', () => {
     const { container } = renderIntl(
-      <RoomsCatalog rooms={[card]} hotelName="Khách sạn A" contact={phone} />,
+      <RoomsCatalog rooms={[card]} hotelName="Khách sạn A" contact={phone} booking={OPEN} />,
     )
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(text.catalog.title)
     expect(screen.getByText('Chọn loại phòng phù hợp cho kỳ nghỉ tại Khách sạn A.')).toBeTruthy()
@@ -59,17 +62,18 @@ describe('danh mục phòng', () => {
     expect(container.textContent).not.toMatch(/VND|₫/)
   })
 
-  it('thanh tìm phòng vô hiệu, không form', () => {
-    const { container } = renderIntl(<RoomsCatalog rooms={[card]} hotelName="A" contact={phone} />)
-    const controls = container.querySelectorAll('input, select, button')
-    expect(controls).toHaveLength(4)
-    for (const control of controls) expect(control.matches(':disabled')).toBe(true)
-    expect(container.querySelector('form')).toBeNull()
-    expect(screen.getByText(home.search.unavailable)).toBeTruthy()
+  it('thanh tìm phòng hoạt động, gửi tới trang phòng', () => {
+    const { container } = renderIntl(
+      <RoomsCatalog rooms={[card]} hotelName="A" contact={phone} booking={OPEN} />,
+    )
+    expect(container.querySelector('form')?.getAttribute('action')).toBe('/rooms')
+    expect(
+      screen.getByRole('button', { name: MESSAGES.vi.search.submit }).matches(':disabled'),
+    ).toBe(false)
   })
 
   it('rỗng: thông báo và liên hệ khách sạn', () => {
-    renderIntl(<RoomsCatalog rooms={[]} hotelName="A" contact={phone} />)
+    renderIntl(<RoomsCatalog rooms={[]} hotelName="A" contact={phone} booking={OPEN} />)
     expect(screen.getByRole('heading', { level: 2, name: text.catalog.empty.title })).toBeTruthy()
     expect(screen.getByRole('link', { name: text.contactHotel }).getAttribute('href')).toBe(
       phone.href,
@@ -186,15 +190,14 @@ describe('chi tiết loại phòng', () => {
     )
   })
 
-  it('khối kỳ lưu trú chỉ trình bày; không giá, không "còn phòng"; liên hệ hoạt động', () => {
+  it('khối kỳ lưu trú: chưa tìm thì không giá, không tình trạng phòng; liên hệ hoạt động', () => {
     const { container } = renderDetail()
     const stay = screen.getByRole('region', { name: text.stay.title })
-    for (const control of stay.querySelectorAll('input, select, button')) {
-      expect(control.matches(':disabled')).toBe(true)
-    }
-    expect(within(stay).getByText(home.search.unavailable)).toBeTruthy()
-    expect(within(stay).getByRole('link').getAttribute('href')).toBe(phone.href)
-    expect(container.querySelector('form')).toBeNull()
+    const submit = within(stay).getByRole('button', { name: MESSAGES.vi.search.check })
+    expect(submit.matches(':disabled')).toBe(false)
+    expect(within(stay).getByRole('link', { name: text.contactHotel }).getAttribute('href')).toBe(
+      phone.href,
+    )
     expect(container.textContent).not.toMatch(/VND|₫|Còn phòng|Available/)
   })
 

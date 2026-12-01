@@ -13,6 +13,7 @@ export const CONFIG_VARIABLES = [
   'PMS_PUBLIC_SERVICE_KEY',
   'CANONICAL_ORIGIN',
   'ALLOWED_HOSTS',
+  'TRUSTED_CLIENT_IP_HEADER',
 ] as const
 
 export type ConfigVariable = (typeof CONFIG_VARIABLES)[number]
@@ -28,6 +29,11 @@ export type ServerConfig = {
   canonicalOrigin: string
   /** Host được chấp nhận (chữ thường, `host` hoặc `host:port`), luôn gồm host của `CANONICAL_ORIGIN`. */
   allowedHosts: readonly string[]
+  /**
+   * Tên header (chữ thường) mà reverse proxy tin cậy GHI ĐÈ bằng địa chỉ khách (ADR 032). Vắng: website không
+   * đọc địa chỉ khách; chỉ được vắng khi `CANONICAL_ORIGIN` là loopback.
+   */
+  trustedClientIpHeader?: string
 }
 
 export type ParseResult = { ok: true; config: ServerConfig } | { ok: false; issues: ConfigIssue[] }
@@ -43,6 +49,10 @@ const RULES = {
     'không được chứa mẫu giữ chỗ (changeme, replace, placeholder, example, your-key, todo, <, >)',
   hostsList: 'phải là danh sách host phân cách bằng dấu phẩy, mỗi mục dạng host hoặc host:port',
   hostsCanonical: 'phải chứa host của CANONICAL_ORIGIN',
+  clientIpHeaderName:
+    'phải là tên một header riêng do reverse proxy ghi đè (chữ, số, gạch nối, tối đa 64 ký tự; không dùng forwarded, x-forwarded-*, host, cookie, authorization)',
+  clientIpHeaderRequired:
+    'bắt buộc khi CANONICAL_ORIGIN không phải localhost, 127.0.0.1 hoặc [::1]',
 } as const
 
 // Phản chiếu quy tắc của PMS cho PMS_PUBLIC_SERVICE_KEY (hotel-system BE-22, 02-configuration-reference).
@@ -104,11 +114,27 @@ const hostsSchema = requiredString.superRefine((value, ctx) => {
   }
 })
 
+const HEADER_NAME = /^[a-z0-9-]{1,64}$/
+// Header trình duyệt tự gửi được hoặc proxy, Next.js tự nối thêm: giá trị không chắc là do proxy tin cậy ghi đè.
+const SHARED_HEADERS = /^(?:forwarded|host|cookie|authorization|x-forwarded-.*)$/
+
+// Tùy chọn: vắng hoặc chỉ khoảng trắng đều là "chưa cấu hình".
+const clientIpHeaderSchema = z
+  .string()
+  .optional()
+  .transform((value) => value?.trim().toLowerCase() || undefined)
+  .superRefine((value, ctx) => {
+    if (value !== undefined && (!HEADER_NAME.test(value) || SHARED_HEADERS.test(value))) {
+      ctx.addIssue({ code: 'custom', message: RULES.clientIpHeaderName })
+    }
+  })
+
 const envSchema = z.object({
   PMS_ORIGIN: originSchema,
   PMS_PUBLIC_SERVICE_KEY: keySchema,
   CANONICAL_ORIGIN: originSchema,
   ALLOWED_HOSTS: hostsSchema,
+  TRUSTED_CLIENT_IP_HEADER: clientIpHeaderSchema,
 })
 
 function isConfigVariable(value: unknown): value is ConfigVariable {
@@ -118,7 +144,7 @@ function isConfigVariable(value: unknown): value is ConfigVariable {
 export function parseServerConfig(
   input: Readonly<Record<string, string | undefined>>,
 ): ParseResult {
-  // Chỉ đọc bốn khóa đã biết; không chuyển cả `process.env` vào thông báo.
+  // Chỉ đọc các khóa đã biết; không chuyển cả `process.env` vào thông báo.
   const picked = Object.fromEntries(CONFIG_VARIABLES.map((name) => [name, input[name]]))
   const parsed = envSchema.safeParse(picked)
 
@@ -134,6 +160,7 @@ export function parseServerConfig(
   }
 
   const { PMS_ORIGIN, PMS_PUBLIC_SERVICE_KEY, CANONICAL_ORIGIN, ALLOWED_HOSTS } = parsed.data
+  const trustedClientIpHeader = parsed.data.TRUSTED_CLIENT_IP_HEADER
   const pms = checkOrigin(PMS_ORIGIN)
   const canonical = checkOrigin(CANONICAL_ORIGIN)
   const allowedHosts = [
@@ -143,8 +170,14 @@ export function parseServerConfig(
   if (!pms.ok || !canonical.ok) return { ok: false, issues }
 
   if (!allowedHosts.includes(canonical.host)) {
-    return { ok: false, issues: [{ variable: 'ALLOWED_HOSTS', rule: RULES.hostsCanonical }] }
+    issues.push({ variable: 'ALLOWED_HOSTS', rule: RULES.hostsCanonical })
   }
+  // Môi trường triển khai luôn đứng sau reverse proxy: thiếu header thì mọi khách chung một bộ đếm của PMS.
+  const local = LOOPBACK_HOSTNAMES.has(new URL(canonical.origin).hostname)
+  if (!local && trustedClientIpHeader === undefined) {
+    issues.push({ variable: 'TRUSTED_CLIENT_IP_HEADER', rule: RULES.clientIpHeaderRequired })
+  }
+  if (issues.length > 0) return { ok: false, issues }
 
   return {
     ok: true,
@@ -153,6 +186,7 @@ export function parseServerConfig(
       pmsServiceKey: PMS_PUBLIC_SERVICE_KEY,
       canonicalOrigin: canonical.origin,
       allowedHosts,
+      ...(trustedClientIpHeader === undefined ? {} : { trustedClientIpHeader }),
     },
   }
 }

@@ -12,6 +12,9 @@ const pms = vi.hoisted(() => ({
   getRoomType: vi.fn(),
 }))
 vi.mock('@/lib/pms', () => pms)
+// Địa chỉ khách của request đang dựng trang: loader phải đưa nó vào mọi lời gọi PMS (AC-F6-21).
+const CONTEXT = vi.hoisted(() => ({ clientIp: '203.0.113.7' }))
+vi.mock('@/lib/request/pms-context', () => ({ pagePmsContext: async () => CONTEXT }))
 const images = vi.hoisted(() => ({ heroImage: vi.fn() }))
 vi.mock('@/features/website-config/hero-images', () => ({ heroImage: images.heroImage }))
 
@@ -40,6 +43,7 @@ const site: SiteView = {
   tagline: 'Khẩu hiệu',
   templateCode: 'modern-tropical',
   bookingEnabled: false,
+  bookingMode: 'INSTANT',
   contact: { address: 'Địa chỉ A' },
 }
 
@@ -54,7 +58,7 @@ describe('loadHome', () => {
       slot === 'home' ? { src: '/instance/hero/home.webp' } : { src: '/instance/hero/coast.webp' },
     )
     const state = await loadHome(site, 'en')
-    expect(pms.getWebsiteContent).toHaveBeenCalledWith('en')
+    expect(pms.getWebsiteContent).toHaveBeenCalledWith('en', CONTEXT)
     // PMS chưa trả thư viện (bản cũ) thì dải ảnh ẩn; không có ảnh thay thế.
     expect(state.kind === 'ready' && state.content.gallery).toEqual([])
     expect(images.heroImage.mock.calls.map(([slot]) => slot).sort()).toEqual([
@@ -178,8 +182,8 @@ describe('loadRoomHighlights', () => {
       }),
     )
     const state = await loadRoomHighlights('en')
-    expect(pms.listRoomTypes).toHaveBeenCalledWith('en')
-    expect(pms.getRoomType).toHaveBeenCalledWith('phong-1', 'en')
+    expect(pms.listRoomTypes).toHaveBeenCalledWith('en', CONTEXT)
+    expect(pms.getRoomType).toHaveBeenCalledWith('phong-1', 'en', CONTEXT)
     expect(state).toMatchObject({ rooms: [{ nameLang: 'vi', descriptionLang: 'vi' }] })
   })
 

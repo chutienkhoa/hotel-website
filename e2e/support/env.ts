@@ -12,4 +12,6 @@ export const VALID_CONFIG_ENV = {
   PMS_PUBLIC_SERVICE_KEY: SECRET_SENTINEL,
   CANONICAL_ORIGIN: E2E_ORIGIN,
   ALLOWED_HOSTS: `localhost:${E2E_PORT}`,
+  // E2E đóng vai reverse proxy: ca kiểm địa chỉ khách tự gửi header này (FE-06.1). Ca khác không gửi.
+  TRUSTED_CLIENT_IP_HEADER: 'x-client-ip',
 } as const

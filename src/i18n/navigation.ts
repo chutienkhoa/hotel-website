@@ -4,7 +4,8 @@ import { routing } from './routing'
 
 const navigation = createNavigation(routing)
 
-export const { usePathname } = navigation
+/** `useRouter`: chỉ dùng `push`/`replace` để chuyển trang theo thao tác của khách; không gọi `prefetch`. */
+export const { usePathname, useRouter } = navigation
 
 /**
  * Liên kết nội bộ dùng chung: chuyển trang client-side, đúng tiền tố locale, KHÔNG tải trước (PMS giới hạn

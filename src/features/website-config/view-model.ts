@@ -8,6 +8,8 @@ export type SiteView = {
   taglineLang?: 'vi'
   templateCode: string
   bookingEnabled: boolean
+  /** Chế độ đặt đang áp dụng; chế độ chốt theo báo giá. */
+  bookingMode: 'INSTANT' | 'REQUEST'
   contact: { phone?: string; email?: string; address?: string }
   /** Văn bản chính sách hủy đang áp dụng; vắng khi khách sạn chưa công bố (không có nghĩa là miễn phí). */
   cancellationText?: string
@@ -15,7 +17,8 @@ export type SiteView = {
 }
 
 export type BookingAction =
-  | { kind: 'book'; href: '/booking' }
+  /** Đặt phòng bắt đầu ở trang phòng: chọn ngày rồi chọn phòng (S8). */
+  | { kind: 'book'; href: '/rooms' }
   /** `external`: liên kết `tel:`/`mailto:`, không đi qua bộ định tuyến. */
   | { kind: 'contact'; href: string; external: boolean }
 
@@ -45,6 +48,6 @@ export function contactLink(contact: SiteView['contact']): ContactLink {
 
 /** Nút đặt phòng (U-6): đặt trực tuyến đóng thì chuyển thành hành động liên hệ mà dữ liệu hiện có hỗ trợ. */
 export function bookingAction(site: Pick<SiteView, 'bookingEnabled' | 'contact'>): BookingAction {
-  if (site.bookingEnabled) return { kind: 'book', href: '/booking' }
+  if (site.bookingEnabled) return { kind: 'book', href: '/rooms' }
   return { kind: 'contact', ...contactLink(site.contact) }
 }

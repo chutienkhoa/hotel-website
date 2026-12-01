@@ -178,18 +178,15 @@ test.describe('trang chủ', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   })
 
-  test('thanh tìm phòng chỉ trình bày: vô hiệu, có thông báo, không điều hướng hay gọi PMS', async ({
+  test('thanh tìm phòng: gửi khi chưa chọn ngày thì báo lỗi tại chỗ, không điều hướng, không gọi PMS', async ({
     page,
     request,
   }) => {
     await page.goto('/')
-    const search = page.getByRole('group').filter({ hasText: vi.home.search.checkIn })
-    for (const control of await search.locator('input, select, button').all()) {
-      await expect(control).toBeDisabled()
-    }
-    await expect(page.getByText(vi.home.search.unavailable)).toBeVisible()
-    await expect(page.locator('main form')).toHaveCount(0)
-    await page.getByRole('button', { name: vi.home.search.submit }).click({ force: true })
+    await page.waitForLoadState('networkidle')
+    await page.getByRole('button', { name: vi.search.submit, exact: true }).click()
+    await expect(page.getByText(vi.search.errors.checkInRequired)).toBeVisible()
+    await expect(page.getByRole('button', { name: new RegExp(vi.search.checkIn) })).toBeFocused()
     expect(new URL(page.url()).pathname).toBe('/')
     const requests = await pmsRequests(request)
     expect(count(requests, 'searchAvailability') + count(requests, 'createQuote')).toBe(0)

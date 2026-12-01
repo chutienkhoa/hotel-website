@@ -26,8 +26,8 @@
 | --- | --- | --- | --- |
 | **1** | FE-03 (#4) | Vỏ, token, chữ, component, trạng thái chung | **Chấp nhận 2026-11-27** ([07](07-gate-1-acceptance-record.md)) |
 | 2 | FE-04 (#5) | Trang chủ | **Chấp nhận 2026-11-28** ([09](09-gate-2-acceptance-record.md)) |
-| 3 | FE-05 (#6) | Danh mục, chi tiết phòng, Gallery, About, Location, Contact, chính sách | Chưa chuẩn bị |
-| 4 | FE-06 (#7) | Tìm phòng, chọn phòng, báo giá | Chưa chuẩn bị |
+| 3 | FE-05 (#6) | Danh mục, chi tiết phòng, Gallery, About, Location, Contact, chính sách | **ACCEPTED** 2026-11-30 ([10](10-gate-3-acceptance-record.md)); không gồm điều kiện production |
+| 4 | FE-06 (#7) | Tìm phòng, chọn phòng, báo giá | Hồ sơ sẵn sàng, **chờ PO duyệt** ([FE-06/05](../FE-06/05-tasks-and-readiness.md)) |
 | 5 | FE-07 (#8), PAY-F1 (#13) | Đặt phòng và đặt cọc | Chưa chuẩn bị |
 | 6 | FE-08 (#9), PAY-F2 (#14) | Manage Booking và hủy | Chưa chuẩn bị |
 
@@ -145,8 +145,8 @@ GOV-05: Acceptance là "sáu cổng được chấp nhận"; "FE-0x sau cổng t
 | #1 | Acceptance: sáu cổng được chấp nhận theo ADR 019 |
 | #4 | Dependency thành "Cổng 1 của GOV-05"; tiêu chí AC-F3-01…12 |
 | #5 | Chờ Cổng 2; bỏ "favicon và logo từ branding" |
-| #6 | Chờ Cổng 3; thêm About; Location và Contact là hai trang; bỏ "giá tham khảo" khi hợp đồng chưa có giá |
-| #7 | Chờ Cổng 4 |
+| #6 | (Cổng 3 đã chấp nhận 2026-11-30); thêm About; Location và Contact là hai trang; bỏ "giá tham khảo" khi hợp đồng chưa có giá |
+| #7 | (Cổng 4 đã chấp nhận 2026-12-01) |
 | #8, #13 | Chờ Cổng 5; #13 dùng tên `deposit`, bỏ chính sách cọc ở trang chính sách |
 | #9, #14 | Chờ Cổng 6; `/manage-booking`; #14 dùng `detail.deposit` |
 

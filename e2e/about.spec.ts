@@ -6,8 +6,8 @@ import { enqueue, resetMock, useDemoData } from './support/mock-control'
 import { fixture } from './support/pms-contract'
 import type { MockRequest, MockScenario } from './support/mock-pms/server.mjs'
 
-// Trang Giới thiệu (FE-05, M11, ADR 028) trên bản build production. Dữ liệu trình diễn của mock mang đúng
-// khung chữ của M11 nên số đo so được với mockup (quy về khung 1440).
+// Trang Giới thiệu (mockup about-v2, ADR 028) trên bản build production. Dữ liệu trình diễn của mock mang đúng
+// chữ của mockup nên số đo phản ánh trang nghiệm thu.
 test.afterEach(async ({ request }) => {
   await resetMock(request)
 })
@@ -36,13 +36,14 @@ async function open(page: Page, path: string) {
   await page.evaluate(() => document.fonts.ready)
 }
 
-for (const { locale, messages, path, headings, features, commitments } of [
+for (const { locale, messages, path, headings, features, rooms, commitments } of [
   {
     locale: 'vi',
     messages: vi,
     path: '/about',
-    headings: ['Mái nhà ở Nha Trang', 'Một kỳ nghỉ đáng nhớ'],
-    features: ['Không gian lưu trú', 'Phong cách thiết kế', 'Trải nghiệm nghỉ dưỡng'],
+    headings: ['Một mái nhà nhỏ bên biển Nha Trang', 'Tận tâm trong từng chi tiết'],
+    features: ['Không gian riêng tư', 'Phong cách tinh tế', 'Hiếu khách chân thành'],
+    rooms: '/rooms',
     commitments: [
       'Phục vụ thân thiện, tận tình',
       'Phòng sạch sẽ, thoải mái và đầy đủ tiện nghi',
@@ -54,8 +55,9 @@ for (const { locale, messages, path, headings, features, commitments } of [
     locale: 'en',
     messages: en,
     path: '/en/about',
-    headings: ['A Home in Nha Trang', 'A Stay to Remember'],
-    features: ['The House', 'The Design', 'The Experience'],
+    headings: ['A little home by the sea in Nha Trang', 'Care in every detail'],
+    features: ['Private spaces', 'Refined style', 'Genuine hospitality'],
+    rooms: '/en/rooms',
     commitments: [
       'Friendly and attentive service',
       'Clean, comfortable and well-equipped rooms',
@@ -64,7 +66,7 @@ for (const { locale, messages, path, headings, features, commitments } of [
     ],
   },
 ] as const) {
-  test(`giới thiệu (${locale}): nội dung PMS theo M11, metadata, không lỗi, hai lời gọi`, async ({
+  test(`giới thiệu (${locale}): nội dung PMS, metadata, không lỗi, hai lời gọi`, async ({
     page,
     request,
   }) => {
@@ -125,82 +127,115 @@ for (const { locale, messages, path, headings, features, commitments } of [
     expect(operations.sort()).toEqual(['getSiteConfig', 'getWebsiteContent'])
     expect(await page.content()).not.toContain(SECRET_SENTINEL)
   })
+
+  test(`nút phòng nghỉ (${locale}): sang danh mục đúng ngôn ngữ, không tải lại tài liệu`, async ({
+    page,
+    request,
+  }) => {
+    await useDemoData(request)
+    await open(page, path)
+    await page.evaluate(() => Object.assign(window, { sameDocument: true }))
+    const cta = page.getByRole('link', { name: messages.about.stay.cta })
+    await expect(cta).toHaveAttribute('href', rooms)
+    await cta.click()
+    await expect(page).toHaveURL(new RegExp(`${rooms}$`))
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    expect(await page.evaluate(() => 'sameDocument' in window)).toBe(true)
+  })
 }
 
-test('1440px: bố cục và ảnh theo M11; chữ, icon theo cỡ PO duyệt', async ({ page, request }) => {
+const style = (page: Page, selector: string) =>
+  page
+    .locator(selector)
+    .first()
+    .evaluate((node) => {
+      const value = getComputedStyle(node)
+      return {
+        size: `${parseFloat(value.fontSize)}/${parseFloat(value.lineHeight)}`,
+        family: value.fontFamily,
+        weight: value.fontWeight,
+        color: value.color,
+        spacing: value.letterSpacing,
+        background: value.backgroundColor,
+        shadow: value.boxShadow,
+      }
+    })
+
+test('1440px: bố cục, chữ và màu theo mockup about-v2', async ({ page, request }) => {
   await useDemoData(request)
   await page.setViewportSize({ width: 1440, height: 900 })
-  await open(page, '/en/about')
+  await open(page, '/about')
   const near = (actual: number, expected: number, tolerance: number, what: string) =>
     expect(Math.abs(actual - expected), `${what}: ${actual} ≈ ${expected}`).toBeLessThanOrEqual(
       tolerance,
     )
+  const middle = (found: { y: number; height: number }) => found.y + found.height / 2
+  const GREEN = 'rgb(23, 57, 31)'
+  const BODY = 'rgb(82, 87, 79)'
 
-  // Câu chuyện: chữ ≈ 508, ảnh ≈ 742 × 400, khối chữ ngang mép trên ảnh, tiêu đề một dòng.
-  const story = await box(page, band('about-story'))
+  // Câu chuyện: chữ : ảnh ≈ 40 : 60, đoạn văn không quá 480px, hai khối cùng tâm dọc, đường kẻ 80px.
   const storyImage = await box(page, `${band('about-story')} img`)
-  const storyEyebrow = await box(page, `${band('about-story')} p`)
-  const storyTitle = await box(page, '#about-story')
-  near(story.height, 481, 6, 'cao dải câu chuyện')
-  near(storyImage.x, 626, 4, 'mép trái ảnh')
-  near(storyImage.width, 742, 4, 'rộng ảnh')
-  near(storyImage.height, 400, 4, 'cao ảnh')
-  near(storyImage.y - story.y, 44, 2, 'lề trên')
-  near(storyEyebrow.y - storyImage.y, 10, 3, 'eyebrow ngang mép trên ảnh')
-  expect(storyTitle.height, 'tiêu đề một dòng').toBeLessThan(70)
+  const storyText = await box(page, `${band('about-story')} div:has(> #about-story)`)
+  near(storyText.width / (storyText.width + storyImage.width), 0.4, 0.01, 'tỉ lệ cột chữ')
+  near(middle(storyText), middle(storyImage), 2, 'tâm dọc câu chuyện')
+  expect(
+    (await box(page, `${band('about-story')} div[class*="space-y"]`)).width,
+  ).toBeLessThanOrEqual(480)
+  const rule = await box(page, '#about-story + span')
+  expect([rule.width, rule.height]).toEqual([80, 3])
 
-  // Ba cột rộng bằng nhau, hai vạch dọc.
-  const columns = await page.locator(`${band('about-features')} li`).all()
-  const sizes = []
-  for (const column of columns) sizes.push(await column.boundingBox())
-  expect(new Set(sizes.map((size) => Math.round(size?.width ?? 0))).size).toBe(1)
-  expect(new Set(sizes.map((size) => Math.round(size?.y ?? 0))).size).toBe(1)
-  near((await box(page, band('about-features'))).height, 219, 8, 'cao dải đặc trưng')
-  for (const selector of [`${band('about-features')} svg`, `${band('about-stay')} svg`]) {
-    const icon = await box(page, selector)
-    const size = selector.includes('features') ? 32 : 18
-    expect([icon.width, icon.height], selector).toEqual([size, size])
-  }
-  // Cỡ chữ và giãn dòng PO duyệt 2026-11-30.
-  const type = (selector: string) =>
-    page
-      .locator(selector)
-      .first()
-      .evaluate((node) => {
-        const style = getComputedStyle(node)
-        return `${parseFloat(style.fontSize)}/${parseFloat(style.lineHeight)}`
-      })
-  for (const id of ['about-story', 'about-stay']) {
-    expect(await type(`#${id}`), id).toMatch(/^32\//)
-    expect(await type(`${band(id)} p`), `eyebrow ${id}`).toMatch(/^12\//)
-    expect(await type(`${band(id)} div[class*="space-y"] p`), `thân ${id}`).toBe('15/24')
-  }
-  expect(await type(`${band('about-features')} h3`)).toMatch(/^22\//)
-  expect(await type(`${band('about-features')} li p`)).toBe('15/24')
-  expect(await type(`${band('about-stay')} li span`)).toBe('15/24')
-  for (const text of await page.locator(`${band('about-features')} li p`).all()) {
-    expect(
-      Math.round(((await text.boundingBox())?.height ?? 0) / 24),
-      'mô tả 2–3 dòng',
-    ).toBeLessThanOrEqual(3)
-  }
-
-  // Dịch vụ: ảnh ≈ 700 × 419 trái, chữ phải ngang mép trên, bốn cam kết cách nhau 40px.
-  const stay = await box(page, band('about-stay'))
+  // Dịch vụ: ảnh trái, hai khối cùng tâm dọc, cam kết hai cột đọc theo cột.
   const stayImage = await box(page, `${band('about-stay')} img`)
-  const stayEyebrow = await box(page, `${band('about-stay')} p`)
-  near(stay.height, 495, 8, 'cao dải dịch vụ')
-  near(stayImage.x, 72, 2, 'mép trái ảnh')
-  near(stayImage.width, 700, 4, 'rộng ảnh')
-  near(stayImage.height, 419, 4, 'cao ảnh')
-  near(stayEyebrow.x, 843, 4, 'mép trái chữ')
-  near(stayEyebrow.y - stayImage.y, 9, 3, 'eyebrow ngang mép trên ảnh')
-  const checks = await page.locator(`${band('about-stay')} li`).all()
-  const first = await checks[0]?.boundingBox()
-  const last = await checks[3]?.boundingBox()
-  near(((last?.y ?? 0) - (first?.y ?? 0)) / 3, 34, 2, 'khoảng cách cam kết')
+  const stayText = await box(page, `${band('about-stay')} div:has(> #about-stay)`)
+  near(middle(stayText), middle(stayImage), 2, 'tâm dọc dịch vụ')
+  const checks = []
+  for (const item of await page.locator(`${band('about-stay')} li`).all()) {
+    checks.push(await item.boundingBox())
+  }
+  expect(checks[1]?.x).toBe(checks[0]?.x)
+  expect(checks[2]?.y).toBe(checks[0]?.y)
+  expect(checks[2]?.x ?? 0).toBeGreaterThan(checks[0]?.x ?? 0)
 
-  // Trích dẫn: dải 210, chữ căn giữa ở 60,6% bề rộng, vạch 83px, chữ không đè cọ.
+  // Ba cột rộng bằng nhau trên dải olive, icon trong nền tròn, không đổ bóng.
+  const columns = []
+  for (const column of await page.locator(`${band('about-features')} li`).all()) {
+    columns.push(await column.boundingBox())
+  }
+  expect(new Set(columns.map((size) => Math.round(size?.width ?? 0))).size).toBe(1)
+  expect(new Set(columns.map((size) => Math.round(size?.y ?? 0))).size).toBe(1)
+  const panel = await style(page, `${band('about-features')} > div`)
+  expect(panel.background).toBe('rgb(240, 240, 229)')
+  expect(panel.shadow).toBe('none')
+  expect((await style(page, `${band('about-features')} li`)).shadow).toBe('none')
+  const circle = await box(page, `${band('about-features')} li > span`)
+  expect([circle.width, circle.height]).toEqual([64, 64])
+
+  // Mọi chữ là Reddit Sans; tiêu đề mục đậm 600, giãn dòng 1,25.
+  for (const id of ['about-story', 'about-features', 'about-stay']) {
+    const title = await style(page, `#${id}`)
+    expect(title.size, id).toBe('42/52.5')
+    expect(title.weight, id).toBe('600')
+    expect(title.family, id).toContain('bodyVietnamese')
+    expect(title.color, id).toBe(GREEN)
+  }
+  const subtitle = await style(page, `${band('about-features')} h3`)
+  expect(subtitle.size).toMatch(/^22\//)
+  expect(subtitle.family).toContain('bodyVietnamese')
+  for (const selector of [
+    `${band('about-story')} div[class*="space-y"] p`,
+    `${band('about-features')} li p`,
+    `${band('about-stay')} div[class*="space-y"] p`,
+  ]) {
+    const body = await style(page, selector)
+    expect(body.size, selector).toBe('16/28')
+    expect(body.color, selector).toBe(BODY)
+    expect(body.family, selector).toContain('bodyVietnamese')
+  }
+  const eyebrow = await style(page, `${band('about-story')} p`)
+  expect(eyebrow.size).toMatch(/^13\//)
+  expect(eyebrow.spacing).toBe('2px')
+
+  // Trích dẫn giữ nguyên: dải 210, chữ viết tay căn giữa ở 60,6% bề rộng, vạch 83px, chữ không đè cọ.
   const quoteBand = await box(page, '.mt-quote')
   const quote = await box(page, '.mt-quote-text')
   const art = await box(page, '.mt-quote-art')
@@ -210,8 +245,8 @@ test('1440px: bố cục và ảnh theo M11; chữ, icon theo cỡ PO duyệt', 
   near((await box(page, '.mt-quote-figure > span')).width, 83, 1, 'vạch')
 })
 
-for (const width of [320, 390, 768, 1280, 1440]) {
-  test(`bố cục ${width}px: thứ tự ảnh và chữ, không cuộn ngang, trích dẫn không đè cọ`, async ({
+for (const width of [320, 390, 768, 1024, 1280, 1440]) {
+  test(`bố cục ${width}px: thứ tự ảnh và chữ, cỡ tiêu đề, không cuộn ngang, trích dẫn không đè cọ`, async ({
     page,
     request,
   }) => {
@@ -219,7 +254,7 @@ for (const width of [320, 390, 768, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     for (const path of ['/about', '/en/about']) {
       await open(page, path)
-      const stacked = width < 1280
+      const stacked = width < 1024
       for (const [id, imageFirst] of [
         ['about-story', false],
         ['about-stay', true],
@@ -229,14 +264,17 @@ for (const width of [320, 390, 768, 1280, 1440]) {
         if (stacked) expect(image.y + image.height, id).toBeLessThanOrEqual(text.y)
         else if (imageFirst) expect(image.x + image.width, id).toBeLessThan(text.x)
         else expect(image.x, id).toBeGreaterThan(text.x + text.width)
+        const size = width < 768 ? 30 : width < 1280 ? 36 : 42
+        expect((await style(page, `#${id}`)).size, id).toMatch(new RegExp(`^${size}/`))
       }
-      const columns = await page.locator(`${band('about-features')} li`).all()
       const tops = new Set<number>()
-      for (const column of columns) tops.add(Math.round((await column.boundingBox())?.y ?? -1))
-      expect(tops.size).toBe(width < 768 ? 3 : 1)
+      for (const column of await page.locator(`${band('about-features')} li`).all()) {
+        tops.add(Math.round((await column.boundingBox())?.y ?? -1))
+      }
+      expect(tops.size).toBe(stacked ? 3 : 1)
       const art = await box(page, '.mt-quote-art')
       const quote = await box(page, '.mt-quote-text')
-      if (stacked) expect(quote.y).toBeGreaterThanOrEqual(art.y + art.height)
+      if (width < 1280) expect(quote.y).toBeGreaterThanOrEqual(art.y + art.height)
       else expect(quote.x).toBeGreaterThan(art.x + art.width * 0.7)
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),

@@ -15,6 +15,9 @@ const pms = vi.hoisted(() => ({
   getLocationContent: vi.fn(),
 }))
 vi.mock('@/lib/pms', () => pms)
+// Địa chỉ khách của request đang dựng trang: loader phải đưa nó vào mọi lời gọi PMS (AC-F6-21).
+const CONTEXT = vi.hoisted(() => ({ clientIp: '203.0.113.7' }))
+vi.mock('@/lib/request/pms-context', () => ({ pagePmsContext: async () => CONTEXT }))
 const sites = vi.hoisted(() => ({ loadSite: vi.fn() }))
 vi.mock('@/features/website-config/load-site', () => sites)
 
@@ -40,6 +43,7 @@ const site: SiteView = {
   tagline: 'Khẩu hiệu',
   templateCode: 'modern-tropical',
   bookingEnabled: false,
+  bookingMode: 'INSTANT',
   contact: {},
 }
 
@@ -136,7 +140,7 @@ describe('loadAbout', () => {
   it('một lời gọi nội dung kèm trang Giới thiệu theo ngôn ngữ', async () => {
     pms.getAboutContent.mockResolvedValue(ok(english()))
     const state = await loadAbout(site, 'en')
-    expect(pms.getAboutContent.mock.calls).toEqual([['en']])
+    expect(pms.getAboutContent.mock.calls).toEqual([['en', CONTEXT]])
     expect(state.kind === 'ready' && state.content.story?.title?.text).toBe('A home by the sea')
   })
 
@@ -260,7 +264,10 @@ describe('loadPolicy (ADR 031)', () => {
       kind: 'ready',
       text: { text: 'Terms body' },
     })
-    expect(pms.getLegalContent.mock.calls).toEqual([['en'], ['en']])
+    expect(pms.getLegalContent.mock.calls).toEqual([
+      ['en', CONTEXT],
+      ['en', CONTEXT],
+    ])
   })
 
   it('bản gốc vì thiếu bản dịch mang lang của đúng trường', async () => {
@@ -302,7 +309,7 @@ describe('loadContact', () => {
   it('một lời gọi nội dung kèm trang Liên hệ; giờ lễ tân và bản đồ lấy từ nội dung công bố', async () => {
     pms.getContactContent.mockResolvedValue(ok(fixture('website-content.localized-en.contact')))
     const state = await loadContact('en')
-    expect(pms.getContactContent.mock.calls).toEqual([['en']])
+    expect(pms.getContactContent.mock.calls).toEqual([['en', CONTEXT]])
     expect(state.kind === 'ready' && state.content).toMatchObject({
       intro: { title: { text: "Let's Stay in Touch" } },
       receptionHours: { text: 'Reception open 24/7' },
@@ -321,7 +328,7 @@ describe('loadLocation', () => {
   it('một lời gọi nội dung kèm trang Vị trí theo ngôn ngữ', async () => {
     pms.getLocationContent.mockResolvedValue(ok(fixture('website-content.localized-en.location')))
     const state = await loadLocation('en')
-    expect(pms.getLocationContent.mock.calls).toEqual([['en']])
+    expect(pms.getLocationContent.mock.calls).toEqual([['en', CONTEXT]])
     expect(state.kind === 'ready' && state.content.intro.title?.text).toBe(
       'In the heart of the bay',
     )

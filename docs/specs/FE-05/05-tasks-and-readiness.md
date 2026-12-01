@@ -1,7 +1,7 @@
 # FE-05 — Nhóm triển khai, độ sẵn sàng và hồ sơ Design Gate 3
 
 **Ngày:** 2026-11-29 · **Trạng thái:** M0 xong, **dừng chờ PO** cho G0…G7. Nhóm **GN đã triển khai** theo chỉ thị cùng ngày, chờ review · Chưa stage, commit, push; chưa sửa GitHub.
-**Cập nhật 2026-11-30 (hiện hành):** đủ 9 trang đã triển khai; Policies **PO ACCEPTED / COMPLETED** ([mục 17](#17-nghiệm-thu-chính-sách-và-tổng-kết-fe-05-2026-11-30)). Tổng kết, tiêu chí, backlog, điều kiện đóng Issue: [10](10-final-report.md). Issue #6 chưa đóng. Các mục dưới ghi lịch sử theo thời điểm.
+**Cập nhật 2026-11-30 (hiện hành):** đủ 9 trang đã triển khai; Policies **PO ACCEPTED / COMPLETED** ([mục 17](#17-nghiệm-thu-chính-sách-và-tổng-kết-fe-05-2026-11-30)). **Design Gate 3 ACCEPTED**, nghiệm thu giao diện 9 trang: [GOV-05/10](../GOV-05/10-gate-3-acceptance-record.md). Tổng kết, tiêu chí, backlog, điều kiện đóng Issue: [10](10-final-report.md). Issue #6 chưa đóng. Các mục dưới ghi lịch sử theo thời điểm.
 
 > **Phụ thuộc bổ sung (2026-11-29):** các nhóm G0…G7 **tạm dừng** cho tới khi [UI-01, UI-02, UI-03](../UI-01-02/05-tasks-and-readiness.md#3-phụ-thuộc-của-fe-05) được nghiệm thu. Sau đó FE-05 đọc nội dung theo locale, dùng `features/localization` và khối báo pháp lý; xét lại rủi ro "nội dung một ngôn ngữ" và Q5-09 (tiện ích khách sạn đã có nguồn).
 
@@ -74,7 +74,9 @@ SHA-256 tính 2026-11-29, trùng [GOV-05/01 mục 5](../GOV-05/01-mockup-invento
 | Quyết định cần có | [06 mục 3](06-reconciliation-and-open-questions.md#3-câu-hỏi-cần-po-quyết-định) |
 | Tiêu chí nghiệm thu | [01 mục 11](01-business-spec.md#11-tiêu-chí-nghiệm-thu) |
 
-### Bản chấp nhận (PO điền, chưa có)
+### Bản chấp nhận
+
+**Đã ghi ngày 2026-11-30:** [GOV-05/10](../GOV-05/10-gate-3-acceptance-record.md). Bảng trống dưới đây là mẫu lúc M0.
 
 | Trường | Giá trị |
 | --- | --- |
@@ -283,3 +285,9 @@ Chính sách hủy chưa có bản tiếng Anh nên `/en/cancellation-policy` hi
 | Mã nguồn FE-05 | không sửa thêm; không chạy lại kiểm thử |
 | Còn mở để đóng Issue | [10 mục 9](10-final-report.md#9-điều-kiện-đóng-issue-6) |
 | FE-06 | chỉ M0 ([FE-06](../FE-06/01-business-spec.md)); chưa triển khai |
+
+## 18. Chuẩn bị đóng FE-05 (2026-11-30)
+
+**Chỉ thị PO:** "FE-05 Closure & FE-06 M0 Refinement". Ghi nhận nghiệm thu giao diện Thư viện ảnh và Liên hệ; lập [bản chấp nhận Cổng 3](../GOV-05/10-gate-3-acceptance-record.md); Staging giữ trống Quyền riêng tư, Điều khoản; không đồng bộ văn bản demo; đóng đặt phòng trước khi phát hành website nếu FE-07 chưa xong; gửi thư thật, khả năng tiếp cận và regression còn thiếu chuyển FE-10. Mã Policies đã được chủ repo commit (`abcda33`). Không đổi dữ liệu nghiệp vụ Local hay Staging. Bộ đóng Issue: [10 mục 10](10-final-report.md#10-bộ-đóng-issue-6).
+
+**Quyết định cuối ("FE-05 Closure & FE-06 Final M0 Decisions", 2026-11-30):** Thư viện ảnh và Liên hệ **PO ACCEPTED** về giao diện; **Design Gate 3 ACCEPTED**; điều kiện production còn thiếu giữ trong backlog; không review hay kiểm thử lại FE-05; không đổi Staging. Commit và đóng Issue #6 chờ PO thực hiện hoặc cho phép riêng.

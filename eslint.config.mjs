@@ -2,7 +2,19 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 import nextVitals from 'eslint-config-next/core-web-vitals'
 import nextTypescript from 'eslint-config-next/typescript'
 
-const serverOnlyModules = ['@/lib/config/server', '@/lib/pms', '@/lib/pms/*']
+const serverOnlyModules = [
+  '@/lib/config/server',
+  '@/lib/pms',
+  '@/lib/pms/*',
+  '@/lib/request/*',
+  '@/features/booking/limit',
+  // Thân hai cửa đặt phòng và lần mở trang kết quả chỉ chạy ở server (FE-06).
+  '@/features/booking/api',
+  '@/features/booking/availability',
+  '@/features/booking/quote',
+  '@/features/booking/load-search',
+  '@/features/booking/page-start',
+]
 
 export default defineConfig([
   ...nextVitals,

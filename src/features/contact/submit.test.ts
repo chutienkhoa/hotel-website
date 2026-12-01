@@ -7,8 +7,14 @@ import {
   type CapturedLog,
 } from '../../../e2e/support/pms-harness'
 import type { MockPms } from '../../../e2e/support/mock-pms/server.mjs'
-import { resetSendSlotsForTests, SENDS_PER_WINDOW, takeSendSlot } from './rate-limit'
+import {
+  resetSendSlotsForTests,
+  sendSlotWaitSeconds,
+  SENDS_PER_WINDOW,
+  takeSendSlot,
+} from './rate-limit'
 import { handleContactInquiry } from './submit'
+import { resetServerConfigForTests } from '@/lib/config/server'
 
 // `POST /api/contact` chạy với adapter thật và PMS giả lập (ADR 030).
 
@@ -160,7 +166,45 @@ describe('gửi lời nhắn', () => {
     const response = await post(payload())
     expect(response.status).toBe(429)
     expect(await response.json()).toEqual({ status: 'limited' })
+    expect(Number(response.headers.get('retry-after'))).toBeGreaterThan(0)
+    expect(Number(response.headers.get('retry-after'))).toBeLessThanOrEqual(60)
     expect(sent()).toHaveLength(SENDS_PER_WINDOW)
+  })
+
+  it('số giây chờ tính theo lượt cũ nhất còn trong phút', () => {
+    for (let index = 0; index < SENDS_PER_WINDOW; index += 1) takeSendSlot(1_000 + index * 1_000)
+    expect(sendSlotWaitSeconds(31_000)).toBe(30)
+    expect(sendSlotWaitSeconds(60_999)).toBe(1)
+  })
+
+  it('PMS báo hết lượt: giữ Retry-After của PMS, đúng một lời gọi, không tự gửi lại', async () => {
+    mock.enqueue('sendContactInquiry', { kind: 'fixture', fixture: 'error.rate-limited' })
+    const response = await post(payload())
+    expect(response.status).toBe(429)
+    expect(response.headers.get('retry-after')).toBe('2')
+    expect(sent()).toHaveLength(1)
+  })
+
+  it('lỗi khác không mang Retry-After', async () => {
+    mock.enqueue('sendContactInquiry', { kind: 'fixture', fixture: 'error.internal-error' })
+    expect((await post(payload())).headers.get('retry-after')).toBeNull()
+  })
+
+  it('gửi địa chỉ khách do proxy đặt, bỏ X-Forwarded-For của trình duyệt, không ghi địa chỉ', async () => {
+    vi.stubEnv('TRUSTED_CLIENT_IP_HEADER', 'x-client-ip')
+    resetServerConfigForTests()
+    await post(payload(), {
+      'x-client-ip': '203.0.113.9',
+      'x-forwarded-for': '198.51.100.1',
+      'x-real-ip': '198.51.100.2',
+    })
+    expect(sent()[0].headers['x-forwarded-for']).toBe('203.0.113.9')
+    expect(logs.map((line) => line.text).join('\n')).not.toContain('203.0.113.9')
+  })
+
+  it('chưa cấu hình proxy: không gửi địa chỉ nào dù trình duyệt tự khai', async () => {
+    await post(payload(), { 'x-client-ip': '203.0.113.9', 'x-forwarded-for': '198.51.100.1' })
+    expect(sent()[0].headers['x-forwarded-for']).toBeUndefined()
   })
 
   it('lượt gửi mở lại sau một phút; lời gọi bị chặn không tốn lượt', async () => {

@@ -7,6 +7,7 @@ import {
   type RoomTypeDetailLocalized,
   type RoomTypeListLocalized,
 } from '@/lib/pms'
+import { pagePmsContext } from '@/lib/request/pms-context'
 import { roomImageUrl } from './image-url'
 import {
   MORE_ROOMS_LIMIT,
@@ -33,7 +34,7 @@ export async function loadRoomCard(
   room: Listed,
   locale: AppLocale,
 ): Promise<{ card: RoomCardData; amenities: string[] } | undefined> {
-  const detail = await getRoomType(room.slug, locale)
+  const detail = await getRoomType(room.slug, locale, await pagePmsContext())
   if (!detail.ok) {
     const { failure } = detail
     if (failure.kind === 'pms-error' && failure.code === 'NOT_FOUND') return undefined
@@ -59,7 +60,7 @@ export async function loadRoomCard(
 
 /** Mọi loại phòng công bố theo thứ tự PMS (một lời gọi danh sách và một lời gọi chi tiết mỗi phòng). */
 export async function loadCatalog(locale: AppLocale): Promise<CatalogState> {
-  const list = await listRoomTypes(locale)
+  const list = await listRoomTypes(locale, await pagePmsContext())
   if (!list.ok) return { kind: 'error' }
   const rooms = await Promise.all(list.data.roomTypes.map((room) => loadRoomCard(room, locale)))
   return {
@@ -114,7 +115,7 @@ function toRoomDetail({ roomType, localization }: RoomTypeDetailLocalized): Room
 
 /** Không tồn tại, không công bố hay slug sai mẫu đều là một kết quả: không tìm thấy (AC-02). */
 export async function loadRoom(slug: string, locale: AppLocale): Promise<RoomDetailState> {
-  const result = await getRoomType(slug, locale)
+  const result = await getRoomType(slug, locale, await pagePmsContext())
   if (result.ok) return { kind: 'ready', room: toRoomDetail(result.data) }
   const { failure } = result
   const missing =
@@ -125,7 +126,7 @@ export async function loadRoom(slug: string, locale: AppLocale): Promise<RoomDet
 
 /** Tối đa ba loại phòng khác, theo thứ tự PMS; chỉ cần danh sách. */
 export async function loadMoreRooms(slug: string, locale: AppLocale): Promise<MoreRoom[]> {
-  const list = await listRoomTypes(locale)
+  const list = await listRoomTypes(locale, await pagePmsContext())
   if (!list.ok) return []
   return list.data.roomTypes
     .filter((room) => room.slug !== slug)

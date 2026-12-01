@@ -11,6 +11,7 @@ import {
   getLegalContent,
   getLocationContent,
 } from '@/lib/pms'
+import { pagePmsContext } from '@/lib/request/pms-context'
 import { toContactContent, type ContactContent } from '@/features/contact/view-model'
 import { toLocationContent, type LocationContent } from './location-view'
 import { POLICY_PATHS, policyText, type PolicyKind } from './policy'
@@ -30,7 +31,7 @@ export type PolicyState = { kind: 'ready'; text?: Text } | { kind: 'unavailable'
  * lần render adapter gộp lời gọi giống nhau của metadata và trang.
  */
 export async function loadAbout(site: SiteView, locale: AppLocale): Promise<AboutState> {
-  const result = await getAboutContent(locale)
+  const result = await getAboutContent(locale, await pagePmsContext())
   if (!result.ok) return { kind: 'unavailable' }
   return {
     kind: 'ready',
@@ -48,7 +49,7 @@ export async function loadAbout(site: SiteView, locale: AppLocale): Promise<Abou
  * `site-config`, kèm thông báo gián đoạn.
  */
 export async function loadLocation(locale: AppLocale): Promise<LocationState> {
-  const result = await getLocationContent(locale)
+  const result = await getLocationContent(locale, await pagePmsContext())
   if (!result.ok) return { kind: 'unavailable' }
   const { location, localization, content } = result.data
   return {
@@ -62,7 +63,7 @@ export async function loadLocation(locale: AppLocale): Promise<LocationState> {
  * `site-config`, kèm thông báo gián đoạn, và không dựng biểu mẫu.
  */
 export async function loadContact(locale: AppLocale): Promise<ContactState> {
-  const result = await getContactContent(locale)
+  const result = await getContactContent(locale, await pagePmsContext())
   if (!result.ok) return { kind: 'unavailable' }
   const { contact, localization, content } = result.data
   return {
@@ -90,7 +91,7 @@ export async function loadPolicy(
   if (kind === 'cancellation') {
     return { kind: 'ready', text: policyText(site.cancellationText, site.cancellationTextLang) }
   }
-  const result = await getLegalContent(locale)
+  const result = await getLegalContent(locale, await pagePmsContext())
   if (!result.ok) return { kind: 'unavailable' }
   const { content, localization } = result.data
   const field = kind === 'privacy' ? 'privacyText' : 'termsText'
@@ -105,7 +106,7 @@ export async function loadPolicy(
  * dẫn phụ thuộc nguồn đó.
  */
 export async function loadContentPaths(locale: AppLocale): Promise<string[]> {
-  const result = await getFullWebsiteContent(locale)
+  const result = await getFullWebsiteContent(locale, await pagePmsContext())
   let read: ReturnType<typeof loadSite> | undefined
   const site = async () => {
     const state = await (read ??= loadSite(locale))

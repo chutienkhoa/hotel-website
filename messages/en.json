@@ -77,19 +77,118 @@
       "CHECKED_IN": "Checked in",
       "CHECKED_OUT": "Checked out",
       "NO_SHOW": "No-show"
+    },
+    "results": {
+      "title": "Search results",
+      "count": "{count, plural, one {# room type} other {# room types}}",
+      "summary": "{nights} · {from} – {to} · {guests}",
+      "stayPrice": "Whole stay, 1 room",
+      "nightly": "Nightly rates",
+      "capacity": "{count, plural, one {Up to # guest} other {Up to # guests}}",
+      "available": "Available",
+      "soldOut": "Sold out for these dates",
+      "details": "View details",
+      "quantity": "Number of {room}",
+      "modeInstant": "Confirmed when you book",
+      "modeRequest": "The hotel reviews your request",
+      "policy": "Cancellation policy",
+      "changeDates": "Change dates",
+      "allSoldOut": {
+        "title": "All room types are sold out for these dates",
+        "description": "Change dates or contact the hotel."
+      },
+      "empty": {
+        "title": "No rooms match these dates",
+        "description": "Change dates or contact the hotel."
+      },
+      "unavailable": {
+        "description": "Your search is kept."
+      }
+    },
+    "limited": {
+      "title": "Too many requests",
+      "description": "{seconds, plural, one {Try again in # second.} other {Try again in # seconds.}}",
+      "ready": "You can try again.",
+      "retry": "{seconds, plural, one {Try again in # second} other {Try again in # seconds}}"
+    },
+    "selection": {
+      "title": "Your selection",
+      "empty": "No rooms selected yet. Choose a quantity for each room type.",
+      "line": "{room} × {quantity}",
+      "capacity": "{count, plural, one {Up to # guest per room} other {Up to # guests per room}}",
+      "remove": "Remove {room}",
+      "note": "The hotel calculates the total; press the button to see it.",
+      "submit": "See total price",
+      "loading": "Getting your quote…",
+      "selected": "{count, plural, one {# room selected} other {# rooms selected}}",
+      "dropped": "A previous selection is no longer available",
+      "stale": {
+        "title": "Your search has changed",
+        "description": "Press “Search Rooms” to update the list before seeing the total."
+      }
+    },
+    "problems": {
+      "capacity": {
+        "title": "{count, plural, one {The selected rooms cannot accommodate # guest} other {The selected rooms cannot accommodate # guests}}",
+        "description": "Add a room or change the guests."
+      },
+      "minStay": "{limit, plural, one {The hotel requires a minimum stay of # night} other {The hotel requires a minimum stay of # nights}}",
+      "maxStay": "{limit, plural, one {The hotel accepts at most # night per booking} other {The hotel accepts at most # nights per booking}}",
+      "minLeadTime": "{limit, plural, one {Bookings must be made at least # hour before check-in} other {Bookings must be made at least # hours before check-in}}",
+      "maxRooms": "{limit, plural, one {At most # room per booking} other {At most # rooms per booking}}",
+      "changeStay": "Change your check-in or check-out date.",
+      "fewerRooms": "Reduce the number of rooms.",
+      "soldOut": {
+        "title": "Not enough {room} rooms left",
+        "unnamed": "A selected room type no longer has enough rooms",
+        "description": "The list has been refreshed. Choose quantities again."
+      },
+      "notPublished": {
+        "title": "A previous selection is no longer available",
+        "description": "The list has been refreshed. Choose quantities again."
+      },
+      "quoteFailed": {
+        "title": "We couldn't get a quote",
+        "description": "Your selection is kept."
+      }
+    },
+    "quote": {
+      "title": "Your quote",
+      "perRoom": "Price per room",
+      "total": "Total",
+      "cancellation": "Cancellation policy",
+      "cancellationLink": "View cancellation policy",
+      "deposit": "Deposit",
+      "noDeposit": "No deposit required.",
+      "depositDue": "{hours, plural, one {Deposit due within # hour of booking} other {Deposit due within # hours of booking}}",
+      "transfer": "Transfer details are provided after booking.",
+      "request": "No deposit is due with a booking request. Rooms are not held until the hotel confirms.",
+      "valid": "{minutes, plural, one {This quote is valid for <b># more minute</b>. Rooms are not held.} other {This quote is valid for <b># more minutes</b>. Rooms are not held.}}",
+      "ready": "Your quote is ready. Total {total}.",
+      "renew": "Get a new quote",
+      "contact": "Contact hotel",
+      "change": "Change selection",
+      "view": "View quote",
+      "expired": {
+        "title": "This quote has expired",
+        "description": "Get a new quote to continue."
+      },
+      "priceUpdated": {
+        "title": "Prices updated",
+        "description": "The quoted price differs from the search. The room list has been refreshed."
+      }
+    },
+    "stayCheck": {
+      "choose": "Choose this room",
+      "notListed": "We can't show a price for this room, please contact the hotel",
+      "nightly": "Nightly rates (1 room)",
+      "failed": {
+        "title": "We couldn't check availability",
+        "description": "Please try again."
+      }
     }
   },
   "home": {
-    "search": {
-      "title": "Room search",
-      "checkIn": "Check-in",
-      "checkOut": "Check-out",
-      "guests": "Guests",
-      "selectDate": "Select date",
-      "selectGuests": "Select guests",
-      "submit": "Search Rooms",
-      "unavailable": "Online booking is not available yet."
-    },
     "highlights": {
       "title": "Highlights"
     },
@@ -189,9 +288,9 @@
   "gallery": {
     "title": "Gallery",
     "description": "Photos from {hotel}.",
-    "eyebrow": "Our Gallery",
-    "heading": "A Glimpse of {hotel}",
-    "lead": "Spaces and moments at {hotel}.",
+    "eyebrow": "Explore our spaces",
+    "heading": "A Moment of Serenity",
+    "lead": "Discover the beauty of nature and our tranquil retreat through every image.",
     "all": "All",
     "filterLabel": "Filter photos by category",
     "count": "{count, plural, one {# photo} other {# photos}}",
@@ -208,14 +307,17 @@
       "eyebrow": "Our Story"
     },
     "stay": {
-      "eyebrow": "Our Hospitality"
+      "eyebrow": "Our Hospitality",
+      "cta": "Explore our rooms"
     },
     "empty": {
       "title": "The hotel has not published this content yet",
       "description": "Please contact the hotel for more information."
     },
     "features": {
-      "title": "Hotel characteristics"
+      "eyebrow": "What makes the difference",
+      "title": "Enjoy your stay your way",
+      "description": "Simple things that make a memorable stay at {hotel}."
     }
   },
   "location": {
@@ -386,5 +488,41 @@
     },
     "others": "Other policies",
     "help": "Questions?"
+  },
+  "search": {
+    "title": "Search Rooms",
+    "checkIn": "Check-in",
+    "checkOut": "Check-out",
+    "guests": "Guests",
+    "selectDate": "Select date",
+    "submit": "Search Rooms",
+    "check": "Check availability",
+    "searching": "Searching…",
+    "guestsValue": "{adults, plural, one {# adult} other {# adults}}, {children, plural, one {# child} other {# children}}",
+    "adults": "Adults",
+    "children": "Children",
+    "range": "From {min} to {max}",
+    "decrease": "Decrease {label}",
+    "increase": "Increase {label}",
+    "pickerTitle": "Select date",
+    "pickHint": "Select check-in, then check-out",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "monthCaption": "{month}/{year}",
+    "nights": "{count, plural, one {# night} other {# nights}}",
+    "chosen": "Selected: {value}",
+    "clear": "Clear",
+    "done": "Done",
+    "errors": {
+      "checkInRequired": "Choose a check-in date.",
+      "checkInPast": "That check-in date has passed. Choose another.",
+      "checkInInvalid": "The check-in date is not valid.",
+      "checkOutRequired": "Choose a check-out date.",
+      "checkOutOrder": "Choose a check-out date after check-in.",
+      "checkOutTooLong": "A booking can be at most {count} nights.",
+      "checkOutInvalid": "The check-out date is not valid.",
+      "adults": "Adults must be from 1 to 20.",
+      "children": "Children must be from 0 to 20."
+    }
   }
 }

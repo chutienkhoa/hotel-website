@@ -235,7 +235,7 @@ Phạm vi: [ADR 029](../../decisions/029-pms-managed-location-page.md). Dữ li�
 
 ## 12. Kết quả trang Liên hệ (2026-11-30)
 
-Phạm vi: [ADR 030](../../decisions/030-pms-managed-contact-page.md). **Chờ PO nghiệm thu.**
+Phạm vi: [ADR 030](../../decisions/030-pms-managed-contact-page.md). **PO ACCEPTED về giao diện** 2026-11-30 ([GOV-05/10](../GOV-05/10-gate-3-acceptance-record.md)); các mục chưa kiểm ở dưới chuyển FE-10.
 
 | Kiểm tra | Kết quả |
 | --- | --- |

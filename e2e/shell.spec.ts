@@ -65,7 +65,7 @@ test.describe('vỏ website trên bản build production', () => {
     await expect(links.first()).toHaveAttribute('aria-current', 'page')
     await expect(
       page.locator('header').getByRole('link', { name: vi.shell.cta.book, exact: true }),
-    ).toHaveAttribute('href', '/booking')
+    ).toHaveAttribute('href', '/rooms')
     const footer = page.locator('footer')
     await expect(footer).toContainText(HOTEL)
     await expect(footer).toContainText('Nghỉ dưỡng gần biển')

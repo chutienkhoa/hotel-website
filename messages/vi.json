@@ -77,19 +77,118 @@
       "CHECKED_IN": "Đã nhận phòng",
       "CHECKED_OUT": "Đã trả phòng",
       "NO_SHOW": "Không đến nhận phòng"
+    },
+    "results": {
+      "title": "Kết quả tìm phòng",
+      "count": "{count, plural, other {# loại phòng}}",
+      "summary": "{nights} · {from} – {to} · {guests}",
+      "stayPrice": "Cả kỳ, 1 phòng",
+      "nightly": "Giá từng đêm",
+      "capacity": "Tối đa {count} khách",
+      "available": "Còn phòng",
+      "soldOut": "Hết phòng cho ngày đã chọn",
+      "details": "Xem chi tiết",
+      "quantity": "Số lượng {room}",
+      "modeInstant": "Xác nhận ngay khi đặt",
+      "modeRequest": "Yêu cầu chờ khách sạn duyệt",
+      "policy": "Chính sách hủy",
+      "changeDates": "Đổi ngày",
+      "allSoldOut": {
+        "title": "Tất cả loại phòng đã hết cho ngày đã chọn",
+        "description": "Đổi ngày hoặc liên hệ khách sạn."
+      },
+      "empty": {
+        "title": "Chưa có phòng phù hợp cho ngày đã chọn",
+        "description": "Đổi ngày hoặc liên hệ khách sạn."
+      },
+      "unavailable": {
+        "description": "Tiêu chí của bạn vẫn được giữ."
+      }
+    },
+    "limited": {
+      "title": "Đang có nhiều yêu cầu",
+      "description": "Bạn có thể thử lại sau {seconds} giây.",
+      "ready": "Bạn có thể thử lại.",
+      "retry": "Thử lại sau {seconds} giây"
+    },
+    "selection": {
+      "title": "Lựa chọn của bạn",
+      "empty": "Chưa chọn phòng nào. Chọn số lượng ở từng loại phòng.",
+      "line": "{room} × {quantity}",
+      "capacity": "Tối đa {count} khách/phòng",
+      "remove": "Bỏ {room}",
+      "note": "Tổng giá do khách sạn tính, hiện sau khi bấm nút.",
+      "submit": "Xem tổng giá",
+      "loading": "Đang lấy báo giá…",
+      "selected": "{count, plural, other {# phòng đã chọn}}",
+      "dropped": "Một lựa chọn trước đó không còn phù hợp",
+      "stale": {
+        "title": "Tiêu chí đã đổi",
+        "description": "Bấm “Tìm phòng” để cập nhật danh sách trước khi xem tổng giá."
+      }
+    },
+    "problems": {
+      "capacity": {
+        "title": "Các phòng đã chọn không đủ chỗ cho {count} khách",
+        "description": "Thêm phòng hoặc đổi số khách."
+      },
+      "minStay": "Khách sạn yêu cầu ở tối thiểu {limit} đêm",
+      "maxStay": "Khách sạn nhận tối đa {limit} đêm cho một lần đặt",
+      "minLeadTime": "Cần đặt trước giờ nhận phòng ít nhất {limit} giờ",
+      "maxRooms": "Mỗi lần đặt tối đa {limit} phòng",
+      "changeStay": "Đổi ngày nhận hoặc trả phòng.",
+      "fewerRooms": "Giảm số phòng.",
+      "soldOut": {
+        "title": "{room} không còn đủ phòng",
+        "unnamed": "Một loại phòng đã chọn không còn đủ phòng",
+        "description": "Danh sách đã được làm mới. Chọn lại số lượng."
+      },
+      "notPublished": {
+        "title": "Một lựa chọn trước đó không còn phù hợp",
+        "description": "Danh sách đã được làm mới. Chọn lại số lượng."
+      },
+      "quoteFailed": {
+        "title": "Chưa lấy được báo giá",
+        "description": "Lựa chọn của bạn vẫn được giữ."
+      }
+    },
+    "quote": {
+      "title": "Báo giá của bạn",
+      "perRoom": "Giá cho một phòng",
+      "total": "Tổng tiền",
+      "cancellation": "Chính sách hủy",
+      "cancellationLink": "Xem trang Chính sách hủy",
+      "deposit": "Đặt cọc",
+      "noDeposit": "Không yêu cầu đặt cọc.",
+      "depositDue": "Cần đặt cọc trong {hours} giờ sau khi đặt",
+      "transfer": "Thông tin chuyển khoản chỉ có sau khi đặt.",
+      "request": "Yêu cầu đặt phòng chưa phải trả cọc. Phòng chưa được giữ cho tới khi khách sạn xác nhận.",
+      "valid": "Báo giá còn hiệu lực <b>{minutes} phút</b>. Phòng chưa được giữ.",
+      "ready": "Đã có báo giá. Tổng tiền {total}.",
+      "renew": "Lấy báo giá mới",
+      "contact": "Liên hệ khách sạn",
+      "change": "Đổi lựa chọn",
+      "view": "Xem báo giá",
+      "expired": {
+        "title": "Báo giá đã hết hạn",
+        "description": "Lấy báo giá mới để tiếp tục."
+      },
+      "priceUpdated": {
+        "title": "Giá đã cập nhật",
+        "description": "Giá trong báo giá khác giá lúc tìm. Danh sách phòng đã được làm mới."
+      }
+    },
+    "stayCheck": {
+      "choose": "Chọn phòng này",
+      "notListed": "Chưa xem được giá cho phòng này, vui lòng liên hệ khách sạn",
+      "nightly": "Giá từng đêm (1 phòng)",
+      "failed": {
+        "title": "Chưa xem được phòng trống",
+        "description": "Vui lòng thử lại."
+      }
     }
   },
   "home": {
-    "search": {
-      "title": "Tìm phòng",
-      "checkIn": "Ngày nhận phòng",
-      "checkOut": "Ngày trả phòng",
-      "guests": "Số khách",
-      "selectDate": "Chọn ngày",
-      "selectGuests": "Chọn số khách",
-      "submit": "Tìm phòng",
-      "unavailable": "Đặt phòng trực tuyến chưa khả dụng."
-    },
     "highlights": {
       "title": "Điểm nổi bật"
     },
@@ -189,9 +288,9 @@
   "gallery": {
     "title": "Thư viện ảnh",
     "description": "Hình ảnh tại {hotel}.",
-    "eyebrow": "Thư viện của chúng tôi",
-    "heading": "Một thoáng {hotel}",
-    "lead": "Không gian và khoảnh khắc tại {hotel}.",
+    "eyebrow": "Khám phá không gian",
+    "heading": "Một thoáng bình yên",
+    "lead": "Cảm nhận vẻ đẹp của thiên nhiên và không gian nghỉ dưỡng qua từng khung hình.",
     "all": "Tất cả",
     "filterLabel": "Lọc ảnh theo danh mục",
     "count": "{count, plural, other {# ảnh}}",
@@ -208,14 +307,17 @@
       "eyebrow": "Câu chuyện của chúng tôi"
     },
     "stay": {
-      "eyebrow": "Sự hiếu khách"
+      "eyebrow": "Sự hiếu khách",
+      "cta": "Khám phá phòng nghỉ"
     },
     "empty": {
       "title": "Khách sạn chưa công bố nội dung này",
       "description": "Vui lòng liên hệ khách sạn để biết thêm thông tin."
     },
     "features": {
-      "title": "Đặc trưng khách sạn"
+      "eyebrow": "Điều tạo nên sự khác biệt",
+      "title": "Tận hưởng kỳ nghỉ theo cách của bạn",
+      "description": "Những điều giản dị tạo nên trải nghiệm đáng nhớ tại {hotel}."
     }
   },
   "location": {
@@ -386,5 +488,41 @@
     },
     "others": "Chính sách khác",
     "help": "Cần hỏi thêm?"
+  },
+  "search": {
+    "title": "Tìm phòng",
+    "checkIn": "Ngày nhận phòng",
+    "checkOut": "Ngày trả phòng",
+    "guests": "Số khách",
+    "selectDate": "Chọn ngày",
+    "submit": "Tìm phòng",
+    "check": "Xem phòng trống",
+    "searching": "Đang tìm phòng…",
+    "guestsValue": "{adults} người lớn, {children} trẻ em",
+    "adults": "Người lớn",
+    "children": "Trẻ em",
+    "range": "Từ {min} đến {max}",
+    "decrease": "Giảm {label}",
+    "increase": "Tăng {label}",
+    "pickerTitle": "Chọn ngày",
+    "pickHint": "Chọn ngày nhận phòng, rồi ngày trả phòng",
+    "previousMonth": "Tháng trước",
+    "nextMonth": "Tháng sau",
+    "monthCaption": "Tháng {month}, {year}",
+    "nights": "{count, plural, other {# đêm}}",
+    "chosen": "Đã chọn: {value}",
+    "clear": "Xóa",
+    "done": "Xong",
+    "errors": {
+      "checkInRequired": "Chọn ngày nhận phòng.",
+      "checkInPast": "Ngày nhận phòng đã qua. Chọn ngày khác.",
+      "checkInInvalid": "Ngày nhận phòng không hợp lệ.",
+      "checkOutRequired": "Chọn ngày trả phòng.",
+      "checkOutOrder": "Chọn ngày trả phòng sau ngày nhận phòng.",
+      "checkOutTooLong": "Một lần đặt tối đa {count} đêm.",
+      "checkOutInvalid": "Ngày trả phòng không hợp lệ.",
+      "adults": "Số người lớn từ 1 đến 20.",
+      "children": "Số trẻ em từ 0 đến 20."
+    }
   }
 }

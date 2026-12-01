@@ -70,6 +70,21 @@ const cases: Array<{ name: string; env: Record<string, string | undefined>; vari
       variables: ['CANONICAL_ORIGIN'],
     },
     {
+      name: 'website sau proxy thiếu TRUSTED_CLIENT_IP_HEADER',
+      env: {
+        ...VALID_CONFIG_ENV,
+        CANONICAL_ORIGIN: `https://${SENTINEL}.test.invalid`.toLowerCase(),
+        ALLOWED_HOSTS: `${SENTINEL}.test.invalid`,
+        TRUSTED_CLIENT_IP_HEADER: undefined,
+      },
+      variables: ['TRUSTED_CLIENT_IP_HEADER'],
+    },
+    {
+      name: 'TRUSTED_CLIENT_IP_HEADER là header trình duyệt tự gửi được',
+      env: { ...VALID_CONFIG_ENV, TRUSTED_CLIENT_IP_HEADER: 'x-forwarded-for' },
+      variables: ['TRUSTED_CLIENT_IP_HEADER'],
+    },
+    {
       name: 'PMS_PUBLIC_SERVICE_KEY quá ngắn',
       env: { ...VALID_CONFIG_ENV, PMS_PUBLIC_SERVICE_KEY: `short-${SENTINEL}` },
       variables: ['PMS_PUBLIC_SERVICE_KEY'],

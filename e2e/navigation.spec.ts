@@ -137,9 +137,9 @@ test.describe('chuyển trang client-side', () => {
       await page.locator('main').getByRole('link', { name: messages.states.backHome }).click()
       await expectClientNavigation(page, home)
 
-      // Nút đặt phòng khi đặt trực tuyến mở (fixture mặc định).
+      // Nút đặt phòng khi đặt trực tuyến mở (fixture mặc định) dẫn tới trang phòng.
       await header.getByRole('link', { name: messages.shell.cta.book, exact: true }).click()
-      await expectClientNavigation(page, path('/booking'))
+      await expectClientNavigation(page, path('/rooms'))
 
       expect(seen.documents).toEqual([])
       expect(seen.prefetches).toEqual([])

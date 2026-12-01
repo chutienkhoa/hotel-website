@@ -1,6 +1,7 @@
 import 'server-only'
-import { getServerConfig } from '@/lib/config/server'
 import { sendContactInquiry, type PmsFailure } from '@/lib/pms'
+import { isJson, readBody, sameSite } from '@/lib/request/guard'
+import { pmsContextFrom } from '@/lib/request/pms-context'
 import {
   INQUIRY_FIELDS,
   isContactSubject,
@@ -10,7 +11,7 @@ import {
   type InquiryOutcome,
   type InquiryPayload,
 } from './inquiry'
-import { takeSendSlot } from './rate-limit'
+import { sendSlotWaitSeconds, takeSendSlot } from './rate-limit'
 
 // `POST /api/contact` (ADR 030): kiểm tại biên, chống spam, rồi chuyển cho PMS. Không ghi thân, tên, email hay
 // nội dung vào log; mọi phản hồi `no-store`.
@@ -29,47 +30,22 @@ const STATUS: Record<InquiryOutcome['status'], number> = {
   unknown: 502,
 }
 
-function answer(outcome: InquiryOutcome, status = STATUS[outcome.status]): Response {
+function answer(
+  outcome: InquiryOutcome,
+  status = STATUS[outcome.status],
+  retryAfterSeconds?: number,
+): Response {
   return Response.json(outcome, {
     status,
     headers: {
       'Cache-Control': 'no-store',
       'X-Robots-Tag': 'noindex, nofollow, noarchive',
+      ...(retryAfterSeconds === undefined ? {} : { 'Retry-After': String(retryAfterSeconds) }),
     },
   })
 }
 
 const refused = (status: number) => answer({ status: 'blocked' }, status)
-
-/**
- * Chỉ nhận lời gọi từ trang của chính website: `Origin` phải là một host đã cấu hình với scheme của canonical
- * origin. Không dùng header `Host` của request.
- */
-function sameSite(request: Request): boolean {
-  const { canonicalOrigin, allowedHosts } = getServerConfig()
-  const scheme = new URL(canonicalOrigin).protocol
-  const origin = request.headers.get('origin')
-  return origin !== null && allowedHosts.some((host) => origin === `${scheme}//${host}`)
-}
-
-/** Đọc thân theo luồng và dừng ngay khi quá cỡ. */
-async function readBody(request: Request): Promise<string | undefined> {
-  const reader = request.body?.getReader()
-  if (!reader) return ''
-  const decoder = new TextDecoder()
-  let size = 0
-  let text = ''
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) return text + decoder.decode()
-    size += value.byteLength
-    if (size > MAX_BODY_BYTES) {
-      await reader.cancel()
-      return undefined
-    }
-    text += decoder.decode(value, { stream: true })
-  }
-}
 
 /** Đúng hình dạng form gửi: đủ và chỉ các khóa đã biết, đúng kiểu. Không có trường người nhận. */
 function parsePayload(text: string): InquiryPayload | undefined {
@@ -133,10 +109,8 @@ function failureOutcome(failure: PmsFailure): InquiryOutcome {
 
 export async function handleContactInquiry(request: Request): Promise<Response> {
   if (!sameSite(request)) return refused(403)
-  if (!/^application\/json\s*(;|$)/i.test(request.headers.get('content-type') ?? '')) {
-    return refused(415)
-  }
-  const body = await readBody(request)
+  if (!isJson(request)) return refused(415)
+  const body = await readBody(request, MAX_BODY_BYTES)
   if (body === undefined) return refused(413)
   const payload = parsePayload(body)
   if (!payload) return answer({ status: 'invalid', fields: [] })
@@ -149,14 +123,21 @@ export async function handleContactInquiry(request: Request): Promise<Response> 
   if (Object.keys(problems).length > 0 || !isContactSubject(subject)) {
     return answer({ status: 'invalid', fields: INQUIRY_FIELDS.filter((name) => problems[name]) })
   }
-  if (!takeSendSlot()) return answer({ status: 'limited' })
-  const result = await sendContactInquiry({
-    submissionId: payload.submissionId,
-    locale: payload.locale,
-    fullName: values.fullName,
-    email: values.email,
-    subject,
-    message: values.message,
-  })
-  return answer(result.ok ? { status: 'accepted' } : failureOutcome(result.failure))
+  if (!takeSendSlot()) return answer({ status: 'limited' }, STATUS.limited, sendSlotWaitSeconds())
+  const result = await sendContactInquiry(
+    {
+      submissionId: payload.submissionId,
+      locale: payload.locale,
+      fullName: values.fullName,
+      email: values.email,
+      subject,
+      message: values.message,
+    },
+    pmsContextFrom(request.headers),
+  )
+  if (result.ok) return answer({ status: 'accepted' })
+  const { failure } = result
+  const wait = failure.kind === 'pms-error' ? failure.retryAfterSeconds : undefined
+  const outcome = failureOutcome(failure)
+  return answer(outcome, STATUS[outcome.status], outcome.status === 'limited' ? wait : undefined)
 }

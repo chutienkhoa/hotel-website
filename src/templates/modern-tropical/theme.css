@@ -47,6 +47,15 @@
   --ds-info-fg: #17325c;
   --ds-note-bg: #eff1db;
 
+  /* Thân trang Giới thiệu (mockup about-v2, PO 2026-12-01): chữ nội dung, dải đặc trưng olive nhạt, nền icon. */
+  --ds-about-text: #52574f;
+  --ds-about-band: #f0f0e5;
+  --ds-about-icon-bg: #e2e6d1;
+  --ds-about-divider: #d8dac8;
+  /* Phần mở đầu Thư viện ảnh (PO 2026-12-01): chữ mô tả và vạch trang trí màu đồng. */
+  --ds-gallery-text: #62665c;
+  --ds-accent-bronze: #ac8b65;
+
   --ds-on-image: #ffffff;
   --ds-on-image-eyebrow: #fbf1e3;
   /*
@@ -493,29 +502,6 @@
 }
 
 /*
- * Ba đặc trưng của trang Giới thiệu (M11): khoảng cách chữ tới mép cột như mockup (đo ở 1440), co theo bề rộng.
- */
-@media (width >= 48rem) {
-  .mt-about-features > li {
-    padding-inline: 20px;
-  }
-}
-
-@media (width >= 80rem) {
-  .mt-about-features > li {
-    padding-inline: clamp(40px, 4.58vw, 66px) 24px;
-  }
-
-  .mt-about-features > li:first-child {
-    padding-inline-start: clamp(44px, 5.2vw, 75px);
-  }
-
-  .mt-about-features > li:nth-child(3) {
-    padding-inline-start: clamp(36px, 3.96vw, 57px);
-  }
-}
-
-/*
  * Trích dẫn trang Giới thiệu (M11): ảnh cọ bên trái chuyển mềm sang nền kem, chữ viết tay (ADR 028) căn giữa
  * vùng bên phải. Dưới 1280 ảnh là dải phía trên và chuyển xuống nền kem.
  */
@@ -711,5 +697,15 @@
 @media (prefers-reduced-motion: reduce) {
   .mt-spinner {
     animation: none;
+  }
+}
+
+/*
+ * Thanh dính đáy của trang kết quả (FE-06, dưới 1280): chừa chỗ khi trình duyệt cuộn tới mục đang focus để thanh
+ * không che nó.
+ */
+@media (width < 80rem) {
+  .theme-modern-tropical:has([data-booking-bar]) {
+    scroll-padding-bottom: 5.5rem;
   }
 }
