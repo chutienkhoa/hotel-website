@@ -73,6 +73,10 @@ BOOKING_ATTEMPT_SECRET=<chuỗi ngẫu nhiên ≥ 32 ký tự>   # cần để c
 - `.env` và `.env.*` (trừ `.env.example`) nằm trong `.gitignore`. Next.js nạp tệp `.env*` từ thư mục gốc dự án, không từ `src/`. `.env.local` không được nạp khi `NODE_ENV=test`.
 - Staging và production nhận biến qua cơ chế triển khai (FE-11), không qua tệp trong repo.
 
+## Image Docker (STG-WEB-02)
+
+Sáu biến ở trên truyền vào container **lúc chạy**; build image không cần biến nào và không đọc tệp `.env*` (bị loại khỏi build context). Image đặt sẵn các biến của máy chủ, không phải cấu hình ứng dụng: `NODE_ENV=production`, `HOSTNAME=0.0.0.0` (thiếu thì Docker đặt bằng ID container và server chỉ nghe địa chỉ đó), `PORT=3000`, `NEXT_TELEMETRY_DISABLED=1`. `NODE_OPTIONS=--max-old-space-size=512` đặt ở Compose khi triển khai ([số đo](../specs/STG-WEB/03-packaging.md#4-giới-hạn-tài-nguyên)).
+
 ## Chưa cấu hình (thuộc task sau)
 
 | Cấu hình cần quản lý | Task | Ghi chú |

@@ -45,6 +45,10 @@ Next.js gửi telemetry ẩn danh theo mặc định. Đặt `NEXT_TELEMETRY_DIS
 
 Lần đầu chạy E2E: `pnpm exec playwright install chromium webkit`. Trên Linux cần thêm thư viện hệ thống (`pnpm exec playwright install-deps`); chưa kiểm chứng ở repo này.
 
+Image Docker: `docker buildx build --platform linux/amd64 --load -t hotel-website:local .` (cần `public/instance/` trên máy build; xem [hướng dẫn triển khai mục 2.4](docs/deployment/deployment-guide.md#24-image-website-stg-web-02)). Bản build dùng `output: 'standalone'` nên `pnpm start` in một cảnh báo của Next.js nhưng vẫn chạy.
+
+Deploy **STAGING**: `./deploy-production.sh` ([runbook](docs/deployment/staging-runbook.md)); thử script trên máy: `scripts/deploy/test-deploy.sh`.
+
 ## Cấu hình
 
 Mọi biến chỉ đọc **phía server lúc chạy**, qua `src/lib/config/server.ts`. Không có biến `NEXT_PUBLIC_*`. Chi tiết, quy tắc và cách kiểm tra: [docs/development/environment-variables.md](docs/development/environment-variables.md).

@@ -82,7 +82,7 @@ Chưa có ảnh khớp hẳn: M01 dải ảnh 4 (gần nhất `destination/beach
 
 ### Cấu hình ảnh của instance
 
-Thư mục `public/instance/` không được commit. Máy phát triển nối ảnh vào bằng liên kết tượng trưng. Tệp phải có **lúc build** (Next.js chỉ phục vụ tệp `public/` có sẵn); cách đưa vào từng instance thuộc FE-11.
+Thư mục `public/instance/` không được commit. Máy phát triển nối ảnh vào bằng liên kết tượng trưng. Tệp phải có **lúc build** (Next.js chỉ phục vụ tệp `public/` có sẵn). Triển khai bằng Docker (PO 2026-12-01): ảnh đóng vào image từ máy deploy, bước build thay liên kết bằng tệp thật và thất bại khi thiếu ảnh ([STG-WEB/03](../specs/STG-WEB/03-packaging.md#2-build-và-chạy)).
 
 | Tệp mô tả | Nội dung |
 | --- | --- |

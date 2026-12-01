@@ -665,3 +665,24 @@ Bổ sung vào danh sách việc còn mở ở mục 27:
 | PMS thật | FE-08 **chưa** nghiệm thu: mail và scheduler tắt nên màn chi tiết chưa mở được bằng liên kết thật |
 | M4 | chưa bắt đầu; cần nghiệm thu M2, M3, mail PMS, dữ liệu thử; **P1** trước nghiệm thu cuối |
 | FE-07 M6 | điều kiện nghiệm thu giữ nguyên |
+
+## 43. Triển khai STAGING: STG-WEB (2026-12-01)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| STG-WEB-01 khảo sát và kiến trúc | PO chấp thuận kiến trúc, quyết định Q1–Q8 ([quyết định, điều kiện, trình tự](../STG-WEB/02-decisions-and-deployment-sequence.md)) |
+| STG-WEB-02 đóng gói Docker | **PO đã nghiệm thu** ([kết quả](../STG-WEB/03-packaging.md)) |
+| STG-WEB-03 script deploy | **PO đã nghiệm thu implementation local**; thử bằng giả lập, chưa chạy với VPS ([kết quả](../STG-WEB/04-deploy-script.md), [runbook](../../deployment/staging-runbook.md)) |
+| STG-WEB-04, 05 phía PMS | PO đã nghiệm thu implementation local (repo PMS); chưa áp dụng lên VPS. DNS, network `hotel-web` và `/opt/hotel-website` PO đã tạo |
+| Thứ tự với FE-09 | PO cho phép deploy **STAGING** trước FE-09, có kiểm soát truy cập (thay phụ thuộc ở mục 6 cho STAGING). Production vẫn bị chặn |
+| Tiếp theo | `.env` website, cấu hình PMS trên VPS, rồi deploy đầu ([trình tự](../STG-WEB/02-decisions-and-deployment-sequence.md#5-trình-tự-triển-khai)) |
+
+Backlog tài nguyên (PO: không tối ưu chuyên sâu trong STG-WEB-02; [số đo](../STG-WEB/03-packaging.md#4-giới-hạn-tài-nguyên)):
+
+| Task | ID | Việc |
+| --- | --- | --- |
+| **FE-10** | F10-16 | Kiểm tải và thời gian hiển thị ảnh với lưu lượng thực tế trên phần cứng đích |
+| **FE-11** | F11-RES-1 | Đo bộ nhớ và độ trễ trên VPS thật; chỉnh giới hạn 768 MiB, 1 vCPU, heap 512 MiB nếu cần |
+| | F11-RES-2 | Bộ nhớ gần trần khi tối ưu nhiều ảnh cùng lúc (đỉnh 750 MiB trong bài dồn tải `amd64` giả lập) |
+| | F11-RES-3 | Cache ảnh rỗng sau deploy; ảnh phòng và thư viện dùng chung hạn mức ảnh của PMS, có thể `429` nhất thời |
+| | F11-RES-4 | Đặt trần đĩa cho cache ảnh; liên quan B-5 (FE-09) |

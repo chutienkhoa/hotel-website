@@ -29,3 +29,7 @@ Không đổi mã Java, hợp đồng, hạn mức hay mặc định của PMS. 
 - Nhiều khách sau một địa chỉ công khai chung một mức.
 - Website là thành phần được tin: bị chiếm thì chọn được địa chỉ khách, gồm khóa giới hạn đăng nhập của PMS.
 - **Kiểm trên Staging bằng hai mạng thật là điều kiện bắt buộc trước production** (FE-11, RL-09). Chống bot, giới hạn nhiều instance và hardening còn lại thuộc FE-09.
+
+## Bổ sung 2026-12-01 (STG-WEB, PO chấp thuận)
+
+Chuỗi proxy và quy tắc tin cậy ở trên giữ nguyên. Cách đặt hạ tầng đổi: website là **Compose project riêng**, nối PMS qua network ngoài `hotel-web` (chỉ Caddy và website), để vòng đời triển khai của hai bên độc lập; mục 8 bổ sung che `idempotencyKey` trong URL của log Caddy. Chi tiết: [STG-WEB/02](../specs/STG-WEB/02-decisions-and-deployment-sequence.md).

@@ -56,7 +56,9 @@ Cấu hình đầy đủ (Caddyfile, Compose, `.env`) và cùng bộ điều ki�
 | Website | `TRUSTED_CLIENT_IP_HEADER=x-client-ip`, `PMS_ORIGIN=https://<tên-miền-PMS>`, `CANONICAL_ORIGIN=https://<tên-miền-website>`, `ALLOWED_HOSTS`, `PMS_PUBLIC_SERVICE_KEY`, `BOOKING_ATTEMPT_SECRET` ([mục 2.3](#23-đặt-phòng-adr-034)) |
 | PMS | `LOGIN_THROTTLE_TRUSTED_PROXIES=<IP Caddy mạng backend>/32,<IP website>/32` |
 
-Cấu hình phía website cần: **image website** (chưa có `Dockerfile` trong repo; FE-11 quyết cách build, Node 24, `pnpm build` rồi `next start`).
+Cấu hình phía website cần: **image website** (`Dockerfile` ở gốc repo, [mục 2.4](#24-image-website-stg-web-02)).
+
+Cập nhật 2026-12-01 (STG-WEB, PO chấp thuận): website chạy **Compose project riêng** trên network ngoài `hotel-web`, không gộp vào Compose của PMS như tệp mẫu; log Caddy phải che thêm `idempotencyKey` trong URL. Cấu hình đề xuất, điều kiện và trình tự: [STG-WEB/01](../specs/STG-WEB/01-survey-report.md#3-kiến-trúc-được-chấp-thuận), [STG-WEB/02](../specs/STG-WEB/02-decisions-and-deployment-sequence.md).
 
 | Giới hạn | Mức mỗi phút | Ghi chú |
 | --- | --- | --- |
@@ -101,6 +103,17 @@ Bổ sung 2026-12-01 (FE-07 M1). PO chấp nhận **một instance website** cho
 | Cần hơn một instance | quyết định mới: sổ lần gửi và bộ đếm phải chuyển sang kho dùng chung |
 
 **Kiểm trước khi mở đặt phòng:** số container website đang phục vụ bằng 1; hai giá trị của PMS ở bảng trên đúng; biến bí mật đã đặt (không in giá trị).
+
+### 2.4 Image website (STG-WEB-02)
+
+```bash
+docker buildx build --platform linux/amd64 --load -t hotel-website:<tag> .
+```
+
+- Build từ thư mục có `public/instance/` của đúng instance (ảnh không nằm trong Git). Thiếu `hero.json`, liên kết hỏng hay thiếu tệp được khai thì build thất bại; instance không có banner dùng `--build-arg INSTANCE_ASSETS=none`.
+- Không biến cấu hình hay secret nào cần lúc build. Container nhận sáu biến [cấu hình](../development/environment-variables.md) lúc chạy.
+- Chạy `node server.js` bằng người dùng `node`, cổng 3000; health check gọi `/api/health` (không gọi PMS).
+- Chi tiết và kết quả kiểm: [STG-WEB/03](../specs/STG-WEB/03-packaging.md). Deploy STAGING bằng `./deploy-production.sh` theo [runbook](staging-runbook.md); **chưa triển khai môi trường nào**.
 
 ## 3. Đưa vào phục vụ và theo dõi
 

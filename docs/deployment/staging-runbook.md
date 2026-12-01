@@ -1,0 +1,208 @@
+# Runbook: deploy Hotel Website lên STAGING
+
+Sau khi chuẩn bị hạ tầng một lần, mỗi lần deploy chỉ cần chạy trên Mac:
+
+```bash
+./deploy-production.sh
+```
+
+Tên script theo PMS; **đích duy nhất là STAGING** `https://customer.pmshotelvietnam.com`, không có tùy chọn đổi. Production chưa được triển khai. `<user>@<vps>` dưới đây là tài khoản SSH của VPS (mặc định trong script).
+
+## 1. Máy Mac (một lần)
+
+| Cần | Cách |
+| --- | --- |
+| Docker Desktop đang chạy, có `buildx` | |
+| Đăng nhập GHCR | `docker login ghcr.io -u chutienkhoa` (token có `write:packages`, như khi deploy PMS) |
+| SSH | Khóa dùng cho PMS (`~/.ssh/ovh_hotel_pms`, quyền 600); host key đã có trong `known_hosts` |
+| Mã đã commit | Cây làm việc sạch; script chỉ build `HEAD` |
+| Ảnh instance | `public/instance/hero/hero.json` và ảnh nằm trên máy này (không commit) |
+| Tùy chọn: kiểm qua Caddy | Tạo `~/.hotel-website-deploy/netrc` (quyền 600), một dòng `machine customer.pmshotelvietnam.com login <user> password <mật khẩu Basic Auth>`. Có tệp thì script kiểm thêm 200 và `noindex` qua Caddy |
+
+## 2. Hạ tầng (một lần, làm đúng thứ tự)
+
+Script **không** làm bước nào ở mục này và dừng nếu thiếu.
+
+| Thứ tự | Việc | Theo |
+| --- | --- | --- |
+| 1 | DNS, kiểm network `hotel-web`, thư mục và `.env` của website | mục 2.1–2.3 |
+| 2 | Caddy, trusted proxy, link email, chép service key | runbook PMS, bước A–G (mục 2.4) |
+| 3 | Kiểm hạ tầng | mục 2.5 |
+
+### 2.1 DNS
+
+Bản ghi **A** `customer` trỏ cùng địa chỉ với `pmshotelvietnam.com`. Không tạo AAAA.
+
+### 2.2 Network dùng chung
+
+`hotel-web` **đã có trên VPS** (PO xác nhận 2026-12-01): `172.19.0.0/16`, gateway `172.19.0.1`, IPv6 tắt. **Không tạo, xóa hay tạo lại**; cũng **không tạo lại network `backend`** của PMS. Chỉ kiểm:
+
+```bash
+sudo docker network inspect hotel-web --format 'ipv6={{.EnableIPv6}} {{range .IPAM.Config}}subnet={{.Subnet}} gateway={{.Gateway}}{{end}}'
+```
+
+Kết quả khác các giá trị trên thì dừng và đối chiếu lại địa chỉ trước khi làm tiếp.
+
+| Địa chỉ cố định (PO xác nhận) | Giá trị |
+| --- | --- |
+| Caddy trên `backend` | `172.18.0.4` (duy trì) |
+| Caddy trên `hotel-web` | `172.19.0.2` |
+| Website (`WEBSITE_INTERNAL_IP`) | `172.19.0.10` |
+
+Script không kiểm địa chỉ website thuộc dải của network: sai thì bước tạo container lỗi và lần deploy đầu được hoàn nguyên.
+
+**Trusted proxy** (PO xác nhận 2026-12-01; áp dụng theo runbook PMS):
+
+- PMS `.env`: giữ giá trị hiện tại `LOGIN_THROTTLE_TRUSTED_PROXIES=172.18.0.4`, **chỉ nối thêm** `172.19.0.10`, thành `172.18.0.4,172.19.0.10`. Địa chỉ không có `/` là đúng một địa chỉ.
+- Caddyfile đang chạy giữ nguyên (gồm `www`); chỉ thêm ở đầu khối toàn cục có `trusted_proxies static 172.19.0.10/32` và bộ lọc log, kèm `import` site website.
+
+Cả hai chỗ đều cần để PMS thấy đúng địa chỉ khách: thiếu một chỗ thì cả website chung một bộ đếm 60 lời gọi dữ liệu mỗi phút (một lượt trang chủ dùng khoảng 15–18), 300 ảnh và 5 yêu cầu link Manage Booking mỗi phút.
+
+### 2.3 Thư mục và `.env` của website
+
+Làm **trước** runbook PMS: bước B của nó tạo khóa trong thư mục này, bước F3 điền service key vào `.env`.
+
+Trên VPS:
+
+```bash
+sudo mkdir -p /opt/hotel-website/backups && sudo chown -R "$USER": /opt/hotel-website
+```
+
+Trên Mac, trong repo website:
+
+```bash
+scp -i ~/.ssh/ovh_hotel_pms deploy/compose.yaml deploy/.env.example <user>@<vps>:/opt/hotel-website/
+```
+
+Trên VPS (secret không hiện ra màn hình; **chỉ chạy khi chưa có `.env`**):
+
+```bash
+cd /opt/hotel-website
+if [ -e .env ]; then echo ".env đã có: không ghi đè"; else
+  ( umask 077
+    { grep -v '^BOOKING_ATTEMPT_SECRET=' .env.example
+      printf 'BOOKING_ATTEMPT_SECRET=%s\n' "$(openssl rand -base64 48 | tr -d '\n')"
+    } > .env )
+fi
+chmod 600 .env
+```
+
+Giữ dòng `PMS_PUBLIC_SERVICE_KEY=` để trống: runbook PMS bước F3 điền giá trị. `WEBSITE_INTERNAL_IP` giữ `172.19.0.10` ([mục 2.2](#22-network-dùng-chung)).
+
+Package `ghcr.io/chutienkhoa/hotel-website` phải **riêng tư**. VPS cần quyền pull: nếu token đang đăng nhập cho PMS không đọc được package mới, chạy `sudo docker login ghcr.io` với token có `read:packages`.
+
+### 2.4 Phía PMS: Caddy, trusted proxy, link email
+
+Làm bước **A–G** của runbook repo PMS `docs/operations/website-staging-infrastructure.md` (giữ cả hai khóa deploy trong lúc làm, nhả ở cuối). Nó cài `/opt/hotel-pms/compose.override.yaml` và `/opt/hotel-pms/caddy-sites/website.caddy`, và tạo lại `caddy` rồi `app` (PMS gián đoạn ngắn). Website cần kết quả sau:
+
+| Cần | Giá trị |
+| --- | --- |
+| Caddy trên `hotel-web` | alias `pmshotelvietnam.com` |
+| Site `customer.pmshotelvietnam.com` | Basic Auth, `X-Robots-Tag "noindex, nofollow"`, `reverse_proxy hotel-website:3000`, ghi đè `X-Client-IP`, bỏ `Authorization` |
+| Trusted proxy | PMS và Caddy tin thêm đúng `172.19.0.10`, không dùng cả dải ([mục 2.2](#22-network-dùng-chung)) |
+| Log Caddy | không header, địa chỉ khách, chuỗi query (**điều kiện trước khi mở website**) |
+| Link Manage Booking | `https://customer.pmshotelvietnam.com/manage-booking#token={token}`; email dùng địa chỉ override |
+
+### 2.5 Kiểm hạ tầng
+
+Trên VPS:
+
+```bash
+cd /opt/hotel-website
+# Chỉ in tên và độ dài: cả hai phải ≥ 32.
+awk -F= '/^(PMS_PUBLIC_SERVICE_KEY|BOOKING_ATTEMPT_SECRET)=/ { print $1, length($0) - length($1) - 1 }' .env
+sudo docker compose config --quiet && echo "compose OK"
+ls -d .deploy.lock /opt/hotel-pms/.deploy.lock 2>/dev/null     # không có kết quả
+```
+
+Trên Mac:
+
+```bash
+curl -sS -o /dev/null -D - https://customer.pmshotelvietnam.com/api/health
+```
+
+Kỳ vọng `401`, chứng chỉ hợp lệ, có `x-robots-tag`. Website chưa chạy vẫn phải là `401`.
+
+## 3. Deploy
+
+### Lần đầu
+
+1. Trong PMS Admin **đóng nhận đặt phòng trực tuyến** (Q7).
+2. `./deploy-production.sh --dry-run --first-deploy` và xử lý mọi dòng `BLOCKER`.
+3. `./deploy-production.sh --first-deploy`.
+4. Mở website bằng trình duyệt (có mật khẩu): trang chủ, phòng, chi tiết phòng, vi và en, banner.
+5. Kiểm log Caddy (trong `/opt/hotel-pms`), kỳ vọng `0`:
+   `sudo docker compose logs caddy | grep -ciE 'x-pms-service-key|x-manage-session|idempotencyKey=[A-Za-z0-9]|"remote_ip"|"headers"'`
+6. Đạt thì PO mở đặt phòng. Chỉ bỏ override email sau khi xác minh dữ liệu STAGING (runbook email PMS mục 1.1).
+
+### Các lần sau
+
+```bash
+./deploy-production.sh            # thêm --dry-run để chỉ kiểm
+```
+
+| Tham số | Ý nghĩa |
+| --- | --- |
+| `--dry-run` | Build và kiểm tại máy, đọc VPS; không push, không ghi, không đổi container. Mã thoát 2 nếu bị chặn |
+| `--first-deploy` | Bắt buộc đúng một lần, khi VPS chưa có container website |
+| `--image <ref>` | Chỉ cùng `--dry-run`: kiểm một image có sẵn thay vì build |
+| `-h` | Trợ giúp |
+
+Biến ghi đè (mặc định giống PMS): `WEB_SSH_KEY`, `WEB_SSH_USER`, `WEB_SSH_HOST`, `WEB_SSH_PORT`, `WEB_REMOTE_DIR`, `WEB_REMOTE_DOCKER`, `WEB_IMAGE_REPO`, `WEB_HEALTH_TIMEOUT` (120 giây), `WEB_MIN_FREE_MB` (2048), `WEB_SMOKE_NETRC`.
+
+### Script làm gì
+
+| Phase | Việc | Dừng khi |
+| --- | --- | --- |
+| A | Công cụ, ảnh instance, Git sạch, GHCR, khóa SSH | thiếu |
+| B | Đọc VPS: `amd64`, STAGING và đúng domain, biến và độ dài secret, không port, chỉ `hotel-web`, Caddy có alias, không khóa deploy (website, PMS), đĩa trống, một instance; công khai trả 401 | sai |
+| C | `git archive` của `HEAD` + ảnh instance → build `linux/amd64`, tag `v<UTC>-<sha7>` | build lỗi |
+| D | Kiểm kiến trúc, non-root, không `.env`, có server và banner | sai |
+| E | Khóa trên VPS, kiểm lại, push, xác nhận package riêng tư | VPS đã đổi, push lỗi, package công khai |
+| F | Backup `.env`, `compose.yaml`, `rollback.info` vào `backups/deploy-<UTC>/` | lỗi |
+| G | VPS pull, kiểm digest và revision; chỉ sửa dòng `WEBSITE_IMAGE`; tạo lại chỉ `website` (dừng cũ rồi chạy mới) | lỗi |
+| H | Healthy, 0 restart | → rollback |
+| I | Trang vi/en, `/rooms`, robots, chuyển hướng, ảnh, banner, một instance, không port; PMS không trả phản hồi sai hợp đồng và không từ chối khóa hay cấu hình của website; công khai không mật khẩu không được trả 200; có `netrc` thì Caddy phải tới được website | → rollback |
+| J | Rollback | |
+
+**Lỗi do website hoặc cấu hình triển khai thì rollback** (phase H, I).
+
+**PMS tạm thời không khả dụng** (không gọi được, chưa công bố nội dung, giới hạn tần suất): giữ bản mới, trạng thái `DEPLOYED, PMS INTEGRATION NOT VERIFIED`. **Không nghiệm thu tích hợp và chưa mở đặt phòng**; khắc phục PMS rồi kiểm lại bằng trình duyệt hoặc deploy lại.
+
+Cảnh báo khác (chưa kiểm được đường qua Caddy, container ngoài project đổi trong lúc deploy) cho trạng thái `SUCCESS WITH WARNINGS`: đọc phần Warnings. `SUCCESS` chỉ nói các trang smoke chạy; nghiệm thu tích hợp vẫn là bước thủ công của PO.
+
+Log: `~/.hotel-website-deploy/logs/`. Mỗi lần build lưu thêm manifest SHA-256 của ảnh instance ở đó.
+
+## 4. Rollback
+
+**Tự động** khi health hoặc smoke lỗi: lưu log container lỗi (đã che secret) vào thư mục backup, trả `WEBSITE_IMAGE` cũ, tạo lại chỉ website. Lần đầu: xóa container website và trả `.env`. PMS không bị đụng.
+
+**Thủ công** (trên VPS):
+
+```bash
+cd /opt/hotel-website
+ls backups && cat backups/deploy-<UTC>/rollback.info
+sed -i 's|^WEBSITE_IMAGE=.*|WEBSITE_IMAGE=<image cũ>|' .env
+sudo docker compose config --quiet && sudo docker compose up -d --no-deps --pull never website
+```
+
+Tắt website (PMS không ảnh hưởng, domain website trả 502): `sudo docker compose stop website`.
+
+Khi đã mở đặt phòng: đổi `BOOKING_ATTEMPT_SECRET` hoặc quay về bản trước FE-07 thì đóng đặt phòng và chờ ít nhất 1 giờ ([hướng dẫn triển khai mục 2.3](deployment-guide.md#23-đặt-phòng-adr-034)). Đổi cả PMS và website: PMS trước, website sau; quay lui website trước.
+
+## 5. Vận hành
+
+- **Đổi `deploy/compose.yaml`:** script chỉ cảnh báo khi tệp trên VPS khác. Chép tay (backup tệp cũ), `sudo docker compose config --quiet`, rồi deploy.
+- **Dọn image cũ:** chỉ xóa theo tag, giữ bản đang chạy và ít nhất một bản trước: `sudo docker images ghcr.io/chutienkhoa/hotel-website`, `sudo docker image rm ghcr.io/chutienkhoa/hotel-website:<tag>`. **Không** `prune`: mất image rollback của PMS.
+- Không `docker compose down` trên VPS khi không có lý do; không xóa network `hotel-web`.
+
+| Thông báo | Việc cần làm |
+| --- | --- |
+| `network 'hotel-web' does not exist`, `Caddy ... not attached`, `no alias` | Mục 2.2, 2.4 |
+| `is not reachable` / `answered ... expected 401` | DNS, chứng chỉ, site Caddy và Basic Auth |
+| `Working tree is not clean` | Commit hoặc bỏ thay đổi |
+| `deployment lock exists` | Đợi lượt đang chạy; chắc chắn không còn lượt nào mới `rmdir` thư mục khóa (xóa `info` trong đó trước) |
+| `could not pull and verify` | `sudo docker login ghcr.io` trên VPS |
+| `is PUBLIC` | Đổi package sang private trên GitHub, chạy lại |
+| `failed to start`, `Smoke tests failed` | Đã rollback; đọc `backups/deploy-<UTC>/failed-website.log` |
+| `ROLLBACK FAILED` | Xem `sudo docker compose ps` và log, rollback thủ công |
