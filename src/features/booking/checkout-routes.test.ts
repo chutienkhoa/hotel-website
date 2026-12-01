@@ -204,6 +204,43 @@ describe('biên của ba cửa', () => {
     expect(mock.requests).toHaveLength(0)
     expect((await tab.submit(opened.body.attemptId)).body.status).toBe('booked')
   })
+
+  it.each([
+    ['fullName', 'n'.repeat(101), 'tooLong'],
+    ['fullName', '   ', 'required'],
+    ['email', `${'a'.repeat(64)}@${'b'.repeat(32)}.com`, 'tooLong'],
+    ['email', 'a b@example.com', 'invalid'],
+    ['phone', '123123123123aaa', 'invalid'],
+    ['phone', '++84912345678', 'invalid'],
+    ['phone', '0912+345678', 'invalid'],
+    ['phone', '0912--345678', 'invalid'],
+    ['phone', '123456789012345', 'invalid'],
+  ])('gọi thẳng, bỏ qua biểu mẫu: %s=%j bị từ chối trước PMS', async (field, value, error) => {
+    const tab = browser()
+    const opened = await tab.attempt(payload())
+    const answer = await tab.submit(opened.body.attemptId, {
+      guest: { ...guest, [field]: value },
+    })
+    expect(answer.http).toBe(400)
+    expect(answer.body).toEqual({ status: 'invalid', fields: { [field]: error } })
+    expect(mock.requests).toHaveLength(0)
+  })
+
+  it('giá trị sát giới hạn được gửi nguyên vẹn, đã cắt khoảng trắng và chuẩn hóa', async () => {
+    const tab = browser()
+    const opened = await tab.attempt(payload())
+    const fullName = 'ễ'.repeat(100)
+    const email = `${'a'.repeat(64)}@${'b'.repeat(31)}.com`
+    const answer = await tab.submit(opened.body.attemptId, {
+      guest: { fullName: ` ${fullName} `, email: ` ${email} `, phone: ' +81 90-1234-5678 ' },
+    })
+    expect(answer.body.status).toBe('booked')
+    expect(JSON.parse(submits()[0]!.body).guest).toEqual({
+      fullName,
+      email,
+      phone: '+819012345678',
+    })
+  })
 })
 
 describe('bàn giao báo giá và cookie', () => {

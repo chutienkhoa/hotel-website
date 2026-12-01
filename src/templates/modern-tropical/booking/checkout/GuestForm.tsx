@@ -46,6 +46,7 @@ export function GuestForm({
       error: error ? t(`errors.${field}.${error}`, { max: MAX[field] }) : undefined,
       onChange: (event: { target: { value: string } }) =>
         flowStore.dispatch({ type: 'guest/changed', field, value: event.target.value }),
+      onBlur: () => flowStore.dispatch({ type: 'guest/blurred', field }),
     }
   }
   return (
@@ -73,6 +74,7 @@ export function GuestForm({
             label={t('email')}
             required
             type="email"
+            inputMode="email"
             autoComplete="email"
             spellCheck={false}
           />
@@ -81,6 +83,7 @@ export function GuestForm({
             label={t('phone')}
             required
             type="tel"
+            inputMode="tel"
             autoComplete="tel"
           />
         </div>

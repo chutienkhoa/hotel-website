@@ -51,15 +51,55 @@ const result = {
 } as const
 
 describe('nhập và xem lại', () => {
-  it('thiếu thông tin thì ở lại, lỗi theo ô; sửa ô nào mất lỗi ô đó', () => {
+  it('thiếu thông tin thì ở lại, lỗi theo ô; lỗi chỉ mất khi ô đã hợp lệ', () => {
     const state = run([
       { type: 'quote/received', quote: handoff('q1'), locale: 'vi' },
       { type: 'guest/continued' },
     ])
     expect(state.phase).toBe('editing')
     expect(Object.keys(state.errors)).toEqual(['fullName', 'email', 'phone'])
-    const fixed = flowReducer(state, { type: 'guest/changed', field: 'email', value: 'a' })
+    const partial = flowReducer(state, { type: 'guest/changed', field: 'email', value: 'a' })
+    expect(partial.errors).toMatchObject({ email: 'invalid', fullName: 'required' })
+    const fixed = flowReducer(partial, {
+      type: 'guest/changed',
+      field: 'email',
+      value: 'a@example.com',
+    })
     expect(Object.keys(fixed.errors)).toEqual(['fullName', 'phone'])
+  })
+
+  it('ô chưa báo lỗi thì không kiểm lúc đang gõ; rời ô mới kiểm', () => {
+    const half = run([{ type: 'guest/changed', field: 'phone', value: '123123123123aaa' }])
+    expect(half.errors).toEqual({})
+    const left = flowReducer(half, { type: 'guest/blurred', field: 'phone' })
+    expect(left.errors).toEqual({ phone: 'invalid' })
+    expect(flowReducer(left, { type: 'guest/blurred', field: 'phone' })).toBe(left)
+    expect(run([{ type: 'guest/blurred', field: 'email' }], left).errors).toEqual({
+      phone: 'invalid',
+      email: 'required',
+    })
+    expect(run([{ type: 'guest/blurred', field: 'notes' }]).errors).toEqual({})
+  })
+
+  it('rời ô không xóa lỗi PMS trả về; biểu mẫu đã khóa thì không thêm lỗi', () => {
+    const refused = answered({ status: 'invalid', fields: { phone: 'invalid' } })
+    expect(flowReducer(refused, { type: 'guest/blurred', field: 'phone' })).toBe(refused)
+    expect(flowReducer(sending, { type: 'guest/blurred', field: 'phone' })).toBe(sending)
+  })
+
+  it('thông tin sai ở bất kỳ ô bắt buộc nào thì không sang bước xem lại', () => {
+    for (const [field, value] of [
+      ['fullName', 'n'.repeat(101)],
+      ['email', 'a b@example.com'],
+      ['phone', '123123123123aaa'],
+    ] as const) {
+      const state = run([{ type: 'guest/changed', field, value }, { type: 'guest/continued' }], {
+        ...reviewing,
+        phase: 'editing',
+      })
+      expect(state.phase).toBe('editing')
+      expect(Object.keys(state.errors)).toEqual([field])
+    }
   })
 
   it('không có báo giá thì không sang bước xem lại', () => {

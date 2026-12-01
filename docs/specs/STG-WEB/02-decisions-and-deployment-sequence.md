@@ -25,19 +25,17 @@ Bỏ override email: làm đủ mục 1.1 của runbook email PMS (chỉ với d
 
 | Phụ thuộc | Trạng thái |
 | --- | --- |
-| PMS trên VPS tương thích hợp đồng website | Image `v20261201-120251-fb3fb80` đang chạy. Phiên bản migration (repo cao nhất V104) và tương thích API **chưa xác minh** |
-| Network `hotel-web` | Đã có trên VPS: `172.19.0.0/16`, IPv6 tắt; PO chốt [địa chỉ và trusted proxy](../../deployment/staging-runbook.md#22-network-dùng-chung) |
-| Caddy, trusted proxy, link email | Implementation phía PMS đã được PO nghiệm thu local; **chưa áp dụng lên VPS** |
-| DNS `customer` | Chưa có bản ghi |
-| Dữ liệu STAGING: nội dung công bố vi/en, loại phòng, ảnh, chính sách, nguồn `HOTEL_WEBSITE`, quy tắc đặt phòng | Chưa kiểm; cần tài khoản PMS Admin |
-| Mail và scheduler của PMS (Manage Booking, liên hệ) | Chưa kiểm |
+| PMS trên VPS tương thích hợp đồng website | **Đã xác minh phần đọc** (2026-12-01): image `v20261201-120251-fb3fb80`, revision `fb3fb80e`, 101 migration, mới nhất V104, 0 lỗi; public API trả đúng mã. Trang vi/en và `invalid-response` kiểm ở STG-WEB-06 |
+| Network `hotel-web` | Đã có trên VPS: `172.19.0.0/16`, IPv6 tắt; Caddy đã ở `172.19.0.2` với alias PMS; PO chốt [địa chỉ và trusted proxy](../../deployment/staging-runbook.md#22-network-dùng-chung) |
+| Caddy, trusted proxy, link email | **Đã áp dụng trên VPS, PO nghiệm thu** 2026-12-01 |
+| DNS `customer` | Đã cấu hình; HTTPS hoạt động, Basic Auth và `noindex` đúng (2026-12-01) |
+| Dữ liệu STAGING: nội dung công bố vi/en, loại phòng, ảnh, chính sách, nguồn `HOTEL_WEBSITE`, quy tắc đặt phòng | `site-config`, `room-types`, `website-content` trả 200, có năm `roomTypeCode`. Phần còn lại chưa kiểm; cần tài khoản PMS Admin |
+| Mail và scheduler của PMS (Manage Booking, liên hệ) | Cả hai đang bật, có địa chỉ override; **chưa kiểm gửi thực tế** |
 | Quyền pull package `hotel-website` trên VPS | Chưa kiểm (package GHCR mới mặc định riêng tư) |
 
 ## 3. Blocker trước khi mở website STAGING
 
-1. Lọc log Caddy chưa áp dụng (điều kiện C1).
-2. Tương thích PMS chưa xác minh (C2).
-3. Thay đổi phía PMS và DNS chưa làm.
+Ba blocker ban đầu (lọc log Caddy theo C1, xác minh tương thích PMS theo C2, thay đổi phía PMS và DNS) **đã đóng** ngày 2026-12-01 theo nghiệm thu hạ tầng của PO (repo PMS, runbook `docs/operations/website-staging-infrastructure.md`). Còn lại: deploy website (STG-WEB-06) và nghiệm thu (STG-WEB-07), gồm trang vi/en, gửi email thực tế, tích hợp đầu cuối, hai mạng thật và HTTP/3.
 
 Script deploy đã có ([STG-WEB-03](04-deploy-script.md), PO đã nghiệm thu local; chưa chạy với VPS). Cùng ngày, phiên PMS soạn cấu hình và runbook phía PMS (repo PMS `docs/operations/website-staging-infrastructure.md`: `compose.override.yaml`, `caddy-sites/website.caddy`, lọc toàn bộ chuỗi query trong log; ghi quyết định giữ `127.0.0.1:8080` cho STAGING), đã commit `b4f3e919` ở repo PMS; đó là bản chính thức cho C1, C3, C4, phần PMS của C5, và thay đoạn mẫu ở [01 mục 3.2](01-survey-report.md#32-caddy-gộp-ở-stg-web-05-phải-caddy-validate-trên-đúng-phiên-bản-vps).
 
@@ -45,7 +43,7 @@ Script deploy đã có ([STG-WEB-03](04-deploy-script.md), PO đã nghiệm thu 
 
 | ID | Điều kiện | Cách làm / cách kiểm | Task |
 | --- | --- | --- | --- |
-| C1 | **Lọc log Caddy là điều kiện trước khi mở website STAGING** | Bỏ header và địa chỉ khách, che `idempotencyKey` trong URL (website gọi `GET /bookings/reconcile?idempotencyKey=…`; mẫu trong repo PMS **chưa** che). Trước khi tạo lại Caddy: đếm `x-pms-service-key` trong log cũ, khác 0 thì đổi khóa (F11-IP-3). Sau đó thử bằng cách làm upstream lỗi và tìm khóa trong log: 0 | 05 |
+| C1 | **Lọc log Caddy là điều kiện trước khi mở website STAGING** | **Đã áp dụng 2026-12-01**: lọc cả header, địa chỉ và toàn bộ query; log cũ 0 khóa, thử upstream lỗi 0 trường nhạy cảm. Yêu cầu ban đầu: Bỏ header và địa chỉ khách, che `idempotencyKey` trong URL (website gọi `GET /bookings/reconcile?idempotencyKey=…`). Trước khi tạo lại Caddy: đếm `x-pms-service-key` trong log cũ, khác 0 thì đổi khóa (F11-IP-3). Sau đó thử bằng cách làm upstream lỗi và tìm khóa trong log: 0 | 05 |
 | C2 | Xác minh tương thích phiên bản PMS | Đọc `flyway_schema_history`; trên STAGING mở mọi trang vi/en và không có `pms_call` nào `invalid-response` | 04, 06 |
 | C3 | Script PMS không được ghi đè routing của website | Script PMS hiện không sửa `Caddyfile` hay `compose.yaml` (chỉ backup). Rủi ro nằm ở thao tác tay theo tệp mẫu: khối site website đặt ở tệp riêng `website.caddy`, `Caddyfile` `import` tệp đó; tài liệu PMS ghi giữ dòng `import`, khối toàn cục và network khi cập nhật | 05 |
 | C4 | Thông tin Basic Auth không được chuyển tới ứng dụng ngoài ý muốn | `header_up -Authorization`; kiểm cấu hình đã `adapt` và thử với upstream chỉ in header trong môi trường cô lập | 05 |
@@ -59,12 +57,18 @@ Script deploy đã có ([STG-WEB-03](04-deploy-script.md), PO đã nghiệm thu 
 | --- | --- | --- | --- |
 | STG-WEB-02 | Đóng gói image | [03](03-packaging.md); **PO đã nghiệm thu** 2026-12-01 | không |
 | STG-WEB-03 | Script deploy, Compose, thử guard và rollback | [04](04-deploy-script.md); **PO đã nghiệm thu local** | không |
-| STG-WEB-04 | PO chạy [lệnh read-only](01-survey-report.md#phụ-lục-lệnh-read-only-còn-cần-trên-vps-stg-web-04); xác minh PMS (C2); PO deploy PMS nếu cần | blocker 2 đóng | đọc; PO deploy |
-| STG-WEB-05 | Đợt PMS riêng: DNS → tạo `hotel-web` → đếm log cũ → backup → `caddy validate` bằng container rời → tạo lại `caddy` → tạo lại `app` → kiểm PMS và đăng nhập quản trị | C1, C3, C4, C5; PMS chạy bình thường; domain có TLS và 401 | có, PO duyệt |
+| STG-WEB-04 | PO chạy [lệnh read-only](01-survey-report.md#phụ-lục-lệnh-read-only-còn-cần-trên-vps-stg-web-04); xác minh PMS (C2); PO deploy PMS nếu cần | blocker 2 đóng. **PO đã nghiệm thu trên VPS** 2026-12-01; không cần deploy lại PMS | đọc; PO deploy |
+| STG-WEB-05 | Đợt PMS riêng: DNS → tạo `hotel-web` → đếm log cũ → backup → `caddy validate` bằng container rời → tạo lại `caddy` → tạo lại `app` → kiểm PMS và đăng nhập quản trị | C1, C3, C4, C5; PMS chạy bình thường; domain có TLS và 401. **PO đã nghiệm thu hạ tầng** 2026-12-01; phần kiểm hai mạng và HTTP/3 của C5 chờ 07 | có, PO duyệt |
 | STG-WEB-06 | Secret trên VPS, dry-run, deploy đầu với **đặt phòng đóng**, deploy lần hai và diễn tập rollback | smoke đạt | có, PO duyệt |
 | STG-WEB-07 | Nghiệm thu: hai mạng thật, nội dung vi/en, PO mở đặt phòng, email Manage Booking với override | PO nghiệm thu, ghi mục còn mở | có |
 
 Cấu hình Caddy sai làm Caddy không chạy và **PMS mất truy cập**: luôn validate và có bản khôi phục trước khi tạo lại.
+
+### Lỗi phát hiện khi nghiệm thu (STG-WEB-07)
+
+| ID | Nội dung | Trạng thái |
+| --- | --- | --- |
+| STG-WEB-BUG-01 | Kiểm họ tên, email, điện thoại ở bước thông tin khách ([quy tắc](../FE-07/01-business-spec.md#41-kiểm-thông-tin-khách-stg-web-bug-01-po-2026-12-02), [kết quả](../FE-07/04-test-plan.md#7-stg-web-bug-01-kiểm-thông-tin-khách-2026-12-02)) | Sửa ở local 2026-12-02, chưa commit, **chưa deploy STAGING**; chờ PO nghiệm thu |
 
 ## 6. Rủi ro còn lại
 

@@ -673,9 +673,9 @@ Bổ sung vào danh sách việc còn mở ở mục 27:
 | STG-WEB-01 khảo sát và kiến trúc | PO chấp thuận kiến trúc, quyết định Q1–Q8 ([quyết định, điều kiện, trình tự](../STG-WEB/02-decisions-and-deployment-sequence.md)) |
 | STG-WEB-02 đóng gói Docker | **PO đã nghiệm thu** ([kết quả](../STG-WEB/03-packaging.md)) |
 | STG-WEB-03 script deploy | **PO đã nghiệm thu implementation local**; thử bằng giả lập, chưa chạy với VPS ([kết quả](../STG-WEB/04-deploy-script.md), [runbook](../../deployment/staging-runbook.md)) |
-| STG-WEB-04, 05 phía PMS | PO đã nghiệm thu implementation local (repo PMS); chưa áp dụng lên VPS. DNS, network `hotel-web` và `/opt/hotel-website` PO đã tạo |
+| STG-WEB-04, 05 | **PO đã nghiệm thu hạ tầng trên VPS** 2026-12-01: PMS tương thích, Caddy, trusted proxy, mẫu link email, DNS và TLS; service key đã chép sang `.env` website. Chưa kiểm gửi email thực tế và tích hợp đầu cuối |
 | Thứ tự với FE-09 | PO cho phép deploy **STAGING** trước FE-09, có kiểm soát truy cập (thay phụ thuộc ở mục 6 cho STAGING). Production vẫn bị chặn |
-| Tiếp theo | `.env` website, cấu hình PMS trên VPS, rồi deploy đầu ([trình tự](../STG-WEB/02-decisions-and-deployment-sequence.md#5-trình-tự-triển-khai)) |
+| Tiếp theo | STG-WEB-06: PO deploy website lần đầu với đặt phòng đóng ([trình tự](../STG-WEB/02-decisions-and-deployment-sequence.md#5-trình-tự-triển-khai)) |
 
 Backlog tài nguyên (PO: không tối ưu chuyên sâu trong STG-WEB-02; [số đo](../STG-WEB/03-packaging.md#4-giới-hạn-tài-nguyên)):
 

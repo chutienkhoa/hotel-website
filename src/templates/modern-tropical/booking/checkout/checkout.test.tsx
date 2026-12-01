@@ -193,6 +193,66 @@ describe('thông tin khách và tóm tắt (S2)', () => {
     expect(details.className).not.toContain('max-xl:hidden')
   })
 
+  it('thuộc tính nhập: giới hạn độ dài, kiểu bàn phím và tự điền', () => {
+    seed()
+    render()
+    const attributes = (label: string) =>
+      ['type', 'inputmode', 'autocomplete', 'maxlength'].map((name) =>
+        field(label).getAttribute(name),
+      )
+    expect(attributes('Họ và tên')).toEqual([null, null, 'name', '100'])
+    expect(attributes('Email')).toEqual(['email', 'email', 'email', '100'])
+    expect(attributes('Số điện thoại')).toEqual(['tel', 'tel', 'tel', '40'])
+    // Không có bộ đếm cho họ tên và email; chỉ yêu cầu đặc biệt có.
+    expect(screen.queryByText(/\/ 100/)).toBeNull()
+  })
+
+  it('rời ô thì báo lỗi ngay; sửa đúng thì lỗi tự mất', () => {
+    seed()
+    render()
+    type('Số điện thoại', '123123123123aaa')
+    expect(screen.queryByText(checkout.guest.errors.phone.invalid)).toBeNull()
+    fireEvent.blur(field('Số điện thoại'))
+    expect(screen.getByText(checkout.guest.errors.phone.invalid)).toBeTruthy()
+    expect(field('Số điện thoại').getAttribute('aria-invalid')).toBe('true')
+    expect(field('Số điện thoại').getAttribute('aria-describedby')).toBe('booking-phone-error')
+    type('Số điện thoại', '0912 345 67')
+    expect(screen.queryByText(checkout.guest.errors.phone.invalid)).toBeNull()
+    expect(field('Số điện thoại').getAttribute('aria-invalid')).toBeNull()
+    expect(router.push).not.toHaveBeenCalled()
+  })
+
+  it('bấm vào vùng nút không làm ô đang nhập mất focus', () => {
+    seed()
+    render()
+    // `false`: mặc định của mousedown (chuyển focus) đã bị chặn.
+    expect(fireEvent.mouseDown(next())).toBe(false)
+    for (const link of screen.getAllByRole('link', { name: checkout.actions.backToRooms })) {
+      expect(fireEvent.mouseDown(link)).toBe(false)
+    }
+  })
+
+  it('thông báo lỗi theo ngôn ngữ trang (en)', () => {
+    flowStore.dispatch({ type: 'locale/entered', locale: 'en' })
+    flowStore.dispatch({
+      type: 'quote/received',
+      locale: 'en',
+      quote: toHandoff(stay, quoteView(), deadlineIn(900)),
+    })
+    renderIntl(<GuestView {...props} />, 'en')
+    const english = MESSAGES.en.booking.checkout.guest
+    const enter = (label: string, value: string) => {
+      type(label, value)
+      fireEvent.blur(field(label))
+    }
+    enter(english.fullName, '   ')
+    enter(english.email, 'a@b')
+    enter(english.phone, '++84912345678')
+    expect(screen.getByText(english.errors.fullName.required)).toBeTruthy()
+    expect(screen.getByText(english.errors.email.invalid)).toBeTruthy()
+    expect(screen.getByText(english.errors.phone.invalid)).toBeTruthy()
+  })
+
   it('lỗi dưới từng ô, focus ô sai đầu tiên; hợp lệ thì sang bước xem lại', () => {
     seed()
     render()

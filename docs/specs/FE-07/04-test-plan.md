@@ -8,7 +8,7 @@ Bộ tài liệu: [01](01-business-spec.md) · [02](02-technical-design.md) · [
 
 | ID | Nội dung | Tệp | Tiêu chí |
 | --- | --- | --- | --- |
-| TP7-01 | Kiểm thông tin khách khớp PMS | `features/booking/guest.test.ts` (31) | AC-F7-04; D1, D2 |
+| TP7-01 | Kiểm thông tin khách khớp PMS | `features/booking/guest.test.ts` (79 sau [STG-WEB-BUG-01](#7-stg-web-bug-01-kiểm-thông-tin-khách-2026-12-02)) | AC-F7-04; D1, D2 |
 | TP7-02 | Máy trạng thái, bộ nhớ trang, xóa dữ liệu khách, server không ghi | `flow/reducer.test.ts` (21) | AC-F7-07, 10, 13, 15, 16 |
 | TP7-03 | Biên ba cửa: origin, JSON, cỡ, schema, thiếu bí mật, lỗi theo ô | `checkout-routes.test.ts` (46, gồm TP7-03…08, 12) | AC-F7-16 |
 | TP7-04 | Bàn giao báo giá, cookie: cờ, mã hóa, hết hạn, sửa đổi, cỡ; không lộ khóa và thông tin khách trong trả lời, log | như trên | AC-F7-16 |
@@ -282,3 +282,30 @@ Dữ liệu giả chỉ trong tab đang mở: không gọi PMS cho trạng thái
   return 'Sẵn sàng. Gõ xem("grace") rồi đổi ngôn ngữ.'
 })()
 ```
+
+## 7. STG-WEB-BUG-01: kiểm thông tin khách (2026-12-02)
+
+Node 24.22.3, cây chưa commit trên `6b85375`. Quy tắc: [01 mục 4.1](01-business-spec.md#41-kiểm-thông-tin-khách-stg-web-bug-01-po-2026-12-02). Không chạy regression đầy đủ.
+
+**Nguyên nhân** (dò trên mã `6b85375`):
+
+| Hiện tượng | Nguyên nhân |
+| --- | --- |
+| Gõ `123123123123aaa` không thấy báo gì | biểu mẫu chỉ kiểm khi bấm tiếp tục. Giá trị này **đã bị chặn** ở bước đó và ở server, không sang được bước xem lại |
+| `0912--345-678-`, `((0912)345678`, `0912345678)` được nhận | bỏ dấu ngăn **trước** khi kiểm nên dạng sai bị xóa mất |
+| Họ tên, email 101 ký tự được nhận | giới hạn cũ là 200 và 254 |
+
+| Lệnh | Kết quả |
+| --- | --- |
+| `vitest run` bốn tệp: `guest`, `reducer`, `checkout-routes`, `checkout.test.tsx` | 79, 37, 56, 45 đạt |
+| `vitest run` thư mục booking và manage-booking (feature, template) | 755/755 đạt |
+| `vitest run src/lib/pms/contract` | 304/304 đạt |
+| `typecheck`, `lint`, `format:check` | đạt |
+| E2E `checkout.spec.ts`, `result.spec.ts`, Chromium, bản build production, PMS giả lập, bản sao ngoài repo | 59/59 đạt |
+| E2E ca kiểm ô của `checkout.spec.ts`, WebKit | 4/4 đạt |
+| Đối chứng trên bản sao: bỏ giữ focus ở vùng nút | ca desktop vi thất bại (lượt bấm "Quay lại chọn phòng" bị trượt); khôi phục bản sao sau đó |
+
+Ca mới: `guest.test.ts` (rỗng, Unicode, 99/100/101, `+` trong email, số Việt Nam và quốc tế, dạng sai, 8/9/14/15 chữ số), `reducer.test.ts` (rời ô, sửa đúng), `checkout.test.tsx` (thuộc tính ô nhập, lỗi en), `checkout-routes.test.ts` (gọi thẳng cửa gửi, không tới PMS), `checkout.spec.ts` (vi desktop, en mobile).
+
+**Chưa kiểm:** PMS thật, STAGING, thiết bị iOS/Android thật, tự điền của trình duyệt.
+

@@ -38,7 +38,7 @@ printf 'header = "X-PMS-Service-Key: %s"\n' "$PMS_PUBLIC_SERVICE_KEY" |
 
 ### 2.2 Địa chỉ khách và giới hạn tần suất (ADR 032)
 
-Bổ sung 2026-11-30 (FE-06.1; PO nghiệm thu ở phạm vi Local ngày 2026-12-01). Áp dụng khi triển khai website cùng VPS với PMS (FE-11). **Chưa áp dụng cho môi trường nào.** Các điều kiện bắt buộc trước production: F11-IP-1…6 ở [lộ trình mục 29](../specs/frontend/01-implementation-roadmap.md#29-nghiệm-thu-fe-061-2026-12-01).
+Bổ sung 2026-11-30 (FE-06.1; PO nghiệm thu ở phạm vi Local ngày 2026-12-01). Áp dụng khi triển khai website cùng VPS với PMS (FE-11). **Chưa áp dụng cho production.** Trên STAGING, phần cấu hình phía PMS đã áp dụng và được PO nghiệm thu ngày 2026-12-01; website chưa deploy. Các điều kiện bắt buộc trước production: F11-IP-1…6 ở [lộ trình mục 29](../specs/frontend/01-implementation-roadmap.md#29-nghiệm-thu-fe-061-2026-12-01).
 
 ```text
 Khách ─▶ Caddy ─▶ website:3000 ─▶ Caddy (tên miền PMS, mạng nội bộ) ─▶ app:8080

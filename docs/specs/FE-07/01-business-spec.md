@@ -49,7 +49,7 @@ Luồng dừng ở màn hình kết quả (FE-08 làm quản lý đặt phòng).
 | BR7-03 | Chưa biết lượt trước có tạo đặt phòng hay không thì **không được tạo lượt mới**. "Không thấy" của PMS sau vài phút không đủ để kết luận | PO, M1 mục 2 |
 | BR7-04 | Chỉ nói "đã xác nhận" khi PMS trả `CONFIRMED`. `PENDING_APPROVAL` là đã tiếp nhận: chưa xác nhận, chưa giữ phòng, không nút hủy | ADR 004; PO-Q8 |
 | BR7-05 | Cọc có ba trạng thái: không yêu cầu · phải đặt cọc · **chưa rõ** (PMS không gửi khối cọc). Thiếu thông tin không bao giờ là "không cần cọc" | PO khi nghiệm thu GOV-04 |
-| BR7-06 | Thông tin khách: họ tên, email, điện thoại bắt buộc; yêu cầu đặc biệt tùy chọn, ≤ 1000 ký tự (D2). Điện thoại bỏ dấu ngăn rồi kiểm theo PMS (D1). Số khách chỉ đọc theo báo giá. Không quốc gia, địa chỉ, giấy tờ, tài khoản, thẻ | PMS; D1, D2 |
+| BR7-06 | Thông tin khách: họ tên, email, điện thoại bắt buộc; yêu cầu đặc biệt tùy chọn, ≤ 1000 ký tự (D2). Quy tắc từng ô ở [mục 4.1](#41-kiểm-thông-tin-khách-stg-web-bug-01-po-2026-12-02) (D1). Số khách chỉ đọc theo báo giá. Không quốc gia, địa chỉ, giấy tờ, tài khoản, thẻ | PMS; D1, D2 |
 | BR7-07 | Một ô đồng ý bắt buộc, kèm liên kết Điều khoản và Quyền riêng tư (D6); submit gửi hai phiên bản chính sách của báo giá. Báo giá, giá, chế độ hoặc chính sách đổi thì phải đồng ý lại | D6 |
 | BR7-08 | Báo giá hết hạn ở bất kỳ bước nào: khóa gửi, giữ thông tin khách, "Lấy báo giá mới" | M0 |
 | BR7-09 | Quay lại trang kết quả với tiêu chí và lựa chọn không đổi, báo giá còn hạn thì **giữ báo giá** (D4, triển khai ở M2) | D4 |
@@ -57,11 +57,26 @@ Luồng dừng ở màn hình kết quả (FE-08 làm quản lý đặt phòng).
 | BR7-11 | Thông tin khách không nằm trong URL, cookie, bộ nhớ lưu bền của trình duyệt, cache hay log. Mọi phản hồi giao dịch `no-store` | AC-F7-16 |
 | BR7-12 | Không hứa email "đã gửi"; email do PMS gửi qua hàng đợi, hiện chỉ tiếng Việt (P2) | M0 G3 |
 
+### 4.1 Kiểm thông tin khách (STG-WEB-BUG-01, PO 2026-12-02)
+
+Một bộ quy tắc ở `features/booking/guest.ts`, dùng cho biểu mẫu và cho server website trước khi gọi PMS. Mọi ô cắt khoảng trắng đầu cuối rồi mới kiểm; server không cắt bớt dữ liệu quá dài.
+
+| Ô | Quy tắc |
+| --- | --- |
+| Họ và tên | bắt buộc; tối đa 100 ký tự (ô nhập `maxlength=100`); mọi chữ Unicode; không ký tự điều khiển |
+| Email | bắt buộc; tối đa 100 ký tự (`maxlength=100`); đúng dạng PMS chấp nhận (có `+`, không khoảng trắng bên trong, chỉ ASCII); không kiểm MX |
+| Điện thoại | bắt buộc; chữ số, một `+` ở đầu, khoảng trắng, gạch ngang, ngoặc quanh một nhóm số; không gạch đầu, cuối hoặc hai gạch liền. Sau khi bỏ dấu ngăn: **9–14 chữ số** (giới hạn PMS; PO nêu tối đa 15, xem [06 mục 19](06-reconciliation-and-open-questions.md#19-stg-web-bug-01-việc-cho-pms-và-câu-hỏi-còn-mở)). Dấu chấm không còn được nhận |
+| Yêu cầu đặc biệt | không đổi (D2) |
+
+- Kiểm khi rời ô và khi bấm "Tiếp tục xem lại"; lỗi mất khi giá trị đã hợp lệ; bấm tiếp tục thì focus ô lỗi đầu tiên; còn lỗi thì không sang bước xem lại.
+- Bấm vào vùng nút ("Tiếp tục", "Lấy báo giá mới", "Quay lại chọn phòng") không làm ô đang nhập mất focus, để dòng lỗi vừa hiện không đẩy nút đi giữa lượt bấm.
+- Tra cứu đặt phòng (FE-08) vẫn nhận email tới 254 ký tự theo PMS, vì địa chỉ lưu trong PMS có thể dài hơn giới hạn lúc đặt.
+
 ## 5. Quyết định của PO (2026-12-01)
 
 | ID | Quyết định | Ở đâu |
 | --- | --- | --- |
-| D1 | Chuẩn hóa số điện thoại, validate theo PMS | M1 (`guest.ts`) |
+| D1 | Chuẩn hóa số điện thoại, validate theo PMS | M1 (`guest.ts`); siết dạng nhập ở [mục 4.1](#41-kiểm-thông-tin-khách-stg-web-bug-01-po-2026-12-02) |
 | D2 | Yêu cầu đặc biệt tối đa 1000 ký tự | M1 |
 | D3 | Cookie `HttpOnly` mã hóa, kèm điều kiện chống đặt trùng bổ sung | M1, [ADR 034](../../decisions/034-booking-submission-and-recovery.md) |
 | D4 | Giữ báo giá khi Back về kết quả nếu không đổi và còn hạn | M2 |

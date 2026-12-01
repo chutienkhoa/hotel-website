@@ -6,7 +6,7 @@
 
 import { ArrowRight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useEffect } from 'react'
+import { useEffect, type MouseEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { buttonClass } from '@/components/ui/Button'
 import { outcomeScreen } from '@/features/booking/flow/reducer'
@@ -33,6 +33,12 @@ export type GuestViewProps = CheckoutProps & {
   /** Mô tả phòng theo ngôn ngữ trang, cho phòng trên URL: dùng khi bộ nhớ trang không còn mô tả (đổi ngôn ngữ). */
   descriptions?: RoomDescriptions
 }
+
+/**
+ * Lỗi hiện lúc rời ô đẩy các nút bên dưới xuống giữa lúc đang bấm, làm trượt lượt bấm. Bấm vào vùng nút thì giữ
+ * nguyên focus; "Tiếp tục" tự kiểm cả biểu mẫu.
+ */
+const keepFocus = (event: MouseEvent) => event.preventDefault()
 
 function withDescriptions(
   facts: Record<string, RoomFacts>,
@@ -96,7 +102,9 @@ export function GuestView({ descriptions, ...props }: GuestViewProps) {
       <div className="mt-5 grid gap-5 xl:grid-cols-2 xl:items-start xl:gap-6">
         <div className="min-w-0">
           <GuestForm guest={flow.guest} errors={flow.errors} onSubmit={submit} />
-          <div className="mt-4 max-xl:hidden">{back('')}</div>
+          <div className="mt-4 max-xl:hidden" onMouseDown={keepFocus}>
+            {back('')}
+          </div>
         </div>
         {/* Dính khi biểu mẫu cao hơn; tóm tắt cao hơn thì cuộn cùng trang, nút tiếp tục không bị giấu trong khung. */}
         <div className="min-w-0 space-y-3 xl:sticky xl:top-4">
@@ -116,7 +124,10 @@ export function GuestView({ descriptions, ...props }: GuestViewProps) {
               <p className="mt-1">{t('expired.needDescription')}</p>
             </section>
           ) : null}
-          <div className="flex flex-col gap-3 md:flex-row-reverse md:items-center md:justify-between xl:flex-col xl:items-stretch">
+          <div
+            className="flex flex-col gap-3 md:flex-row-reverse md:items-center md:justify-between xl:flex-col xl:items-stretch"
+            onMouseDown={keepFocus}
+          >
             <div className="flex w-full flex-col gap-3 md:max-w-md xl:max-w-none">
               <RenewButton checkout={checkout} onRenew={renew} />
               <button

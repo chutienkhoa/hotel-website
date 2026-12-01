@@ -234,6 +234,73 @@ for (const { locale, messages, prefix } of [
   })
 }
 
+// STG-WEB-BUG-01: lỗi hiện lúc rời ô không được làm trượt lượt bấm vào nút bên dưới.
+for (const { locale, messages, prefix, size } of [
+  { locale: 'vi', messages: vi, prefix: '', size: DESKTOP },
+  { locale: 'en', messages: en, prefix: '/en', size: MOBILE },
+]) {
+  test(`kiểm ô khi rời ô; một lượt bấm nút vẫn được nhận (${locale}, ${size.width})`, async ({
+    page,
+    request,
+  }) => {
+    const text = messages.booking.checkout
+    const errors = text.guest.errors
+    await page.setViewportSize(size)
+    const seen = watch(page)
+    await open(page, `${prefix}/rooms?${query}`)
+    if (size === DESKTOP) {
+      await askQuote(page, messages)
+      await panel(page).getByRole('link', { name: text.actions.start }).click()
+    } else {
+      await bar(page).getByRole('button', { name: messages.booking.selection.submit }).click()
+      await page.locator('dialog[open]').getByRole('link', { name: text.actions.start }).click()
+    }
+    await expect(page).toHaveURL(`${E2E_ORIGIN}${prefix}/booking?${query}`)
+
+    const phone = field(page, text.guest.phone)
+    await phone.fill('123123123123aaa')
+    await expect(phone).not.toHaveAttribute('aria-invalid', 'true')
+    await phone.press('Tab')
+    await expect(page.locator('#booking-phone-error')).toHaveText(errors.phone.invalid)
+    await expect(phone).toHaveCSS('border-top-width', '2px')
+    await phone.fill('+81 90-1234-5678')
+    await expect(page.locator('#booking-phone-error')).toHaveCount(0)
+    await expect(field(page, text.guest.fullName)).toHaveAttribute('maxlength', '100')
+    await expect(field(page, text.guest.email)).toHaveAttribute('maxlength', '100')
+
+    // Đang đứng ở ô sai, bấm một lần "Tiếp tục": ở lại, focus ô sai đầu tiên.
+    await forget(request)
+    await field(page, text.guest.fullName).fill(guest.fullName)
+    await phone.fill('0912+345678')
+    await button(page, text.actions.continue).click()
+    await expect(field(page, text.guest.email)).toBeFocused()
+    await expect(page.locator('#booking-email-error')).toHaveText(errors.email.required)
+    await expect(page.locator('#booking-phone-error')).toHaveText(errors.phone.invalid)
+    await expect(page).toHaveURL(`${E2E_ORIGIN}${prefix}/booking?${query}`)
+
+    await field(page, text.guest.email).fill('guest+booking@example.com')
+    await phone.fill('0912 345 678')
+    await button(page, text.actions.continue).click()
+    await expect(page).toHaveURL(`${E2E_ORIGIN}${prefix}/booking/review?${query}`)
+    await expect(page.locator('main')).toContainText('0912 345 678')
+
+    // Lối quay lại nhận ngay lượt bấm đầu dù ô đang đứng vừa thành sai.
+    await page
+      .getByRole('link', { name: text.actions.backToEdit })
+      .filter({ visible: true })
+      .click()
+    await phone.fill('123')
+    await page
+      .getByRole('link', { name: text.actions.backToRooms })
+      .filter({ visible: true })
+      .click()
+    await expect(page).toHaveURL(`${E2E_ORIGIN}${prefix}/rooms?${query}`)
+    expect(await count(request, 'submitBooking')).toBe(0)
+    expect(seen.errors).toEqual([])
+    expect(seen.prefetches).toEqual([])
+  })
+}
+
 test('quay lại kết quả giữ báo giá khi không đổi gì (D4), thông tin khách còn', async ({
   page,
   request,

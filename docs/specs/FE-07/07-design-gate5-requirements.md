@@ -61,7 +61,7 @@ M04 (`PMS-0034-booking-information-approved.png`) và M05 (`PMS-0034-booking-con
 ### S2 — Thông tin khách
 
 - Bắt buộc họ tên, email, điện thoại; yêu cầu đặc biệt tùy chọn, ≤ 1.000, có bộ đếm. Ngày, số khách chỉ đọc.
-- Kiểm theo PMS (`guest.ts`); lỗi dưới từng ô; focus ô lỗi đầu tiên.
+- Quy tắc ở [01 mục 4.1](01-business-spec.md#41-kiểm-thông-tin-khách-stg-web-bug-01-po-2026-12-02) (`guest.ts`); kiểm khi rời ô và khi bấm tiếp tục; lỗi dưới từng ô; focus ô lỗi đầu tiên. Họ tên và email không có bộ đếm.
 - Nút "Tiếp tục xem lại"; liên kết "Quay lại chọn phòng". **Không gửi gì tới PMS ở bước này.**
 
 ### S3 — Xem lại

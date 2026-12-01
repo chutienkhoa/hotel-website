@@ -12,6 +12,7 @@ import type {
 import {
   checkGuest,
   EMPTY_GUEST,
+  guestFieldError,
   type GuestDetails,
   type GuestDraft,
   type GuestErrors,
@@ -114,6 +115,8 @@ export type FlowEvent =
     }
   | { type: 'quote/dropped' }
   | { type: 'guest/changed'; field: GuestField; value: string }
+  /** Khách rời một ô. */
+  | { type: 'guest/blurred'; field: GuestField }
   | { type: 'guest/continued' }
   | { type: 'review/left' }
   | { type: 'consent/changed'; accepted: boolean }
@@ -228,6 +231,15 @@ const backToReview = (state: FlowState, notice: Notice): FlowState => ({
   unresolved: undefined,
   notice,
 })
+
+/** Lỗi sau khi kiểm lại một ô theo giá trị đang có: thêm, đổi hoặc bỏ lỗi của ô đó. */
+function recheck(errors: GuestErrors, field: GuestField, value: string): GuestErrors {
+  const next = { ...errors }
+  const error = guestFieldError(field, value)
+  if (error) next[field] = error
+  else delete next[field]
+  return next
+}
 
 /** Chữ theo ngôn ngữ (mô tả) bỏ khi đổi ngôn ngữ; ảnh, sức chứa, diện tích dùng được cho cả hai. */
 function languageNeutral(facts: Record<string, RoomFacts>): Record<string, RoomFacts> {
@@ -403,14 +415,22 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
       }
     case 'guest/changed': {
       if (formLocked(state)) return state
-      const errors = { ...state.errors }
-      delete errors[event.field]
+      const { field, value } = event
       return {
         ...state,
-        guest: { ...state.guest, [event.field]: event.value },
-        errors,
+        guest: { ...state.guest, [field]: value },
+        // Chỉ kiểm lại ô đang báo lỗi: lỗi mất khi giá trị hợp lệ, ô chưa kiểm không bị báo giữa lúc gõ.
+        errors: state.errors[field] ? recheck(state.errors, field, value) : state.errors,
         phase: state.phase === 'review' ? 'editing' : state.phase,
       }
+    }
+    case 'guest/blurred': {
+      const { field } = event
+      const value = state.guest[field]
+      // Rời ô chỉ thêm lỗi; lỗi PMS trả về còn đó tới khi khách sửa ô.
+      if (formLocked(state) || !guestFieldError(field, value)) return state
+      const errors = recheck(state.errors, field, value)
+      return errors[field] === state.errors[field] ? state : { ...state, errors }
     }
     case 'guest/continued': {
       if (state.phase !== 'editing') return state

@@ -43,7 +43,7 @@ Prompt M1 của PO được ưu tiên khi khác báo cáo M0.
 
 | ID | Nội dung | Trạng thái |
 | --- | --- | --- |
-| G1 | Điện thoại: schema nhận 5–32 ký tự, PMS đòi `^\+?[0-9]{9,14}$` | đóng bằng D1: website chuẩn hóa và kiểm theo PMS; đề xuất siết schema ở lần đổi hợp đồng sau |
+| G1 | Điện thoại: schema nhận 5–32 ký tự, PMS đòi `^\+?[0-9]{9,14}$` | đóng bằng D1: website chuẩn hóa và kiểm theo PMS; đề xuất siết schema ở lần đổi hợp đồng sau; xem [mục 19](#19-stg-web-bug-01-việc-cho-pms-và-câu-hỏi-còn-mở) |
 | G2 | Hợp đồng không có múi giờ khách sạn (trừ khối cọc) | P1 |
 | G3 | Submit không có ngôn ngữ; email chỉ tiếng Việt | P2 |
 | G4 | Quy tắc lưu trú có thể bị từ chối ở báo giá hoặc gửi | giao diện xử lý ở cả hai |
@@ -366,3 +366,17 @@ Chỉ thị "FE-07 — Booking Result UI Redesign V2". Yêu cầu: [07 mục S5,
 | V7-R2-7 | Khối đặt cọc rộng cả hàng, hai cột từ 1280; dưới 416 px nhãn đứng trên giá trị để số tài khoản không bị bẻ dòng | không còn card kỳ nghỉ bên cạnh | — |
 
 **Còn mở:** khách bấm liên kết sang Quản lý đặt phòng chưa nhận được email xác minh cho tới khi PMS bật mail (FE-08 M4).
+
+## 19. STG-WEB-BUG-01: việc cho PMS và câu hỏi còn mở
+
+Đối chiếu 2026-12-02, đọc mã repo PMS ở `b4f3e919` (`GuestContactRules`, `PublicBookingService`, `GuestService`). Website không sửa PMS. Website chặt hơn hoặc bằng PMS ở cả ba ô.
+
+| ID | Quy tắc PO | PMS hiện tại | Việc đề xuất cho PMS |
+| --- | --- | --- | --- |
+| PMS-G1 | họ tên ≤ 100 | `GUEST_NAME_MAX = 200`; tên trên 100 được tách thành tên và họ khi tạo hồ sơ khách | nếu 100 là quy tắc hệ thống: PMS từ chối trên 100 |
+| PMS-G2 | email ≤ 100 | `EMAIL_MAX_LENGTH = 254`, dùng chung cho PMS Admin, tra cứu và email gửi đi | giới hạn 100 cho đặt phòng công khai; không hạ giới hạn chung khi chưa xét địa chỉ đã lưu |
+| PMS-G3 | điện thoại ≤ 15 chữ số | `^\+?[0-9]{9,14}$`: số 15 chữ số bị từ chối | nâng lên 15 (cả `guest-contact-validation.js`); sau đó website đổi `PHONE` trong `guest.ts`, test và lời báo lỗi "9 đến 14" |
+| PMS-G4 | như trên | schema: `fullName` ≤ 200, `email` không giới hạn độ dài, `phone` 5–32 | siết schema ở lần đổi hợp đồng sau |
+
+**PO cần quyết:** website đang nhận tối đa **14** chữ số, thấp hơn mức 15 đã nêu, vì nhận 15 thì khách chỉ bị PMS từ chối sau bước xem lại. Giữ tới khi PMS-G3 xong, hay không làm PMS-G3?
+
