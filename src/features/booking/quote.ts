@@ -36,7 +36,8 @@ export async function handleQuote(request: Request): Promise<Response> {
       { checkInDate: checkIn, checkOutDate: checkOut, adults, children, rooms: [first, ...rest] },
       context,
     ),
-    locale === 'en' ? getSiteConfig('en', context) : undefined,
+    // Chữ chính sách hủy đi cùng báo giá: luôn do PMS xác nhận, không lấy từ bộ nhớ nội dung (STG-WEB-BUG-03).
+    locale === 'en' ? getSiteConfig('en', { ...context, bypassCache: true }) : undefined,
   ])
   if (!quote.ok) {
     const codes = new Map(list.data.roomTypes.map((room) => [room.roomTypeCode, room.slug]))

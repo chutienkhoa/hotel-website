@@ -123,6 +123,14 @@ export function readSelection(params: RawParams): SelectionRead {
   return { lines, dropped }
 }
 
+/** Số lượng đang chọn của một loại phòng trong URL; `0` khi chưa chọn (hoặc mục sai dạng). */
+export const quantityOf = (params: RawParams, slug: string): number =>
+  readSelection(params).lines.find((line) => line.slug === slug)?.quantity ?? 0
+
+/** Đường dẫn chi tiết phòng; mang theo số lượng đang chọn để quay về danh sách không mất (STG-WEB-BUG-04). */
+export const roomDetailPath = (slug: string, quantity: number): string =>
+  quantity > 0 && isRoomSlug(slug) ? `/rooms/${slug}?room=${slug}:${quantity}` : `/rooms/${slug}`
+
 export function readSearch(params: RawParams, earliest: string): SearchRead {
   const values = CRITERIA_FIELDS.map((field) => all(params, field))
   if (values.every((value) => value.length === 0)) return { kind: 'none' }

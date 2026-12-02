@@ -13,6 +13,11 @@ export type PmsRequestContext = {
   clientIp?: string
   /** Tín hiệu hủy của người gọi, gộp với timeout của operation. */
   signal?: AbortSignal
+  /**
+   * Chỉ cho đọc nội dung công bố: bỏ qua bộ nhớ (bản còn tươi và bản cũ), PMS luôn xác nhận. Dùng khi kết quả đi vào
+   * một giao dịch (báo giá). Các operation khác không bao giờ dùng bộ nhớ nên bỏ qua trường này.
+   */
+  bypassCache?: boolean
 }
 
 /** Một trường PMS báo lỗi. `message` của PMS không đi ra khỏi adapter. */

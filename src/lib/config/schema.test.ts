@@ -36,6 +36,7 @@ describe('parseServerConfig: cấu hình hợp lệ', () => {
         allowedHosts: ['hotel.test.invalid', 'www.test.invalid'],
         trustedClientIpHeader: 'x-client-ip',
         bookingAttemptSecret: ATTEMPT_SECRET,
+        contentCacheTtlSeconds: 60,
       },
     })
   })
@@ -59,14 +60,19 @@ describe('parseServerConfig: cấu hình hợp lệ', () => {
   })
 })
 
+// Biến tùy chọn có mặc định: thiếu hoặc rỗng không phải lỗi (xem 'bộ nhớ nội dung' bên dưới).
+const REQUIRED_VARIABLES = CONFIG_VARIABLES.filter(
+  (name) => name !== 'PMS_CONTENT_CACHE_TTL_SECONDS',
+)
+
 describe('parseServerConfig: biến thiếu hoặc rỗng', () => {
-  it.each(CONFIG_VARIABLES)('thiếu %s thì nêu đúng tên biến đó', (name) => {
+  it.each(REQUIRED_VARIABLES)('thiếu %s thì nêu đúng tên biến đó', (name) => {
     const input: Record<string, string | undefined> = { ...valid }
     delete input[name]
     expect(issuesOf(input).map((i) => i.variable)).toEqual([name])
   })
 
-  it.each(CONFIG_VARIABLES)('%s chỉ gồm khoảng trắng bị coi là thiếu', (name) => {
+  it.each(REQUIRED_VARIABLES)('%s chỉ gồm khoảng trắng bị coi là thiếu', (name) => {
     expect(issuesOf({ ...valid, [name]: '   ' }).map((i) => i.variable)).toEqual([name])
   })
 
@@ -77,10 +83,35 @@ describe('parseServerConfig: biến thiếu hoặc rỗng', () => {
       issuesOf({
         TRUSTED_CLIENT_IP_HEADER: 'forwarded',
         BOOKING_ATTEMPT_SECRET: `${ATTEMPT_SECRET}-changeme`,
+        PMS_CONTENT_CACHE_TTL_SECONDS: '601',
       })
         .map((i) => i.variable)
         .sort(),
     ).toEqual([...CONFIG_VARIABLES].sort())
+  })
+})
+
+describe('bộ nhớ nội dung (PMS_CONTENT_CACHE_TTL_SECONDS)', () => {
+  const ttl = (value: string | undefined) => {
+    const result = parseServerConfig({ ...valid, PMS_CONTENT_CACHE_TTL_SECONDS: value })
+    return result.ok ? result.config.contentCacheTtlSeconds : result.issues.map((i) => i.variable)
+  }
+
+  it.each([undefined, '', '   '])('vắng (%j) thì mặc định 60 giây', (value) => {
+    expect(ttl(value)).toBe(60)
+  })
+
+  it.each([
+    ['0', 0],
+    ['30', 30],
+    [' 120 ', 120],
+    ['600', 600],
+  ])('nhận %j', (value, expected) => {
+    expect(ttl(value)).toBe(expected)
+  })
+
+  it.each(['601', '-1', '1.5', '1e2', 'abc', '60s', '0600x', '1000'])('từ chối %j', (value) => {
+    expect(ttl(value)).toEqual(['PMS_CONTENT_CACHE_TTL_SECONDS'])
   })
 })
 
@@ -183,6 +214,7 @@ describe('không rò giá trị đầu vào', () => {
       ALLOWED_HOSTS: `https://${secretish}.test.invalid/${secretish}`,
       TRUSTED_CLIENT_IP_HEADER: `bad header ${secretish}`,
       BOOKING_ATTEMPT_SECRET: `short-${secretish}`,
+      PMS_CONTENT_CACHE_TTL_SECONDS: `${secretish}`,
     }
     const issues = issuesOf(bad)
     const text = `${formatConfigIssues(issues)} ${JSON.stringify(issues)}`

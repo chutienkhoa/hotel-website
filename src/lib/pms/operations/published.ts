@@ -13,9 +13,10 @@ type PublishedContract =
   | 'room-type-detail-localized'
 
 /**
- * Đọc nội dung công bố theo ngôn ngữ (`?locale=`), có `ETag`. Mỗi ngôn ngữ có bản lưu riêng nên `vi` và `en`
- * không bao giờ nhận thân của nhau. Trong một lần render, các lời gọi giống nhau (không kèm `signal`) dùng
- * chung một request nhờ `cache()` của React; đây là khử trùng lặp, không phải cache theo thời gian.
+ * Đọc nội dung công bố theo ngôn ngữ (`?locale=`), có `ETag`, qua bộ nhớ của `etag-store.ts` (còn tươi 60 giây,
+ * hỏi lại có điều kiện khi hết hạn, bản cũ có giới hạn khi PMS trả `429`). Mỗi ngôn ngữ và mỗi tham số `include` có
+ * bản lưu riêng nên `vi` và `en` không bao giờ nhận thân của nhau. Trong một lần render, các lời gọi giống nhau
+ * (không kèm `signal`) còn dùng chung một lời gọi nhờ `cache()` của React.
  */
 export function publishedRead<N extends PublishedContract>(
   operation: OperationName,
@@ -48,16 +49,22 @@ export function publishedRead<N extends PublishedContract>(
           contract,
         ),
       isStored,
+      {
+        clientIp: context.clientIp,
+        bypass: context.bypassCache === true,
+        // Lời gọi có tín hiệu hủy riêng không dùng chung lời gọi với request khác.
+        shared: context.signal === undefined,
+      },
     )
   }
 
   const deduplicated = cache(
-    (locale: ContentLocale, segment: string, clientIp: string | undefined) =>
-      read(locale, segment, { clientIp }),
+    (locale: ContentLocale, segment: string, clientIp: string | undefined, bypassCache: boolean) =>
+      read(locale, segment, { clientIp, bypassCache }),
   )
 
   return (locale: ContentLocale, segment: string, context: PmsRequestContext = {}) =>
     context.signal
       ? read(locale, segment, context)
-      : deduplicated(locale, segment, context.clientIp)
+      : deduplicated(locale, segment, context.clientIp, context.bypassCache === true)
 }

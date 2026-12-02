@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
   earliestStayErrors,
+  quantityOf,
   readSearch,
   readSelection,
+  roomDetailPath,
   searchQuery,
   validateStay,
   type StayCriteria,
@@ -127,6 +129,30 @@ describe('lựa chọn trên URL (TP6-02)', () => {
     expect(searchQuery({ ...stay, checkIn: '', checkOut: '' }, [{ slug: 'a', quantity: 0 }])).toBe(
       'adults=2&children=0',
     )
+  })
+})
+
+describe('số lượng mang sang chi tiết phòng (STG-WEB-BUG-04)', () => {
+  const from = (text: string, slug = 'single-room') => quantityOf(new URLSearchParams(text), slug)
+
+  it('link chi tiết mang số lượng đang chọn, đọc lại đúng', () => {
+    for (const quantity of [1, 2, 3, 20]) {
+      const [, text = ''] = roomDetailPath('single-room', quantity).split('?')
+      expect(from(text), String(quantity)).toBe(quantity)
+    }
+  })
+
+  it('chưa chọn (0) thì link không có tham số: vào thẳng chi tiết cũng vậy', () => {
+    expect(roomDetailPath('single-room', 0)).toBe('/rooms/single-room')
+    expect(from('')).toBe(0)
+  })
+
+  it('chỉ lấy đúng loại phòng đang xem, bỏ giá trị sai', () => {
+    expect(from('room=double-room:2&room=single-room:3')).toBe(3)
+    expect(from('room=double-room:2')).toBe(0)
+    for (const entry of ['single-room:0', 'single-room:21', 'single-room:x', 'single-room:1:2']) {
+      expect(from(`room=${entry}`), entry).toBe(0)
+    }
   })
 })
 

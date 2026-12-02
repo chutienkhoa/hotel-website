@@ -142,7 +142,7 @@ Thanh dính đáy: chưa chọn thì ẩn · đã chọn: "{n} phòng đã chọ
 
 ### S7 — Khối "Kiểm tra kỳ lưu trú" ở chi tiết phòng (M03; G7)
 
-Chọn ngày, khách → "Xem phòng trống" tìm ngay trong khối: "Còn phòng" với giá từng đêm và "Cả kỳ, 1 phòng" của đúng loại phòng đó, "Chọn phòng này" chuyển sang S4 với loại đó số lượng 1; hoặc "Hết phòng cho ngày đã chọn" và "Đổi ngày"; hoặc lỗi và "Thử lại". Loại phòng không có trong kết quả: "Chưa xem được giá cho phòng này, vui lòng liên hệ khách sạn". Luôn giữ "Liên hệ khách sạn".
+Chọn ngày, khách → "Xem phòng trống" tìm ngay trong khối: "Còn phòng" với giá từng đêm và "Cả kỳ, 1 phòng" của đúng loại phòng đó, "Chọn phòng này" chuyển sang S4 với loại đó, số lượng bằng số đã chọn trước khi mở trang chi tiết (link "Xem chi tiết" mang `?room=slug:số`; vào thẳng hoặc chưa chọn thì 1; S4 tìm lại và cắt theo phòng trống mới, kèm thông báo); hoặc "Hết phòng cho ngày đã chọn" và "Đổi ngày"; hoặc lỗi và "Thử lại". Loại phòng không có trong kết quả: "Chưa xem được giá cho phòng này, vui lòng liên hệ khách sạn". Luôn giữ "Liên hệ khách sạn".
 
 ### S8 — Nút "Đặt phòng" ở header
 

@@ -32,8 +32,9 @@ export function toSiteView(config: SiteConfigLocalized): SiteView | undefined {
 }
 
 /**
- * Cấu hình công bố theo ngôn ngữ cho một lần render. PMS lỗi, chưa xuất bản hay phản hồi sai đều là "tạm gián đoạn":
- * không phục vụ bản cũ (PO-4). Trong một lần render adapter gộp các lời gọi giống nhau.
+ * Cấu hình công bố theo ngôn ngữ cho một lần render. Adapter giữ bản đọc được 60 giây và, khi PMS trả `429`, phục vụ
+ * bản cũ tối đa 5 phút (STG-WEB-BUG-03, thay PO-4). Không có bản nào dùng được, hoặc lỗi khác (500, mất kết nối, phản hồi
+ * sai, chưa xuất bản) thì là "tạm gián đoạn". Trong một lần render adapter gộp các lời gọi giống nhau.
  */
 export async function loadSite(locale: AppLocale): Promise<SiteState> {
   // Buộc render theo request: bản build không bao giờ gọi PMS.

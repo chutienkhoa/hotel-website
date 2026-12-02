@@ -16,8 +16,9 @@ Tất cả là biến **server**, đọc lúc **chạy** qua `getServerConfig()`
 | `ALLOWED_HOSTS` | Có | Không | Danh sách phân cách dấu phẩy, mỗi mục `host` hoặc `host:port` (chữ thường, không scheme và path). **Phải chứa host của `CANONICAL_ORIGIN`** | Đối chiếu host (FE-09). Origin cho thao tác ghi sẽ suy từ danh sách này |
 | `TRUSTED_CLIENT_IP_HEADER` | **Có, khi `CANONICAL_ORIGIN` không phải loopback** | Không | Tên một header riêng (chữ, số, gạch nối, ≤ 64; chuẩn hóa chữ thường) mà reverse proxy **ghi đè** bằng địa chỉ khách, ví dụ `x-client-ip`. Không nhận `forwarded`, `x-forwarded-*`, `host`, `cookie`, `authorization`. Cục bộ để trống | Website đọc đúng header này và gửi địa chỉ cho PMS (`X-Forwarded-For`) để PMS và website giới hạn theo từng khách ([hướng dẫn triển khai mục 2.2](../deployment/deployment-guide.md#22-địa-chỉ-khách-và-giới-hạn-tần-suất-adr-032)) |
 | `BOOKING_ATTEMPT_SECRET` | **Có, khi `CANONICAL_ORIGIN` không phải loopback** | **Có** | Cùng quy tắc độ mạnh với khóa dịch vụ (≥ 32 ký tự, ≥ 8 ký tự khác nhau, không mẫu giữ chỗ) và **khác** `PMS_PUBLIC_SERVICE_KEY`. Cục bộ để trống được: các cửa đặt phòng và quản lý đặt phòng trả `503`, báo giá không kèm bản niêm phong | Bí mật gốc, mỗi việc một khóa dẫn xuất: niêm phong báo giá, mã hóa cookie lần đặt, suy khóa chống đặt trùng ([FE-07/02](../specs/FE-07/02-technical-design.md#3-báo-giá-niêm-phong)); mã hóa cookie phiên quản lý đặt phòng và suy khóa chống hủy lặp ([ADR 035](../decisions/035-manage-booking-session.md)) |
+| `PMS_CONTENT_CACHE_TTL_SECONDS` | Không (mặc định `60`) | Không | Số nguyên từ 0 đến 600 (giây). Vắng hoặc rỗng: 60. `0` tắt bộ nhớ nội dung (kể cả bản cũ khi PMS trả `429`) | Thời gian website tin nội dung công bố đã đọc (cấu hình, nội dung, loại phòng, theo ngôn ngữ) mà không hỏi lại PMS ([STG-WEB-BUG-03](../specs/STG-WEB/05-pms-call-reduction.md)). Không áp cho tồn phòng, báo giá, đặt phòng, quản lý đặt phòng, ảnh. E2E đặt `0` để mỗi ca thấy ngay dữ liệu mock vừa đổi |
 
-Cấu hình đã chuẩn hóa mà `getServerConfig()` trả về: `pmsOrigin`, `pmsServiceKey`, `canonicalOrigin`, `allowedHosts` và, khi có, `trustedClientIpHeader`, `bookingAttemptSecret`.
+Cấu hình đã chuẩn hóa mà `getServerConfig()` trả về: `pmsOrigin`, `pmsServiceKey`, `canonicalOrigin`, `allowedHosts`, `contentCacheTtlSeconds` và, khi có, `trustedClientIpHeader`, `bookingAttemptSecret`.
 
 **Chỉ đặt biến này khi website chỉ nhận request qua proxy đó.** Không có proxy ghi đè header thì trình duyệt tự chọn được địa chỉ của mình. Host từ request chỉ dùng để đối chiếu allowlist, không chọn khách sạn hay PMS upstream.
 
@@ -75,7 +76,7 @@ BOOKING_ATTEMPT_SECRET=<chuỗi ngẫu nhiên ≥ 32 ký tự>   # cần để c
 
 ## Image Docker (STG-WEB-02)
 
-Sáu biến ở trên truyền vào container **lúc chạy**; build image không cần biến nào và không đọc tệp `.env*` (bị loại khỏi build context). Image đặt sẵn các biến của máy chủ, không phải cấu hình ứng dụng: `NODE_ENV=production`, `HOSTNAME=0.0.0.0` (thiếu thì Docker đặt bằng ID container và server chỉ nghe địa chỉ đó), `PORT=3000`, `NEXT_TELEMETRY_DISABLED=1`. `NODE_OPTIONS=--max-old-space-size=512` đặt ở Compose khi triển khai ([số đo](../specs/STG-WEB/03-packaging.md#4-giới-hạn-tài-nguyên)).
+Các biến ở trên truyền vào container **lúc chạy**; build image không cần biến nào và không đọc tệp `.env*` (bị loại khỏi build context). Image đặt sẵn các biến của máy chủ, không phải cấu hình ứng dụng: `NODE_ENV=production`, `HOSTNAME=0.0.0.0` (thiếu thì Docker đặt bằng ID container và server chỉ nghe địa chỉ đó), `PORT=3000`, `NEXT_TELEMETRY_DISABLED=1`. `NODE_OPTIONS=--max-old-space-size=512` đặt ở Compose khi triển khai ([số đo](../specs/STG-WEB/03-packaging.md#4-giới-hạn-tài-nguyên)).
 
 ## Chưa cấu hình (thuộc task sau)
 
@@ -84,7 +85,7 @@ Sáu biến ở trên truyền vào container **lúc chạy**; build image khôn
 | Nguồn ảnh được phép | FE-05 | **Không có nguồn ảnh từ xa** (Q-06): `images.remotePatterns` để trống. Ảnh phòng đi qua route cùng origin; Next.js 16 yêu cầu `images.localPatterns` có `search` cho URL ảnh có query. Cấu hình ảnh được cố định lúc **build**, không phải runtime |
 | Kích thước body, chống bot | FE-09 | Giới hạn tần suất và cỡ thân của các cửa đặt phòng nằm trong mã (`src/features/booking/limit.ts`, `api.ts`, `checkout-api.ts`; ADR 032, 034), không phải biến |
 | Proxy và danh sách tin cậy trên máy chủ thật | FE-11 | Website đã gửi địa chỉ khách (FE-06.1). Caddy, Compose và `LOGIN_THROTTLE_TRUSTED_PROXIES` của PMS áp khi triển khai; kiểm trên staging (OPS-2) **chặn phát hành** |
-| Làm mới cache nội dung công bố | FE-04, FE-11 | Khớp cơ chế `ETag` của PMS (BE-05) |
+| Làm mới cache nội dung công bố | FE-04, FE-11 | Đã làm ở STG-WEB-BUG-03: bộ nhớ tiến trình, `PMS_CONTENT_CACHE_TTL_SECONDS` (mặc định 60 giây), hỏi lại bằng `ETag` khi hết hạn |
 | Origin cho thao tác ghi | FE-09 | Suy từ `ALLOWED_HOSTS` và scheme của `CANONICAL_ORIGIN`; có cần biến riêng hay không do FE-09 quyết |
 | Dùng cùng một bản build cho nhiều môi trường | FE-04, FE-11 | Cấu hình hiện đọc lúc chạy nên phù hợp; metadata prerender ở FE-04 phải kiểm tra lại |
 

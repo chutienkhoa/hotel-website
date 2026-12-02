@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { fixture } from '../../../e2e/support/pms-contract'
+import { disableContentCacheForTests } from './etag-store'
 import {
   captureLogs,
   closedOrigin,
@@ -146,6 +147,8 @@ const sent: MockRequest[] = []
 
 beforeAll(async () => {
   mock = await startMockWebsiteTarget()
+  // Mỗi kịch bản phải tới PMS: bộ nhớ nội dung được kiểm ở `content-cache.test.ts`.
+  disableContentCacheForTests()
   logs = captureLogs()
   shortenTimeouts(60)
   for (const [, scenario] of SCENARIOS) {
@@ -166,6 +169,7 @@ beforeAll(async () => {
   outputs.push(JSON.stringify(await getManageBooking(`${MARKERS.session}\n`)))
   outputs.push(JSON.stringify(await submitBooking(booking(), `${MARKERS.idempotencyKey} x`)))
   pointWebsiteAt(await closedOrigin())
+  disableContentCacheForTests()
   for (const [, run] of OPERATIONS) outputs.push(JSON.stringify(await run()))
 }, 60_000)
 

@@ -4,6 +4,7 @@ import { Scan, User } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { ImageFrame } from '@/components/ui/ImageFrame'
 import { classNames } from '@/components/ui/class-names'
+import { roomDetailPath } from '@/features/booking/criteria'
 import type { OfferedRoom, RoomExtra } from '@/features/booking/view-model'
 import { Link } from '@/i18n/navigation'
 import { Stepper } from './Stepper'
@@ -75,7 +76,7 @@ export function ResultRow({
           </p>
         ) : null}
         <Link
-          href={`/rooms/${room.slug}`}
+          href={roomDetailPath(room.slug, quantity)}
           className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4"
         >
           {t('details')}

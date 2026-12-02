@@ -70,6 +70,7 @@ Cấu hình Caddy sai làm Caddy không chạy và **PMS mất truy cập**: lu�
 | --- | --- | --- |
 | STG-WEB-BUG-01 | Kiểm họ tên, email, điện thoại ở bước thông tin khách ([quy tắc](../FE-07/01-business-spec.md#41-kiểm-thông-tin-khách-stg-web-bug-01-po-2026-12-02), [kết quả](../FE-07/04-test-plan.md#7-stg-web-bug-01-kiểm-thông-tin-khách-2026-12-02)) | Đã sửa và nằm trong commit `bf9560e` (2026-12-02); **chưa deploy STAGING** |
 | STG-WEB-BUG-02 | Deploy dừng ở phase B: script bắt buộc STAGING trả `401` trong khi PO đã tạm tắt Basic Auth trên Caddy (`FATAL ... answered 200 without a password`). Chưa đổi VPS, không cần rollback ([04, mục 6](04-deploy-script.md#6-chế-độ-truy-cập-staging-stg-web-bug-02)) | Sửa ở local 2026-12-02: script hỗ trợ Basic Auth tắt (mặc định) và bật (`--basic-auth`); chưa commit, **chưa deploy STAGING** |
+| STG-WEB-BUG-03 | STAGING hiện "Website tạm thời gián đoạn" khi chuyển trang và đổi ngôn ngữ nhiều lần: mỗi lượt xem trang hỏi PMS 2 đến 6 lần (kể cả `304`), vượt 60 lời gọi/phút của PMS; `429` ở `site-config` làm cả website gián đoạn ([05](05-pms-call-reduction.md)) | Sửa ở local 2026-12-02: bộ nhớ nội dung 60 giây, gộp request đồng thời, bản cũ có giới hạn khi `429`; 93 xuống 14 lời gọi cho cùng kịch bản. **PO chấp nhận implementation 2026-12-02; chờ nghiệm thu STAGING**; chưa commit, chưa deploy. Backlog PMS-R1..R3 (R2 High) ở [05 mục 7](05-pms-call-reduction.md#7-backlog-cho-pms-agent-không-sửa-repo-pms) |
 
 ## 6. Rủi ro còn lại
 

@@ -949,6 +949,103 @@ test('chi tiết phòng: kiểm tra tại chỗ rồi "Chọn phòng này"', asy
   expect(seen.errors).toEqual([])
 })
 
+// STG-WEB-BUG-04: số lượng đã chọn đi cùng link "Xem chi tiết" và trở về danh sách qua "Chọn phòng này".
+for (const { locale, messages, prefix, double } of [
+  { locale: 'vi', messages: vi, prefix: '', double: 'Phòng đôi' },
+  { locale: 'en', messages: en, prefix: '/en', double: 'Double Room' },
+]) {
+  test(`chi tiết phòng giữ số lượng đã chọn khi quay về danh sách (${locale})`, async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize(DESKTOP)
+    const seen = watch(page)
+    const many = availability(offer('DBL', { availableQuantity: 5, maxSelectable: 5 }))
+    await enqueue(request, 'searchAvailability', many, 1)
+    await open(page, `${prefix}/rooms?${query('&room=double-room:3')}`)
+    await expect(panel(page)).toContainText(`${double} × 3`)
+
+    // Link chi tiết mang đúng số lượng; ngày và số khách do trang chi tiết quyết định.
+    await row(page, 'double-room')
+      .getByRole('link', { name: new RegExp(messages.booking.results.details) })
+      .click()
+    await expect(page).toHaveURL(`${E2E_ORIGIN}${prefix}/rooms/double-room?room=double-room:3`)
+    const stay = page.getByRole('region', { name: messages.rooms.stay.title })
+    await pickRange(page, messages, day(4), day(7))
+    await forget(request)
+    await enqueue(request, 'searchAvailability', many, 2)
+    await stay.getByRole('button', { name: messages.search.check }).click()
+    await expect(stay).toContainText(messages.booking.results.available)
+    seen.documents.length = 0
+    await stay.getByRole('button', { name: messages.booking.stayCheck.choose }).click()
+
+    // Ngày mới, số lượng cũ; danh sách tìm lại với ngày mới (không dùng giá cũ).
+    const next = `checkIn=${day(4)}&checkOut=${day(7)}&adults=2&children=0&room=double-room:3`
+    await expect(page).toHaveURL(`${E2E_ORIGIN}${prefix}/rooms?${next}`)
+    await expect(panel(page)).toContainText(`${double} × 3`)
+    await expect(row(page, 'double-room').locator('output')).toHaveText('3')
+    await expect(row(page, 'double-room')).toHaveAttribute('data-selected', 'true')
+    expect(seen.documents).toEqual([])
+    expect(seen.errors).toEqual([])
+    const searches = (await pmsRequests(request)).filter(
+      (r) => r.operation === 'searchAvailability',
+    )
+    expect(searches.length).toBeGreaterThanOrEqual(2)
+  })
+
+  test(`chi tiết phòng: số lượng cũ vượt phòng trống mới thì cắt và báo (${locale})`, async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize(DESKTOP)
+    await open(page, `${prefix}/rooms/double-room?room=double-room:3`)
+    const stay = page.getByRole('region', { name: messages.rooms.stay.title })
+    await pickRange(page, messages)
+    await forget(request)
+    // Chi tiết thấy còn 2; danh sách tìm lại cũng chỉ còn 2.
+    await enqueue(request, 'searchAvailability', availability(offer('DBL')), 2)
+    await stay.getByRole('button', { name: messages.search.check }).click()
+    await expect(stay).toContainText(messages.booking.results.available)
+    await stay.getByRole('button', { name: messages.booking.stayCheck.choose }).click()
+    await expect(page).toHaveURL(`${E2E_ORIGIN}${prefix}/rooms?${query('&room=double-room:2')}`)
+    await expect(panel(page)).toContainText(`${double} × 2`)
+    await expect(panel(page)).toContainText(messages.booking.selection.dropped)
+    await expect(row(page, 'double-room').locator('output')).toHaveText('2')
+  })
+}
+
+test('chi tiết phòng: hết phòng thì không có nút chọn; vào thẳng hoặc số lượng 0 thì chọn 1', async ({
+  page,
+  request,
+}) => {
+  await page.setViewportSize(DESKTOP)
+  await open(page, '/rooms/double-room?room=double-room:3')
+  const stay = page.getByRole('region', { name: vi.rooms.stay.title })
+  await pickRange(page, vi)
+  await forget(request)
+  await enqueue(
+    request,
+    'searchAvailability',
+    availability(offer('DBL', { soldOut: true, maxSelectable: 0 })),
+    1,
+  )
+  await stay.getByRole('button', { name: vi.search.check }).click()
+  await expect(stay).toContainText(vi.booking.results.soldOut)
+  await expect(stay.getByRole('button', { name: vi.booking.stayCheck.choose })).toHaveCount(0)
+
+  // Tham số sai dạng hoặc số lượng 0 coi như chưa chọn.
+  for (const bad of ['room=double-room:0', 'room=double-room:x', 'room=family-room:2']) {
+    await open(page, `/rooms/double-room?${bad}`)
+    await pickRange(page, vi)
+    await forget(request)
+    await enqueue(request, 'searchAvailability', availability(offer('DBL')), 2)
+    await stay.getByRole('button', { name: vi.search.check }).click()
+    await expect(stay).toContainText(vi.booking.results.available)
+    await stay.getByRole('button', { name: vi.booking.stayCheck.choose }).click()
+    await expect(page).toHaveURL(`${E2E_ORIGIN}/rooms?${query('&room=double-room:1')}`)
+  }
+})
+
 test('bộ chọn ngày bằng bàn phím: mở, di chuyển, chọn, Escape trả focus', async ({ page }) => {
   await page.setViewportSize(DESKTOP)
   await open(page, `/rooms?${query()}`)

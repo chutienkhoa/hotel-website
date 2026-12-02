@@ -15,6 +15,7 @@ export const CONFIG_VARIABLES = [
   'ALLOWED_HOSTS',
   'TRUSTED_CLIENT_IP_HEADER',
   'BOOKING_ATTEMPT_SECRET',
+  'PMS_CONTENT_CACHE_TTL_SECONDS',
 ] as const
 
 export type ConfigVariable = (typeof CONFIG_VARIABLES)[number]
@@ -40,6 +41,11 @@ export type ServerConfig = {
    * phép trên loopback): các cửa đặt phòng trả "tạm không nhận".
    */
   bookingAttemptSecret?: string
+  /**
+   * Thời gian (giây) website tin bản nội dung công bố đã đọc từ PMS mà không hỏi lại (STG-WEB-BUG-03). 0 tắt bộ
+   * nhớ nội dung hoàn toàn (kể cả bản cũ khi PMS trả 429). Mặc định 60.
+   */
+  contentCacheTtlSeconds: number
 }
 
 export type ParseResult = { ok: true; config: ServerConfig } | { ok: false; issues: ConfigIssue[] }
@@ -61,6 +67,7 @@ const RULES = {
     'bắt buộc khi CANONICAL_ORIGIN không phải localhost, 127.0.0.1 hoặc [::1]',
   attemptSecretRequired: 'bắt buộc khi CANONICAL_ORIGIN không phải localhost, 127.0.0.1 hoặc [::1]',
   attemptSecretDistinct: 'phải khác PMS_PUBLIC_SERVICE_KEY',
+  cacheTtl: 'phải là số nguyên từ 0 đến 600 (giây); 0 tắt bộ nhớ nội dung',
 } as const
 
 // Phản chiếu quy tắc của PMS cho PMS_PUBLIC_SERVICE_KEY (hotel-system BE-22, 02-configuration-reference).
@@ -148,6 +155,21 @@ const clientIpHeaderSchema = z
     }
   })
 
+export const DEFAULT_CONTENT_CACHE_TTL_SECONDS = 60
+const MAX_CONTENT_CACHE_TTL_SECONDS = 600
+
+// Tùy chọn: vắng hoặc chỉ khoảng trắng là mặc định; còn lại phải là số nguyên không dấu trong khoảng cho phép.
+const cacheTtlSchema = z
+  .string()
+  .optional()
+  .transform((value) => value?.trim() || undefined)
+  .superRefine((value, ctx) => {
+    if (value === undefined) return
+    if (!/^\d{1,3}$/.test(value) || Number(value) > MAX_CONTENT_CACHE_TTL_SECONDS) {
+      ctx.addIssue({ code: 'custom', message: RULES.cacheTtl })
+    }
+  })
+
 const envSchema = z.object({
   PMS_ORIGIN: originSchema,
   PMS_PUBLIC_SERVICE_KEY: keySchema,
@@ -155,6 +177,7 @@ const envSchema = z.object({
   ALLOWED_HOSTS: hostsSchema,
   TRUSTED_CLIENT_IP_HEADER: clientIpHeaderSchema,
   BOOKING_ATTEMPT_SECRET: attemptSecretSchema,
+  PMS_CONTENT_CACHE_TTL_SECONDS: cacheTtlSchema,
 })
 
 function isConfigVariable(value: unknown): value is ConfigVariable {
@@ -215,6 +238,10 @@ export function parseServerConfig(
       allowedHosts,
       ...(trustedClientIpHeader === undefined ? {} : { trustedClientIpHeader }),
       ...(bookingAttemptSecret === undefined ? {} : { bookingAttemptSecret }),
+      contentCacheTtlSeconds:
+        parsed.data.PMS_CONTENT_CACHE_TTL_SECONDS === undefined
+          ? DEFAULT_CONTENT_CACHE_TTL_SECONDS
+          : Number(parsed.data.PMS_CONTENT_CACHE_TTL_SECONDS),
     },
   }
 }

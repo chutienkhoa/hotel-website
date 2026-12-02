@@ -13,6 +13,7 @@ import {
   type MockPms,
   type MockScenario,
 } from '../../../../e2e/support/mock-pms/server.mjs'
+import { disableContentCacheForTests } from '../etag-store'
 import {
   createQuote,
   getManageBooking,
@@ -46,6 +47,9 @@ beforeEach(() => {
   captureLogs()
   mock.reset()
   pointWebsiteAt(mock.origin)
+  // Các ca dưới đây kiểm hỏi lại có điều kiện, nên coi bản lưu luôn đã hết hạn và không có bản cũ khi 429.
+  // Chính sách thật (60 giây, bản cũ có giới hạn) được kiểm ở `content-cache.test.ts`.
+  disableContentCacheForTests()
 })
 
 afterAll(async () => {
@@ -204,7 +208,8 @@ describe('bản lưu theo từng tài nguyên', () => {
     mock.enqueue('getSiteConfig', jsonResponse(changed, { ETag: '"new"' }))
     const slow = getSiteConfig('vi')
     await vi.waitFor(() => expect(mock.requests).toHaveLength(2))
-    const fast = await getSiteConfig('vi')
+    // `bypassCache`: không dùng chung lời gọi đang chạy, nên hai lời gọi thật sự chạy song song.
+    const fast = await getSiteConfig('vi', { bypassCache: true })
     expect(fast.ok && fast.data.hotelName).toBe('Tên mới')
     const old = await slow
     expect(old).toMatchObject({ ok: true, meta: { status: 304 } })

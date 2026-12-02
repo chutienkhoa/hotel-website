@@ -16,4 +16,6 @@ export const VALID_CONFIG_ENV = {
   TRUSTED_CLIENT_IP_HEADER: 'x-client-ip',
   // Bí mật tổng hợp cho E2E, không dùng ở môi trường thật.
   BOOKING_ATTEMPT_SECRET: 'Zr4-Nq8Wv2-Tk6Jm3-Hx9Pb5-Lc7Gd1-Sf0-ATTEMPT',
+  // Tắt bộ nhớ nội dung (STG-WEB-BUG-03): mỗi ca đổi dữ liệu mock rồi mong thấy ngay. Bộ nhớ được kiểm ở test đơn vị.
+  PMS_CONTENT_CACHE_TTL_SECONDS: '0',
 } as const

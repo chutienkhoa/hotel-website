@@ -3,6 +3,7 @@
 // Kiểm tra kỳ lưu trú ở trang chi tiết (S7): tìm ngay trong khối, đúng một lời gọi mỗi lần khách bấm; phản hồi
 // của tiêu chí cũ bị bỏ.
 
+import { useSearchParams } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { useRouter } from '@/i18n/navigation'
 import {
@@ -10,6 +11,7 @@ import {
   EMPTY_STAY,
   earliestStayErrors,
   hasErrors,
+  quantityOf,
   searchQuery,
   type CriteriaErrors,
   type CriteriaField,
@@ -32,6 +34,7 @@ type State = { draft: StayCriteria; errors: CriteriaErrors; check: StayCheckStat
 
 export function useStayCheck(slug: string, locale: 'vi' | 'en') {
   const router = useRouter()
+  const params = useSearchParams()
   const [state, setState] = useState<State>({
     draft: EMPTY_STAY,
     errors: {},
@@ -93,9 +96,13 @@ export function useStayCheck(slug: string, locale: 'vi' | 'en') {
       })
       return undefined
     },
-    /** Sang trang kết quả với đúng loại phòng này, số lượng 1. */
+    /**
+     * Sang trang kết quả với đúng loại phòng này. Số lượng là số khách đã chọn trước khi mở trang chi tiết
+     * (trên URL), mặc định 1. Không cắt theo kết quả vừa xem: trang kết quả tìm lại và tự cắt, kèm thông báo.
+     */
     choose() {
-      router.push(`/rooms?${searchQuery(state.draft, [{ slug, quantity: 1 }])}`)
+      const quantity = quantityOf(params, slug) || 1
+      router.push(`/rooms?${searchQuery(state.draft, [{ slug, quantity }])}`)
     },
   }
 }

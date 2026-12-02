@@ -11,6 +11,7 @@ import {
 import type { MockPms, MockScenario } from '../../../e2e/support/mock-pms/server.mjs'
 import { createQuote, getRoomType, getSiteConfig, getWebsiteContent, listRoomTypes } from './index'
 import { logPmsCall } from './transport/log'
+import { disableContentCacheForTests } from './etag-store'
 
 // FE-04 CL-1: log của lời gọi bị từ chối vì sai schema nêu JSON path của trường vi phạm, KHÔNG nêu giá trị,
 // thân phản hồi hay khóa dịch vụ; kết quả trả cho người gọi và phán quyết của validator không đổi.
@@ -27,6 +28,8 @@ beforeEach(() => {
   vi.restoreAllMocks()
   mock.reset()
   pointWebsiteAt(mock.origin)
+  // Mỗi lần đọc phải tới PMS: bộ nhớ nội dung được kiểm ở `content-cache.test.ts`.
+  disableContentCacheForTests()
   logs = captureLogs()
 })
 afterAll(async () => {

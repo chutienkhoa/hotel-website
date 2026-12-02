@@ -22,10 +22,10 @@ Cách dùng, tham số, các phase và rollback: [runbook](../../deployment/stag
 | --- | --- |
 | Cú pháp shell: bash 3.2 (Mac), bash 5 (Linux, cả đoạn chạy trên VPS); cú pháp JavaScript smoke; script chỉ có ký tự ASCII | Đạt. Máy không có `shellcheck` |
 | `docker compose config` với `deploy/compose.yaml` | Hợp lệ; thiếu biến thì lỗi nêu tên biến, không lộ giá trị |
-| `scripts/deploy/test-deploy.sh` | **91/91** (chạy lại sau khi áp P4) |
+| `scripts/deploy/test-deploy.sh` | **149/149** (91 trước STG-WEB-BUG-02; xem [mục 6](#6-chế-độ-truy-cập-staging-stg-web-bug-02)) |
 | Build thật qua đường của script (`git archive` của bản sao đã commit + ảnh instance) | Đạt; image `linux/amd64`, non-root, không `.env`, có banner |
 
-Bộ thử gồm: dry-run khi hạ tầng chưa sẵn sàng và khi sẵn sàng (không ghi gì); từ chối khi môi trường khác STAGING, thiếu secret, publish port, có khóa PMS hoặc website (không xóa khóa của lượt khác), không Basic Auth, domain không tới được, thiếu ảnh instance, cây Git bẩn, thiếu `--first-deploy`; lần đầu lỗi thì hoàn nguyên; deploy thành công; bản mới crash hoặc smoke lỗi thì rollback; package công khai và pull lỗi không đổi website; không secret trong log; container và thư mục PMS giả không đổi; lệnh chạy phía "VPS" chỉ gồm lệnh đọc, pull và `up`/`rm`/`exec` của website.
+Bộ thử gồm: dry-run khi hạ tầng chưa sẵn sàng và khi sẵn sàng (không ghi gì); từ chối khi môi trường khác STAGING, thiếu secret, publish port, có khóa PMS hoặc website (không xóa khóa của lượt khác), site công khai sai chế độ truy cập (mở khi chọn `--basic-auth`, đòi mật khẩu ở chế độ mặc định, thiếu `noindex`), domain không tới được, thiếu ảnh instance, cây Git bẩn, thiếu `--first-deploy`; lần đầu lỗi thì hoàn nguyên; deploy thành công; bản mới crash hoặc smoke lỗi thì rollback; package công khai và pull lỗi không đổi website; không secret trong log; container và thư mục PMS giả không đổi; lệnh chạy phía "VPS" chỉ gồm lệnh đọc, pull và `up`/`rm`/`exec` của website.
 
 **Giới hạn của bộ thử:** `ssh`, `curl` công khai và GHCR là giả; build được thay bằng một tầng mỏng trên image STG-WEB-02; registry là bản tạm cục bộ; PMS không có TLS nên chỉ thử nhánh "PMS không gọi được". Chưa thử trên Ubuntu thật (`sudo -n docker`, `python3`, GNU tools), chưa thử push và kiểm riêng tư với GHCR thật. **Lần `--dry-run` đầu tiên trên VPS là phép thử thật đầu tiên.** Nhánh "phản hồi PMS sai hợp đồng thì rollback" chưa có phép thử riêng (nhánh PMS từ chối khóa và nhánh Caddy không tới được website đã có).
 
@@ -48,7 +48,7 @@ DNS `customer`; network `hotel-web`; `/opt/hotel-website` (`compose.yaml`, `.env
 | P3 | Chép `compose.yaml` lên VPS bằng tay; script chỉ cảnh báo khi khác |
 | P4 | PMS tạm thời không khả dụng: giữ bản mới và cảnh báo. Lỗi do website hoặc cấu hình triển khai: rollback. Không ghi nhận tích hợp thành công khi PMS API chưa hoạt động |
 
-Cách script thực hiện P4: rollback khi health hay smoke lỗi, phản hồi PMS sai hợp đồng, PMS từ chối (`UNAUTHENTICATED`, `FORBIDDEN`, `PAYLOAD_TOO_LARGE`) hay website tự thấy request sai, trang công khai trả 200 không cần mật khẩu, hoặc Caddy trả 502/503/504 khi kiểm bằng `netrc`. Các lỗi PMS khác giữ bản mới với trạng thái `DEPLOYED, PMS INTEGRATION NOT VERIFIED`, mã thoát 0. Rollback chỉ đổi image: lỗi nằm ở `.env`, Caddy hay PMS vẫn phải sửa tay.
+Cách script thực hiện P4: rollback khi health hay smoke lỗi, phản hồi PMS sai hợp đồng, PMS từ chối (`UNAUTHENTICATED`, `FORBIDDEN`, `PAYLOAD_TOO_LARGE`) hay website tự thấy request sai, trang công khai trả 200 không cần mật khẩu khi chạy `--basic-auth`, hoặc Caddy trả 502/503/504 (kiểm bằng `netrc` ở chế độ `--basic-auth`; kiểm thẳng qua HTTPS ở chế độ mặc định, [mục 6](#6-chế-độ-truy-cập-staging-stg-web-bug-02)). Các lỗi PMS khác giữ bản mới với trạng thái `DEPLOYED, PMS INTEGRATION NOT VERIFIED`, mã thoát 0. Rollback chỉ đổi image: lỗi nằm ở `.env`, Caddy hay PMS vẫn phải sửa tay.
 
 ## 6. Chế độ truy cập STAGING (STG-WEB-BUG-02)
 
@@ -69,4 +69,6 @@ Không đổi ở cả hai chế độ: SSH, kiểm VPS, DNS và TLS (curl luôn
 
 **Không đổi:** Caddy, PMS, cấu hình VPS, nghiệp vụ website.
 
-**Kiểm tra** (`scripts/deploy/test-deploy.sh`, chỉ script deploy; không chạy test ứng dụng, không build image): RESULT_PLACEHOLDER
+**Kiểm tra** (`scripts/deploy/test-deploy.sh`, chỉ script deploy; không chạy test ứng dụng, không build image): **149/149** đạt (trước đó 91; chạy 2026-12-02 trên Docker cục bộ với image `hotel-website:stg-web-02`, không build, không SSH, không chạm VPS). Các ca mới: Basic Auth bật mong đợi `401` (và `200` bị chặn); Basic Auth tắt mong đợi `200` (và `401`, không tới được, mã lạ `418`, thiếu `noindex` bị chặn ở phase B); sau deploy: `503`/không tới được → rollback, thiếu `noindex`, `401`, `418` → cảnh báo không rollback, site bị mở bởi lần chuyển → rollback ở chế độ bật; định tuyến công khai không `netrc` (không có yêu cầu `--netrc-file` nào được gửi, kể cả khi tệp `netrc` tồn tại); hai tham số xung đột và `WEB_BASIC_AUTH` sai → mã 64; rollback các nhánh cũ (crash, smoke, PMS từ chối, Caddy 502) vẫn đạt. Dọn sạch sau khi chạy (không còn container hay network của bộ thử). Cú pháp kiểm bằng bash 3.2 (Mac). Một lượt `curl` chỉ đọc tới `https://customer.pmshotelvietnam.com/api/health` xác nhận STAGING hiện trả `200` với `x-robots-tag: noindex, nofollow` và bộ phân tích phản hồi của script đọc đúng.
+
+**Giới hạn:** `ssh`, `curl` công khai và GHCR vẫn là giả trong bộ thử; chưa chạy `--dry-run` hay deploy thật trên VPS (cần PO chạy).
