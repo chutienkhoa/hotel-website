@@ -49,3 +49,24 @@ DNS `customer`; network `hotel-web`; `/opt/hotel-website` (`compose.yaml`, `.env
 | P4 | PMS tạm thời không khả dụng: giữ bản mới và cảnh báo. Lỗi do website hoặc cấu hình triển khai: rollback. Không ghi nhận tích hợp thành công khi PMS API chưa hoạt động |
 
 Cách script thực hiện P4: rollback khi health hay smoke lỗi, phản hồi PMS sai hợp đồng, PMS từ chối (`UNAUTHENTICATED`, `FORBIDDEN`, `PAYLOAD_TOO_LARGE`) hay website tự thấy request sai, trang công khai trả 200 không cần mật khẩu, hoặc Caddy trả 502/503/504 khi kiểm bằng `netrc`. Các lỗi PMS khác giữ bản mới với trạng thái `DEPLOYED, PMS INTEGRATION NOT VERIFIED`, mã thoát 0. Rollback chỉ đổi image: lỗi nằm ở `.env`, Caddy hay PMS vẫn phải sửa tay.
+
+## 6. Chế độ truy cập STAGING (STG-WEB-BUG-02)
+
+**Nguyên nhân.** Lần deploy `bf9560e` dừng ở phase B với `FATAL https://customer.pmshotelvietnam.com answered 200 without a password; STAGING must require Basic Auth (expected 401)`. Script coi `401` là điều kiện duy nhất của site công khai (phase B) và coi `200` không mật khẩu là lỗi phải rollback (phase I), còn `netrc` chỉ phục vụ kiểm Basic Auth. PO đã tạm tắt Basic Auth trên Caddy để truy cập từ nhiều thiết bị (HTTPS và `X-Robots-Tag: noindex, nofollow` giữ nguyên), nên script chặn đúng ở bước đọc, trước khi đổi VPS. Image đang chạy vẫn là `v20261201-143943-6b85375`; không cần rollback.
+
+**Cách sửa.** Hai chế độ, script chỉ kiểm chứ không đổi Caddy:
+
+| | Basic Auth tắt (mặc định) | Basic Auth bật |
+| --- | --- | --- |
+| Chọn | `./deploy-production.sh` hoặc `--no-basic-auth` hoặc `WEB_BASIC_AUTH=off` | `--basic-auth` hoặc `WEB_BASIC_AUTH=on` |
+| Phase B | `200` và `noindex, nofollow` (thiếu header: BLOCKER); `502`/`503`/`504` chấp nhận vì Caddy và TLS đã trả lời mà website chưa chạy; `401`, không tới được, mã khác: BLOCKER | `401` như trước |
+| Phase I | `/api/health`, `/`, `/en`, `/robots.txt` qua HTTPS, không `netrc`: không tới được hoặc `502`/`503`/`504` → rollback; thiếu header, `401`, mã khác → cảnh báo | như trước: `401` giữ; `200` không mật khẩu → rollback; `netrc` kiểm `200`, `noindex`, `502`/`503`/`504` |
+| `netrc` | không cần, không dùng | tùy chọn |
+
+Không đổi ở cả hai chế độ: SSH, kiểm VPS, DNS và TLS (curl luôn xác minh chứng chỉ), health, smoke trong container, kiểm PMS, khóa deploy, backup, phase J rollback. Hai tham số cùng lúc → mã thoát 64; giá trị `WEB_BASIC_AUTH` khác `on`/`off` → 64. Tóm tắt cuối ghi dòng `Basic Auth`. Hướng dẫn dùng: [runbook](../../deployment/staging-runbook.md#chế-độ-truy-cập-staging).
+
+**Vì sao thiếu header hay `401` sau deploy chỉ là cảnh báo.** Rollback chỉ đổi image; nó không sửa được Caddy, nên rollback một bản website tốt vì lỗi Caddy chỉ thêm rủi ro. Trước khi đổi gì (phase B), thiếu `noindex, nofollow` trên site mở là BLOCKER.
+
+**Không đổi:** Caddy, PMS, cấu hình VPS, nghiệp vụ website.
+
+**Kiểm tra** (`scripts/deploy/test-deploy.sh`, chỉ script deploy; không chạy test ứng dụng, không build image): RESULT_PLACEHOLDER

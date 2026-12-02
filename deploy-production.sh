@@ -3,11 +3,15 @@
 # One-command deployment of the Hotel Website to the STAGING VPS (https://customer.pmshotelvietnam.com). The name follows
 # the PMS script; it deploys to STAGING only and refuses every other environment. There is no override.
 #
-#   ./deploy-production.sh [--dry-run] [--first-deploy] [--image REF] [--help]
+#   ./deploy-production.sh [--dry-run] [--first-deploy] [--image REF] [--no-basic-auth | --basic-auth] [--help]
 #
 # Builds a linux/amd64 image from the committed HEAD plus the instance images of this machine, pushes it to the private
 # GHCR package, changes only the WEBSITE_IMAGE line of /opt/hotel-website/.env, recreates only the website service,
 # checks it, and restores the previous image when the health check or the smoke tests fail.
+#
+# STAGING has two access modes, chosen by the owner and never changed by this script: Basic Auth disabled (default; the
+# site answers 200 over HTTPS and must send X-Robots-Tag noindex, nofollow) or Basic Auth enabled (--basic-auth; the site
+# must answer 401). TLS, DNS, health, PMS and rollback checks are identical in both modes.
 #
 # It never changes Caddy, the PMS Compose project, the PMS .env, the hotel-web network or any secret, and it never runs
 # "down", "prune" or removes an image on the VPS.
@@ -42,16 +46,22 @@ PMS_DIR="${WEB_PMS_DIR:-/opt/hotel-pms}"                 # read only: its deploy
 CADDY_CONTAINER="${WEB_CADDY_CONTAINER:-hotel-pms-caddy}" # read only: its networks
 HEALTH_TIMEOUT="${WEB_HEALTH_TIMEOUT:-120}"
 HEALTH_INTERVAL=3
+PUBLIC_RETRY_DELAY=3
 MIN_FREE_MB="${WEB_MIN_FREE_MB:-2048}"
 STATE_DIR="${WEB_DEPLOY_STATE_DIR:-$HOME/.hotel-website-deploy}"
-# Optional netrc file with the Basic Auth account of the site (mode 600, outside the repository): used when it exists.
+# Access mode of STAGING: "off" (default, current decision of the owner) or "on" (Basic Auth in Caddy). --basic-auth and
+# --no-basic-auth override this variable.
+BASIC_AUTH="${WEB_BASIC_AUTH:-off}"
+# Optional netrc file with the Basic Auth account of the site (mode 600, outside the repository): used only when
+# Basic Auth is enabled and the file exists.
 SMOKE_NETRC="${WEB_SMOKE_NETRC:-$([ -f "$STATE_DIR/netrc" ] && printf '%s' "$STATE_DIR/netrc" || true)}"
 LOCAL_LOCK="${TMPDIR:-/tmp}/hotel-website-deploy.lock.$(id -u)"
 
 # ---------------------------------------------------------------------------------------------------
 # State
 # ---------------------------------------------------------------------------------------------------
-DRY_RUN=0; FIRST_FLAG=0; GIVEN_IMAGE=""
+DRY_RUN=0; FIRST_FLAG=0; GIVEN_IMAGE=""; AUTH_FLAG=""
+PROBE_CODE=""; PROBE_HEADERS=""
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RUN_TS="$(date -u +%Y%m%d-%H%M%S)"
 LOG_DIR="$STATE_DIR/logs"; LOG_FILE="$LOG_DIR/deploy-$RUN_TS.log"
@@ -97,10 +107,14 @@ Usage: ./deploy-production.sh [options]      (target: STAGING only)
                    no container is changed. Exit code 2 when something would block a real deployment.
   --first-deploy   Required once, when no website container exists yet. Close online booking in PMS Admin first.
   --image REF      With --dry-run only: check an existing local image instead of building one.
+  --no-basic-auth  STAGING is open (default): the public site must answer 200 over HTTPS with X-Robots-Tag
+                   noindex, nofollow. No netrc is needed.
+  --basic-auth     STAGING is behind Basic Auth in Caddy: the public site must answer 401; with a netrc file the
+                   routing through Caddy is checked as well.
   -h, --help       This text.
 
 Environment overrides: WEB_SSH_KEY WEB_SSH_USER WEB_SSH_HOST WEB_SSH_PORT WEB_REMOTE_DIR WEB_REMOTE_DOCKER
-WEB_IMAGE_REPO WEB_HEALTH_TIMEOUT WEB_MIN_FREE_MB WEB_SMOKE_NETRC (see docs/deployment/staging-runbook.md).
+WEB_IMAGE_REPO WEB_HEALTH_TIMEOUT WEB_MIN_FREE_MB WEB_SMOKE_NETRC WEB_BASIC_AUTH (on|off, default off) (see docs/deployment/staging-runbook.md).
 USAGE
 }
 
@@ -426,6 +440,7 @@ summary() {
   log "Status           : $STATUS"
   log "Mode             : $([ "$DRY_RUN" -eq 1 ] && echo dry-run || echo deploy)$([ "$FIRST_DEPLOY" -eq 1 ] && echo ', first deployment')"
   log "Target           : $EXPECTED_ENVIRONMENT $PUBLIC_URL (${SSH_TARGET:-n/a}:$REMOTE_DIR)"
+  log "Basic Auth       : $([ "$BASIC_AUTH" = "on" ] && echo 'enabled (public site must answer 401)' || echo 'disabled (public site must answer 200 with noindex, nofollow)')"
   log "Git SHA          : ${GIT_SHA:-n/a} (branch ${GIT_BRANCH:-n/a})"
   log "New image        : ${NEW_IMAGE:-n/a}${IMAGE_DIGEST:+ ($IMAGE_DIGEST)}"
   log "Instance assets  : ${ASSETS_SHA:-n/a}"
@@ -566,6 +581,20 @@ inspect_vps() {
     || die "Could not inspect the VPS (is passwordless sudo for docker available?)."
 }
 
+# http_probe <url> [curl options]: GET over HTTPS (certificate verified, no redirect followed). Sets PROBE_CODE ("000"
+# when nothing answered) and PROBE_HEADERS.
+http_probe() {
+  PROBE_HEADERS="$(curl -sS -m 15 "${@:2}" -D - -o /dev/null "$1" 2>/dev/null || true)"
+  PROBE_CODE="$(printf '%s\n' "$PROBE_HEADERS" | awk 'NR == 1 { print $2 }' | tr -d '\r')"
+  PROBE_CODE="${PROBE_CODE:-000}"
+}
+# The last probe carried X-Robots-Tag with both noindex and nofollow.
+probe_has_robots_header() {
+  local tag
+  tag="$(printf '%s\n' "$PROBE_HEADERS" | grep -i '^x-robots-tag:' || true)"
+  printf '%s\n' "$tag" | grep -qi noindex && printf '%s\n' "$tag" | grep -qi nofollow
+}
+
 public_code() { local code; code="$(curl -sS -o /dev/null -m 15 -w '%{http_code}' "$PUBLIC_URL/api/health" 2>/dev/null || true)"; printf '%s' "${code:-000}"; }
 
 # ghcr_anonymous_code <repository path> <tag>: the status of an anonymous manifest request. curl never uses the stored
@@ -587,11 +616,16 @@ while [ $# -gt 0 ]; do
     --dry-run) DRY_RUN=1 ;;
     --first-deploy) FIRST_FLAG=1 ;;
     --image) [ $# -ge 2 ] || { echo "--image needs a value" >&2; exit 64; }; GIVEN_IMAGE="$2"; shift ;;
+    --basic-auth|--no-basic-auth)
+      if [ -n "$AUTH_FLAG" ] && [ "$AUTH_FLAG" != "$1" ]; then echo "--basic-auth and --no-basic-auth cannot be combined." >&2; exit 64; fi
+      AUTH_FLAG="$1" ;;
     -h|--help) usage; exit 0 ;;
     *) usage >&2; echo "Unknown option: $1" >&2; exit 64 ;;
   esac
   shift
 done
+case "$AUTH_FLAG" in --basic-auth) BASIC_AUTH=on ;; --no-basic-auth) BASIC_AUTH=off ;; esac
+case "$BASIC_AUTH" in on|off) ;; *) echo "WEB_BASIC_AUTH must be 'on' or 'off' (found '$BASIC_AUTH')." >&2; exit 64 ;; esac
 if [ -n "$GIVEN_IMAGE" ] && [ "$DRY_RUN" -ne 1 ]; then echo "--image is allowed with --dry-run only: a deployment always builds the committed HEAD." >&2; exit 64; fi
 
 mkdir -p "$LOG_DIR"; chmod 700 "$STATE_DIR" "$LOG_DIR" 2>/dev/null || true
@@ -600,7 +634,7 @@ trap on_exit EXIT
 trap 'if [ "$BASH_SUBSHELL" -eq 0 ]; then log "ERROR in phase ${CURRENT_PHASE} at line $LINENO: $BASH_COMMAND"; fi' ERR
 trap 'log "Interrupted."; exit 130' INT
 trap 'log "Terminated."; exit 143' TERM
-log "Hotel Website $EXPECTED_ENVIRONMENT deployment$([ "$DRY_RUN" -eq 1 ] && echo ' (DRY RUN)')"
+log "Hotel Website $EXPECTED_ENVIRONMENT deployment$([ "$DRY_RUN" -eq 1 ] && echo ' (DRY RUN)'), Basic Auth $([ "$BASIC_AUTH" = "on" ] && echo enabled || echo disabled)"
 cd "$REPO_ROOT"
 acquire_local_lock
 WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/hotel-website-deploy.XXXXXX")"
@@ -670,12 +704,30 @@ if [ -n "$(kv compose_sha)" ] && git cat-file -e "$GIT_SHA:deploy/compose.yaml" 
    && [ "$(kv compose_sha)" != "$(git show "$GIT_SHA:deploy/compose.yaml" | sha256_stdin)" ]; then
   warn "compose.yaml on the VPS differs from deploy/compose.yaml of the commit; this script never rewrites it (runbook, 'Compose changes')."
 fi
-code="$(public_code)"
-case "$code" in
-  401) ok "$PUBLIC_URL answers 401: DNS, TLS and Basic Auth are in place" ;;
-  000) blocker "$PUBLIC_URL is not reachable (DNS record, TLS certificate or Caddy site missing)." ;;
-  *) blocker "$PUBLIC_URL answered $code without a password; STAGING must require Basic Auth (expected 401)." ;;
-esac
+if [ "$BASIC_AUTH" = "on" ]; then
+  code="$(public_code)"
+  case "$code" in
+    401) ok "$PUBLIC_URL answers 401: DNS, TLS and Basic Auth are in place" ;;
+    000) blocker "$PUBLIC_URL is not reachable (DNS record, TLS certificate or Caddy site missing)." ;;
+    200) blocker "$PUBLIC_URL answered 200 without a password; with --basic-auth STAGING must answer 401. If Basic Auth is switched off in Caddy, run ./deploy-production.sh without --basic-auth." ;;
+    *) blocker "$PUBLIC_URL answered $code without a password; STAGING must require Basic Auth (expected 401)." ;;
+  esac
+else
+  http_probe "$PUBLIC_URL/api/health"
+  case "$PROBE_CODE" in
+    200)
+      ok "$PUBLIC_URL answers 200 over HTTPS without a password: DNS, TLS and Caddy are in place (Basic Auth disabled)"
+      if probe_has_robots_header; then ok "Public site sends X-Robots-Tag noindex, nofollow"
+      else blocker "$PUBLIC_URL answered 200 without X-Robots-Tag 'noindex, nofollow': an open STAGING site must not be indexable (Caddy site)."; fi ;;
+    502|503|504)
+      # Caddy and TLS answered; the website behind it is absent or down, which is what a deployment can repair.
+      if [ "$FIRST_DEPLOY" -eq 1 ]; then info "$PUBLIC_URL answers $PROBE_CODE: DNS, TLS and Caddy are in place, no website runs yet; the public routing is checked after the deployment."
+      else warn "$PUBLIC_URL answers $PROBE_CODE before the deployment: DNS, TLS and Caddy are in place, but the current website is not served."; fi ;;
+    401) blocker "$PUBLIC_URL answered 401: Basic Auth is enabled in Caddy. Run ./deploy-production.sh --basic-auth (or set WEB_BASIC_AUTH=on), or switch it off in Caddy first." ;;
+    000) blocker "$PUBLIC_URL is not reachable (DNS record, TLS certificate or Caddy site missing)." ;;
+    *) blocker "$PUBLIC_URL answered $PROBE_CODE; with Basic Auth disabled STAGING must answer 200 (expected 200)." ;;
+  esac
+fi
 [ "${#BLOCKERS[@]}" -gt 0 ] || ok "VPS ready$([ "$FIRST_DEPLOY" -eq 1 ] && echo ' (first deployment)' || echo ": running $PREV_IMAGE")"
 
 # ===================================================================================================
@@ -846,24 +898,47 @@ else
 fi
 [ "$(kv pms_client_ip)" = "0" ] || warn "The website reported client_ip_unavailable."
 
-code="$(public_code)"
-case "$code" in
-  401) ok "$PUBLIC_URL still requires the password (401)" ;;
-  200) log "FAIL  $PUBLIC_URL/api/health answered 200 without a password: the STAGING site is open."; fail=1 ;;
-  *) warn "$PUBLIC_URL/api/health answered $code without a password (expected 401)." ;;
-esac
-if [ -n "$SMOKE_NETRC" ]; then
-  headers="$(curl -sS -m 15 --netrc-file "$SMOKE_NETRC" -D - -o /dev/null "$PUBLIC_URL/api/health" 2>/dev/null || true)"
-  routed="$(printf '%s\n' "$headers" | awk 'NR == 1 { print $2 }' | tr -d '\r')"
-  case "$routed" in
-    200)
-      if printf '%s\n' "$headers" | grep -i '^x-robots-tag:' | grep -qi noindex; then ok "Through Caddy with the password: 200 and noindex"
-      else warn "Through Caddy with the password: 200 but no X-Robots-Tag noindex (check the Caddy site)."; fi ;;
-    502|503|504) log "FAIL  Through Caddy with the password: $routed, Caddy cannot reach the website."; fail=1 ;;
-    *) warn "Through Caddy with the password: answered '${routed:-nothing}' (check the account in $SMOKE_NETRC)." ;;
+if [ "$BASIC_AUTH" = "on" ]; then
+  code="$(public_code)"
+  case "$code" in
+    401) ok "$PUBLIC_URL still requires the password (401)" ;;
+    200) log "FAIL  $PUBLIC_URL/api/health answered 200 without a password: the STAGING site is open."; fail=1 ;;
+    *) warn "$PUBLIC_URL/api/health answered $code without a password (expected 401)." ;;
   esac
+  if [ -n "$SMOKE_NETRC" ]; then
+    headers="$(curl -sS -m 15 --netrc-file "$SMOKE_NETRC" -D - -o /dev/null "$PUBLIC_URL/api/health" 2>/dev/null || true)"
+    routed="$(printf '%s\n' "$headers" | awk 'NR == 1 { print $2 }' | tr -d '\r')"
+    case "$routed" in
+      200)
+        if printf '%s\n' "$headers" | grep -i '^x-robots-tag:' | grep -qi noindex; then ok "Through Caddy with the password: 200 and noindex"
+        else warn "Through Caddy with the password: 200 but no X-Robots-Tag noindex (check the Caddy site)."; fi ;;
+      502|503|504) log "FAIL  Through Caddy with the password: $routed, Caddy cannot reach the website."; fail=1 ;;
+      *) warn "Through Caddy with the password: answered '${routed:-nothing}' (check the account in $SMOKE_NETRC)." ;;
+    esac
+  else
+    warn "Routing through Caddy to the website was not checked (no $STATE_DIR/netrc): open $PUBLIC_URL in a browser."
+  fi
 else
-  warn "Routing through Caddy to the website was not checked (no $STATE_DIR/netrc): open $PUBLIC_URL in a browser."
+  if [ -n "$SMOKE_NETRC" ]; then info "Basic Auth is disabled: $SMOKE_NETRC is not used."; fi
+  # Public routing straight through HTTPS: TLS is verified, no password and no netrc. A failure to reach the website
+  # through Caddy rolls back like the other website failures; header and mode mismatches are warnings, because restoring
+  # the previous image cannot repair the Caddy site.
+  for path in /api/health / /en /robots.txt; do
+    attempt=1
+    while :; do
+      http_probe "$PUBLIC_URL$path"
+      case "$PROBE_CODE" in 000|502|503|504) [ "$attempt" -lt 2 ] || break; attempt=$((attempt + 1)); sleep "$PUBLIC_RETRY_DELAY" ;; *) break ;; esac
+    done
+    case "$PROBE_CODE" in
+      200)
+        if probe_has_robots_header; then ok "Public $PUBLIC_URL$path: 200 and X-Robots-Tag noindex, nofollow"
+        else warn "Public $PUBLIC_URL$path: 200 but no X-Robots-Tag 'noindex, nofollow' (check the Caddy site: STAGING is open)."; fi ;;
+      000) log "FAIL  Public $PUBLIC_URL$path is not reachable over HTTPS (DNS, TLS or Caddy)."; fail=1 ;;
+      502|503|504) log "FAIL  Public $PUBLIC_URL$path: $PROBE_CODE, Caddy cannot reach the website."; fail=1 ;;
+      401) warn "Public $PUBLIC_URL$path answered 401: Basic Auth is enabled in Caddy but this run uses --no-basic-auth. Deploy with --basic-auth." ;;
+      *) warn "Public $PUBLIC_URL$path answered $PROBE_CODE (expected 200 with Basic Auth disabled)." ;;
+    esac
+  done
 fi
 if [ "$fail" -ne 0 ]; then SMOKE_RESULT="FAILED"; die "Smoke tests failed."; fi
 

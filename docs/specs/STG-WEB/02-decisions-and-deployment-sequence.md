@@ -9,7 +9,7 @@ Ngày 2026-12-01. PO chấp thuận kiến trúc của [STG-WEB-01](01-survey-re
 | Q1 | Dùng lại GHCR của PMS, package riêng `hotel-website`. Không thêm GitHub Actions hay nền tảng CI/CD mới |
 | Q2 | Compose project độc lập, network ngoài `hotel-web`; website gọi PMS qua Caddy bằng HTTPS và alias DNS nội bộ của Docker |
 | Q3 | Chấp thuận sửa cấu hình PMS một lần; việc sửa và triển khai PMS giao riêng |
-| Q4 | Website STAGING có Basic Auth và `noindex` |
+| Q4 | Website STAGING có Basic Auth và `noindex`. **Cập nhật 2026-12-02:** PO tạm tắt Basic Auth trên Caddy để truy cập từ nhiều thiết bị; HTTPS và `noindex, nofollow` giữ nguyên. Script deploy hỗ trợ cả hai chế độ, mặc định tắt ([04](04-deploy-script.md#6-chế-độ-truy-cập-staging-stg-web-bug-02)) |
 | Q5 | Ảnh instance đóng vào image từ máy deploy |
 | Q6 | Được deploy STAGING trước FE-09, có kiểm soát truy cập. **Production vẫn bị chặn** |
 | Q7 | Lần deploy đầu đóng đặt phòng; PO mở sau khi smoke đạt. Email ban đầu chuyển về địa chỉ override; sau khi xác minh dữ liệu STAGING, PO có thể bỏ override để thử gửi thật |
@@ -68,7 +68,8 @@ Cấu hình Caddy sai làm Caddy không chạy và **PMS mất truy cập**: lu�
 
 | ID | Nội dung | Trạng thái |
 | --- | --- | --- |
-| STG-WEB-BUG-01 | Kiểm họ tên, email, điện thoại ở bước thông tin khách ([quy tắc](../FE-07/01-business-spec.md#41-kiểm-thông-tin-khách-stg-web-bug-01-po-2026-12-02), [kết quả](../FE-07/04-test-plan.md#7-stg-web-bug-01-kiểm-thông-tin-khách-2026-12-02)) | Sửa ở local 2026-12-02, chưa commit, **chưa deploy STAGING**; chờ PO nghiệm thu |
+| STG-WEB-BUG-01 | Kiểm họ tên, email, điện thoại ở bước thông tin khách ([quy tắc](../FE-07/01-business-spec.md#41-kiểm-thông-tin-khách-stg-web-bug-01-po-2026-12-02), [kết quả](../FE-07/04-test-plan.md#7-stg-web-bug-01-kiểm-thông-tin-khách-2026-12-02)) | Đã sửa và nằm trong commit `bf9560e` (2026-12-02); **chưa deploy STAGING** |
+| STG-WEB-BUG-02 | Deploy dừng ở phase B: script bắt buộc STAGING trả `401` trong khi PO đã tạm tắt Basic Auth trên Caddy (`FATAL ... answered 200 without a password`). Chưa đổi VPS, không cần rollback ([04, mục 6](04-deploy-script.md#6-chế-độ-truy-cập-staging-stg-web-bug-02)) | Sửa ở local 2026-12-02: script hỗ trợ Basic Auth tắt (mặc định) và bật (`--basic-auth`); chưa commit, **chưa deploy STAGING** |
 
 ## 6. Rủi ro còn lại
 

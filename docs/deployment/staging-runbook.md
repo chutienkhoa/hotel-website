@@ -17,7 +17,8 @@ Tên script theo PMS; **đích duy nhất là STAGING** `https://customer.pmshot
 | SSH | Khóa dùng cho PMS (`~/.ssh/ovh_hotel_pms`, quyền 600); host key đã có trong `known_hosts` |
 | Mã đã commit | Cây làm việc sạch; script chỉ build `HEAD` |
 | Ảnh instance | `public/instance/hero/hero.json` và ảnh nằm trên máy này (không commit) |
-| Tùy chọn: kiểm qua Caddy | Tạo `~/.hotel-website-deploy/netrc` (quyền 600), một dòng `machine customer.pmshotelvietnam.com login <user> password <mật khẩu Basic Auth>`. Có tệp thì script kiểm thêm 200 và `noindex` qua Caddy |
+| Chế độ truy cập | Mặc định Basic Auth **tắt** (quyết định hiện tại của PO): không cần `netrc`. Chỉ khi bật lại Basic Auth trong Caddy mới dùng `--basic-auth` (mục 3, "Chế độ truy cập STAGING") |
+| Tùy chọn khi `--basic-auth`: kiểm qua Caddy | Tạo `~/.hotel-website-deploy/netrc` (quyền 600), một dòng `machine customer.pmshotelvietnam.com login <user> password <mật khẩu Basic Auth>`. Có tệp thì script kiểm thêm 200 và `noindex` qua Caddy. Khi Basic Auth tắt, tệp này không được dùng |
 
 ## 2. Hạ tầng (một lần, làm đúng thứ tự)
 
@@ -121,7 +122,12 @@ Trên Mac:
 curl -sS -o /dev/null -D - https://customer.pmshotelvietnam.com/api/health
 ```
 
-Kỳ vọng `401`, chứng chỉ hợp lệ, có `x-robots-tag`. Website chưa chạy vẫn phải là `401`.
+Kỳ vọng theo chế độ:
+
+| Chế độ | Kết quả | Có `x-robots-tag: noindex, nofollow` |
+| --- | --- | --- |
+| Basic Auth tắt (mặc định) | `200` khi website đang chạy; `502`/`503`/`504` khi chưa có website (lần đầu), chứng chỉ hợp lệ | có khi `200` |
+| Basic Auth bật (`--basic-auth`) | `401`, kể cả khi website chưa chạy | có |
 
 ## 3. Deploy
 
@@ -146,23 +152,37 @@ Kỳ vọng `401`, chứng chỉ hợp lệ, có `x-robots-tag`. Website chưa c
 | `--dry-run` | Build và kiểm tại máy, đọc VPS; không push, không ghi, không đổi container. Mã thoát 2 nếu bị chặn |
 | `--first-deploy` | Bắt buộc đúng một lần, khi VPS chưa có container website |
 | `--image <ref>` | Chỉ cùng `--dry-run`: kiểm một image có sẵn thay vì build |
+| `--no-basic-auth` | STAGING mở, không mật khẩu (mặc định; nêu ra để rõ ràng) |
+| `--basic-auth` | STAGING sau Basic Auth của Caddy: site công khai phải trả `401` |
 | `-h` | Trợ giúp |
 
-Biến ghi đè (mặc định giống PMS): `WEB_SSH_KEY`, `WEB_SSH_USER`, `WEB_SSH_HOST`, `WEB_SSH_PORT`, `WEB_REMOTE_DIR`, `WEB_REMOTE_DOCKER`, `WEB_IMAGE_REPO`, `WEB_HEALTH_TIMEOUT` (120 giây), `WEB_MIN_FREE_MB` (2048), `WEB_SMOKE_NETRC`.
+Biến ghi đè (mặc định giống PMS): `WEB_SSH_KEY`, `WEB_SSH_USER`, `WEB_SSH_HOST`, `WEB_SSH_PORT`, `WEB_REMOTE_DIR`, `WEB_REMOTE_DOCKER`, `WEB_IMAGE_REPO`, `WEB_HEALTH_TIMEOUT` (120 giây), `WEB_MIN_FREE_MB` (2048), `WEB_SMOKE_NETRC`, `WEB_BASIC_AUTH` (`on` hoặc `off`, mặc định `off`). Tham số `--basic-auth` / `--no-basic-auth` thắng biến; dùng cả hai tham số cùng lúc thì script thoát với mã 64.
+
+### Chế độ truy cập STAGING
+
+Script chỉ **kiểm** chế độ, không bao giờ đổi Caddy. PO chọn chế độ khớp với cấu hình Caddy hiện có; lệch thì script dừng ở phase B trước khi đổi gì.
+
+| | Basic Auth tắt (mặc định, `./deploy-production.sh`) | Basic Auth bật (`./deploy-production.sh --basic-auth`) |
+| --- | --- | --- |
+| Phase B, site công khai | `200` qua HTTPS cùng `X-Robots-Tag` có `noindex` và `nofollow`; `502`/`503`/`504` được chấp nhận vì Caddy và TLS đã trả lời mà website chưa chạy. `401` → BLOCKER nhắc dùng `--basic-auth`; không tới được hoặc mã khác → BLOCKER; thiếu `noindex, nofollow` khi `200` → BLOCKER | `401`; `200` → BLOCKER; không tới được → BLOCKER |
+| Phase I, site công khai | Gọi thẳng qua HTTPS (có xác minh chứng chỉ, không `netrc`, không mật khẩu): `/api/health`, `/`, `/en`, `/robots.txt`. `200` và `noindex, nofollow` là đạt. Không tới được hoặc `502`/`503`/`504` → **rollback** (thử lại một lần sau 3 giây). Thiếu header, `401` hoặc mã khác → cảnh báo, không rollback (rollback chỉ đổi image, không sửa được Caddy) | `401` giữ nguyên; `200` không mật khẩu → rollback; có `netrc` thì kiểm `200`, `noindex` và `502`/`503`/`504` qua Caddy như trước |
+| `netrc` | Không cần, không dùng | Tùy chọn |
+
+Hai chế độ giống nhau ở mọi phần còn lại: SSH, kiểm VPS, TLS và DNS (curl luôn xác minh chứng chỉ), health, smoke trong container, PMS, khóa deploy, backup và rollback (phase J).
 
 ### Script làm gì
 
 | Phase | Việc | Dừng khi |
 | --- | --- | --- |
 | A | Công cụ, ảnh instance, Git sạch, GHCR, khóa SSH | thiếu |
-| B | Đọc VPS: `amd64`, STAGING và đúng domain, biến và độ dài secret, không port, chỉ `hotel-web`, Caddy có alias, không khóa deploy (website, PMS), đĩa trống, một instance; công khai trả 401 | sai |
+| B | Đọc VPS: `amd64`, STAGING và đúng domain, biến và độ dài secret, không port, chỉ `hotel-web`, Caddy có alias, không khóa deploy (website, PMS), đĩa trống, một instance; site công khai đúng chế độ truy cập (tắt: `200` và `noindex, nofollow`; bật: `401`) | sai |
 | C | `git archive` của `HEAD` + ảnh instance → build `linux/amd64`, tag `v<UTC>-<sha7>` | build lỗi |
 | D | Kiểm kiến trúc, non-root, không `.env`, có server và banner | sai |
 | E | Khóa trên VPS, kiểm lại, push, xác nhận package riêng tư | VPS đã đổi, push lỗi, package công khai |
 | F | Backup `.env`, `compose.yaml`, `rollback.info` vào `backups/deploy-<UTC>/` | lỗi |
 | G | VPS pull, kiểm digest và revision; chỉ sửa dòng `WEBSITE_IMAGE`; tạo lại chỉ `website` (dừng cũ rồi chạy mới) | lỗi |
 | H | Healthy, 0 restart | → rollback |
-| I | Trang vi/en, `/rooms`, robots, chuyển hướng, ảnh, banner, một instance, không port; PMS không trả phản hồi sai hợp đồng và không từ chối khóa hay cấu hình của website; công khai không mật khẩu không được trả 200; có `netrc` thì Caddy phải tới được website | → rollback |
+| I | Trang vi/en, `/rooms`, robots, chuyển hướng, ảnh, banner, một instance, không port; PMS không trả phản hồi sai hợp đồng và không từ chối khóa hay cấu hình của website; tắt Basic Auth: định tuyến công khai qua HTTPS (mục "Chế độ truy cập STAGING"); bật Basic Auth: công khai không mật khẩu không được trả 200, có `netrc` thì Caddy phải tới được website | → rollback |
 | J | Rollback | |
 
 **Lỗi do website hoặc cấu hình triển khai thì rollback** (phase H, I).
@@ -199,7 +219,10 @@ Khi đã mở đặt phòng: đổi `BOOKING_ATTEMPT_SECRET` hoặc quay về b�
 | Thông báo | Việc cần làm |
 | --- | --- |
 | `network 'hotel-web' does not exist`, `Caddy ... not attached`, `no alias` | Mục 2.2, 2.4 |
-| `is not reachable` / `answered ... expected 401` | DNS, chứng chỉ, site Caddy và Basic Auth |
+| `is not reachable` | DNS, chứng chỉ, site Caddy |
+| `answered 401: Basic Auth is enabled in Caddy` | Caddy đang bật Basic Auth: chạy `./deploy-production.sh --basic-auth`, hoặc tắt Basic Auth trong Caddy (việc của PMS) |
+| `with --basic-auth STAGING must answer 401` / `expected 401` | Chạy với `--basic-auth` nhưng site đang mở: bỏ `--basic-auth`, hoặc bật lại Basic Auth trong Caddy |
+| `without X-Robots-Tag 'noindex, nofollow'` | Site mở mà thiếu header chặn lập chỉ mục: sửa site Caddy trước khi deploy |
 | `Working tree is not clean` | Commit hoặc bỏ thay đổi |
 | `deployment lock exists` | Đợi lượt đang chạy; chắc chắn không còn lượt nào mới `rmdir` thư mục khóa (xóa `info` trong đó trước) |
 | `could not pull and verify` | `sudo docker login ghcr.io` trên VPS |

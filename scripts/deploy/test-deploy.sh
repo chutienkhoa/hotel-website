@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Local test of deploy-production.sh (STG-WEB-03). No SSH, no real VPS, no GHCR, no real PMS.
+# Local test of deploy-production.sh (STG-WEB-03; Basic Auth modes STG-WEB-BUG-02). No SSH, no real VPS, no GHCR, no real PMS.
 #
 #   scripts/deploy/test-deploy.sh [existing linux/amd64 website image]     (default hotel-website:stg-web-02)
 #
@@ -55,14 +55,30 @@ cat >"$T/bin/uname" <<'SH'
 #!/bin/bash
 if [ "${1:-}" = "-m" ] && [ -n "${FAKE_REMOTE:-}" ]; then echo x86_64; else exec /usr/bin/uname "$@"; fi
 SH
+# The public site. Defaults: Basic Auth disabled (200 with noindex, nofollow). Switches:
+#   FAKE_PUBLIC=<code>            status of every public URL (401 for the Basic Auth mode)
+#   FAKE_PATH_CODE=<path>:<code>  status of one path only (a failure after the deployment, the preflight reads /api/health)
+#   FAKE_AFTER_PUBLIC=<code>      status once WEBSITE_IMAGE differs from FAKE_BASE_IMAGE, i.e. after the VPS switched
+#   FAKE_NOINDEX=0                no X-Robots-Tag anywhere;  FAKE_NO_ROBOTS_PATH=<path>: none on that path
+#   FAKE_ROUTE=<code>             status of the request made with the netrc file
 cat >"$T/bin/curl" <<SH
 #!/bin/bash
 args="\$*"
+url="\${@: -1}"
+path="\${url#https://customer.pmshotelvietnam.com}"
+echo "\$args" >>"$T/curl.log"
+code="\${FAKE_PUBLIC:-200}"
+case "\$path" in "\${FAKE_PATH_CODE%%:*}") code="\${FAKE_PATH_CODE#*:}" ;; esac
+if [ -n "\${FAKE_AFTER_PUBLIC:-}" ] && [ "\$(sed -n 's/^WEBSITE_IMAGE=//p' "$T/vps/hotel-website/.env")" != "\${FAKE_BASE_IMAGE:-}" ]; then code="\$FAKE_AFTER_PUBLIC"; fi
 case "\$args" in
   *"https://ghcr.io/token"*) echo '{"token":"test"}' ;;
   *"https://ghcr.io/v2/"*) printf '%s' "\${FAKE_GHCR:-401}" ;;
   *"--netrc-file"*"https://customer.pmshotelvietnam.com"*) printf 'HTTP/2 %s\r\nx-robots-tag: noindex, nofollow, noarchive\r\n\r\n' "\${FAKE_ROUTE:-200}" ;;
-  *"https://customer.pmshotelvietnam.com"*) printf '%s' "\${FAKE_PUBLIC:-401}" ;;
+  *" -D -"*"https://customer.pmshotelvietnam.com"*)
+    printf 'HTTP/2 %s\r\ncontent-type: text/plain\r\n' "\$code"
+    if [ "\${FAKE_NOINDEX:-1}" = 1 ] && [ "\$path" != "\${FAKE_NO_ROBOTS_PATH:-none}" ]; then printf 'x-robots-tag: noindex, nofollow\r\n'; fi
+    printf '\r\n' ;;
+  *"https://customer.pmshotelvietnam.com"*) printf '%s' "\$code" ;;
   *"http://"*"127.0.0.1"*) exec "$REAL_CURL" "\$@" ;;
   *) echo "fake curl refuses: \$args" >&2; exit 7 ;;
 esac
@@ -199,11 +215,27 @@ is "website lock: exit code 1" "$RC" 1
 says "website lock reported" "website deployment lock exists"
 if [ -d "$VPS/.deploy.lock" ]; then pass "a lock of another run is not removed"; else fail "a lock of another run was removed"; fi
 rmdir "$VPS/.deploy.lock"
-FAKE_PUBLIC=200 deploy --first-deploy
-is "no Basic Auth: exit code 1" "$RC" 1
-says "no Basic Auth reported" "must require Basic Auth"
+FAKE_PUBLIC=200 deploy --basic-auth --first-deploy
+is "Basic Auth mode, site open: exit code 1" "$RC" 1
+says "open site reported" "with --basic-auth STAGING must answer 401"
+FAKE_PUBLIC=000 deploy --basic-auth --first-deploy
+says "Basic Auth mode, site unreachable reported" "is not reachable"
+FAKE_PUBLIC=401 deploy --first-deploy
+is "open mode, site asks a password: exit code 1" "$RC" 1
+says "password asked reported, with the way out" "Basic Auth is enabled in Caddy. Run ./deploy-production.sh --basic-auth"
 FAKE_PUBLIC=000 deploy --first-deploy
-says "site unreachable reported" "is not reachable"
+is "open mode, site unreachable: exit code 1" "$RC" 1
+says "open mode, site unreachable reported" "is not reachable"
+FAKE_PUBLIC=418 deploy --first-deploy
+is "open mode, unexpected status: exit code 1" "$RC" 1
+says "unexpected status reported" "answered 418"
+FAKE_NOINDEX=0 deploy --first-deploy
+is "open mode, no noindex: exit code 1" "$RC" 1
+says "missing noindex reported" "without X-Robots-Tag 'noindex, nofollow'"
+deploy --basic-auth --no-basic-auth --first-deploy
+is "both modes requested: exit code 64" "$RC" 64
+WEB_BASIC_AUTH=maybe deploy --first-deploy
+is "invalid WEB_BASIC_AUTH: exit code 64" "$RC" 64
 mv "$T/repo/public/instance" "$T/instance.away"
 deploy --first-deploy
 is "no instance assets: exit code 1" "$RC" 1
@@ -237,6 +269,13 @@ is "exit code 0" "$RC" 0
 says "status does not claim the PMS integration" "Status +: DEPLOYED, PMS INTEGRATION NOT VERIFIED"
 lacks "never reported as a plain success" "Status +: SUCCESS"
 says "all page checks" "OK +page /rooms \(200\)"
+says "Basic Auth disabled is the default" "Basic Auth +: disabled"
+says "open mode: public health through HTTPS" "OK +Public https://customer.pmshotelvietnam.com/api/health: 200 and X-Robots-Tag noindex, nofollow"
+says "open mode: public home through HTTPS" "OK +Public https://customer.pmshotelvietnam.com/: 200 and X-Robots-Tag"
+says "open mode: public English home through HTTPS" "OK +Public https://customer.pmshotelvietnam.com/en: 200 and X-Robots-Tag"
+says "open mode: public robots.txt through HTTPS" "OK +Public https://customer.pmshotelvietnam.com/robots.txt: 200 and X-Robots-Tag"
+is "open mode needs no netrc file" "$(ls "$T/state" | grep -c '^netrc$')" 0
+is "open mode never sent a password" "$(grep -c -- '--netrc-file' "$T/curl.log")" 0
 says "banner check" "OK +instance banner"
 says "PMS outage is a warning, not a failure" "PMS integration is NOT verified"
 is "healthy" "$(website '{{.State.Health.Status}}')" healthy
@@ -290,19 +329,84 @@ else
   echo "  SKIP  no stored ghcr.io credential on this machine"
 fi
 
+echo "== 9b. Basic Auth disabled (default): checks after the switch"
+export FAKE_BASE_IMAGE="$(env_image)"
+FAKE_PATH_CODE=/en:503 deploy
+is "Caddy cannot reach the website: exit code 1" "$RC" 1
+says "public route failure reported" "FAIL +Public https://customer.pmshotelvietnam.com/en: 503, Caddy cannot reach the website"
+says "route failure rolled back" "Rollback +: SUCCEEDED"
+is "previous image runs again" "$(website '{{.Image}}')" "$GOOD_ID"
+is ".env points to it" "$(env_image)" "$GOOD_IMAGE"
+FAKE_PATH_CODE=/en:000 deploy
+is "public site unreachable after the switch: exit code 1" "$RC" 1
+says "unreachable reported" "FAIL +Public https://customer.pmshotelvietnam.com/en is not reachable"
+says "unreachable rolled back" "Rollback +: SUCCEEDED"
+is "previous image runs again (unreachable)" "$(website '{{.Image}}')" "$GOOD_ID"
+FAKE_AFTER_PUBLIC=401 deploy
+is "password asked after the switch: exit code 0 (not a website failure)" "$RC" 0
+says "mode mismatch is a warning with the way out" "WARN +Public https://customer.pmshotelvietnam.com/api/health answered 401: Basic Auth is enabled in Caddy"
+lacks "no rollback for a mode mismatch" "Phase J"
+GOOD_IMAGE="$(env_image)"; GOOD_ID="$(website '{{.Image}}')"; FAKE_BASE_IMAGE="$GOOD_IMAGE"
+FAKE_PATH_CODE=/en:418 deploy
+is "unexpected status after the switch: exit code 0" "$RC" 0
+says "unexpected status is a warning" "WARN +Public https://customer.pmshotelvietnam.com/en answered 418"
+lacks "no rollback for an unexpected status" "Phase J"
+GOOD_IMAGE="$(env_image)"; GOOD_ID="$(website '{{.Image}}')"; FAKE_BASE_IMAGE="$GOOD_IMAGE"
+FAKE_NO_ROBOTS_PATH=/en deploy
+is "missing noindex after the switch: exit code 0" "$RC" 0
+says "missing noindex is a warning" "WARN +Public https://customer.pmshotelvietnam.com/en: 200 but no X-Robots-Tag"
+says "other paths still checked" "OK +Public https://customer.pmshotelvietnam.com/api/health: 200 and X-Robots-Tag"
+lacks "no rollback for a missing noindex" "Phase J"
+says "warnings end as a success with warnings, not a failure" "Smoke tests +: OK"
+GOOD_IMAGE="$(env_image)"; GOOD_ID="$(website '{{.Image}}')"; FAKE_BASE_IMAGE="$GOOD_IMAGE"
+no_locks "open mode checks"
+
+echo "== 9c. Basic Auth enabled (--basic-auth), no netrc file"
+FAKE_PUBLIC=401 deploy --basic-auth
+is "exit code 0" "$RC" 0
+says "mode reported" "Basic Auth +: enabled"
+says "401 required before the switch" "answers 401: DNS, TLS and Basic Auth are in place"
+says "401 kept after the switch" "still requires the password \\(401\\)"
+says "no netrc: routing not checked, as before" "Routing through Caddy to the website was not checked"
+lacks "open-mode checks are not used" "Public https://"
+GOOD_IMAGE="$(env_image)"; GOOD_ID="$(website '{{.Image}}')"; FAKE_BASE_IMAGE="$GOOD_IMAGE"
+FAKE_PUBLIC=401 FAKE_AFTER_PUBLIC=200 deploy --basic-auth
+is "site opened by the switch: exit code 1" "$RC" 1
+says "open site fails the smoke tests" "answered 200 without a password: the STAGING site is open"
+says "open site rolled back" "Rollback +: SUCCEEDED"
+is "previous image runs again (open site)" "$(website '{{.Image}}')" "$GOOD_ID"
+WEB_BASIC_AUTH=on FAKE_PUBLIC=401 deploy --dry-run --image "$BASE_IMAGE"
+is "WEB_BASIC_AUTH=on selects the mode: dry run exit code 0" "$RC" 0
+says "mode selected by the variable" "Basic Auth +: enabled"
+FAKE_PUBLIC=401 deploy --dry-run --no-basic-auth --image "$BASE_IMAGE"
+is "--no-basic-auth against a password: dry run blocked" "$RC" 2
+says "blocked, not changed" "Basic Auth is enabled in Caddy"
+WEB_BASIC_AUTH=on deploy --dry-run --no-basic-auth --image "$BASE_IMAGE"
+is "the option beats the variable: open site accepted" "$RC" 0
+unset FAKE_BASE_IMAGE
+no_locks "Basic Auth mode checks"
+
 echo "== 10. Normal update, with the optional Basic Auth file"
 : >"$T/state/netrc"; chmod 600 "$T/state/netrc"
-FAKE_ROUTE=502 deploy
+FAKE_PUBLIC=401 FAKE_ROUTE=502 deploy --basic-auth
 is "Caddy cannot reach the website: exit code 1" "$RC" 1
 says "route failure reported" "Caddy cannot reach the website"
 says "route failure rolled back" "Rollback +: SUCCEEDED"
 is "previous image runs again" "$(website '{{.Image}}')" "$GOOD_ID"
-deploy
+FAKE_PUBLIC=401 deploy --basic-auth
 is "exit code 0" "$RC" 0
 says "checks through Caddy with the password" "Through Caddy with the password: 200 and noindex"
 is "a new image runs" "$([ "$(website '{{.Image}}')" != "$GOOD_ID" ] && echo yes)" yes
 is "exactly one website container" "$("$REAL_DOCKER" ps -aq --filter label=com.docker.compose.project=hotel-website | grep -c .)" 1
 is "previous image kept for rollback" "$("$REAL_DOCKER" image inspect -f '{{.Id}}' "$GOOD_ID" 2>/dev/null)" "$GOOD_ID"
+
+echo "== 10b. Basic Auth disabled while a netrc file exists: the file is not used"
+: >"$T/curl.log"
+deploy
+is "exit code 0" "$RC" 0
+says "netrc ignored" "Basic Auth is disabled: .*netrc is not used"
+is "no password sent" "$(grep -c -- '--netrc-file' "$T/curl.log")" 0
+says "public routing still checked" "OK +Public https://customer.pmshotelvietnam.com/api/health: 200 and X-Robots-Tag"
 
 echo "== 11. Nothing outside the website project was touched"
 is "stand-in PMS/Caddy container untouched" "$(pms_state)" "$PMS_BEFORE"
