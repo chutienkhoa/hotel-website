@@ -161,7 +161,11 @@ test('1440px: bố cục theo M13; chữ, icon theo cỡ của About và Locatio
   expect(Math.abs(card.y - intro.y)).toBeLessThanOrEqual(1)
   expect(Math.abs(photo.x - intro.x)).toBeLessThanOrEqual(1)
   expect(photo.y).toBeGreaterThan(intro.y + intro.height)
-  expect(frame.width / frame.height).toBeCloseTo(526 / 241, 1)
+  // Ảnh giãn theo thẻ biểu mẫu: mép dưới trùng mép dưới thẻ, ảnh phủ khung không méo (yêu cầu PO 2026-12-03).
+  expect(Math.abs(photo.y + photo.height - (card.y + card.height))).toBeLessThanOrEqual(1)
+  expect(Math.abs(frame.height - photo.height)).toBeLessThanOrEqual(1)
+  await expect(page.locator(PHOTO).first()).toHaveCSS('object-fit', 'cover')
+  await expect(page.locator(PHOTO).first()).toHaveCSS('object-position', '50% 50%')
   const size = (selector: string) =>
     page
       .locator(selector)
@@ -188,6 +192,19 @@ test('1440px: bố cục theo M13; chữ, icon theo cỡ của About và Locatio
   await expect(columns[0]).toHaveCSS('border-right-width', '1px')
   await expect(columns[3]).toHaveCSS('border-right-width', '0px')
   expect(await overflow(page)).toBeLessThanOrEqual(0)
+
+  // Thông báo lỗi làm thẻ dài ra: ảnh dài theo, mép trên giữ nguyên, mép dưới vẫn trùng.
+  await page.locator('main form button[type="submit"]').click()
+  await expect(page.locator('main form [role="alert"]')).toBeVisible()
+  const longer = await box(page, CARD)
+  const stretched = await box(page, PHOTO)
+  expect(longer.height).toBeGreaterThan(card.height)
+  // `box` đo theo khung nhìn, mà trang đã cuộn tới khối lỗi: so với mép trên của thẻ.
+  expect(stretched.y - longer.y).toBeCloseTo(photo.y - card.y, 0)
+  expect(stretched.width).toBeCloseTo(photo.width, 0)
+  expect(Math.abs(stretched.y + stretched.height - (longer.y + longer.height))).toBeLessThanOrEqual(
+    1,
+  )
 })
 
 for (const width of [320, 390, 820, 1280]) {
@@ -206,8 +223,11 @@ for (const width of [320, 390, 820, 1280]) {
       if (width < 1280) {
         expect(card.y).toBeGreaterThanOrEqual(intro.y + intro.height)
         expect(photo.y).toBeGreaterThanOrEqual(card.y + card.height)
+        // Một cột: ảnh giữ tỉ lệ M13, không dài theo thẻ.
+        expect(photo.width / photo.height).toBeCloseTo(526 / 241, 1)
       } else {
         expect(card.x).toBeGreaterThan(intro.x + intro.width)
+        expect(Math.abs(photo.y + photo.height - (card.y + card.height))).toBeLessThanOrEqual(1)
       }
       const outside = await page.locator('main form').evaluate((form) => {
         const bounds = form.getBoundingClientRect()

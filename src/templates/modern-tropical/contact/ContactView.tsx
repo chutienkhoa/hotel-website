@@ -18,6 +18,11 @@ import { SupportBand } from './SupportBand'
 const TWO_COLUMNS =
   'xl:grid-cols-[minmax(0,526fr)_minmax(0,690fr)] xl:grid-rows-[auto_1fr] xl:gap-x-13'
 
+// Ảnh giữ tỉ lệ M13 khi một cột. Hai cột kèm biểu mẫu: ảnh giãn hết hàng `1fr` (thẻ biểu mẫu trải hai hàng) nên mép
+// dưới trùng mép dưới thẻ, kể cả khi thẻ dài ra vì thông báo lỗi; `min-h` chỉ là sàn khi phần giới thiệu rất dài.
+const PHOTO = 'aspect-[526/241] w-full rounded-panel xl:col-start-1 xl:row-start-2'
+const PHOTO_BESIDE_FORM = 'xl:aspect-auto xl:min-h-48 xl:self-stretch'
+
 /**
  * Trang Liên hệ theo M13: banner, breadcrumb, cột thông tin với ảnh, thẻ biểu mẫu và dải bốn mục. Dưới 1280 một
  * cột: thông tin, thẻ, ảnh. Nội dung do khách sạn quản lý ở PMS (ADR 030); phần thiếu dữ liệu thì ẩn. `content`
@@ -102,7 +107,7 @@ export function ContactView({
             alt={photo.alt}
             lang={photo.lang}
             sizes="(min-width: 80rem) 540px, 100vw"
-            className="aspect-[526/241] w-full rounded-panel xl:col-start-1 xl:row-start-2"
+            className={open ? `${PHOTO} ${PHOTO_BESIDE_FORM}` : PHOTO}
           />
         ) : null}
       </div>
