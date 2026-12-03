@@ -36,6 +36,22 @@ describe('vệ sinh cấu hình và bí mật', () => {
     expect(offenders.map((f) => relative(root, f))).toEqual([])
   })
 
+  it('jsqr chỉ là phụ thuộc của test: không file chạy thật nào import (PMS-WEB-03 D5-1)', () => {
+    const production = listFiles(join(root, 'src'), (file) => /\.(ts|tsx)$/.test(file)).filter(
+      (file) => !/\.test\.tsx?$/.test(file) && !file.includes(`${join('src', 'test')}/`),
+    )
+    const importing = production.filter((file) =>
+      /from ['"]jsqr['"]/.test(readFileSync(file, 'utf8')),
+    )
+    expect(importing.map((f) => relative(root, f))).toEqual([])
+    const manifest = JSON.parse(read('package.json')) as {
+      dependencies: Record<string, string>
+      devDependencies: Record<string, string>
+    }
+    expect(manifest.dependencies.jsqr).toBeUndefined()
+    expect(manifest.devDependencies.jsqr).toBe('1.4.0')
+  })
+
   it('.gitignore loại tệp môi trường thật, phụ thuộc, bản build và báo cáo test (AC-11)', () => {
     const lines = read('.gitignore')
       .split('\n')

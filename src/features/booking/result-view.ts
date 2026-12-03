@@ -95,6 +95,7 @@ function currentDeposit(
         ...(instruction && account
           ? {
               transferReference: instruction.transferReference,
+              ...(instruction.qr ? { qrPayload: instruction.qr.payload } : {}),
               recipient: {
                 bankName: account.bankName,
                 accountNumber: account.accountNumber,

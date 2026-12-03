@@ -124,6 +124,24 @@
                                 "accountHolder"
                               ],
                               "additionalProperties": false
+                            },
+                            "qr": {
+                              "type": "object",
+                              "properties": {
+                                "format": {
+                                  "const": "VIETQR"
+                                },
+                                "payload": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^000201010212[\\x20-\\x7E]{1,230}6304[0-9A-F]{4}$"
+                                }
+                              },
+                              "required": [
+                                "format",
+                                "payload"
+                              ],
+                              "additionalProperties": false
                             }
                           },
                           "required": [

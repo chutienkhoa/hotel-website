@@ -43,6 +43,10 @@ export type BookingStatusResponse =
                   accountHolder: string
                   branch?: string
                 }
+                qr?: {
+                  format: 'VIETQR'
+                  payload: string
+                }
               } | null
               cancellation: null
             }

@@ -166,6 +166,29 @@ export function createCheckout({
     store.dispatch({ type: 'result/refreshed', result, locale })
   }
 
+  /**
+   * PMS-WEB-03: phản hồi gửi đặt phòng không bao giờ có mã QR (nó có thể bị phát lại từ kho chống trùng). Đặt phòng đã
+   * xác nhận và đang chờ cọc thì hỏi trạng thái hiện tại MỘT lần để lấy mã. Không lặp, không tự hỏi lại. Không đọc
+   * được, hoặc không phải đúng đặt phòng đang hiện: giữ nguyên kết quả đã có (hướng dẫn chuyển khoản bằng chữ, không mã).
+   */
+  async function addQr(locale: Locale): Promise<void> {
+    const { phase, result: shown } = store.get()
+    if (phase !== 'done' || shown?.kind !== 'confirmed') return
+    if (shown.deposit.state !== 'required' || shown.deposit.status === 'CANCEL_PENDING') return
+    const response = await post<StatusResponse>(
+      '/api/booking/status',
+      { locale },
+      STATUS,
+      CHECK_TIMEOUT_MS,
+    )
+    const read = response?.status === 'booked' ? response.result : undefined
+    const now = store.get()
+    // Trong lúc chờ khách đã đổi ngôn ngữ hoặc kết quả đã thay: bản đọc này không còn thuộc màn đang hiện.
+    if (now.phase !== 'done' || now.result !== shown) return
+    if (read?.kind !== 'confirmed' || read.reference !== shown.reference) return
+    store.dispatch({ type: 'result/enriched', result: read, locale })
+  }
+
   /** Kết quả chưa rõ: hỏi lại tối đa 5 lần, cách 2 giây; sau đó khách tự bấm kiểm tra. */
   async function followUp(locale: Locale): Promise<void> {
     for (let count = 0; count < AUTO_CHECKS; count += 1) {
@@ -226,6 +249,7 @@ export function createCheckout({
       release()
     }
     await followUp(locale)
+    await addQr(locale)
   }
 
   /**

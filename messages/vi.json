@@ -1040,6 +1040,10 @@
       "requestInfoTitle": "Thông tin yêu cầu",
       "guestName": "Người liên hệ",
       "status": "Trạng thái",
+      "freeCancellationUntil": "Hủy miễn phí đến",
+      "requestExpires": "Hạn xử lý yêu cầu",
+      "requestDecided": "Khách sạn xử lý lúc",
+      "time": "{time} (giờ khách sạn, {zone})",
       "rooms": "Phòng",
       "roomCount": "{count, plural, other {# phòng}}",
       "viewRoom": "Xem chi tiết phòng",
@@ -1076,6 +1080,7 @@
       },
       "refundPending": "Khoản hoàn {amount} đang được xử lý.",
       "refundCompleted": "Khách sạn đã ghi nhận hoàn {amount}.",
+      "detailsTitle": "Chi tiết khoản cọc",
       "bookingTotal": "Tổng tiền đặt phòng",
       "required": "Tiền đặt cọc",
       "received": "Đã nhận",
@@ -1149,6 +1154,18 @@
         "title": "Chưa thực hiện được lúc này",
         "text": "Vui lòng thử lại sau."
       }
+    }
+  },
+  "payment": {
+    "vietQr": {
+      "title": "Quét mã VietQR",
+      "amountLabel": "Số tiền còn thiếu",
+      "imageLabel": "Mã QR chuyển khoản, số tiền {amount}",
+      "verifyHolder": "Trước khi xác nhận, hãy kiểm tra tên chủ tài khoản hiển thị trên ứng dụng ngân hàng.",
+      "manualFallback": "Mã chỉ cho số tiền còn thiếu tại thời điểm tải trang. Nếu không quét được, hãy dùng thông tin chuyển khoản trên trang.",
+      "save": "Lưu ảnh QR",
+      "saved": "Đã lưu ảnh QR.",
+      "saveFailed": "Không lưu được ảnh. Hãy chụp màn hình mã QR hoặc dùng thông tin chuyển khoản trên trang."
     }
   }
 }

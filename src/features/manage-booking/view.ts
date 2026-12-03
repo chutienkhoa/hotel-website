@@ -6,6 +6,7 @@ import type { ManageDetailResponse, RoomTypeListLocalized } from '@/lib/pms'
 import type {
   HotelTime,
   Locale,
+  ManageDeadlines,
   ManageBookingView,
   ManageDeposit,
   ManagePresentation,
@@ -15,8 +16,9 @@ import type {
 // Chi tiết của PMS → view model (FE-08/01 mục 5). Trạng thái, số tiền, cọc và khả năng hủy lấy nguyên; website chỉ
 // định dạng. Chỉ trường liệt kê ở đây đi ra trình duyệt.
 //
-// Thời gian (Q8-2): chỉ viết mốc nào PMS nêu kèm múi giờ (khối cọc). `cancellation.freeUntil`, `request.expiresAt`
-// và `request.decidedAt` không có múi giờ trong hợp đồng nên không đi ra, tới khi PMS bổ sung (P1).
+// Thời gian (Q8-2, P1 đã giải quyết bằng PMS-WEB-08): chỉ viết mốc nào PMS nêu kèm múi giờ. Khối cọc dùng
+// `deposit.timeZone`; hạn hủy (`cancellation.freeUntil`) và hạn Request (`request.expiresAt`, `request.decidedAt`) dùng
+// `booking.timeZone`. PMS cũ chưa có `booking.timeZone`, hoặc múi giờ không dùng được: các hạn đó không đi ra, như trước.
 
 type Booking = ManageDetailResponse['booking']
 type Deposit = NonNullable<Booking['deposit']>
@@ -72,6 +74,31 @@ function hotelTime(instant: string, timeZone: string, locale: Locale): HotelTime
   return formatHotelTime(instant, timeZone, locale)
 }
 
+/**
+ * Các hạn viết theo giờ khách sạn (PMS-WEB-08). Múi giờ chỉ lấy từ `booking.timeZone`: không có múi giờ của trình
+ * duyệt, không có mặc định. Mỗi hạn chỉ hiện ở trạng thái mà nó còn nghĩa; khả năng hủy vẫn do `cancellation.available`.
+ */
+function deadlinesView(booking: Booking, locale: Locale): ManageDeadlines | undefined {
+  const zone = booking.timeZone
+  if (zone === undefined) return undefined
+  const { status, cancellation, request } = booking
+  const at = (instant: string | null | undefined) =>
+    instant ? hotelTime(instant, zone, locale) : undefined
+  const freeCancellation =
+    status === 'CONFIRMED' && cancellation.available ? at(cancellation.freeUntil) : undefined
+  const requestExpires = status === 'PENDING_APPROVAL' ? at(request?.expiresAt) : undefined
+  const requestDecided =
+    status === 'REJECTED' || status === 'EXPIRED' || status === 'CONFIRMED'
+      ? at(request?.decidedAt)
+      : undefined
+  if (!freeCancellation && !requestExpires && !requestDecided) return undefined
+  return {
+    ...(freeCancellation ? { freeCancellation } : {}),
+    ...(requestExpires ? { requestExpires } : {}),
+    ...(requestDecided ? { requestDecided } : {}),
+  }
+}
+
 function depositView(booking: Booking, deposit: Deposit, locale: Locale): ManageDeposit {
   const money = (amount: string) => formatMoney(amount, booking.currency, locale)
   const amounts = {
@@ -119,6 +146,7 @@ function depositView(booking: Booking, deposit: Deposit, locale: Locale): Manage
             ...(instruction.recipient.branch === undefined
               ? {}
               : { branch: instruction.recipient.branch }),
+            ...(instruction.qr ? { qrPayload: instruction.qr.payload } : {}),
           },
         }
       : {}),
@@ -160,6 +188,7 @@ export function manageBookingView(
 ): ManageBookingView {
   const guestName = booking.guestName?.trim()
   const policy = booking.cancellation.policyText?.trim()
+  const deadlines = deadlinesView(booking, locale)
   return {
     reference: booking.reference,
     status: booking.status,
@@ -181,6 +210,7 @@ export function manageBookingView(
       ...(policy ? { policy: { text: policy, lang: 'vi' as const } } : {}),
     },
     fromRequest: booking.request !== null,
+    ...(deadlines ? { deadlines } : {}),
     ...(booking.deposit ? { deposit: depositView(booking, booking.deposit, locale) } : {}),
   }
 }

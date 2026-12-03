@@ -254,10 +254,10 @@ PO đặt thử `EX159DZ30A` trên website Local; `/reservations?search=EX159DZ3
 
 | ID | Việc | Phía | Cần trước |
 | --- | --- | --- | --- |
-| P4 | `theme.test.ts` trượt có sẵn ở HEAD: mã màu trong chú thích của `editorial.ts` | website | M6 |
+| P4 | `theme.test.ts` trượt có sẵn ở HEAD: mã màu trong chú thích của `editorial.ts` | website | **Đã sửa 2026-12-02** ([04 mục 8](04-test-plan.md#8-m6-2026-12-02-kiểm-với-pms-local-thật-và-p4)) |
 | P5 | Tìm và hiện `public_reference` ở danh sách đặt phòng (gồm chuyển hướng đúng mã), lễ tân, check-in đặt phòng có sẵn, tra cứu doanh thu phụ; nhãn VI, EN phân biệt hai mã. Không cần migration (cột và chỉ mục unique đã có), không đổi API công khai. **Theo dõi là PMS-WEB-01** (đặc tả PMS mục 97: đã triển khai cục bộ, chờ PO nghiệm thu; website chưa kiểm) | PMS | **M6** |
 | P6 | Màn xem, duyệt, từ chối Booking Request: tab `requests` của PMS chưa xem được, chỉ có API `/api/booking-requests`. Chưa bật chế độ Request cho khách thật khi chưa có | PMS | **M6** |
-| P7 | Lệch hydration của `next dev` sau nhiều lần sửa mã (ghi ở M3); theo dõi, tìm nguyên nhân khi tái hiện | website | M6 |
+| P7 | Lệch hydration của `next dev` sau nhiều lần sửa mã (ghi ở M3); theo dõi, tìm nguyên nhân khi tái hiện | website | M6: **không tái hiện** ở lượt kiểm 2026-12-02 (luồng đặt phòng đầy đủ trên `next dev` sạch lỗi); đóng, mở lại nếu tái hiện |
 
 ## 14. M4, M5: khác biệt khi triển khai so với mockup
 
@@ -378,5 +378,14 @@ Chỉ thị "FE-07 — Booking Result UI Redesign V2". Yêu cầu: [07 mục S5,
 | PMS-G3 | điện thoại ≤ 15 chữ số | `^\+?[0-9]{9,14}$`: số 15 chữ số bị từ chối | nâng lên 15 (cả `guest-contact-validation.js`); sau đó website đổi `PHONE` trong `guest.ts`, test và lời báo lỗi "9 đến 14" |
 | PMS-G4 | như trên | schema: `fullName` ≤ 200, `email` không giới hạn độ dài, `phone` 5–32 | siết schema ở lần đổi hợp đồng sau |
 
-**PO cần quyết:** website đang nhận tối đa **14** chữ số, thấp hơn mức 15 đã nêu, vì nhận 15 thì khách chỉ bị PMS từ chối sau bước xem lại. Giữ tới khi PMS-G3 xong, hay không làm PMS-G3?
+**PO đã quyết (2026-12-02):** quy tắc bổ sung về họ tên, email, số điện thoại **chỉ áp dụng phía Website Client**. Giữ nguyên validation của website (tối đa 14 chữ số, đã nêu lý do ở trên) và của PMS; **hủy PMS-G1…G4, đề xuất PMS-WEB-07 và PMS-G3**. Không đổi hợp đồng hay database. Bảng trên chỉ còn là đối chiếu lịch sử. Không kiểm lại BUG-01.
 
+
+## 20. M6 (PO 2026-12-02): kết luận kiểm với PMS Local
+
+Chỉ thị "Resume FE-07 M6". Kết quả: [04 mục 8](04-test-plan.md#8-m6-2026-12-02-kiểm-với-pms-local-thật-và-p4). Không đổi hợp đồng PMS, không đổi giao diện.
+
+| ID | Nội dung | Cần PO quyết | Đề xuất |
+| --- | --- | --- | --- |
+| Q7-8 | **ĐÃ QUYẾT (PO 2026-12-02): một báo giá chỉ tạo một đặt phòng thành công; PMS xử lý ở task PMS-WEB-06 (Quote Single Consumption), website không đổi cho tới khi hợp đồng PMS được thống nhất.** P3 đã xác nhận: cùng một `quoteId`, bốn khóa chống trùng khác nhau cho bốn đặt phòng ở PMS Local. Website không chặn được khi khách mất cookie hoặc dùng hai trình duyệt (L-C2). Một báo giá chỉ nên cho một đặt phòng | Đã quyết (xem đầu dòng) | PMS: duy nhất theo `quoteId` (trả `409` hoặc replay đặt phòng đã có). Không chặn nghiệm thu M6 |
+| Q7-9 | Còn ba việc cần quyền hoặc cấu hình của PO: cọc (ADMIN, API), duyệt Request (PMS Admin, PMS-WEB-02 M1 chờ nghiệm thu), đóng đặt phòng và quy tắc lưu trú | Có: PO chạy hoặc ủy quyền | hướng dẫn ở [05 mục 7](05-tasks-and-readiness.md#7-m6-2026-12-02-hướng-dẫn-po-kiểm-local) |

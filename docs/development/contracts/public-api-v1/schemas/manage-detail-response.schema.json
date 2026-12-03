@@ -25,6 +25,12 @@
         "checkOutDate": {
           "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/date"
         },
+        "timeZone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z][A-Za-z_]*(/[A-Za-z0-9_+-]+)+$"
+        },
         "adults": {
           "type": "integer",
           "minimum": 0
@@ -199,6 +205,24 @@
                             "bankName",
                             "accountNumber",
                             "accountHolder"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "qr": {
+                          "type": "object",
+                          "properties": {
+                            "format": {
+                              "const": "VIETQR"
+                            },
+                            "payload": {
+                              "type": "string",
+                              "maxLength": 255,
+                              "pattern": "^000201010212[\\x20-\\x7E]{1,230}6304[0-9A-F]{4}$"
+                            }
+                          },
+                          "required": [
+                            "format",
+                            "payload"
                           ],
                           "additionalProperties": false
                         }

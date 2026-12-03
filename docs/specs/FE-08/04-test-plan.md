@@ -127,3 +127,46 @@ Log dev của website cũng ghi một lượt đổi liên kết thành công v�
 | `localhost:3000`, dữ liệu chi tiết giả lập trong trình duyệt, ảnh phòng thật; 320, 390, 820, 1280, 1536 px, VI/EN | ảnh 240 × 180 từ 768 px, dưới đó ảnh trên; không tràn ngang, không lỗi console |
 
 Chạy Chromium và WebKit chung một server làm hết trần lời gọi mỗi phút của các cửa quản lý đặt phòng (lượt WebKit sau bị `limited`), nên chạy riêng. Chưa kiểm với đặt phòng thật của PMS: cần liên kết email của PO.
+
+## 8. M4 (2026-12-02): kiểm với PMS Local thật
+
+Node 24.22.3, cây chưa commit trên `cae4c45`. **Không đổi mã website cho M4**: đối chiếu mã, hợp đồng và PMS cho thấy M1–M3 đã đủ; phần còn thiếu là kiểm thật và dữ liệu. Website ở bản sao ngoài repo, `next dev` cổng 3300, `.env.local` thật, PMS `:8080` (`develop-v2`, mail và scheduler bật, thư về địa chỉ override). Không động `:3000`. Không chạy regression; theo PO, không kiểm lại BUG-01.
+
+| ID | Kiểm (Chromium 1440, VI và `/en`) | Kết quả |
+| --- | --- | --- |
+| R8-09 (một phần) | `/manage-booking`: tài liệu `200`; `Cache-Control: no-store`, `X-Robots-Tag: noindex, nofollow, noarchive`, `Referrer-Policy: no-referrer`, meta robots `noindex, nofollow`; mọi `/api/manage-booking/*` `no-store` | đạt |
+| R8-01 (phần website) | tra cứu với mã không có thật: PMS trả `202`, trang "Vui lòng kiểm tra email của bạn" / "Check your email", không lộ có hay không đặt phòng; không gửi thư | đạt |
+| R8-02 (một phần) | `#token=` giả: `#token` bị gỡ khỏi thanh địa chỉ, chỉ bấm "Xác nhận truy cập" mới gọi `exchange`; PMS thật trả `410`, trang "Liên kết này không dùng được" / "This link can't be used", nút "Xin liên kết mới" | đạt |
+| Vào thẳng `/manage-booking/booking` không phiên | "Chưa xác minh trên trình duyệt này" / "Not verified on this browser"; không có dữ liệu đặt phòng | đạt |
+| Console, API | không lỗi console; chuỗi gọi `detail`, `lookup`, `exchange`, `detail` đều `200` ở tầng website | đạt |
+| Liên kết `/manage` cũ (PMS Local vẫn dùng mẫu `/manage#token={token}`) | đã có từ 2026-12-01 (mục 6) | không kiểm lại |
+
+**Dữ liệu ở PMS Local cho PO (đọc chỉ-đọc DB, giữ nguyên):**
+
+| Mã | Trạng thái | Dùng cho |
+| --- | --- | --- |
+| `XM54RPPEPT` (10/12/2026), `48Y0GJFHWB`, `Y09BE0Y49H` (01/01/2027), email của PO | `CONFIRMED` | R8-04, R8-07 (hủy) |
+| `2H4M8T2Y8N` | `CANCELLED` | PO đã hủy trước đó (có thư `BOOKING_CANCELLED`): R8-07 đã có một lần thật; xem lại màn "đã hủy" |
+| `N9NPNFMYHT`, `XD21XYJ920`, `VSMZK8ZX67`, `3T74AM9S6D`, `DS669HTCA0` | `PENDING_APPROVAL` | R8-05. Email đặt phòng là `fe07.m6.test@example.com` (hộp thư giả): thư đi về địa chỉ override của PMS; xin liên kết bằng email này |
+| Hàng đợi thư | 5 `MANAGE_BOOKING_LINK` đã gửi trước đó | PO đã chạy R8-01 ít nhất một lần |
+
+**Chưa kiểm, cần hộp thư hoặc quyền của PO:** liên kết thật qua ứng dụng thư (R8-01), dùng lần hai và quá 15 phút (R8-02), phiên quá 20 phút (R8-03), chi tiết Instant (R8-04), Request chờ duyệt, đã duyệt, từ chối (R8-05; cần PMS-WEB-02), cọc (R8-06; chính sách đang `NONE`), hủy và hủy lặp (R8-07, R8-08), `429` theo địa chỉ khách ở cửa quản lý (R8-09, đã có test với PMS giả lập). **Không đọc liên kết từ DB**: PMS xóa bí mật khỏi hàng đợi sau khi gửi (thiết kế), và đọc hộp thư là việc của PO.
+
+**Chưa làm được, do PMS:** hạn hủy miễn phí và hạn xử lý Request (**P1**, múi giờ khách sạn): PMS chưa trả (`site-config` không có múi giờ; `cancellation.freeUntil`, `request.expiresAt` không kèm múi giờ). Website giữ ẩn theo Q8-2. Mẫu liên kết email của PMS Local vẫn `/manage#token={token}`; chuyển hướng của website xử lý được, đổi sang `/manage-booking` là việc PMS (không cần).
+
+## 9. P1: PMS-WEB-08 (2026-12-02)
+
+Hợp đồng: `hotel/docs/specs/PMS-WEB-08/02-final-contract-and-integration.md`. Website đồng bộ `schemas/manage-detail-response.schema.json`, 11 fixture `manage-detail.*` (thêm `manage-detail.time-zone-other`) và `manifest.json` (120 dòng) **từng byte** từ `src/test/resources/contracts/public-api-v1/pms-web-08/` của PMS; kiểu sinh lại bằng `pnpm contract:types` (`--check`: khớp 28 schema). Không chạy hồi quy toàn bộ.
+
+| Lệnh hoặc cách kiểm | Kết quả |
+| --- | --- |
+| `vitest run src/lib/pms src/features/manage-booking src/features/booking` (33 tệp) | **1628 test đạt** |
+| `tsc --noEmit`; `eslint --max-warnings 0` (manage-booking, template, `lib/pms`, e2e); `prettier --check` | sạch |
+| `playwright test --project=chromium e2e/manage-booking.spec.ts` (bản build production, bản sao ngoài repo, PMS là mock) | **30 test đạt**, gồm ca mới dưới đây |
+| Ca mới: trình duyệt `America/Los_Angeles`, đặt phòng `Asia/Singapore`, VI rồi `/en` | VI `14:00, Th 3, 29/09/2026 (giờ khách sạn, Asia/Singapore (GMT+8))`; EN `14:00, Tue, 29 Sep 2026 (hotel time, Asia/Singapore (GMT+8))`; không lỗi console |
+
+Phủ theo tiêu chí: phản hồi PMS cũ không có `timeZone` (adapter nhận nguyên văn; view không có `deadlines`; màn không có dòng hạn); phản hồi mới `Asia/Ho_Chi_Minh` và `Asia/Singapore` (cùng mốc UTC, giờ khác); múi giờ không nhận ra (`Khong/Ton_Tai`: ẩn mọi hạn, trang vẫn đủ); múi giờ sai dạng (`null`, rỗng, `UTC`, có khoảng trắng, số, quá 64 ký tự) và trường lạ (`utcOffset`): ngoài hợp đồng, adapter từ chối như mọi vi phạm hợp đồng; VI và EN; múi giờ của trình duyệt hay máy chủ khác khách sạn (`TZ` đổi, Playwright `timezoneId`); Instant (hạn hủy) và Request (chờ, quá hạn, từ chối, hết hạn, đã duyệt); khối cọc không đổi (`deposit.timeZone`, cả khi `booking.timeZone` khác).
+
+Quy tắc hiển thị (thẻ "Thông tin đặt phòng" thêm dòng, không đổi bố cục): hạn hủy miễn phí khi `CONFIRMED` và `cancellation.available`; hạn xử lý khi `PENDING_APPROVAL`; lúc xử lý khi `REJECTED`, `EXPIRED`, `CONFIRMED` có `request.decidedAt`. Website không tính hạn, không xét quyền hủy từ `freeUntil`.
+
+Chưa kiểm: PMS Local thật (PO khởi động lại PMS; không tự khởi động), WebKit.

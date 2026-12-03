@@ -222,7 +222,11 @@ function Detail({
   const request = presentation === 'request-waiting' || presentation === 'request-overdue'
   const success = cancel.result?.kind === 'cancelled'
   const deposit = success && status === 'CONFIRMED' ? undefined : depositShown(booking)
-  const openDeposit = deposit && isOpenDeposit(deposit) ? deposit : undefined
+  // Cọc đang thu được (đang chờ hoặc gia hạn; không gồm chờ hủy): thẻ rộng hết bề ngang, đứng trên lưới chính cùng
+  // dải trạng thái, để ba cột có đủ chỗ. Các trạng thái còn lại giữ vị trí cũ.
+  const wideDeposit =
+    deposit && isOpenDeposit(deposit) && deposit.state !== 'cancel-pending' ? deposit : undefined
+  const openDeposit = deposit && isOpenDeposit(deposit) && !wideDeposit ? deposit : undefined
   const policyShown = !success && (status === 'CONFIRMED' || status === 'PENDING_APPROVAL')
   const eligibility =
     status !== 'CONFIRMED' || cancel.open
@@ -232,6 +236,11 @@ function Detail({
         : 'unavailable'
   const canCancel = !success && eligibility === 'available' && !session.closing
   const code = <CodeCard reference={booking.reference} request={request} />
+  const statusBlock = success ? (
+    <CancelSuccess hotelName={hotelName} />
+  ) : (
+    <StatusPanel view={presentation} hotelName={hotelName} />
+  )
 
   return (
     <div className="relative isolate overflow-hidden">
@@ -274,18 +283,20 @@ function Detail({
           ) : null}
           <CancelNotice cancel={cancel} wait={wait} />
         </div>
+        {wideDeposit ? (
+          <div className="mt-4 space-y-4">
+            {statusBlock}
+            <DepositCard deposit={wideDeposit} total={booking.total} />
+          </div>
+        ) : null}
         {/* Thứ tự trong trang là thứ tự mobile; từ 1280 chia hai cột. */}
         <div className="mt-4 grid items-start gap-4 xl:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
           <div className="min-w-0 space-y-4 xl:rounded-panel xl:border xl:border-border-soft xl:bg-surface-card xl:p-4">
-            {success ? (
-              <CancelSuccess hotelName={hotelName} />
-            ) : (
-              <StatusPanel view={presentation} hotelName={hotelName} />
-            )}
+            {wideDeposit ? null : statusBlock}
             <div className="xl:hidden">{code}</div>
             {openDeposit ? <DepositCard deposit={openDeposit} total={booking.total} /> : null}
             <StayCard booking={booking} collapsible={deposit !== undefined} />
-            {deposit && !openDeposit ? (
+            {deposit && !openDeposit && !wideDeposit ? (
               <DepositCard deposit={deposit} total={booking.total} />
             ) : null}
             <InfoCard

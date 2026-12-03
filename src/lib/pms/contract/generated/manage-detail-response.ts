@@ -17,6 +17,7 @@ export interface ManageDetailResponse {
       | 'NO_SHOW'
     checkInDate: string
     checkOutDate: string
+    timeZone?: string
     adults: number
     children: number
     guestName: string | null
@@ -60,6 +61,10 @@ export interface ManageDetailResponse {
           accountNumber: string
           accountHolder: string
           branch?: string
+        }
+        qr?: {
+          format: 'VIETQR'
+          payload: string
         }
       } | null
       cancellation: {

@@ -23,7 +23,7 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
       testMatch:
-        /(shell|home|navigation|loading|content|rooms|gallery|about|location|contact|policy|booking|checkout|result|manage-booking)\.spec\.ts/,
+        /(shell|home|navigation|loading|content|rooms|gallery|about|location|contact|policy|booking|checkout|result|manage-booking|csp|vietqr-manage)\.spec\.ts/,
     },
     {
       name: 'webkit',
@@ -32,7 +32,7 @@ export default defineConfig({
         /(shell|home|navigation|loading|content|rooms|gallery|about|location|contact|policy|booking|checkout|result|manage-booking)\.spec\.ts/,
     },
     // Kiểm tra không phụ thuộc trình duyệt: quét rò bí mật, hành vi khi cấu hình sai, địa chỉ khách gửi tới PMS.
-    { name: 'node-checks', testMatch: /(secret-leak|config-failure|client-ip)\.spec\.ts/ },
+    { name: 'node-checks', testMatch: /(secret-leak|config-failure|client-ip|security)\.spec\.ts/ },
   ],
   webServer: [
     {

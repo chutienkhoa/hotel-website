@@ -309,3 +309,35 @@ Ca mới: `guest.test.ts` (rỗng, Unicode, 99/100/101, `+` trong email, số Vi
 
 **Chưa kiểm:** PMS thật, STAGING, thiết bị iOS/Android thật, tự điền của trình duyệt.
 
+
+## 8. M6 (2026-12-02): kiểm với PMS Local thật và P4
+
+Node 24.22.3, cây chưa commit trên `cae4c45`. PMS Local `:8080` (`develop-v2`, `39d8b9a5`), chế độ đặt phòng **REQUEST** (PO đã đổi), chính sách cọc `NONE` (revision 1), không đăng nhập Admin. Website chạy ở bản sao ngoài repo, `next dev` cổng 3300, `.env.local` thật; không đụng `:3000`. Chỉ kiểm mục tiêu; không full regression.
+
+| Kiểm | Kết quả |
+| --- | --- |
+| P4: `theme.test.ts`; `vitest run src/templates` (15 tệp); prettier và eslint trên `editorial.ts` | 36/36; 272/272; đạt. Sửa: chú thích `editorial.ts` dùng tên token `primary` thay mã màu (không đổi hành vi) |
+| **F7-F6-1 Request** qua giao diện, `/en` rồi VI, Chromium 1440: `/rooms` → `/booking` → `/booking/review` → gửi | Một đặt phòng `R20261202-000001`, mã `N9NPNFMYHT`, `PENDING_APPROVAL`, nguồn `HOTEL_WEBSITE`, hạn 24 giờ. Trang kết quả hiện "Awaiting hotel confirmation" và "Đã tiếp nhận yêu cầu đặt phòng", tổng 1.200.000 ₫, không nói "đã xác nhận". Tải lại và sang VI: trạng thái đọc lại qua `status` (200, `PENDING_APPROVAL`). Không lỗi console. Gọi API: `quote`, `attempt`, `submit`, `status` ×2, đều 200 |
+| M6-C9 (một phần) | Đọc lại trạng thái hiện tại khi tải lại và đổi ngôn ngữ: đạt cho `PENDING_APPROVAL`. **Chưa kiểm** chuyển sang `CONFIRMED`/`REJECTED`: cần nhân viên duyệt trên PMS Admin |
+| M6-C5 (một phần) | Cột `public_reference` của đặt phòng website có đủ ở DB (định dạng, duy nhất). Màn tìm theo mã trong PMS Admin chưa kiểm (cần đăng nhập, PO) |
+| F7-F6-5 hết phòng (báo giá 8 phòng khi còn 7) | `409 SOLD_OUT` với `details.roomTypeCode` |
+| F7-F6-6 `429` (70 lời gọi đọc liên tiếp, địa chỉ khách thử riêng) | `429 RATE_LIMITED`, `Retry-After: 59`, sau 50 lời gọi |
+| M6-C4 gửi trùng đồng thời cùng khóa | một `201`, một `409 REQUEST_IN_PROGRESS` (`retryable`); gửi lại: `201`, `Idempotency-Replayed: true`; một đặt phòng |
+| M6-C4 cùng khóa, nội dung khác | `409 IDEMPOTENCY_KEY_REUSED` |
+| M6-C4 biên khách | điện thoại 15 chữ số: `400` (PMS từ chối; website nhận tối đa 14, giữ nguyên theo PO 2026-12-02); `+84901234567`: `201`; email 101 ký tự, tên 101 ký tự: `201` (PMS lỏng hơn website; website chặn trước, giữ nguyên theo PO 2026-12-02, không đồng bộ sang PMS) |
+| **P3 xác nhận bằng thực nghiệm** | **cùng một báo giá, bốn khóa khác nhau → bốn đặt phòng** (`R20261202-000002…000005`). PMS chưa phát hiện đặt trùng giữa các khóa; website chỉ chặn trong một trình duyệt (L-C2). Giữ P3 **trước production** |
+| P7 hydration | không tái hiện: toàn bộ luồng trên `next dev` sạch lỗi console. Giữ kết luận ở [06 mục 13](06-reconciliation-and-open-questions.md#13-backlog-sau-m4-m5): hiện tượng của dev server sau khi sửa mã nhiều lần, bản production sạch; không có lỗi mã để sửa |
+
+Các số liệu gọi trực tiếp PMS dùng script ngoài repo với khóa dịch vụ từ `.env.local` (không in ra).
+
+**Đặt phòng thử vừa tạo ở PMS Local (giữ nguyên, không xóa; PO quyết):**
+
+| Mã website | Mã PMS | Ghi chú |
+| --- | --- | --- |
+| `N9NPNFMYHT` | `R20261202-000001` | qua giao diện, "FE07 M6 TEST Request", 20/06 → 21/06/2027 |
+| `XD21XYJ920` | `R20261202-000002` | script, gửi đồng thời, 02/07/2027 |
+| `VSMZK8ZX67`, `3T74AM9S6D`, `DS669HTCA0` | `…000003…000005` | script, ca biên (cùng báo giá: bằng chứng P3) |
+
+Cả năm ở `PENDING_APPROVAL`, không giữ phòng; hết hạn sau 24 giờ khi scheduler bật. Dùng được để thử duyệt/từ chối ở PMS-WEB-02 và đọc lại `CONFIRMED`/`REJECTED` ở website.
+
+**Chưa kiểm (cần PO hoặc PMS):** Instant có cọc (M6-C1; cần quyền ADMIN đặt chính sách, mục "Bật Instant có cọc" ở trên); duyệt/từ chối Request rồi đọc lại; đóng đặt phòng (F7-F6-4), quy tắc lưu trú (F7-F6-3), giá đổi (F7-F6-6, phần đổi bảng giá); báo giá hết hạn (cần `quote-ttl` ngắn); WebKit và 320…1440 trên PMS thật; AC-F7-19 trên PMS Admin.

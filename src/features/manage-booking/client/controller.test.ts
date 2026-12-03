@@ -305,6 +305,63 @@ describe('chi tiết và phiên', () => {
   })
 })
 
+// PMS-WEB-03: mã QR chỉ sống trong đúng câu trả lời hiện tại. BR8-08 đã bắt buộc bỏ dữ liệu cũ khi không đọc được.
+describe('mã QR trong chi tiết (PMS-WEB-03)', () => {
+  const withQr = (payload: string | undefined, outstanding = '990.000 ₫'): ManageBookingView => ({
+    ...view(),
+    presentation: 'deposit-awaiting',
+    deposit: {
+      state: 'awaiting',
+      total: '3.300.000 ₫',
+      required: '990.000 ₫',
+      received: '0 ₫',
+      outstanding,
+      transfer: {
+        reference: '7K3M9Q2XDA4B',
+        bankName: 'Vietcombank',
+        accountNumber: '0123456789',
+        accountHolder: 'Sunset House Co., Ltd',
+        ...(payload ? { qrPayload: payload } : {}),
+      },
+    },
+  })
+  const qrOf = () => {
+    const { deposit } = controller.get().session.booking ?? {}
+    return deposit && 'transfer' in deposit ? deposit.transfer?.qrPayload : undefined
+  }
+
+  it('đọc lại: mã đổi theo số còn thiếu mới; đọc lại không có mã: mã biến mất', async () => {
+    await opened(shown('view-a', withQr('SYNTHETIC-A')))
+    expect(qrOf()).toBe('SYNTHETIC-A')
+    await opened(shown('view-a', withQr('SYNTHETIC-B', '300.000 ₫')))
+    expect(qrOf()).toBe('SYNTHETIC-B')
+    await opened(shown('view-a', withQr(undefined)))
+    expect(qrOf()).toBeUndefined()
+    expect(controller.get().session.booking?.deposit).toMatchObject({ state: 'awaiting' })
+  })
+
+  it.each([
+    ['không đọc được', { status: 'unavailable' } as const],
+    ['quá giới hạn', { status: 'limited', retryAfterSeconds: 5 } as const],
+    ['phiên hết hạn', { status: 'expired' } as const],
+    ['không còn phiên', { status: 'none' } as const],
+  ])('đọc lại %s: bỏ cả đặt phòng, không còn mã cũ', async (_, failure) => {
+    await opened(shown('view-a', withQr('SYNTHETIC-A')))
+    expect(qrOf()).toBe('SYNTHETIC-A')
+    await opened(failure)
+    expect(controller.get().session.booking).toBeUndefined()
+    expect(JSON.stringify(controller.get())).not.toContain('SYNTHETIC-A')
+  })
+
+  it('rời trang chi tiết: mã không ở lại bộ nhớ', async () => {
+    const leave = controller.mount('booking')
+    await opened(shown('view-a', withQr('SYNTHETIC-A')))
+    leave()
+    await Promise.resolve()
+    expect(JSON.stringify(controller.get())).not.toContain('SYNTHETIC-A')
+  })
+})
+
 describe('hủy', () => {
   const cancelled = shown('view-a', view('CANCELLED', false))
 

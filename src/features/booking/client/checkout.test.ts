@@ -202,3 +202,127 @@ describe('xem đặt phòng và định dạng lại', () => {
     expect(paths()).toEqual(['attempt', 'submit'])
   })
 })
+
+// PMS-WEB-03: phản hồi gửi đặt phòng không có mã QR; đặt phòng đang chờ cọc hỏi trạng thái hiện tại đúng một lần.
+describe('mã QR sau khi đặt phòng (PMS-WEB-03)', () => {
+  const required = (extra: Record<string, unknown> = {}) => ({
+    state: 'required' as const,
+    status: 'AWAITING_DEPOSIT' as const,
+    amount: '990.000 ₫',
+    deadlineAt: '2026-09-02T09:30:00Z',
+    graceEndsAt: '2026-09-02T10:00:00Z',
+    timeZone: 'Asia/Ho_Chi_Minh',
+    transferReference: 'REF',
+    recipient: { bankName: 'B', accountNumber: '1', accountHolder: 'H' },
+    ...extra,
+  })
+  const confirmed = (deposit: unknown, reference = 'R') => ({
+    status: 'booked',
+    result: { kind: 'confirmed', reference, total: '3.300.000 ₫', deposit },
+  })
+  const withQr = confirmed(
+    required({ received: '0 ₫', outstanding: '990.000 ₫', qrPayload: 'SYNTHETIC-PAYLOAD' }),
+  )
+
+  it('đặt phòng chờ cọc: một lượt hỏi trạng thái, kết quả mới có mã; kỳ vọng ở lại, không gửi lần hai', async () => {
+    const { store, checkout, paths, calls } = setup([ready, confirmed(required()), withQr])
+    await checkout.submit('vi')
+    expect(paths()).toEqual(['attempt', 'submit', 'status'])
+    expect(calls[2]!.body).toEqual({ locale: 'vi' })
+    expect(store.get().phase).toBe('done')
+    expect(store.get().result).toEqual(withQr.result)
+    expect(paths().filter((path) => path === 'submit')).toHaveLength(1)
+  })
+
+  it('kết quả vừa gửi không bao giờ có mã (mã chỉ đến từ lượt hỏi trạng thái)', async () => {
+    const { store, checkout } = setup([ready, confirmed(required()), new Error('offline')])
+    await checkout.submit('vi')
+    const { result } = store.get()
+    expect(JSON.stringify(result)).not.toContain('qrPayload')
+  })
+
+  it.each([
+    ['không đọc được (mạng)', new Error('offline')],
+    ['quá giới hạn', { status: 'limited', retryAfterSeconds: 5 }],
+    ['chưa rõ', { status: 'unknown', attemptId: 'at1' }],
+    ['chưa xác minh', { status: 'booked', result: { kind: 'unverified', reference: 'R' } }],
+    ['đặt phòng khác', confirmed(required({ qrPayload: 'LẠ' }), 'KHÁC')],
+    [
+      'không còn ở trạng thái đã xác nhận',
+      { status: 'booked', result: { kind: 'lifecycle', reference: 'R' } },
+    ],
+  ])(
+    'hỏi trạng thái %s: giữ nguyên kết quả đặt phòng đã có, không mã, không hỏi lại',
+    async (_, answer) => {
+      const sent = confirmed(required())
+      const { store, checkout, paths } = setup([ready, sent, answer])
+      await checkout.submit('vi')
+      expect(store.get().phase).toBe('done')
+      expect(store.get().result).toEqual(sent.result)
+      expect(paths()).toEqual(['attempt', 'submit', 'status'])
+    },
+  )
+
+  it('đặt phòng đã xác nhận nhưng không chờ cọc: không hỏi thêm', async () => {
+    for (const deposit of [
+      { state: 'none' },
+      { state: 'unknown' },
+      { state: 'hidden' },
+      required({ status: 'CANCEL_PENDING' }),
+      { state: 'paid', amount: '1', received: '1' },
+    ]) {
+      const { checkout, paths } = setup([ready, confirmed(deposit)])
+      await checkout.submit('vi')
+      expect(paths()).toEqual(['attempt', 'submit'])
+    }
+  })
+
+  it('yêu cầu đặt phòng (Request): không hỏi thêm', async () => {
+    const { checkout, paths } = setup([ready, booked])
+    await checkout.submit('vi')
+    expect(paths()).toEqual(['attempt', 'submit'])
+  })
+
+  it('khách đổi ngôn ngữ trong lúc chờ: bản đọc cũ bị bỏ, không ghi đè', async () => {
+    const sent = confirmed(required())
+    const { store, checkout } = setup([ready, sent, withQr])
+    const submitting = checkout.submit('vi')
+    // Kết quả đổi (đọc lại theo ngôn ngữ khác) trước khi bản đọc QR về.
+    const unsubscribe = store.subscribe(() => {
+      if (store.get().phase === 'done' && store.get().result?.kind === 'confirmed') {
+        store.dispatch({
+          type: 'result/refreshed',
+          result: { kind: 'unverified', reference: 'R' },
+          locale: 'en',
+        })
+        unsubscribe()
+      }
+    })
+    await submitting
+    expect(store.get().result).toEqual({ kind: 'unverified', reference: 'R' })
+  })
+
+  it('mở lại trang: trạng thái đọc về đã có mã; không gọi thêm', async () => {
+    const store = createFlowStore()
+    const bodies: unknown[] = []
+    const checkout = createCheckout({
+      store,
+      sleep: async () => {},
+      fetcher: async (_path, init) => {
+        bodies.push(JSON.parse(init!.body as string))
+        return Response.json(withQr)
+      },
+    })
+    await checkout.resume('vi')
+    expect(bodies).toEqual([{ locale: 'vi' }])
+    expect(store.get().result).toEqual(withQr.result)
+  })
+
+  it('đổi ngôn ngữ rồi đọc lại không đọc được: mã biến mất (không giữ bản cũ)', async () => {
+    const { store, checkout } = setup([ready, confirmed(required()), withQr, new Error('offline')])
+    await checkout.submit('vi')
+    await checkout.refresh('en')
+    expect(store.get().result).toEqual({ kind: 'unverified', reference: 'R' })
+    expect(JSON.stringify(store.get().result)).not.toContain('qrPayload')
+  })
+})

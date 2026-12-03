@@ -256,11 +256,15 @@ test.describe('spinner', () => {
         page.evaluate(() =>
           ['header', 'main', 'footer'].map((selector) => {
             const box = document.querySelector(selector)?.getBoundingClientRect()
-            return box && [box.top + window.scrollY, box.height, box.width]
+            // `|| 0`: WebKit trả `-0` ở một số lần đo; `toEqual` phân biệt `-0` với `0` (F10-14).
+            return (
+              box && [box.top + window.scrollY, box.height, box.width].map((value) => value || 0)
+            )
           }),
         )
       const before = await layout()
-      await enqueue(request, 'getSiteConfig', { kind: 'delay', ms: 4000 }, 1)
+      // 10 s: cuộn bằng bánh xe trên WebKit chậm, 4 s đôi khi hết trước lần đo cuối và vòng đã biến mất (F10-14).
+      await enqueue(request, 'getSiteConfig', { kind: 'delay', ms: 10_000 }, 1)
       await link.click()
       await expect(spinner(page)).toBeVisible()
       expect(await layout()).toEqual(before)

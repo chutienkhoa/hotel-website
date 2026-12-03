@@ -1040,6 +1040,10 @@
       "requestInfoTitle": "Request details",
       "guestName": "Contact name",
       "status": "Status",
+      "freeCancellationUntil": "Free cancellation until",
+      "requestExpires": "Response due by",
+      "requestDecided": "Processed by the hotel at",
+      "time": "{time} (hotel time, {zone})",
       "rooms": "Rooms",
       "roomCount": "{count, plural, one {# room} other {# rooms}}",
       "viewRoom": "View room details",
@@ -1076,6 +1080,7 @@
       },
       "refundPending": "A refund of {amount} is being processed.",
       "refundCompleted": "The hotel has recorded a refund of {amount}.",
+      "detailsTitle": "Deposit details",
       "bookingTotal": "Booking total",
       "required": "Deposit",
       "received": "Received",
@@ -1149,6 +1154,18 @@
         "title": "That didn’t go through",
         "text": "Please try again later."
       }
+    }
+  },
+  "payment": {
+    "vietQr": {
+      "title": "Scan the VietQR code",
+      "amountLabel": "Outstanding amount",
+      "imageLabel": "Bank transfer QR code, amount {amount}",
+      "verifyHolder": "Before you confirm, check the account holder name shown in your banking app.",
+      "manualFallback": "The code carries the outstanding amount as of when this page loaded. If you cannot scan it, use the transfer details on this page.",
+      "save": "Save QR image",
+      "saved": "QR image saved.",
+      "saveFailed": "Could not save the image. Take a screenshot of the QR code or use the transfer details on this page."
     }
   }
 }

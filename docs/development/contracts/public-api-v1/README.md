@@ -194,6 +194,24 @@ Mô tả hành vi: `hotel-system/docs/specs/PMS-WEB-04/01-api-contract.md` (hợ
 - Không thêm negative control; website kiểm `deposit: null`, trạng thái lạ và trường thừa ở test adapter.
 - **Việc của phía PMS:** đồng bộ lại bản sao `canonical/` và bỏ thư mục mở rộng.
 
+## Mã QR VietQR trong hướng dẫn chuyển khoản (PMS-WEB-03, 2026-12-02)
+
+Mô tả hành vi: `hotel/docs/specs/PMS-WEB-03/04-m4b-vietqr-implementation.md` (hợp đồng chính thức của PMS M4B, kỹ thuật đã nghiệm thu; B-1 và B-2 còn mở). `deposit.instruction.qr` là **tùy chọn, không nullable**, đối tượng đóng `{ "format": "VIETQR", "payload": "…" }` (`payload`: ASCII in được, tối đa 255 ký tự, bắt đầu `000201010212`, kết thúc `6304` và 4 chữ số hex hoa). **Vắng** khi PMS không có mã cho đặt phòng (cờ `HOTEL_VIETQR_ENABLED` tắt, thiếu BIN, hết cọc hay không còn nhận cọc). Chỉ có ở `GET /bookings/status` và `GET /manage-booking/detail`; **không** có ở `POST /bookings`, `reconcile` hay bản idempotency đã lưu, và website kiểm điều đó bằng test hợp đồng. Website chỉ vẽ `payload`, không đọc hay dựng lại; số tiền hiển thị là `deposit.outstanding`.
+
+- Thay schema `manage-detail-response` và `booking-status-response` (mỗi tệp thêm đúng một thuộc tính, cùng `$id`), thêm ba fixture (`manage-detail.deposit-awaiting-qr`, `booking-status.confirmed.deposit-awaiting-qr`, `booking-status.confirmed.deposit-grace-qr`) và ba dòng cuối `manifest.json` (123 dòng), chép từng byte từ `src/test/resources/contracts/public-api-v1/pms-web-03-qr/` của PMS (đã `cmp` từng tệp; mỗi fixture chỉ khác fixture gốc đúng ở `qr`; mỗi schema chỉ khác bản gốc đúng ở `qr`).
+- Schema mới vẫn nhận phản hồi cũ: website đi trước, PMS sau; **không bật cờ PMS khi website chưa nhận trường này** (bộ kiểm tra chặt từ chối trường lạ).
+- SHA-256 (16 ký tự đầu) để PMS đối chiếu khi đồng bộ: `manage-detail-response.schema.json` `a678979c286d6edf`, `booking-status-response.schema.json` `7dc6855196a79513`, `manage-detail.deposit-awaiting-qr.json` `c0824b10a7fceab4`, `booking-status.confirmed.deposit-awaiting-qr.json` `1db1fdb1019cbb4d`, `booking-status.confirmed.deposit-grace-qr.json` `be9f34c494254558`, `manifest.json` `d1b0566ad27b0a47` (đã gồm hai thay đổi cùng đợt chưa commit: múi giờ PMS-WEB-08 và QR).
+- **Việc của phía PMS** (sau khi PO cho phép và website được commit để có "commit nguồn"): chép từng byte năm tệp trên và `manifest.json` vào bản sao `canonical/`, tái tạo `PROVENANCE.sha256` kèm commit của repo này, bỏ thư mục mở rộng `pms-web-03-qr/` và dòng phủ của nó trong `PublicApiContractSupport.current`. Trước đó `PublicApiContractDriftTest` của PMS sẽ báo lệch (đã biết, cùng tình huống PMS-WEB-08).
+- Không thêm negative control; các biến thể `qr` sai (`null`, thiếu trường, `format` khác, payload sai mẫu hay quá dài, trường lạ) và việc `qr` không có ở submit và reconcile được kiểm trong `validator.test.ts` và `manage-booking.test.ts`.
+
+## Múi giờ của đặt phòng trong chi tiết (PMS-WEB-08, 2026-12-02)
+
+Mô tả hành vi: `hotel/docs/specs/PMS-WEB-08/02-final-contract-and-integration.md` (hợp đồng chính thức của PMS, PO duyệt D1–D6). `GET /manage-booking/detail` thêm `booking.timeZone`: **tùy chọn, không nullable**, chuỗi IANA 1–64 ký tự theo mẫu `^[A-Za-z][A-Za-z_]*(/[A-Za-z0-9_+-]+)+$`; PMS luôn phát. Là múi giờ để hiển thị `cancellation.freeUntil`, `request.expiresAt`, `request.decidedAt` (đóng băng lúc khách đặt; `deposit.timeZone` giữ nguyên). Website không có múi giờ mặc định; vắng hoặc không nhận ra thì không hiện các hạn.
+
+- Thay schema `manage-detail-response` (thêm đúng một thuộc tính, cùng `$id`), cập nhật 10 fixture `manage-detail.*`, thêm `manage-detail.time-zone-other` (`Asia/Singapore`) và một dòng cuối `manifest.json` (120 dòng), chép từng byte từ `src/test/resources/contracts/public-api-v1/pms-web-08/` của PMS.
+- Schema mới vẫn nhận phản hồi cũ: website đi trước, PMS sau. Không thêm negative control; website kiểm giá trị sai mẫu và trường lạ ở test adapter.
+- **Việc của phía PMS:** đồng bộ lại bản sao `canonical/`, bỏ thư mục mở rộng `pms-web-08/` và lớp phủ ở test.
+
 ## Mã loại phòng trong chi tiết đặt phòng (PMS-WEB-05, 2026-12-01)
 
 Mô tả hành vi: `hotel-system/docs/specs/PMS-WEB-05/01-api-contract.md` (hợp đồng chính thức của PMS, PO chấp nhận). `GET /manage-booking/detail` thêm `booking.rooms[].roomTypeCode`: **tùy chọn, không nullable**; không có mã công khai thì trường vắng hẳn. Website ghép đúng mã với `GET /room-types` để lấy slug và ảnh; mã không đi vào URL và không ra trình duyệt. Mã có thể thuộc loại phòng đã ngừng công bố, khi đó không khớp.

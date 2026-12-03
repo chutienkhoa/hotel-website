@@ -293,6 +293,38 @@ test.describe('giao diện', () => {
     expect(errors).toEqual([])
   })
 
+  test.describe('hạn theo giờ khách sạn (PMS-WEB-08)', () => {
+    // Trình duyệt ở múi giờ khác khách sạn: giờ vẫn là giờ khách sạn do PMS nêu, không phải giờ của máy khách.
+    test.use({ timezoneId: 'America/Los_Angeles', locale: 'en-US' })
+
+    test('hạn hủy theo `booking.timeZone` của PMS, VI và EN, không theo múi giờ trình duyệt', async ({
+      page,
+      request,
+    }) => {
+      const errors: string[] = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      page.on('console', (message) => {
+        if (message.type() === 'error') errors.push(message.text())
+      })
+      expect(await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone)).toBe(
+        'America/Los_Angeles',
+      )
+      await sessionFor(request)
+      await answer(request, 'getManageBooking', 'manage-detail.time-zone-other', 2)
+      await openBooking(page)
+      const deadline = (label: string) =>
+        page.locator('dt', { hasText: label }).locator('xpath=..').filter({ visible: true })
+      await expect(deadline(manage.detail.freeCancellationUntil)).toContainText(
+        '14:00, Th 3, 29/09/2026 (giờ khách sạn, Asia/Singapore (GMT+8))',
+      )
+      await page.goto('/en/manage-booking/booking')
+      await expect(deadline(en.manageBooking.detail.freeCancellationUntil)).toContainText(
+        '14:00, Tue, 29 Sep 2026 (hotel time, Asia/Singapore (GMT+8))',
+      )
+      expect(errors).toEqual([])
+    })
+  })
+
   for (const [path, messages] of [
     ['/manage-booking', vi],
     ['/en/manage-booking', en],

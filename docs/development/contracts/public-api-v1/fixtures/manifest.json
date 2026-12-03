@@ -605,5 +605,25 @@
     "fixture": "fixtures/manage-detail.room-type-code-unavailable.json",
     "schema": "schemas/manage-detail-response.schema.json",
     "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/manage-detail.time-zone-other.json",
+    "schema": "schemas/manage-detail-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/manage-detail.deposit-awaiting-qr.json",
+    "schema": "schemas/manage-detail-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/booking-status.confirmed.deposit-awaiting-qr.json",
+    "schema": "schemas/booking-status-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/booking-status.confirmed.deposit-grace-qr.json",
+    "schema": "schemas/booking-status-response.schema.json",
+    "httpStatus": 200
   }
 ]

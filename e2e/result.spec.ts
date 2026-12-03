@@ -3,6 +3,8 @@ import en from '../messages/en.json'
 import vi from '../messages/vi.json'
 import { E2E_ORIGIN, MOCK_PMS_ORIGIN, SECRET_SENTINEL } from './support/env'
 import { enqueue, resetMock, useDemoData as showDemoData } from './support/mock-control'
+import { fixture } from './support/pms-contract'
+import { decodeDownloadedQr } from './support/qr-decode'
 import type { MockRequest } from './support/mock-pms/server.mjs'
 
 // Gửi đặt phòng, kết quả và khôi phục (FE-07 M4, M5: S4, S5, S6, S8, S9, S10, S11; TP7-22…25) trên bản build
@@ -691,6 +693,243 @@ for (const { locale, messages, prefix } of [
   })
 }
 
+// PMS-WEB-03 M5B: mã QR VietQR. Phản hồi gửi đặt phòng không có mã; mã đến từ MỘT lần hỏi trạng thái hiện tại. Mọi
+// chuỗi QR ở đây là dữ liệu tổng hợp không thanh toán được; giải mã bằng `jsqr` không chứng minh ứng dụng ngân hàng
+// chấp nhận.
+test.describe('mã QR VietQR (PMS-WEB-03)', () => {
+  const FIXTURE_PAYLOAD: string = fixture('booking-status.confirmed.deposit-awaiting-qr').booking
+    .deposit.instruction.qr.payload
+  const PARTIAL_PAYLOAD = '000201010212SYNTHETIC-PARTIAL-NON-PAYABLE6304ABCD'
+  const qrText = { vi: vi.payment.vietQr, en: en.payment.vietQr }
+  const imageLabel = (amount: string, locale: 'vi' | 'en' = 'vi') =>
+    new RegExp(qrText[locale].imageLabel.replace('{amount}', amount.replace(/\./g, '\\.')))
+  const qrSvg = (page: Page) => page.locator('main svg[width="232"]')
+
+  /** Vị trí các tiêu đề cột của thẻ cọc: cùng hàng thì cùng `top`, cùng cột thì cùng `left`. */
+  const columnHeadings = (page: Page, title = checkout.result.deposit.title) =>
+    page
+      .locator('main section', { has: page.getByRole('heading', { name: title }) })
+      .last()
+      .locator('h3')
+      .evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const box = node.getBoundingClientRect()
+          return { top: Math.round(box.top), left: Math.round(box.left) }
+        }),
+      )
+
+  /** Trạng thái hiện tại sau khi PMS ghi một khoản một phần: còn thiếu 300.000, cùng mã chuyển khoản. */
+  const partialStatus = (outstanding = '300000', received = '690000') => {
+    const body = fixture('booking-status.confirmed.deposit-awaiting-qr')
+    body.booking.deposit.received = received
+    body.booking.deposit.outstanding = outstanding
+    body.booking.deposit.instruction.qr.payload = PARTIAL_PAYLOAD
+    return {
+      kind: 'raw' as const,
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }
+  }
+
+  async function bookWithDeposit(
+    page: Page,
+    request: APIRequestContext,
+    prefix = '',
+    messages = vi,
+  ) {
+    await toConsented(page, messages, prefix)
+    await enqueue(
+      request,
+      'submitBooking',
+      { kind: 'fixture', fixture: 'booking-submit.confirmed.deposit-awaiting' },
+      1,
+    )
+  }
+
+  /** `bank`: tên ngân hàng của nguồn đang hiện (kết quả vừa gửi và trạng thái hiện tại dùng hai fixture khác nhau). */
+  const manualTransfer = async (page: Page, bank = 'Ngân hàng Ví dụ') => {
+    for (const value of ['0123456789', bank, '7K3M9Q2XDA4B']) {
+      await expect(main(page)).toContainText(value)
+    }
+  }
+
+  test('PMS bật mã: gửi đặt phòng → một lần hỏi trạng thái → mã; một phần, đủ cọc, lỗi đọc', async ({
+    page,
+    request,
+    context,
+  }) => {
+    // Nhiều bước đọc lại trạng thái, lưu ảnh và giải mã: dài hơn mức 30 giây mặc định, nhất là trên WebKit.
+    test.setTimeout(90_000)
+    await page.setViewportSize(DESKTOP)
+    const seen = watch(page)
+    await bookWithDeposit(page, request)
+    await current(request, 'confirmed.deposit-awaiting-qr')
+    await send(page, checkout.actions.submitInstant)
+    await expect(heading(page, checkout.result.confirmedTitle)).toBeVisible()
+
+    // Một lần gửi, một lần hỏi trạng thái; không hỏi lại.
+    await expect(page.getByRole('img', { name: imageLabel('990.000') })).toBeVisible()
+    await expect(qrSvg(page)).toHaveCount(1)
+    await manualTransfer(page, 'Vietcombank')
+    // Bố cục ba cột (PO chọn 2026-12-03): chi tiết, chuyển khoản, VietQR cùng một hàng, tiêu đề cùng mép trên.
+    const columns = await columnHeadings(page)
+    expect(columns).toHaveLength(3)
+    expect(new Set(columns.map((item) => item.top)).size).toBe(1)
+    expect(new Set(columns.map((item) => item.left)).size).toBe(3)
+    await expect(
+      button(
+        page,
+        checkout.actions.copy.replace('{label}', checkout.result.deposit.transferReference),
+      ),
+    ).toBeVisible()
+    expect(await count(request, 'submitBooking')).toBe(1)
+    expect(await count(request, 'getBookingStatus')).toBe(1)
+    await page.waitForTimeout(3_000)
+    expect(await count(request, 'getBookingStatus')).toBe(1)
+
+    // Lưu ảnh: PNG giải ra đúng chuỗi PMS cấp.
+    const [first] = await Promise.all([
+      page.waitForEvent('download'),
+      button(page, qrText.vi.save).click(),
+    ])
+    expect(first.suggestedFilename()).toBe('vietqr.png')
+    expect(await decodeDownloadedQr(context, first)).toBe(FIXTURE_PAYLOAD)
+    await expect(main(page)).toContainText(qrText.vi.saved)
+
+    // Một phần đã ghi: tải lại đọc trạng thái mới; mã đổi theo số còn thiếu, mã chuyển khoản không đổi.
+    await enqueue(request, 'getBookingStatus', partialStatus(), 1)
+    await page.reload()
+    await expect(page.getByRole('img', { name: imageLabel('300.000') })).toBeVisible()
+    await expect(main(page)).toContainText('7K3M9Q2XDA4B')
+    const [second] = await Promise.all([
+      page.waitForEvent('download'),
+      button(page, qrText.vi.save).click(),
+    ])
+    expect(await decodeDownloadedQr(context, second)).toBe(PARTIAL_PAYLOAD)
+
+    // Đủ cọc: mã biến mất, không còn hướng dẫn chuyển khoản.
+    await current(request, 'confirmed.deposit-paid')
+    await page.reload()
+    await expect(main(page)).toContainText(vi.manageBooking.deposit.paid.title)
+    await expect(qrSvg(page)).toHaveCount(0)
+    await expect(main(page)).not.toContainText(checkout.result.deposit.transferTitle)
+
+    // Không đọc được: chưa xác minh, không có mã.
+    await enqueue(
+      request,
+      'getBookingStatus',
+      { kind: 'fixture', fixture: 'error.internal-error' },
+      1,
+    )
+    await page.reload()
+    await expect(heading(page, checkout.result.unverified.title)).toBeVisible()
+    await expect(qrSvg(page)).toHaveCount(0)
+
+    expect(await count(request, 'submitBooking')).toBe(1)
+    expect(await count(request, 'reconcileBooking')).toBe(0)
+    // Mã không ra URL hay bộ nhớ trình duyệt; không request nào ra ngoài website và mock.
+    expect(seen.urls.join('\n')).not.toContain(FIXTURE_PAYLOAD)
+    expect(
+      seen.urls.every(
+        (url) => url.startsWith(E2E_ORIGIN) || url.startsWith('data:') || url.startsWith('blob:'),
+      ),
+    ).toBe(true)
+    expect(
+      await page.evaluate(() =>
+        JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.cookie]),
+      ),
+    ).not.toContain('SYNTHETIC')
+    expect(seen.errors).toEqual([])
+  })
+
+  test('PMS tắt cờ hoặc chưa nâng cấp (trạng thái không có `qr`): không mã, chuyển khoản bằng chữ như cũ', async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize(DESKTOP)
+    const seen = watch(page)
+    await bookWithDeposit(page, request)
+    await send(page, checkout.actions.submitInstant)
+    await expect(heading(page, checkout.result.confirmedTitle)).toBeVisible()
+    await manualTransfer(page)
+    await expect(qrSvg(page)).toHaveCount(0)
+    await expect(button(page, qrText.vi.save)).toHaveCount(0)
+    // Không mã: hai cột, không chừa cột thứ ba.
+    const twoColumns = await columnHeadings(page)
+    expect(twoColumns).toHaveLength(2)
+    expect(new Set(twoColumns.map((item) => item.top)).size).toBe(1)
+    expect(await count(request, 'submitBooking')).toBe(1)
+    expect(await count(request, 'getBookingStatus')).toBe(1)
+    expect(seen.errors).toEqual([])
+  })
+
+  test('hỏi trạng thái sau khi đặt thất bại: giữ kết quả đặt phòng và chuyển khoản bằng chữ, không mã, không gửi lại', async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize(DESKTOP)
+    const seen = watch(page)
+    await bookWithDeposit(page, request)
+    await enqueue(
+      request,
+      'getBookingStatus',
+      { kind: 'fixture', fixture: 'error.internal-error' },
+      1,
+    )
+    await send(page, checkout.actions.submitInstant)
+    await expect(heading(page, checkout.result.confirmedTitle)).toBeVisible()
+    await expect(main(page)).toContainText(REFERENCE)
+    await manualTransfer(page)
+    await expect(qrSvg(page)).toHaveCount(0)
+    await page.waitForTimeout(3_000)
+    expect(await count(request, 'submitBooking')).toBe(1)
+    expect(await count(request, 'getBookingStatus')).toBe(1)
+    expect(await count(request, 'reconcileBooking')).toBe(0)
+    expect(seen.errors).toEqual([])
+  })
+
+  test('không có cọc: không hỏi thêm trạng thái', async ({ page, request }) => {
+    await page.setViewportSize(DESKTOP)
+    await toConsented(page)
+    await forget(request)
+    await send(page, checkout.actions.submitInstant)
+    await expect(heading(page, checkout.result.confirmedTitle)).toBeVisible()
+    expect(await count(request, 'getBookingStatus')).toBe(0)
+  })
+
+  test('EN: mã, số tiền và nút lưu theo ngôn ngữ; không tràn ngang ở 320, 390, 768, 1440', async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize(DESKTOP)
+    const seen = watch(page)
+    await bookWithDeposit(page, request, '/en', en)
+    await current(request, 'confirmed.deposit-awaiting-qr')
+    await send(page, en.booking.checkout.actions.submitInstant)
+    await expect(heading(page, en.booking.checkout.result.confirmedTitle)).toBeVisible()
+    await expect(page.getByRole('img', { name: imageLabel('₫990,000', 'en') })).toBeVisible()
+    await expect(button(page, qrText.en.save)).toBeVisible()
+    await expect(main(page)).toContainText(qrText.en.manualFallback)
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      expect(await overflow(page), `cuộn ngang ở ${width}`).toBeLessThanOrEqual(0)
+      const box = await qrSvg(page).boundingBox()
+      expect(box?.width ?? 0, `QR ở ${width}`).toBeGreaterThanOrEqual(width === 320 ? 200 : 232)
+      // QR vuông; số cột theo bề rộng: một (hẹp), hai kèm QR ở hàng sau (vừa), ba (rộng).
+      expect(
+        Math.abs((box?.width ?? 0) - (box?.height ?? 1)),
+        `QR vuông ở ${width}`,
+      ).toBeLessThanOrEqual(1)
+      const columns = await columnHeadings(page, en.booking.checkout.result.deposit.title)
+      expect(new Set(columns.map((item) => item.left)).size, `số cột ở ${width}`).toBe(
+        width === 1440 ? 3 : width === 768 ? 2 : 1,
+      )
+    }
+    expect(seen.errors).toEqual([])
+  })
+})
+
 test('đổi ngôn ngữ trên trang kết quả: vẫn đúng đặt phòng, số tiền theo ngôn ngữ mới', async ({
   page,
   request,
@@ -714,7 +953,8 @@ test('đổi ngôn ngữ trên trang kết quả: vẫn đúng đặt phòng, s�
   await expect(page).toHaveURL(`${E2E_ORIGIN}/en/booking/result`)
   await expect(heading(page, en.booking.checkout.result.confirmedTitle)).toBeVisible()
   await expect(main(page)).toContainText('₫3,300,000')
-  expect(await count(request, 'getBookingStatus')).toBe(1)
+  // Một lần hỏi lấy mã sau khi đặt (PMS-WEB-03) và một lần đọc lại khi đổi ngôn ngữ.
+  expect(await count(request, 'getBookingStatus')).toBe(2)
   expect(await count(request, 'submitBooking')).toBe(1)
   expect(seen.errors).toEqual([])
 })

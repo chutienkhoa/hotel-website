@@ -608,6 +608,99 @@ describe('trạng thái hiện tại (PMS-WEB-04)', () => {
     expect(text(container)).not.toContain(checkout.result.confirmedDepositText)
   })
 
+  describe('mã QR của PMS (PMS-WEB-03)', () => {
+    const qrText = { vi: MESSAGES.vi.payment.vietQr, en: MESSAGES.en.payment.vietQr }
+    const current = {
+      ...required,
+      received: '0 ₫',
+      outstanding: '600.000 ₫',
+      qrPayload: 'SYNTHETIC-NON-PAYABLE-QR-0001',
+    }
+    const qr = () => document.querySelector('svg[width="232"]')
+    /** Lưới ba cột của thẻ cọc (không lẫn với các lưới khác của trang kết quả). */
+    const depositGrid = () =>
+      screen
+        .getByRole('heading', { name: checkout.result.deposit.title })
+        .closest('section')!
+        .querySelector('.grid')!
+
+    it('có mã: hiện cùng số còn thiếu của PMS, chuyển khoản bằng chữ và nút sao chép vẫn nguyên', () => {
+      const { container } = shown(confirmed(current))
+      expect(qr()).not.toBeNull()
+      expect(
+        screen.getByRole('img', { name: qrText.vi.imageLabel.replace('{amount}', '600.000 ₫') }),
+      ).toBeTruthy()
+      for (const value of ['Ngân hàng Ví dụ', '0123456789', '7K3M9Q2XDA4B']) {
+        expect(text(container)).toContain(value)
+      }
+      expect(screen.getAllByRole('button', { name: /Sao chép/ }).length).toBeGreaterThanOrEqual(2)
+      expect(text(container)).toContain(checkout.result.deposit.autoCancel)
+      expect(screen.getByRole('button', { name: qrText.vi.save })).toBeTruthy()
+    })
+
+    it('bố cục ba cột: lưu ý về mã và về hạn nằm ở chân thẻ, sau cả ba cột, mỗi lưu ý một lần', () => {
+      const { container } = shown(confirmed(current))
+      const note = qrText.vi.verifyHolder
+      expect(screen.getAllByText(note)).toHaveLength(1)
+      const grid = depositGrid()
+      expect(grid.children).toHaveLength(3)
+      expect(grid.textContent).not.toContain(note)
+      expect(grid.textContent).not.toContain(checkout.result.deposit.autoCancel)
+      expect(container.textContent).toContain(checkout.result.deposit.autoCancel)
+      expect(grid.textContent).toContain(manageBooking.deposit.detailsTitle)
+    })
+
+    it('không mã: hai cột, không lưu ý về mã, vẫn có lưu ý hạn và tự hủy ở chân thẻ', () => {
+      const { container } = shown(confirmed({ ...current, qrPayload: undefined }))
+      expect(depositGrid().children).toHaveLength(2)
+      expect(screen.queryByText(qrText.vi.verifyHolder)).toBeNull()
+      expect(container.textContent).toContain(checkout.result.deposit.autoCancel)
+    })
+
+    it('không mã (kết quả vừa gửi, PMS cũ, cờ tắt, thiếu BIN): không QR, chuyển khoản như cũ', () => {
+      const { container } = shown(confirmed({ ...current, qrPayload: undefined }))
+      expect(qr()).toBeNull()
+      expect(screen.queryByRole('button', { name: qrText.vi.save })).toBeNull()
+      expect(text(container)).toContain('0123456789')
+    })
+
+    it('thiếu số còn thiếu: không vẽ mã (khách phải thấy số tiền cạnh mã)', () => {
+      shown(confirmed({ ...current, outstanding: undefined }))
+      expect(qr()).toBeNull()
+    })
+
+    it('không hướng dẫn chuyển khoản bằng chữ: không mã, mời liên hệ', () => {
+      const { container } = shown(
+        confirmed({ ...current, recipient: undefined, transferReference: undefined }),
+      )
+      expect(qr()).toBeNull()
+      expect(text(container)).toContain(manageBooking.deposit.noTransfer)
+    })
+
+    it('chờ hủy, đã đủ cọc, đã hủy: không mã', () => {
+      for (const deposit of [
+        { ...current, status: 'CANCEL_PENDING' as const },
+        { state: 'paid' as const, amount: '600.000 ₫', received: '600.000 ₫' },
+      ]) {
+        const { unmount } = shown(confirmed(deposit))
+        expect(qr()).toBeNull()
+        unmount()
+      }
+    })
+
+    it('đặt phòng đã gửi chưa có mã rồi đọc ra mã: kết quả đổi tại chỗ, thông tin chuyển khoản giữ nguyên', () => {
+      const { container, unmount } = shown(
+        confirmed({ ...required, received: '0 ₫', outstanding: '600.000 ₫' }),
+      )
+      expect(qr()).toBeNull()
+      unmount()
+      shown(confirmed(current))
+      expect(qr()).not.toBeNull()
+      expect(document.body.textContent).toContain('0123456789')
+      expect(container).toBeTruthy()
+    })
+  })
+
   it('hủy vì quá hạn cọc: số hoàn của PMS, không mời chuyển khoản', () => {
     const { container } = shown(
       lifecycle('CANCELLED', {

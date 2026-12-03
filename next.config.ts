@@ -1,11 +1,13 @@
 import type { NextConfig } from 'next'
+import { PHASE_DEVELOPMENT_SERVER } from 'next/constants'
 import createNextIntlPlugin from 'next-intl/plugin'
 import { noReferrerSources, privateSources } from './src/features/seo/public-routes'
+import { securityHeaders } from './src/lib/request/security-headers'
 
 // - Không bật `cacheComponents` (quyết định Q-04; dữ liệu giao dịch phải `no-store`).
 // - Không khai báo `images.remotePatterns` (quyết định Q-06; mặc định từ chối nguồn ảnh ngoài).
 // - Không đọc biến môi trường ở đây: cấu hình ứng dụng chỉ đọc trong src/lib/config/server.ts.
-const nextConfig: NextConfig = {
+const buildConfig = (development: boolean): NextConfig => ({
   // `next dev` mặc định tự ghi khối chỉ dẫn vào AGENTS.md khi phát hiện agent. AGENTS.md là tài liệu do
   // chủ repo duyệt, nên tắt hành vi này.
   agentRules: false,
@@ -27,20 +29,29 @@ const nextConfig: NextConfig = {
   // Metadata luôn nằm trong `<head>` cho mọi trình đọc (không stream vào `<body>`). Nội dung trang vẫn
   // stream như thường.
   htmlLimitedBots: /.*/,
+  // FE-09: không để lộ `X-Powered-By`.
+  poweredByHeader: false,
   async headers() {
     return [
+      // Header an toàn cho mọi đường dẫn, kể cả `/api` và `/media`. Đặt trước các quy tắc riêng để quy tắc sau
+      // ghi đè (Referrer-Policy của trang quản lý đặt phòng).
+      { source: '/:path*', headers: securityHeaders({ development }) },
       ...privateSources().map((source) => ({
         source,
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
       })),
-      ...noReferrerSources().map((source) => ({
+      // Cửa `/api/manage-booking/*` tự đặt `no-referrer`; quy tắc chung ở trên sẽ ghi đè nếu không nêu lại ở đây.
+      ...[...noReferrerSources(), '/api/manage-booking/:path*'].map((source) => ({
         source,
         headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
       })),
     ]
   },
-}
+})
 
 const withNextIntl = createNextIntlPlugin()
 
-export default withNextIntl(nextConfig)
+const config = (phase: string): NextConfig =>
+  withNextIntl(buildConfig(phase === PHASE_DEVELOPMENT_SERVER))
+
+export default config

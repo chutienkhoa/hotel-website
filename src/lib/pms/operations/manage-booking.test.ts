@@ -106,8 +106,8 @@ describe('detail', () => {
     .filter((row) => row.schema === 'schemas/manage-detail-response.schema.json')
     .map((row) => row.fixture.replace(/^fixtures\//, '').replace(/\.json$/, ''))
 
-  it('có 10 fixture chi tiết', () => {
-    expect(details).toHaveLength(10)
+  it('có 12 fixture chi tiết (gồm 1 có mã QR)', () => {
+    expect(details).toHaveLength(12)
   })
 
   it.each(details)('%s đi qua nguyên văn', async (name) => {
@@ -148,6 +148,57 @@ describe('detail', () => {
       })
     },
   )
+})
+
+describe('detail: múi giờ của đặt phòng (PMS-WEB-08)', () => {
+  const answer = (change: (booking: Record<string, unknown>) => void) => {
+    const data = fixture('manage-detail.cancellable')
+    change(data.booking)
+    mock.enqueue('getManageBooking', {
+      kind: 'raw',
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    })
+    return getManageBooking(SESSION)
+  }
+
+  it('PMS cũ không có `booking.timeZone`: vẫn nhận, nguyên văn', async () => {
+    const result = await answer((booking) => {
+      delete booking.timeZone
+    })
+    expect(result.ok && result.data.booking).not.toHaveProperty('timeZone')
+    expect(result.ok).toBe(true)
+  })
+
+  it.each(['Asia/Ho_Chi_Minh', 'Asia/Singapore', 'America/Argentina/Buenos_Aires'])(
+    'PMS mới, múi giờ %s: nhận, nguyên văn',
+    async (zone) => {
+      const result = await answer((booking) => {
+        booking.timeZone = zone
+      })
+      expect(result.ok && result.data.booking.timeZone).toBe(zone)
+    },
+  )
+
+  it.each([null, '', 'UTC', 'Asia Ho_Chi_Minh', 'Asia/', 7, 'A'.repeat(65)])(
+    '`booking.timeZone` = %j: ngoài hợp đồng, không nhận',
+    async (zone) => {
+      expect(
+        await answer((booking) => {
+          booking.timeZone = zone
+        }),
+      ).toMatchObject({ ok: false, failure: { kind: 'invalid-response' } })
+    },
+  )
+
+  it('không nhận trường lạ cạnh múi giờ (không có độ lệch UTC riêng)', async () => {
+    expect(
+      await answer((booking) => {
+        booking.utcOffset = '+07:00'
+      }),
+    ).toMatchObject({ ok: false, failure: { kind: 'invalid-response' } })
+  })
 })
 
 describe('cancel', () => {
@@ -237,5 +288,55 @@ describe('cancel', () => {
       fields: ['manageSession'],
     })
     expect(mock.requests).toHaveLength(0)
+  })
+})
+
+describe('detail: mã QR trong hướng dẫn chuyển khoản (PMS-WEB-03)', () => {
+  const FROM = 'manage-detail.deposit-awaiting-qr'
+  const answer = (change: (instruction: Record<string, unknown>) => void) => {
+    const data = fixture(FROM)
+    change(data.booking.deposit.instruction)
+    mock.enqueue('getManageBooking', {
+      kind: 'raw',
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    })
+    return getManageBooking(SESSION)
+  }
+
+  it('PMS mới có `qr`: nhận nguyên văn', async () => {
+    mock.enqueue('getManageBooking', { kind: 'fixture', fixture: FROM })
+    const result = await getManageBooking(SESSION)
+    expect(result.ok && result.data).toEqual(fixture(FROM))
+    expect(result.ok && result.data.booking.deposit?.instruction?.qr?.format).toBe('VIETQR')
+  })
+
+  it('PMS cũ không có `qr`: vẫn nhận (PMS tắt cờ, thiếu BIN, hoặc chưa nâng cấp)', async () => {
+    const result = await answer((instruction) => {
+      delete instruction.qr
+    })
+    expect(result.ok).toBe(true)
+    expect(result.ok && result.data.booking.deposit?.instruction).not.toHaveProperty('qr')
+  })
+
+  it.each([
+    ['null', null],
+    ['format khác', { format: 'EMVCO', payload: '000201010212ABC6304ABCD' }],
+    ['thiếu format', { payload: '000201010212ABC6304ABCD' }],
+    ['thiếu payload', { format: 'VIETQR' }],
+    ['payload rỗng', { format: 'VIETQR', payload: '' }],
+    ['payload không bắt đầu đúng', { format: 'VIETQR', payload: '999201010212ABC6304ABCD' }],
+    ['CRC chữ thường', { format: 'VIETQR', payload: '000201010212ABC6304abcd' }],
+    ['CRC thiếu', { format: 'VIETQR', payload: '000201010212ABC6304AB' }],
+    ['có dấu', { format: 'VIETQR', payload: '000201010212Thanh toán6304ABCD' }],
+    ['quá 255 ký tự', { format: 'VIETQR', payload: `000201010212${'A'.repeat(250)}6304ABCD` }],
+    ['trường lạ', { format: 'VIETQR', payload: '000201010212ABC6304ABCD', amount: '1' }],
+  ])('`qr` sai (%s): ngoài hợp đồng, không nhận', async (_name, qr) => {
+    expect(
+      await answer((instruction) => {
+        instruction.qr = qr
+      }),
+    ).toMatchObject({ ok: false, failure: { kind: 'invalid-response' } })
   })
 })

@@ -268,8 +268,10 @@ describe('chi tiết (S04–S07)', () => {
   )
 
   it('đã xác nhận: đúng trường của PMS, không email, điện thoại khách, giá từng đêm hay hạn hủy', async () => {
+    // PMS chưa có `booking.timeZone` (bản cũ): không hạn nào đi ra, như trước PMS-WEB-08.
     const view = booking('manage-detail.cancellable', (draft) => {
       draft.deposit = null
+      delete draft.timeZone
     })
     const { container } = await showBooking(view)
     expect(screen.getByRole('heading', { level: 1, name: messages.detail.title })).toBeTruthy()
@@ -282,6 +284,75 @@ describe('chi tiết (S04–S07)', () => {
     expect(screen.getAllByRole('button', { name: /Sao chép/ }).length).toBeGreaterThan(0)
     expect(text()).not.toMatch(/2026-09-29|07:00|14:00|đêm đầu|giá phòng|đặt cọc|Tiền đặt cọc/i)
     expect(container.querySelector('img[src*="rooms"]')).toBeNull()
+  })
+
+  describe('hạn theo giờ khách sạn (PMS-WEB-08)', () => {
+    const row = (label: string) =>
+      screen.getByText(label, { selector: 'dt' }).closest('div')?.textContent ?? ''
+
+    it('đã xác nhận, VI: hạn hủy miễn phí ghi rõ giờ khách sạn và múi giờ', async () => {
+      await showBooking(
+        booking('manage-detail.cancellable', (draft) => {
+          draft.deposit = null
+        }),
+      )
+      expect(row(messages.detail.freeCancellationUntil)).toContain(
+        '14:00, Th 3, 29/09/2026 (giờ khách sạn, Asia/Ho_Chi_Minh (GMT+7))',
+      )
+      expect(text()).not.toContain('Asia/Singapore')
+    })
+
+    it('đã xác nhận, EN: nhãn và chú thích bằng tiếng Anh', async () => {
+      const en = MESSAGES.en.manageBooking
+      await showBooking(
+        booking(
+          'manage-detail.time-zone-other',
+          (draft) => {
+            draft.deposit = null
+          },
+          'en',
+        ),
+        {},
+        'en',
+      )
+      expect(row(en.detail.freeCancellationUntil)).toContain(
+        '14:00, Tue, 29 Sep 2026 (hotel time, Asia/Singapore (GMT+8))',
+      )
+      expect(text()).not.toContain('giờ khách sạn')
+    })
+
+    it('Request đang chờ: hạn xử lý; không có hạn hủy', async () => {
+      await showBooking(booking('manage-detail.pending-approval'))
+      expect(row(messages.detail.requestExpires)).toContain(
+        '17:00, Th 4, 02/09/2026 (giờ khách sạn, Asia/Ho_Chi_Minh (GMT+7))',
+      )
+      expect(screen.queryByText(messages.detail.freeCancellationUntil)).toBeNull()
+      expect(screen.queryByText(messages.detail.requestDecided)).toBeNull()
+    })
+
+    it('Request bị từ chối: lúc xử lý theo giờ khách sạn', async () => {
+      await showBooking(booking('manage-detail.rejected'))
+      expect(row(messages.detail.requestDecided)).toContain('22:30, Th 3, 01/09/2026')
+      expect(screen.queryByText(messages.detail.requestExpires)).toBeNull()
+    })
+
+    it('múi giờ không nhận ra: không dòng hạn nào, trang vẫn đủ', async () => {
+      await showBooking(
+        booking('manage-detail.cancellable', (draft) => {
+          draft.deposit = null
+          draft.timeZone = 'Khong/Ton_Tai'
+        }),
+      )
+      expect(screen.queryByText(messages.detail.freeCancellationUntil)).toBeNull()
+      expect(text()).not.toMatch(/29\/09\/2026|14:00|giờ khách sạn/)
+      expect(button(messages.actions.cancel)).toBeTruthy()
+    })
+
+    it('khối cọc giữ nguyên cách viết giờ, cạnh hạn hủy của đặt phòng', async () => {
+      await showBooking(booking('manage-detail.deposit-awaiting'))
+      expect(text()).toContain('Asia/Ho_Chi_Minh (GMT+7)')
+      expect(row(messages.deposit.deadline)).toContain('(giờ khách sạn, Asia/Ho_Chi_Minh (GMT+7))')
+    })
   })
 
   it('loại phòng không có dữ liệu công bố: ảnh thay thế, tên và số lượng, không sức chứa, diện tích hay liên kết', async () => {
@@ -470,6 +541,172 @@ describe('đặt cọc (S05)', () => {
     expect(text()).toContain(messages.deposit.noTransfer)
     expect(text()).toContain(messages.deposit.noDeadline)
     expect(text()).not.toContain('2026-09-01')
+  })
+
+  describe('mã QR của PMS (PMS-WEB-03)', () => {
+    const qrMessages = { vi: MESSAGES.vi.payment.vietQr, en: MESSAGES.en.payment.vietQr }
+    const withQr = (payload: string, outstanding: string) =>
+      booking('manage-detail.deposit-awaiting-qr', (draft) => {
+        draft.deposit!.outstanding = outstanding
+        draft.deposit!.instruction!.qr!.payload = payload
+      })
+    const qr = () => document.querySelector('svg[width="232"]')
+    const label = (amount: string, locale: 'vi' | 'en' = 'vi') =>
+      new RegExp(qrMessages[locale].imageLabel.replace('{amount}', amount.replace('.', '\\.')))
+
+    it.each(['vi', 'en'] as const)(
+      'có `qr`: hiện mã, số còn thiếu của PMS và đủ chuyển khoản bằng chữ (%s)',
+      async (locale) => {
+        await showBooking(
+          booking('manage-detail.deposit-awaiting-qr', () => {}, locale),
+          {},
+          locale,
+        )
+        expect(qr()).not.toBeNull()
+        expect(screen.getByRole('img', { name: /QR/ })).toBeTruthy()
+        expect(screen.getByRole('button', { name: qrMessages[locale].save })).toBeTruthy()
+        expect(text()).toContain(qrMessages[locale].manualFallback)
+        // Chuyển khoản bằng chữ và nút sao chép vẫn nguyên.
+        for (const value of ['Vietcombank', '0123456789', '7K3M9Q2XDA4B']) {
+          expect(text()).toContain(value)
+        }
+        expect(
+          screen.getAllByRole('button', { name: /Sao chép|Copy/ }).length,
+        ).toBeGreaterThanOrEqual(2)
+      },
+    )
+
+    it('bố cục ba cột: lưu ý về mã và tự hủy ở chân thẻ; không mã thì hai cột và không lưu ý về mã', async () => {
+      await showBooking(withQr('SYNTHETIC-ONE', '990000'))
+      const grid = document.querySelector('section .grid')!
+      expect(grid.children).toHaveLength(3)
+      expect(grid.textContent).not.toContain(qrMessages.vi.verifyHolder)
+      expect(screen.getAllByText(qrMessages.vi.verifyHolder)).toHaveLength(1)
+      expect(text()).toContain(messages.deposit.detailsTitle)
+    })
+
+    it('không mã: hai cột, vẫn có lưu ý tự hủy', async () => {
+      await showBooking(booking('manage-detail.deposit-awaiting'))
+      expect(document.querySelector('section .grid')!.children).toHaveLength(2)
+      expect(screen.queryByText(qrMessages.vi.verifyHolder)).toBeNull()
+      expect(text()).toContain(messages.deposit.autoCancel)
+    })
+
+    it('mã vẽ đúng số còn thiếu PMS trả, không tự tính', async () => {
+      await showBooking(withQr('SYNTHETIC-ONE', '990000'))
+      expect(screen.getByRole('img', { name: label('990.000') })).toBeTruthy()
+    })
+
+    it('không có `qr` (PMS cũ, cờ tắt, thiếu BIN): không mã, chuyển khoản bằng chữ như cũ', async () => {
+      await showBooking(booking('manage-detail.deposit-awaiting'))
+      expect(qr()).toBeNull()
+      expect(screen.queryByRole('button', { name: qrMessages.vi.save })).toBeNull()
+      expect(text()).toContain('0123456789')
+    })
+
+    it('"Cập nhật": một phần đã ghi nên mã mới theo số còn thiếu mới, mã chuyển khoản không đổi', async () => {
+      await showBooking(withQr('SYNTHETIC-ONE', '990000'))
+      const before = qr()?.querySelector('path')?.getAttribute('d')
+      answers.detail = [detail(withQr('SYNTHETIC-TWO-DIFFERENT', '300000'))]
+      fireEvent.click(button(messages.actions.refresh))
+      await settle()
+      expect(screen.getByRole('img', { name: label('300.000') })).toBeTruthy()
+      expect(qr()?.querySelector('path')?.getAttribute('d')).not.toBe(before)
+      expect(text()).toContain('7K3M9Q2XDA4B')
+    })
+
+    it('"Cập nhật" mà phản hồi không còn `qr` (đủ cọc, PMS tắt cờ): mã biến mất', async () => {
+      await showBooking(withQr('SYNTHETIC-ONE', '990000'))
+      expect(qr()).not.toBeNull()
+      answers.detail = [detail(booking('manage-detail.deposit-awaiting'))]
+      fireEvent.click(button(messages.actions.refresh))
+      await settle()
+      expect(qr()).toBeNull()
+      answers.detail = [detail(booking('manage-detail.deposit-paid'))]
+      fireEvent.click(button(messages.actions.refresh))
+      await settle()
+      expect(qr()).toBeNull()
+      expect(text()).toContain(messages.deposit.paid.text)
+    })
+
+    it.each([
+      ['không đọc được', { status: 'unavailable' }],
+      ['bị giới hạn', { status: 'limited', retryAfterSeconds: 30 }],
+    ])('"Cập nhật" %s: không còn mã cũ (cũng không còn dữ liệu cũ)', async (_name, failure) => {
+      await showBooking(withQr('SYNTHETIC-ONE', '990000'))
+      expect(qr()).not.toBeNull()
+      answers.detail = [failure]
+      fireEvent.click(button(messages.actions.refresh))
+      await settle()
+      expect(qr()).toBeNull()
+      expect(screen.queryByRole('button', { name: qrMessages.vi.save })).toBeNull()
+      expect(text()).not.toContain('0123456789')
+    })
+
+    it('chờ hủy, gia hạn hết: không mã dù PMS gửi nhầm', async () => {
+      await showBooking(
+        booking('manage-detail.deposit-awaiting-qr', (draft) => {
+          draft.deposit!.state = 'CANCEL_PENDING'
+        }),
+      )
+      expect(qr()).toBeNull()
+    })
+  })
+
+  describe('vị trí thẻ cọc', () => {
+    // Lưới hai cột của trang (cột chính + cột phụ) nhận diện bằng lớp chia cột từ xl.
+    const pageGrid = () => document.querySelector('div[class*="xl:grid-cols"]')!
+    const depositSections = () =>
+      screen
+        .getAllByRole('heading', { name: messages.deposit.title })
+        .map((heading) => heading.closest('section')!)
+
+    it.each([
+      ['chờ đặt cọc, có mã', () => booking('manage-detail.deposit-awaiting-qr')],
+      ['chờ đặt cọc, không mã', () => booking('manage-detail.deposit-awaiting')],
+      [
+        'gia hạn',
+        () =>
+          booking('manage-detail.deposit-awaiting', (draft) => {
+            draft.deposit!.state = 'GRACE'
+          }),
+      ],
+    ])(
+      '%s: đúng một thẻ, rộng hết bề ngang, đứng trước lưới chính cùng dải trạng thái',
+      async (_name, make) => {
+        await showBooking(make())
+        const sections = depositSections()
+        expect(sections).toHaveLength(1)
+        const grid = pageGrid()
+        expect(grid.contains(sections[0])).toBe(false)
+        expect(
+          sections[0].compareDocumentPosition(grid) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy()
+        // Dải trạng thái đứng trên thẻ cọc, ngoài lưới; cột chính chỉ còn thông tin phòng.
+        const status = screen.getByText(messages.status['deposit-awaiting'].title)
+        expect(grid.contains(status)).toBe(false)
+        expect(
+          status.compareDocumentPosition(sections[0]) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy()
+      },
+    )
+
+    it.each([
+      ['đã nhận cọc', () => booking('manage-detail.deposit-paid')],
+      [
+        'chờ hủy',
+        () =>
+          booking('manage-detail.deposit-awaiting-qr', (draft) => {
+            draft.deposit!.state = 'CANCEL_PENDING'
+          }),
+      ],
+      ['hủy do thiếu cọc', () => booking('manage-detail.cancelled-deposit-timeout')],
+    ])('%s: giữ vị trí cũ trong cột chính, đúng một thẻ', async (_name, make) => {
+      await showBooking(make())
+      const sections = depositSections()
+      expect(sections).toHaveLength(1)
+      expect(pageGrid().contains(sections[0])).toBe(true)
+    })
   })
 
   it('đã nhận cọc: không tài khoản, không số còn lại', async () => {

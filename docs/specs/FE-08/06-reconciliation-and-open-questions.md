@@ -22,7 +22,7 @@ Không mục nào được tự ghi đè; cột cuối là đề xuất.
 
 | ID | Nội dung | Ảnh hưởng | Xử lý đề xuất |
 | --- | --- | --- | --- |
-| G8-1 (**P1**) | Không có múi giờ khách sạn ngoài khối cọc | Issue #9 đòi hiện hạn hủy theo giờ khách sạn; hạn Request cũng vậy | Task PMS trước nghiệm thu cuối (Q8-2) |
+| G8-1 (**P1**) | Không có múi giờ khách sạn ngoài khối cọc | Issue #9 đòi hiện hạn hủy theo giờ khách sạn; hạn Request cũng vậy | **Đóng ở hợp đồng và mã website (2026-12-02):** PMS-WEB-08 thêm `booking.timeZone`; còn tích hợp LOCAL với PMS thật |
 | G8-2 | Email chỉ tiếng Việt (P2) | khách EN nhận thư Việt; liên kết mở bản `vi` | trang EN ghi rõ email tiếng Việt; P2 trước production |
 | G8-3 | `policyText` chỉ tiếng Việt (F8-POL-1, ML-B4) | trang EN hiện chính sách tiếng Việt | giữ nguyên văn, `lang="vi"`, thông báo bản gốc |
 | G8-4 | Mail, scheduler PMS mặc định tắt; đường dẫn mẫu liên kết từng lệch (BE-19 CF-5): PMS Local đặt `/manage` | email 2026-12-01 mở trang 404 | website chốt `/manage-booking`, nhận thêm `/manage` ([02 mục 5](02-technical-design.md#5-liên-kết-từ-email)); đổi cấu hình ở [05 mục 7](05-tasks-and-readiness.md#7-việc-cho-phiên-pms-mẫu-liên-kết-trong-email) |
@@ -40,7 +40,7 @@ Chỉ thị "FE-08 — M0 Acceptance & M1 Implementation": M0 được chấp nh
 | Q | Quyết định | Nội dung | Thực hiện |
 | --- | --- | --- | --- |
 | Q8-1 | Accepted | Tự hủy trong V2A; chỉ khi `cancellation.available = true`; không tự tính; Request chờ duyệt không tự rút | nền ở M1, giao diện M3 |
-| Q8-2 | Accepted | P1 (múi giờ khách sạn) là phụ thuộc PMS, xong **trước nghiệm thu cuối FE-08**. Chưa có: không suy đoán, không tự tính hạn, không dùng múi giờ trình duyệt, chỉ hiện thời gian đủ ngữ nghĩa theo hợp đồng | M1: chỉ mốc cọc đi ra trình duyệt; task ở [05 mục 6](05-tasks-and-readiness.md#6-task-p1-cho-phiên-pms) |
+| Q8-2 | Accepted | P1 (múi giờ khách sạn) là phụ thuộc PMS, xong **trước nghiệm thu cuối FE-08**; **PMS-WEB-08 đã cung cấp `booking.timeZone` (2026-12-02), website đã nhận**. Khi chưa có: không suy đoán, không tự tính hạn, không dùng múi giờ trình duyệt, chỉ hiện thời gian đủ ngữ nghĩa theo hợp đồng | M1: chỉ mốc cọc đi ra trình duyệt; task ở [05 mục 6](05-tasks-and-readiness.md#6-task-p1-cho-phiên-pms) |
 | Q8-3 | Accepted | Gộp PAY-F2 vào FE-08; hiện trạng thái cọc **hiện tại** từ PMS | view model M1, giao diện M2; Issue `#14` chưa cập nhật |
 | Q8-4 | Accepted | Khách bấm nút mới đổi token; `GET`, xem trước, quét thư, tải trước không dùng liên kết; không tự đổi khi mount; gỡ token khỏi địa chỉ | M1 |
 | Q8-5 | Accepted | Có "Đóng phiên"; xóa cookie và dữ liệu phía website; không tuyên bố thu hồi ở PMS | cửa `close` M1; nút M2 |
@@ -142,7 +142,7 @@ FE-08 **chưa** nghiệm thu với PMS thật. Điều kiện nghiệm thu FE-07
 | ID | Giới hạn | Xử lý |
 | --- | --- | --- |
 | L8-1 | Chưa nghiệm thu với PMS thật. Muốn xem S04–S09 bằng liên kết thật cần mail và scheduler PMS bật; không bật thì dùng [dữ liệu giả](08-po-acceptance.md) | M4 |
-| L8-2 | Không hiện hạn hủy, hạn xử lý yêu cầu | chờ P1 |
+| L8-2 | ~~Không hiện hạn hủy, hạn xử lý yêu cầu~~ Đã hiện theo giờ khách sạn khi PMS nêu `booking.timeZone` (PMS-WEB-08); PMS cũ vẫn ẩn | tích hợp LOCAL |
 | L8-3 | Server không thấy phần `#token`: mở liên kết thì biểu mẫu tra cứu hiện thoáng qua trước S03 | chấp nhận; xem lại ở FE-10 nếu cần |
 | L8-4 | Đóng phiên ở một tab, tab khác còn hiện dữ liệu tới lần gọi kế tiếp hoặc hết hạn | đúng thiết kế (02 mục 6) |
 | L8-5 | Mất phản hồi giữa website và trình duyệt khi hủy rồi tải lại: nếu cookie chưa kịp ghi, trang hiện lại nút hủy; bấm lại vẫn dùng cùng khóa | đúng ADR 035 |

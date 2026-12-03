@@ -40,6 +40,8 @@ describe('mọi fixture chi tiết của hợp đồng', () => {
     'cancelled-deposit-timeout': 'cancelled-deposit-timeout',
     cancelled: 'cancelled',
     'room-type-code-unavailable': 'confirmed',
+    'time-zone-other': 'confirmed',
+    'deposit-awaiting-qr': 'deposit-awaiting',
   }
 
   it('bảng này phủ đủ fixture trong manifest', () => {
@@ -103,6 +105,49 @@ describe('biến thể không có fixture', () => {
     expect(JSON.stringify(pending)).not.toContain('0123456789')
   })
 
+  describe('mã QR của PMS (PMS-WEB-03)', () => {
+    const qrData = (changes: Partial<Deposit> = {}, status?: Booking['status']) => {
+      const base = load('deposit-awaiting-qr').booking
+      return {
+        booking: {
+          ...base,
+          ...(status ? { status } : {}),
+          deposit: { ...base.deposit!, ...changes },
+        },
+      }
+    }
+    const payload = load('deposit-awaiting-qr').booking.deposit!.instruction!.qr!.payload
+
+    it.each([['AWAITING_DEPOSIT'], ['GRACE']] as const)(
+      '%s: chuỗi QR nguyên văn, số còn thiếu của PMS',
+      (state) => {
+        const result = view(qrData({ state }))
+        expect(result.deposit).toMatchObject({
+          outstanding: expect.stringContaining('990.000'),
+          transfer: { reference: '7K3M9Q2XDA4B', qrPayload: payload },
+        })
+      },
+    )
+
+    it('PMS cũ, cờ tắt, thiếu BIN (không có `qr`): không mã, vẫn có chuyển khoản bằng chữ', () => {
+      const result = view(withDeposit({}))
+      expect(result.deposit).toMatchObject({ transfer: { bankName: 'Vietcombank' } })
+      expect(JSON.stringify(result)).not.toContain('qrPayload')
+    })
+
+    it('chờ hủy, thiếu hướng dẫn, đặt phòng không còn xác nhận: không mã dù PMS gửi', () => {
+      expect(JSON.stringify(view(qrData({ state: 'CANCEL_PENDING' })))).not.toContain(payload)
+      expect(JSON.stringify(view(qrData({ instruction: null })))).not.toContain(payload)
+      expect(JSON.stringify(view(qrData({}, 'CANCELLED')))).not.toContain(payload)
+    })
+
+    it('đã đủ cọc, đã hủy do thiếu cọc: không mã', () => {
+      for (const name of ['deposit-paid', 'cancelled-deposit-timeout']) {
+        expect(JSON.stringify(view(load(name)))).not.toContain('qrPayload')
+      }
+    })
+  })
+
   it('thiếu hướng dẫn: không có khối chuyển khoản', () => {
     const result = view(withDeposit({ instruction: null }))
     expect(result.deposit).toMatchObject({ state: 'awaiting' })
@@ -162,10 +207,12 @@ describe('thời gian (Q8-2)', () => {
     expect(JSON.stringify(result)).not.toContain('2026-09-01T')
   })
 
-  it('hạn hủy và hạn Request không có múi giờ: không mốc nào đi ra trình duyệt', () => {
-    for (const name of ['cancellable', 'pending-approval', 'expired']) {
-      const data = withBooking(name, { deposit: null })
-      const text = JSON.stringify(view(data))
+  it('PMS cũ không có `booking.timeZone`: hạn hủy và hạn Request không đi ra trình duyệt', () => {
+    for (const name of ['cancellable', 'pending-approval', 'expired', 'rejected']) {
+      const data = withBooking(name, { deposit: null, timeZone: undefined })
+      const result = view(data)
+      expect(result).not.toHaveProperty('deadlines')
+      const text = JSON.stringify(result)
       expect(text).not.toMatch(/\d{4}-\d{2}-\d{2}T/)
       expect(text).not.toContain('freeUntil')
       expect(text).not.toContain('expiresAt')
@@ -183,6 +230,120 @@ describe('thời gian (Q8-2)', () => {
     } finally {
       process.env.TZ = previous
     }
+  })
+})
+
+describe('hạn theo giờ khách sạn (PMS-WEB-08)', () => {
+  const HCM = 'Asia/Ho_Chi_Minh (GMT+7)'
+
+  it('đã xác nhận, còn quyền hủy: hạn hủy miễn phí theo múi giờ PMS, đủ ngày, giờ và tên múi giờ', () => {
+    const result = view(load('cancellable'))
+    expect(result.deadlines).toEqual({
+      freeCancellation: { text: '14:00, Th 3, 29/09/2026', zone: HCM },
+    })
+  })
+
+  it('cùng mốc UTC, múi giờ khác thì giờ khác: Asia/Singapore', () => {
+    const result = view(load('time-zone-other'))
+    expect(result.deadlines).toEqual({
+      freeCancellation: { text: '14:00, Th 3, 29/09/2026', zone: 'Asia/Singapore (GMT+8)' },
+    })
+    // 06:00Z ở Singapore và 07:00Z ở Hồ Chí Minh cùng là 14:00 giờ địa phương: giờ đi theo múi giờ của PMS.
+    const sameInstant = withBooking('time-zone-other', {})
+    sameInstant.booking.cancellation.freeUntil = '2026-09-29T07:00:00Z'
+    expect(view(sameInstant).deadlines?.freeCancellation?.text).toBe('15:00, Th 3, 29/09/2026')
+  })
+
+  it('bản EN: cùng giờ, ngày theo ngôn ngữ, vẫn kèm tên múi giờ', () => {
+    const result = view(load('cancellable'), 'en')
+    expect(result.deadlines?.freeCancellation?.zone).toBe(HCM)
+    expect(result.deadlines?.freeCancellation?.text).toBe('14:00, Tue, 29 Sep 2026')
+    expect(view(load('pending-approval'), 'en').deadlines?.requestExpires?.text).toBe(
+      '17:00, Wed, 2 Sep 2026',
+    )
+  })
+
+  it('Request đang chờ: hạn xử lý; không có hạn hủy dù PMS ghi `freeUntil` cho snapshot', () => {
+    const waiting = view(load('pending-approval'))
+    expect(waiting.deadlines).toEqual({
+      requestExpires: { text: '17:00, Th 4, 02/09/2026', zone: HCM },
+    })
+    const overdue = view(load('pending-approval'), 'vi', Date.parse('2026-09-03T00:00:00Z'))
+    expect(overdue.presentation).toBe('request-overdue')
+    expect(overdue.deadlines?.requestExpires?.text).toBe('17:00, Th 4, 02/09/2026')
+  })
+
+  it('Request đã xử lý: lúc xử lý theo giờ khách sạn, không còn hạn xử lý', () => {
+    expect(view(load('rejected')).deadlines).toEqual({
+      requestDecided: { text: '22:30, Th 3, 01/09/2026', zone: HCM },
+    })
+    expect(view(load('expired')).deadlines).toEqual({
+      requestDecided: { text: '17:00, Th 4, 02/09/2026', zone: HCM },
+    })
+  })
+
+  it('Request đã duyệt: lúc xử lý; hạn hủy chỉ khi PMS còn cho hủy', () => {
+    const approved = withBooking('pending-approval', {
+      status: 'CONFIRMED',
+      request: { expiresAt: '2026-09-02T10:00:00Z', decidedAt: '2026-09-01T15:30:00Z' },
+    })
+    expect(view(approved).deadlines).toEqual({
+      requestDecided: { text: '22:30, Th 3, 01/09/2026', zone: HCM },
+    })
+    approved.booking.cancellation.available = true
+    expect(view(approved).deadlines).toEqual({
+      freeCancellation: { text: '14:00, Th 3, 29/09/2026', zone: HCM },
+      requestDecided: { text: '22:30, Th 3, 01/09/2026', zone: HCM },
+    })
+  })
+
+  it('không còn quyền hủy hoặc đã hủy: không viết hạn hủy; website không tự xét quyền hủy', () => {
+    const noRight = withBooking('cancellable', {})
+    noRight.booking.cancellation.available = false
+    expect(view(noRight)).not.toHaveProperty('deadlines')
+    expect(view(load('cancelled'))).not.toHaveProperty('deadlines')
+    for (const status of ['CHECKED_IN', 'CHECKED_OUT', 'NO_SHOW'] as const) {
+      expect(view(withBooking('cancellable', { status }))).not.toHaveProperty('deadlines')
+    }
+  })
+
+  it('múi giờ không nhận ra: không viết hạn nào, không đoán; phần còn lại vẫn đủ', () => {
+    for (const name of ['cancellable', 'pending-approval', 'rejected']) {
+      const result = view(withBooking(name, { timeZone: 'Khong/Ton_Tai' }))
+      expect(result).not.toHaveProperty('deadlines')
+      expect(JSON.stringify(result)).not.toMatch(/\d{4}-\d{2}-\d{2}T/)
+      expect(result.reference).toBe(load(name).booking.reference)
+    }
+  })
+
+  it('không đụng khối cọc: cọc vẫn theo `deposit.timeZone` dù `booking.timeZone` khác', () => {
+    const data = withDeposit({})
+    const only = view(data)
+    data.booking.timeZone = 'Asia/Singapore'
+    const other = view(data)
+    expect(other.deposit).toEqual(only.deposit)
+    expect(other.deposit).toMatchObject({ deadline: { zone: HCM } })
+    expect(other.deadlines?.freeCancellation?.zone).toBe('Asia/Singapore (GMT+8)')
+  })
+
+  it('múi giờ của trình duyệt hay máy chủ khác múi giờ khách sạn: kết quả không đổi', () => {
+    const previous = process.env.TZ
+    try {
+      process.env.TZ = 'Pacific/Kiritimati'
+      const east = view(load('cancellable'))
+      process.env.TZ = 'America/Adak'
+      const west = view(load('cancellable'))
+      expect(west).toEqual(east)
+      expect(west.deadlines?.freeCancellation?.text).toBe('14:00, Th 3, 29/09/2026')
+    } finally {
+      process.env.TZ = previous
+    }
+  })
+
+  it('múi giờ không đi ra ngoài hạn: không có trường `timeZone` hay mốc UTC trong view', () => {
+    const text = JSON.stringify(view(load('pending-approval')))
+    expect(text).not.toContain('timeZone')
+    expect(text).not.toMatch(/\d{4}-\d{2}-\d{2}T/)
   })
 })
 
@@ -260,23 +421,29 @@ describe('loại phòng đang công bố (PMS-WEB-05)', () => {
 })
 
 describe('chỉ trường công khai được phép', () => {
-  it('đúng tập trường, không thêm gì', () => {
-    const result = view(load('deposit-awaiting'))
-    expect(Object.keys(result).sort()).toEqual(
-      [
-        'cancellation',
-        'deposit',
-        'fromRequest',
-        'guestName',
-        'presentation',
-        'reference',
-        'rooms',
-        'status',
-        'stay',
-        'total',
-      ].sort(),
-    )
+  const BASE_KEYS = [
+    'cancellation',
+    'deposit',
+    'fromRequest',
+    'guestName',
+    'presentation',
+    'reference',
+    'rooms',
+    'status',
+    'stay',
+    'total',
+  ]
+
+  it('đúng tập trường, không thêm gì (PMS cũ không có múi giờ của đặt phòng)', () => {
+    const result = view(withBooking('deposit-awaiting', { timeZone: undefined }))
+    expect(Object.keys(result).sort()).toEqual(BASE_KEYS.sort())
     expect(Object.keys(result.rooms[0]!)).toEqual(['name', 'quantity'])
+  })
+
+  it('PMS có múi giờ của đặt phòng: thêm đúng một trường `deadlines`', () => {
+    const result = view(load('deposit-awaiting'))
+    expect(Object.keys(result).sort()).toEqual([...BASE_KEYS, 'deadlines'].sort())
+    expect(Object.keys(result.deadlines!)).toEqual(['freeCancellation'])
   })
 
   it('tên khách và điều khoản vắng thì không dựng trường; điều khoản gắn tiếng Việt cả ở bản EN', () => {

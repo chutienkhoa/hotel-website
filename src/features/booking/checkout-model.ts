@@ -46,6 +46,11 @@ export type DepositView =
       timeZone: string
       /** Vắng cả hai: không có hướng dẫn chuyển khoản, khách liên hệ khách sạn. */
       transferReference?: string
+      /**
+       * Chuỗi QR do PMS cấp, chỉ khi đọc trạng thái HIỆN TẠI của đặt phòng đang nhận cọc (PMS-WEB-03). Chuỗi mờ:
+       * website không đọc, không dựng lại. Vắng: không có mã (cờ PMS tắt, thiếu BIN, hoặc không còn phải trả).
+       */
+      qrPayload?: string
       recipient?: {
         bankName: string
         accountNumber: string

@@ -73,7 +73,7 @@ Chỉ dùng 8 trạng thái PMS. Cột "Biến thể" là **cách trình bày** 
 
 | Trạng thái PMS | Biến thể | Điều kiện (dữ liệu PMS) | Khách thấy | Hành động |
 | --- | --- | --- | --- | --- |
-| `PENDING_APPROVAL` | Đang chờ | `request.expiresAt` chưa qua | Chưa xác nhận, chưa giữ phòng; hạn xử lý chỉ hiện sau khi có P1 | Liên hệ |
+| `PENDING_APPROVAL` | Đang chờ | `request.expiresAt` chưa qua | Chưa xác nhận, chưa giữ phòng; hạn xử lý hiện theo giờ khách sạn khi PMS nêu múi giờ (PMS-WEB-08) | Liên hệ |
 | `PENDING_APPROVAL` | Quá hạn, chưa chốt | `request.expiresAt` đã qua (job PMS chưa chạy; PMS không cho duyệt sau hạn) | "Đã quá thời hạn xử lý, vui lòng liên hệ khách sạn"; **giữ** nhãn trạng thái của PMS, không ghi "Đã hết hạn" | Liên hệ |
 | `CONFIRMED` | Không có khối cọc | `deposit = null` | Đã xác nhận | Hủy nếu được; liên hệ |
 | `CONFIRMED` | Từ Request đã duyệt | `request != null` | Như trên | như trên |

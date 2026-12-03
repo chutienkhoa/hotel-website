@@ -96,7 +96,7 @@ Khác trang kết quả FE-07: `detail` **tính trạng thái tại thời đi�
 
 | ID | Thay đổi PMS | Lý do | Mức |
 | --- | --- | --- | --- |
-| P1 | Múi giờ khách sạn trong `site-config` hoặc `detail` | viết đúng hạn hủy, hạn Request (Issue #9) | **trước nghiệm thu cuối FE-08** (Q8-2; [05 mục 6](05-tasks-and-readiness.md#6-task-p1-cho-phiên-pms)) |
+| P1 | Múi giờ khách sạn trong `site-config` hoặc `detail` | viết đúng hạn hủy, hạn Request (Issue #9) | **Đã giải quyết ở hợp đồng bằng PMS-WEB-08 (2026-12-02):** `detail.booking.timeZone` tùy chọn; website đã nhận; chờ PO tích hợp LOCAL ([05 mục 6](05-tasks-and-readiness.md#6-task-p1-cho-phiên-pms)) |
 | P2 | Ngôn ngữ email (lookup mang `locale`) | khách `/en` nhận email Việt | trước production (backlog sẵn) |
 | B8-1 | Bản dịch `policyText`, tên loại phòng | F8-POL-1, ML-B4 | sau; tên loại phòng đang công bố đã có bản theo ngôn ngữ qua PMS-WEB-05 |
 | B8-2 | Giá từng đêm trong `detail` | chỉ khi PO muốn (Q8-9) | tùy chọn |

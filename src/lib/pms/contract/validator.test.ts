@@ -124,8 +124,8 @@ describe('fixture, negative control, corpus', () => {
   const rows = manifest()
   const controls = negativeControls()
 
-  it('manifest có 119 dòng, negative control có 125 mục, corpus có 26 mục', () => {
-    expect(rows).toHaveLength(119)
+  it('manifest có 123 dòng, negative control có 125 mục, corpus có 26 mục', () => {
+    expect(rows).toHaveLength(123)
     expect(controls).toHaveLength(125)
     expect(roomTypeCodeCorpus()).toHaveLength(26)
   })
@@ -232,4 +232,50 @@ describe('mảnh schema dùng cho tham số', () => {
     'khóa idempotency %j bị từ chối',
     (key) => expect(isIdempotencyKey(key)).toBe(false),
   )
+})
+
+// PMS-WEB-03: `deposit.instruction.qr` chỉ có ở `bookings/status` và `manage-booking/detail`, và luôn tùy chọn.
+describe('mã QR của hướng dẫn chuyển khoản (PMS-WEB-03)', () => {
+  const QR = { format: 'VIETQR', payload: '000201010212SYNTHETIC6304ABCD' }
+  const status = (qr?: unknown) => {
+    const data = fixture('booking-status.confirmed.deposit-awaiting')
+    if (qr !== undefined) data.booking.deposit.instruction.qr = qr
+    return checkContract('booking-status-response', data)
+  }
+
+  it('bookings/status: có `qr` hay không đều hợp lệ (PMS cũ và mới)', () => {
+    expect(status().ok).toBe(true)
+    expect(status(QR).ok).toBe(true)
+    expect(
+      checkContract(
+        'booking-status-response',
+        fixture('booking-status.confirmed.deposit-awaiting-qr'),
+      ).ok,
+    ).toBe(true)
+    expect(
+      checkContract('booking-status-response', fixture('booking-status.confirmed.deposit-grace-qr'))
+        .ok,
+    ).toBe(true)
+  })
+
+  it.each([
+    null,
+    { format: 'VIETQR' },
+    { ...QR, extra: 1 },
+    { format: 'OTHER', payload: QR.payload },
+  ])('bookings/status: `qr` = %j không hợp lệ', (qr) => {
+    expect(status(qr).ok).toBe(false)
+  })
+
+  it('POST /bookings và reconcile (kể cả bản lưu để phát lại) không có `qr`', () => {
+    const submit = fixture('booking-submit.confirmed.deposit-awaiting')
+    submit.deposit.qr = QR
+    expect(checkContract('booking-submit-response', submit).ok).toBe(false)
+    const submitInstruction = fixture('booking-submit.confirmed.deposit-awaiting')
+    submitInstruction.deposit.instruction = { qr: QR }
+    expect(checkContract('booking-submit-response', submitInstruction).ok).toBe(false)
+    const reconcile = fixture('reconcile.succeeded.deposit')
+    reconcile.response.body.deposit.qr = QR
+    expect(checkContract('reconcile-response', reconcile).ok).toBe(false)
+  })
 })

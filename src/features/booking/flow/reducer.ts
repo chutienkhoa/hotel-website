@@ -131,6 +131,8 @@ export type FlowEvent =
   | { type: 'result/requested' }
   /** Trạng thái vừa đọc lại (hoặc "chưa xác minh"), theo ngôn ngữ trang. */
   | { type: 'result/refreshed'; result: BookingResultView; locale: Locale }
+  /** Kết quả vừa gửi được thay bằng trạng thái hiện tại của chính đặt phòng đó (để có mã QR); giữ kỳ nghỉ đã nhớ. */
+  | { type: 'result/enriched'; result: BookingResultView; locale: Locale }
   | { type: 'flow/reset' }
 
 /** Biểu mẫu khóa khi đang gửi, đã xong, hoặc nội dung đã gửi còn chờ kết quả. */
@@ -477,6 +479,10 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
       // Kỳ nghỉ nhớ từ lúc gửi không đi cùng dữ liệu mới đọc.
       return state.phase === 'done'
         ? { ...state, result: event.result, resultLocale: event.locale, booked: undefined }
+        : state
+    case 'result/enriched':
+      return state.phase === 'done'
+        ? { ...state, result: event.result, resultLocale: event.locale }
         : state
     case 'flow/reset':
       return state.phase === 'submitting' ||

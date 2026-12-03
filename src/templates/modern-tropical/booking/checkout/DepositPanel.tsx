@@ -4,12 +4,15 @@
 // Website không tính hạn, phí hay tiền hoàn, không suy trạng thái từ số tiền. Chờ hủy, đã đủ cọc hoặc đã hủy thì
 // không mời chuyển khoản.
 
-import { Coins, Landmark } from 'lucide-react'
+import { Coins, Landmark, Wallet } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useId, type ReactNode } from 'react'
 import type { DepositView } from '@/features/booking/checkout-model'
 import { formatHotelTime } from '@/features/booking/dates'
 import { CopyButton } from './CopyButton'
+import { renderableQr } from '@/features/payment/qr-input'
+import { ColumnHeading, DepositColumns } from '../../payment/DepositColumns'
+import { VietQrCode, VietQrNotes } from '../../payment/VietQrCode'
 import { PANEL_TITLE } from './parts'
 import { RESULT_CARD } from './ResultCards'
 
@@ -46,10 +49,7 @@ function Transfer({
   const t = useTranslations('booking.checkout.result.deposit')
   return (
     <>
-      <h3 className="mt-4 flex items-center gap-2 border-t border-border-soft pt-4 font-body text-base font-semibold xl:mt-0 xl:border-t-0 xl:pt-1">
-        <Landmark aria-hidden className="mt-result-icon size-5 shrink-0" strokeWidth={1.6} />
-        {t('transferTitle')}
-      </h3>
+      <ColumnHeading icon={Landmark}>{t('transferTitle')}</ColumnHeading>
       <dl className="mt-2">
         <Row label={t('bank')}>{bankName}</Row>
         <Row label={t('accountNumber')}>
@@ -73,49 +73,69 @@ function Terms({ deposit }: { deposit: Required }) {
   const grace = formatHotelTime(deposit.graceEndsAt, deposit.timeZone, locale)
   const cancelling = deposit.status === 'CANCEL_PENDING'
   const { recipient, transferReference } = deposit
-  return (
-    // Hai cột ở desktop: số tiền, hạn và cảnh báo bên trái; chuyển khoản bên phải.
-    <div className={cancelling ? 'mt-3' : 'mt-3 xl:grid xl:grid-cols-2 xl:gap-10'}>
-      <div className="min-w-0">
-        <dl>
-          <Row label={t('amount')}>
-            <span className="text-xl text-primary">{deposit.amount}</span>
-          </Row>
-          {deposit.received === undefined ? null : (
-            <Row label={money('received')}>{deposit.received}</Row>
-          )}
-          {deposit.outstanding === undefined ? null : (
-            <Row label={money('outstanding')}>{deposit.outstanding}</Row>
-          )}
-          <Row label={t('deadlineLabel')}>{t('deadline', { deadline: deadline.text })}</Row>
-          <Row label={t('timeZoneLabel')}>{deadline.zone}</Row>
-        </dl>
-        {cancelling ? (
-          <p className="mt-3 rounded-control bg-error-bg p-3 text-error-fg">{t('cancelPending')}</p>
-        ) : (
-          <>
-            {deposit.status === 'GRACE' ? (
-              <p className="mt-3 rounded-control bg-warning-bg p-3 text-warning-fg">
-                {t('overdue', { deadline: grace.text })}
-              </p>
-            ) : deposit.graceEndsAt !== deposit.deadlineAt ? (
-              <p className="mt-3">{t('graceEnds', { deadline: grace.text })}</p>
-            ) : null}
-            <p className="mt-2">{t('autoCancel')}</p>
-          </>
+  const details = (
+    <>
+      <ColumnHeading icon={Wallet}>{money('detailsTitle')}</ColumnHeading>
+      <dl className="mt-2">
+        <Row label={t('amount')}>
+          <span className="text-xl text-primary">{deposit.amount}</span>
+        </Row>
+        {deposit.received === undefined ? null : (
+          <Row label={money('received')}>{deposit.received}</Row>
         )}
+        {deposit.outstanding === undefined ? null : (
+          <Row label={money('outstanding')}>{deposit.outstanding}</Row>
+        )}
+        <Row label={t('deadlineLabel')}>{t('deadline', { deadline: deadline.text })}</Row>
+        <Row label={t('timeZoneLabel')}>{deadline.zone}</Row>
+      </dl>
+    </>
+  )
+  if (cancelling) {
+    return (
+      <div className="mt-3">
+        {details}
+        <p className="mt-3 rounded-control bg-error-bg p-3 text-error-fg">{t('cancelPending')}</p>
       </div>
-      {cancelling ? null : (
-        <div className="min-w-0 xl:border-l xl:border-border-soft xl:pl-10">
-          {recipient && transferReference ? (
+    )
+  }
+  const hasTransfer = recipient !== undefined && transferReference !== undefined
+  // Mã chỉ có khi có hướng dẫn chuyển khoản bằng chữ và có số còn thiếu để hiện cạnh mã (cùng điều kiện với `VietQrCode`).
+  const qr =
+    hasTransfer && renderableQr({ payload: deposit.qrPayload, amount: deposit.outstanding })
+  return (
+    <div className="mt-3">
+      <DepositColumns
+        details={details}
+        transfer={
+          hasTransfer ? (
             <Transfer recipient={recipient} reference={transferReference} />
           ) : (
-            <p className="mt-3 rounded-control bg-warning-bg p-3 text-warning-fg xl:mt-0">
+            <p className="rounded-control bg-warning-bg p-3 text-warning-fg">
               {money('noTransfer')}
             </p>
-          )}
+          )
+        }
+        qr={
+          qr ? <VietQrCode variant="column" payload={qr.payload} amount={qr.amount} /> : undefined
+        }
+      />
+      {/* Chân thẻ, rộng hết bề ngang: lưu ý về hạn, gia hạn và tự hủy; lưu ý về mã khi có mã. */}
+      <div className="mt-4 space-y-2 border-t border-border-soft pt-3 text-[15px]">
+        <div className="space-y-1 rounded-control bg-warning-bg px-3 py-2 text-warning-fg">
+          {deposit.status === 'GRACE' ? (
+            <p className="font-semibold">{t('overdue', { deadline: grace.text })}</p>
+          ) : deposit.graceEndsAt !== deposit.deadlineAt ? (
+            <p>{t('graceEnds', { deadline: grace.text })}</p>
+          ) : null}
+          <p>{t('autoCancel')}</p>
         </div>
-      )}
+        {qr ? (
+          <div className="space-y-1 text-sm text-muted">
+            <VietQrNotes />
+          </div>
+        ) : null}
+      </div>
     </div>
   )
 }

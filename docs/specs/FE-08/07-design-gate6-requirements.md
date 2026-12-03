@@ -36,7 +36,7 @@ Tên tệp và SHA-256 đúng như [bản ghi Cổng 6](../GOV-05/13-gate-6-acce
 ### Ràng buộc nghiệp vụ cho mọi màn
 
 1. PMS quyết định trạng thái, số tiền, cọc và khả năng hủy; không tự tính.
-2. **Không viết giờ không có múi giờ.** Tới khi có P1: không hiện hạn hủy, hạn xử lý yêu cầu, giờ quyết định. Chỉ mốc cọc (PMS nêu múi giờ) được viết, kèm tên múi giờ. Không dùng giờ của trình duyệt, không đếm ngược.
+2. **Không viết giờ không có múi giờ.** Từ PMS-WEB-08 (2026-12-02): hạn hủy, hạn xử lý yêu cầu, lúc xử lý được viết khi PMS nêu `booking.timeZone` dùng được, thành dòng thêm ở thẻ thông tin đặt phòng, kèm chú thích "giờ khách sạn" và tên múi giờ; PMS không nêu múi giờ thì không hiện. Mốc cọc vẫn theo `deposit.timeZone`. Không dùng giờ của trình duyệt, không đếm ngược.
 3. Không bao giờ hiện: giá từng đêm, yêu cầu đặc biệt, email, điện thoại của khách, chế độ đặt, lý do từ chối, ai hủy, phí hủy, số phòng, mô tả phòng, mã nội bộ, mã lỗi, `requestId`, câu về thuế.
 4. Không nút sửa đặt phòng, rút yêu cầu, "tôi đã chuyển khoản", tải chứng từ, "Add to Calendar", danh sách đặt phòng.
 5. Không hứa email "đã gửi".
@@ -204,7 +204,7 @@ Trạng thái đã nhận phòng, trả phòng, không đến có thể kèm dò
 | --- | --- |
 | Mở khi | chỉ từ nút "Hủy đặt phòng", tức chỉ khi PMS cho phép |
 | Bắt buộc | tiêu đề; mã và ngày lưu trú; điều khoản đã chấp nhận (cuộn khi dài); câu cảnh báo chuyển khoản **luôn hiện** (PO duyệt, BE-20 Q-1); "Giữ đặt phòng" (focus mặc định) và "Xác nhận hủy" |
-| Cấm | phí, hoàn tiền, hạn hủy dạng ngày giờ (tới khi có P1), ô lý do |
+| Cấm | phí, hoàn tiền, hạn hủy dạng ngày giờ trong hộp xác nhận (hạn hủy hiện ở thẻ thông tin đặt phòng, PMS-WEB-08), ô lý do |
 | Trạng thái | mở; đang hủy (khóa cả hai nút, không đóng được, đọc "Đang hủy"); xong (đóng, sang S09 hoặc S10) |
 | Bàn phím | giữ focus trong hộp; Esc bằng "Giữ đặt phòng"; đóng thì trả focus về nút đã mở |
 

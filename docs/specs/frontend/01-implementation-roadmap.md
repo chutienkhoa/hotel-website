@@ -330,8 +330,9 @@ Chỉ thị PO ngày 2026-11-30: các chỗ chưa đạt AA được ghi vào FE
 | F10-11 | Gửi thư thử thật qua SMTP của biểu mẫu Liên hệ (địa chỉ override ở môi trường thử, kiểm hộp thư). Chuyển từ FE-11 theo PO 2026-11-30 | chưa kiểm (Local dùng SMTP giả) | [FE-05/04 mục 12](../FE-05/04-test-plan.md#12-kết-quả-trang-liên-hệ-2026-11-30) |
 | F10-12 | Một lượt regression đầy đủ sau FE-05: toàn bộ E2E hai trình duyệt (gồm `gallery`, `content`), `test:pms-build`, `test:pms-live` (cần PO cho phép) | đợt cuối chỉ chạy bộ liên quan | [FE-05/10 mục 4](../FE-05/10-final-report.md#4-kiểm-thử) |
 | F10-13 | Kiểm trên PMS thật: đổi phiên bản chính sách hủy thì trang đổi theo (AC-PL-03); trạng thái chưa công bố, PMS ngắt (cần PO cho phép đổi dữ liệu thử) | chưa kiểm trực tiếp | [FE-05/10 mục 3](../FE-05/10-final-report.md#3-tiêu-chí-nghiệm-thu) |
-| F10-14 | E2E `loading.spec`, spinner tablet trên WebKit chập chờn (so `0` với `-0`). Lỗi có sẵn, chưa sửa (PO giữ ở FE-10, 2026-12-01) | lặp 8 lần: 4 lỗi; trên `HEAD` chưa có thay đổi FE-06.1: 3 lỗi | [FE-06/04 mục 6](../FE-06/04-test-plan.md#6-kết-quả-fe-061-2026-11-30) |
+| F10-14 | E2E `loading.spec`, spinner tablet trên WebKit chập chờn (so `0` với `-0`). Lỗi có sẵn, chưa sửa (PO giữ ở FE-10, 2026-12-01) | lặp 8 lần: 4 lỗi; trên `HEAD` chưa có thay đổi FE-06.1: 3 lỗi | [FE-06/04 mục 6](../FE-06/04-test-plan.md#6-kết-quả-fe-061-2026-11-30) **Chấp nhận có điều kiện (PO 2026-12-03):** nguyên nhân gốc ban đầu chưa tách được; đã so giá trị sau `\|\| 0` và kéo dài độ trễ giả lập tới 10 s (lần đo cuối trên WebKit đôi khi chạy sau 4 s, vòng đã biến mất); 36/36 lần đạt (tablet, mobile, desktop × 12, WebKit). Độ trễ giả lập kéo dài xử lý lỗi thời gian của test; theo dõi khi chạy hồi quy đầy đủ. Chưa chạy lại toàn bộ `loading.spec` |
 | F10-15 | FE-06: tương phản chữ trên ảnh và lớp phủ ở trang đặt phòng chưa kết luận; nền ngày đã chọn của bộ chọn ngày rất nhẹ (I6-09, PO chấp nhận) | axe không vi phạm, phần "chưa kết luận" không ghi là đạt; nền hai đầu so nền trắng khoảng 1,1:1, ngày giữa thấp hơn | [FE-06/04 mục 7](../FE-06/04-test-plan.md#7-kết-quả-fe-062068-2026-12-01) |
+| F10-17 | Hai E2E `booking.spec` (`bộ đệm router`, `Back của router`) lỗi sẵn trên HEAD vì chưa theo commit `cae4c45` (liên kết chi tiết phòng mang `?room=slug:n`, STG-WEB-BUG-04) | **Đã sửa 2026-12-02** (kỳ vọng URL); phát hiện khi kiểm FE-09 | [FE-09/01 mục 6](../FE-09/01-spec-and-status.md#6-lỗi-phát-hiện-và-sửa-khi-kiểm) |
 
 ## 23. Trang Giới thiệu của FE-05 và About Management (2026-11-30)
 
@@ -358,7 +359,7 @@ Chỉ thị PO ngày 2026-11-30: các chỗ chưa đạt AA được ghi vào FE
 
 | ID | Việc |
 | --- | --- |
-| F9-MAP-1 | CSP: `frame-src https://www.google.com` và `connect-src https://www.google.com`; không cần `script-src` bên thứ ba; kiểm lại trang Vị trí khi bật CSP |
+| F9-MAP-1 | CSP: `frame-src https://www.google.com` và `connect-src https://www.google.com`; không cần `script-src` bên thứ ba; kiểm lại trang Vị trí khi bật CSP **Đã làm 2026-12-02 (FE-09 M1):** `frame-src` và `connect-src` cho `https://www.google.com` (cần cả hai, đã đo); chờ PO kiểm bản đồ thật ở Local |
 | F9-MAP-2 | Quyền riêng tư: khách gọi Google khi bản đồ tới gần màn hình (IP, trình duyệt, origin, cookie trong khung). PO quyết có cần xin đồng ý trước khi tải; chính sách riêng tư của khách sạn nêu bản đồ Google |
 
 **Việc của trang Vị trí để lại cho FE-10:** [F10-08, F10-09](#22-backlog-fe-10-tương-phản-và-khả-năng-tiếp-cận).
@@ -686,3 +687,78 @@ Backlog tài nguyên (PO: không tối ưu chuyên sâu trong STG-WEB-02; [số 
 | | F11-RES-2 | Bộ nhớ gần trần khi tối ưu nhiều ảnh cùng lúc (đỉnh 750 MiB trong bài dồn tải `amd64` giả lập) |
 | | F11-RES-3 | Cache ảnh rỗng sau deploy; ảnh phòng và thư viện dùng chung hạn mức ảnh của PMS, có thể `429` nhất thời |
 | | F11-RES-4 | Đặt trần đĩa cho cache ảnh; liên quan B-5 (FE-09) |
+
+## 44. FE-07 M6 (2026-12-02)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Bối cảnh | STAGING đã chạy và PO xác nhận ổn; quay lại phát triển theo roadmap |
+| FE-07 M6 | **Technical implementation ACCEPTED** (PO 2026-12-02, [09 mục 9](../FE-07/09-acceptance-record.md#9-nghiệm-thu-kỹ-thuật-m6-và-quyết-định-po-2026-12-02)); PO acceptance còn pending ở phần cần PMS Admin; FE-07 chưa hoàn thành, Issue #8 mở; chưa commit, trên `develop` `cae4c45` ([04 mục 8](../FE-07/04-test-plan.md#8-m6-2026-12-02-kiểm-với-pms-local-thật-và-p4), [05 mục 7](../FE-07/05-tasks-and-readiness.md#7-m6-2026-12-02-hướng-dẫn-po-kiểm-local)) |
+| Đã đạt | P4 (sửa chú thích `editorial.ts`); P7 không tái hiện; Request thật ở PMS Local (gửi, đọc lại, VI/EN); gửi trùng đồng thời, khóa dùng lại, hết phòng, `429`, biên khách |
+| Phát hiện | **P3 xác nhận**: một báo giá, bốn khóa, bốn đặt phòng (Q7-8, [06 mục 20](../FE-07/06-reconciliation-and-open-questions.md#20-m6-po-2026-12-02-kết-luận-kiểm-với-pms-local)); giữ trước production |
+| Chờ PO | cọc (ADMIN), duyệt/từ chối Request, đóng đặt phòng, quy tắc lưu trú; PMS-WEB-02 M1 chờ nghiệm thu |
+| Thay đổi PMS, hợp đồng | không |
+| PMS-WEB-06 | Quote Single Consumption (PMS, task riêng); PMS-WEB-07 và PMS-G3 **hủy**: validation bổ sung chỉ ở website |
+| FE-08 M4 | được phép làm, không chờ PO nghiệm thu thủ công FE-07 ([FE-08/05](../FE-08/05-tasks-and-readiness.md)) |
+
+## 45. FE-08 M4 (2026-12-02)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Chỉ thị | PO cho làm M4 không chờ nghiệm thu thủ công FE-07; hủy PMS-WEB-07 và PMS-G3 |
+| FE-08 M4 | **Phần không cần hộp thư đã kiểm với PMS Local thật**; không đổi mã website; chưa commit, trên `develop` `cae4c45` ([FE-08/04 mục 8](../FE-08/04-test-plan.md#8-m4-2026-12-02-kiểm-với-pms-local-thật), [hướng dẫn PO](../FE-08/08-po-acceptance.md#6-m4-hướng-dẫn-po-kiểm-với-pms-thật-2026-12-02)) |
+| Chờ PO | bấm liên kết thật trong hộp thư (R8-01…R8-08), cọc cần ADMIN; M2, M3 vẫn chờ nghiệm thu của PO |
+| Chặn bởi PMS | **P1** múi giờ khách sạn (hạn hủy, hạn Request ẩn); cần trước nghiệm thu cuối FE-08. PMS-WEB-06 độc lập |
+| FE-08 | chưa hoàn thành; Issue `#9` không đổi |
+
+## 46. FE-08 P1: PMS-WEB-08 (2026-12-02)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Hợp đồng | PMS-WEB-08 (PO duyệt D1–D6, PMS kỹ thuật đã nghiệm thu, 229 test): `booking.timeZone` tùy chọn ở `manage-detail` |
+| Website | đồng bộ hợp đồng từng byte (schema, 11 fixture, manifest 120 dòng), kiểu sinh lại; hiện hạn hủy, hạn xử lý, lúc xử lý theo giờ khách sạn; PMS cũ không có trường vẫn nhận, hạn ẩn như trước ([FE-08/04 mục 9](../FE-08/04-test-plan.md#9-p1-pms-web-08-2026-12-02)) |
+| Kiểm | 1628 test đơn vị, 30 E2E chromium của manage-booking đạt; chưa chạy hồi quy toàn bộ |
+| Chờ PO | khởi động lại PMS Local và tích hợp LOCAL ([FE-08/08 mục 7](../FE-08/08-po-acceptance.md#7-p1-hạn-theo-giờ-khách-sạn-pms-web-08-2026-12-02)); chưa commit, chưa deploy |
+| FE-08 | chưa hoàn thành; Issue `#9` không đổi |
+
+## 47. FE-09: M1 header và CSP, M2 đối chiếu Host (2026-12-02)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Hiện trạng | FE-09 **chưa có đặc tả riêng** trước ngày này; [FE-09/01](../FE-09/01-spec-and-status.md) gom tiêu chí của Issue `#10`, trạng thái và phần còn lại |
+| Đã làm | M1: CSP theo nguồn dùng, `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `COOP`, bỏ `X-Powered-By`, cho mọi đường dẫn. M2: từ chối 400 khi `Host` hoặc `X-Forwarded-Host` ngoài `ALLOWED_HOSTS` (trừ `/api/health`). Bằng chứng ở biên HTTP cho origin lạ, body quá lớn, ảnh ngoài allowlist, CORS |
+| Phát hiện khi kiểm | quy tắc `Referrer-Policy` chung ghi đè `no-referrer` của API quản lý đặt phòng (đã sửa); bộ tối ưu ảnh của Next.js tự gọi `/media` với `X-Forwarded-Host` không cổng (đã xử lý); `interest-cohort` gây lỗi console (đã bỏ) |
+| Kiểm | 22 test đơn vị; E2E `security` (node-checks) và `csp` (chromium, VI/EN) đạt; chromium `shell`, `location`, `contact`, `booking`, `checkout`, `result`, `manage-booking`, `gallery`, `navigation` đạt sau sửa. Không chạy hồi quy toàn bộ, không chạy WebKit cho phần này |
+| Còn lại | F9-BOT và F9-PROXY **chặn production**; F9-MAP-2, F9-CON-2/3, O-1 (nonce) cần PO; F9-RL, F9-CON-1, B-5, B-3, WEB-10 ở STAGING, hạ tầng FE-11 |
+| Thay đổi hành vi Local | mở website bằng host không có trong `ALLOWED_HOSTS` (như `127.0.0.1`, IP mạng nội bộ) nay trả 400 cho cả trang |
+| Phát hành | chưa commit, chưa deploy; kiểm lại trên STAGING khi deploy lần tới |
+| FE-09 | **Chưa hoàn thành**; Issue `#10` không đổi |
+
+## 48. PMS-WEB-03 VietQR: Website M5A (2026-12-02)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Tài liệu | [PMS-WEB-03-VIETQR/01](../PMS-WEB-03-VIETQR/01-website-m5a-m5b.md): chia M5A (độc lập) và M5B (chờ hợp đồng cuối PMS M4B), đánh giá thư viện, thiết kế, kiểm thử, điểm tích hợp, yêu cầu M5B |
+| Thư viện | `qrcode.react@4.2.0` (ISC, 0 phụ thuộc, React 19 hợp lệ, cục bộ) đã cài; `jsqr@1.4.0` (devDependency cho test giải mã) **chờ PO duyệt** |
+| Đã làm | thành phần `VietQrCode` (VI/EN, vẽ cục bộ, lưu ảnh, đầu vào hỏng không vẽ gì), **chưa import ở trang nào** nên khách không thấy QR; không đụng schema canonical, kiểu sinh, validator |
+| Kiểm | 46 test đơn vị mới; vòng tròn giải mã bằng CoreImage trên PNG đã lưu (Chromium và WebKit, 320 đến 1440): đạt; không request ngoài, không lỗi console với CSP bật |
+| Chờ | PMS M4B (hợp đồng cuối), PO duyệt `jsqr`, quét bằng ứng dụng ngân hàng thật (PO) |
+| Không bật | VietQR trên STAGING và PRODUCTION |
+
+## 49. PMS-WEB-03 VietQR: Website M5B và hồ sơ sẵn sàng production (2026-12-03)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Nghiệm thu kỹ thuật của PO (2026-12-03) | FE-09 M1, M2, kiểm HTTP; M5A; F10-17 chấp nhận. F10-14 chấp nhận **có điều kiện** (nguyên nhân gốc chưa tách được). FE-09 và FE-10 **chưa hoàn thành** |
+| Quyết định PO | D5-1 duyệt `jsqr@1.4.0` (devDependency); O-1 hoãn; F9-MAP-2 hoãn; chống bot (`hotel-system#154`), proxy, giám sát giữ làm điều kiện production; giới hạn phân tán hoãn; thiết bị thật ở nghiệm thu PO |
+| Tài liệu | [PMS-WEB-03-VIETQR/02](../PMS-WEB-03-VIETQR/02-m5b-integration-and-local-acceptance.md): kết quả, kiểm thử, hướng dẫn LOCAL, rủi ro; [hợp đồng](../../development/contracts/public-api-v1/README.md#mã-qr-vietqr-trong-hướng-dẫn-chuyển-khoản-pms-web-03-2026-12-02): đồng bộ và SHA-256 |
+| M5B.1 | `deposit.instruction.qr` tùy chọn: 2 schema, 3 fixture, manifest 123 dòng chép từng byte từ `pms-web-03-qr/`; kiểu sinh lại; PMS cũ vẫn nhận |
+| M5B.2, M5B.3 | Kết quả đặt phòng: một lần hỏi `status` sau khi đặt để lấy mã, giữ kết quả khi lỗi, không polling; Quản lý đặt phòng: mã theo phản hồi hiện tại, bỏ khi vắng hoặc lỗi. Tệp ở 02 mục 4 |
+| Kiểm | hợp đồng, view model, màn hình, luồng, E2E chromium và WebKit (ca QR), giải mã PNG đã lưu bằng `jsqr`; không hồi quy toàn bộ |
+| Trạng thái (PO 2026-12-03) | **M5B: Technical Accepted.** Nghiệm thu LOCAL của PO: chờ. **M6: chờ** PMS M4C (email VietQR, phiên PMS riêng) và lệnh của PO; chuẩn bị ở [02 mục 9](../PMS-WEB-03-VIETQR/02-m5b-integration-and-local-acceptance.md#9-chuẩn-bị-m6-nghiệm-thu-local-chung). B-1 và B-2 mở. PMS-WEB-08 tích hợp LOCAL: chờ. FE-09, FE-10: chưa hoàn thành. F10-14: chấp nhận có điều kiện. Không tuyên bố tương thích ứng dụng ngân hàng thật |
+| Hợp đồng | sẵn sàng cho lần đồng bộ `canonical/` kế tiếp của PMS; PO cho phép commit Website riêng, sau đó PMS dùng đúng commit nguồn; lỗi lệch hợp đồng hiện có của PMS là đã biết |
+| Phía PMS | đồng bộ `canonical/` cho PMS-WEB-08 và PMS-WEB-03 sau khi PO cho phép và Website được commit |
+| Hồ sơ production | [production-readiness-checklist](../../deployment/production-readiness-checklist.md): mọi việc FE-09, FE-10, FE-11 và phụ thuộc, không bỏ việc nào của lộ trình |
+| Không bật | VietQR trên STAGING và PRODUCTION |
+
+**Tinh chỉnh bố cục ba cột của thẻ cọc (M5B, PO chọn phương án 2, 2026-12-03).** Kết quả đặt phòng và Quản lý đặt phòng dùng chung `DepositColumns`: chi tiết cọc | chuyển khoản | VietQR, chân thẻ là vùng cảnh báo gọn và hai lưu ý về mã; bố cục theo bề rộng thẻ (một, hai kèm QR hàng sau, ba cột), không có QR thì hai cột. Kết quả đặt phòng ở màn rộng ngắn hơn 25 đến 41 % khi có QR; Quản lý đặt phòng: PO duyệt đưa thẻ cọc đang thu được ra ngoài lưới chính, rộng hết bề ngang ngay dưới dải trạng thái, nên ở 1280 và 1440 px thẻ có ba cột (726 px thay vì 1167 và 1187 px); các trạng thái cọc khác giữ vị trí cũ ([02 mục 10.1](../PMS-WEB-03-VIETQR/02-m5b-integration-and-local-acceptance.md)). **M5B UI Refinement: Technical Accepted và PO LOCAL Accepted (2026-12-03; bố cục cọc của Kết quả đặt phòng và Quản lý đặt phòng đã chốt); M6 (nghiệm thu nghiệp vụ) Pending.** PO đã xem VietQR hiển thị đúng trên LOCAL thật (`SJWKPM7PD9`): **bằng chứng một phần cho M6**, M6, B-1, B-2, R-5 chưa hoàn thành. Chi tiết: [02 mục 10](../PMS-WEB-03-VIETQR/02-m5b-integration-and-local-acceptance.md#10-tinh-chỉnh-bố-cục-ba-cột-của-thẻ-cọc-po-chọn-phương-án-2-2026-12-03). Chưa commit.

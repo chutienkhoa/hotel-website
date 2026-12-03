@@ -116,8 +116,8 @@ describe('adapter getBookingStatus', () => {
     expect(await getBookingStatus(KEY)).toMatchObject({ ok: true, data: fixture(name) })
   })
 
-  it('có đủ 17 fixture trạng thái; khóa chỉ ở header', async () => {
-    expect(STATUS_FIXTURES).toHaveLength(17)
+  it('có đủ 19 fixture trạng thái (gồm 2 có mã QR); khóa chỉ ở header', async () => {
+    expect(STATUS_FIXTURES).toHaveLength(19)
     await getBookingStatus(KEY)
     const [request] = mock.requests
     expect(request!.url).toBe('/api/public/v1/bookings/status')
@@ -259,6 +259,58 @@ describe('ánh xạ trạng thái và cọc', () => {
   })
 })
 
+describe('mã QR trong trạng thái hiện tại (PMS-WEB-03)', () => {
+  const view = (name: string) => currentView(booking(name), 'vi')
+  const qrOf = (name: string) =>
+    fixture(`booking-status.${name}`).booking.deposit.instruction.qr.payload as string
+
+  it.each([
+    ['confirmed.deposit-awaiting-qr', 'AWAITING_DEPOSIT'],
+    ['confirmed.deposit-grace-qr', 'GRACE'],
+  ])('%s: chuỗi QR của PMS nguyên văn, kèm số còn thiếu PMS đã tính', (name, state) => {
+    expect(view(name)).toMatchObject({
+      kind: 'confirmed',
+      deposit: {
+        state: 'required',
+        status: state,
+        outstanding: expect.stringContaining('990.000'),
+        transferReference: '7K3M9Q2XDA4B',
+        qrPayload: qrOf(name),
+      },
+    })
+  })
+
+  it('PMS cũ, cờ tắt hoặc thiếu BIN (không có `qr`): không mã, hướng dẫn chữ như cũ', () => {
+    const shown = view('confirmed.deposit-awaiting')
+    expect(JSON.stringify(shown)).not.toContain('qrPayload')
+    expect(shown).toMatchObject({ deposit: { recipient: { accountNumber: '0123456789' } } })
+  })
+
+  it('không bao giờ đưa mã khi không còn nhận cọc: chờ hủy, không có hướng dẫn, đặt phòng không còn xác nhận', () => {
+    const source = booking('confirmed.deposit-awaiting-qr')
+    if (source.deposit.state !== 'AWAITING_DEPOSIT') throw new Error('fixture đổi')
+    const qr = source.deposit.instruction?.qr
+    if (!qr || !source.deposit.instruction) throw new Error('fixture đổi')
+    const cancelPending = {
+      ...source,
+      deposit: { ...source.deposit, state: 'CANCEL_PENDING' as const },
+    }
+    for (const changed of [
+      cancelPending,
+      { ...source, deposit: { ...source.deposit, instruction: null } },
+      { ...source, status: 'CANCELLED' as const },
+    ]) {
+      expect(JSON.stringify(currentView(changed as CurrentBooking, 'vi'))).not.toContain(qr.payload)
+    }
+  })
+
+  it('đã đủ cọc, đã hủy do thiếu cọc: không mã', () => {
+    for (const name of ['confirmed.deposit-paid', 'cancelled.deposit-timeout']) {
+      expect(JSON.stringify(view(name))).not.toContain('qrPayload')
+    }
+  })
+})
+
 describe('cửa status', () => {
   it('lượt đã đặt: tải lại đọc trạng thái hiện tại bằng đúng một lời gọi, cùng khóa', async () => {
     const tab = browser()
@@ -275,6 +327,29 @@ describe('cửa status', () => {
     expect(mock.requests[0]!.headers['idempotency-key']).toBe(key)
     expect(read.setCookie).toContain('Max-Age=1800')
     expect(JSON.stringify(read.body)).not.toContain(String(key))
+  })
+
+  it('PMS-WEB-03: phản hồi gửi đặt phòng (kể cả phát lại) không có mã; trạng thái hiện tại thì có, và mất khi PMS ngừng phát', async () => {
+    const tab = browser()
+    mock.enqueue('submitBooking', {
+      kind: 'fixture',
+      fixture: 'booking-submit.confirmed.deposit-awaiting',
+    })
+    const sent = await tab.book()
+    expect(sent.body).toMatchObject({ status: 'booked', result: { kind: 'confirmed' } })
+    expect(JSON.stringify(sent.body)).not.toMatch(/qr/i)
+    forgetCalls()
+    current('confirmed.deposit-awaiting-qr')
+    const withCode = await tab.status('vi')
+    expect(operations()).toEqual(['getBookingStatus'])
+    expect(withCode.body).toMatchObject({
+      status: 'booked',
+      result: { deposit: { qrPayload: expect.stringMatching(/^000201010212.*6304[0-9A-F]{4}$/) } },
+    })
+    // Khoản một phần được ghi / PMS tắt cờ: lần đọc sau không còn mã.
+    current('confirmed.deposit-awaiting')
+    const without = await tab.status('vi')
+    expect(JSON.stringify(without.body)).not.toContain('qrPayload')
   })
 
   it.each([

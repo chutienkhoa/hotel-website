@@ -198,3 +198,37 @@ Chữ ngày, tiền trong đoạn mã là chuỗi dựng sẵn bằng tiếng Vi
 ## 5. Còn lại cho M4 (không nghiệm thu ở bước này)
 
 Liên kết thật qua email, phiên và hủy với PMS thật (R8-01…R8-09), múi giờ khách sạn cho hạn hủy và hạn yêu cầu (P1), liên kết từ trang kết quả đặt phòng.
+
+## 6. M4: hướng dẫn PO kiểm với PMS thật (2026-12-02)
+
+Kết quả đã chạy: [04 mục 8](04-test-plan.md#8-m4-2026-12-02-kiểm-với-pms-local-thật). PMS Local: mail và scheduler bật, thư về địa chỉ override của PO. Dùng `localhost:3000` (website) và `:8080` (PMS).
+
+| Bước | Làm | Kỳ vọng |
+| --- | --- | --- |
+| 1 | `/manage-booking`, mã `XM54RPPEPT`, email của đặt phòng đó, gửi | "Vui lòng kiểm tra email của bạn"; mã sai hoặc email sai vẫn ra đúng màn này (R8-01) |
+| 2 | Mở thư, bấm liên kết (đường dẫn `/manage#token=…` tự sang `/manage-booking`) | "Xác minh truy cập"; `#token` biến khỏi thanh địa chỉ |
+| 3 | Bấm "Xác nhận truy cập" | chi tiết Instant, ảnh phòng, nút "Hủy đặt phòng" nếu còn trong hạn (R8-04). **Không bấm hủy** nếu còn cần đặt phòng đó |
+| 4 | Mở lại đúng liên kết đó; hoặc chờ quá 15 phút | "Liên kết này không dùng được" (R8-02) |
+| 5 | Request: xin liên kết cho `N9NPNFMYHT` bằng email `fe07.m6.test@example.com` (thư về hộp override); mở và xác nhận | màn Request chờ xác nhận, không nút hủy (R8-05). Duyệt ở PMS Admin rồi bấm "Cập nhật": chuyển sang đã xác nhận |
+| 6 | Hủy một đặt phòng thử còn hạn miễn phí (`48Y0GJFHWB` hoặc `Y09BE0Y49H`): "Hủy đặt phòng" → xác nhận | "Đã hủy"; thư `BOOKING_CANCELLED`; bấm lặp chỉ một lần hủy (R8-07, R8-08). **Chỉ khi PO chấp nhận mất đặt phòng thử** |
+| 7 | Từ trang `/booking/result` của một đặt phòng mới, bấm "Xem đặt phòng của tôi" | sang `/manage-booking`, không tải tài liệu, không tải trước (T4.1) |
+| 8 | Cọc (R8-06): cần cấu hình ADMIN như [FE-07/04](../FE-07/04-test-plan.md#bật-instant-có-cọc-và-request-trên-pms-local-po-thực-hiện) | khối cọc theo trạng thái |
+
+Hạn hủy và hạn xử lý Request dạng ngày giờ: xem [mục 7](#7-p1-hạn-theo-giờ-khách-sạn-pms-web-08-2026-12-02).
+
+## 7. P1: hạn theo giờ khách sạn (PMS-WEB-08, 2026-12-02)
+
+Website đã nhận `booking.timeZone` và hiện hạn hủy, hạn xử lý Request, lúc xử lý ở thẻ thông tin đặt phòng. PMS đã sửa mã nhưng **chưa khởi động lại** (website không tự khởi động). Website phát hành trước, PMS sau, nên bây giờ khởi động lại PMS là an toàn.
+
+| Bước | Việc | Kỳ vọng |
+| --- | --- | --- |
+| 1 | PO khởi động lại PMS Local (VS Code) để nhận PMS-WEB-08. Nếu `:3000` còn hiện bản cũ, khởi động lại `next dev` | PMS và website chạy |
+| 2 | Mở liên kết email của đặt phòng đã xác nhận còn hạn hủy (ví dụ `XM54RPPEPT`), xác nhận để vào chi tiết | thẻ "Thông tin đặt phòng" có dòng "Hủy miễn phí đến": giờ + "(giờ khách sạn, Asia/Ho_Chi_Minh (GMT+7))". Đối chiếu giờ với PMS Admin |
+| 3 | Mở `/en/manage-booking/booking` | "Free cancellation until … (hotel time, Asia/Ho_Chi_Minh (GMT+7))" |
+| 4 | Request đang chờ (ví dụ `N9NPNFMYHT`) | dòng "Hạn xử lý yêu cầu" cùng định dạng; không có hạn hủy |
+| 5 | Từ chối hoặc duyệt Request ở PMS Admin, bấm "Cập nhật" | "Khách sạn xử lý lúc …" |
+| 6 | Đổi múi giờ trình duyệt (DevTools → Sensors → Location/Timezone) rồi tải lại | giờ hiện không đổi: vẫn giờ khách sạn |
+| 7 | DevTools → Network: phản hồi `GET /api/manage-booking/detail` | không có `booking.timeZone` hay mốc UTC của hạn trong phản hồi của website (chỉ chuỗi đã định dạng); console không lỗi |
+| 8 | Khối cọc (nếu có) | không đổi |
+
+Nếu PO khởi động lại PMS trước khi website có mã này (không còn là trường hợp hiện tại): chi tiết đặt phòng lỗi vì hợp đồng cũ cấm trường lạ.

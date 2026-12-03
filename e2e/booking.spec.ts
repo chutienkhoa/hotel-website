@@ -321,7 +321,8 @@ test('trang phục hồi từ bộ đệm router thì tìm lại; báo giá còn
   await row(page, 'double-room')
     .getByRole('link', { name: /Xem chi tiết/ })
     .click()
-  await expect(page).toHaveURL(/\/rooms\/double-room$/)
+  // Liên kết chi tiết mang số lượng đang chọn để quay về không mất lựa chọn (STG-WEB-BUG-04, `roomDetailPath`).
+  await expect(page).toHaveURL(/\/rooms\/double-room\?room=double-room:1$/)
   await forget(request)
   await page.goBack()
   await expect(panel(page).getByRole('heading', { name: vi.booking.quote.title })).toBeVisible()
@@ -578,7 +579,8 @@ test('URL được chuẩn hóa ngay khi mở trực tiếp vẫn giữ Back c�
   await row(page, 'double-room')
     .getByRole('link', { name: /Xem chi tiết/ })
     .click()
-  await expect(page).toHaveURL(/\/rooms\/double-room$/)
+  // Liên kết chi tiết mang số lượng đang chọn để quay về không mất lựa chọn (STG-WEB-BUG-04, `roomDetailPath`).
+  await expect(page).toHaveURL(/\/rooms\/double-room\?room=double-room:1$/)
   await page.goBack()
   await expect(page).toHaveURL(normalized)
   await expect(rows(page)).toHaveCount(3)

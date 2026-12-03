@@ -88,7 +88,7 @@ Chỉ `POST` (`GET`, `HEAD` nhận `405`), JSON, cùng origin, thân ≤ 4 KB, s
 `view.ts` đổi chi tiết của PMS thành trường liệt kê ở [07 mục 3](07-design-gate6-requirements.md#3-trường-dữ-liệu-có-thể-dùng); định dạng tiền, ngày lịch, số đêm; `presentation` là cách trình bày ([01 mục 5](01-business-spec.md#5-vòng-đời-và-trạng-thái-hiển-thị)), `status` giữ nguyên của PMS; `switch` đầy đủ nên thêm trạng thái hợp đồng làm typecheck lỗi.
 
 - `request-overdue` so `request.expiresAt` với giờ server website (hai mốc UTC).
-- **Giờ (Q8-2):** chỉ viết mốc cọc, theo `deposit.timeZone`; múi giờ không nhận ra thì không viết. `freeUntil`, `expiresAt`, `decidedAt` **không đi ra trình duyệt** tới khi có P1.
+- **Giờ (Q8-2, P1 xong bằng PMS-WEB-08):** mốc cọc theo `deposit.timeZone`; hạn hủy (`freeUntil`), hạn Request (`expiresAt`) và lúc xử lý (`decidedAt`) theo `booking.timeZone` (tùy chọn trong hợp đồng), qua `formatHotelTime`, kèm chú thích "giờ khách sạn" và tên múi giờ. Múi giờ vắng (PMS cũ) hoặc không nhận ra thì **các hạn đó không đi ra trình duyệt**, như trước. Không múi giờ của trình duyệt, không mặc định, không tự tính hạn. Hạn hủy chỉ viết khi `status = CONFIRMED` và `cancellation.available`; hạn xử lý khi `PENDING_APPROVAL`; lúc xử lý khi `REJECTED`, `EXPIRED`, `CONFIRMED`.
 - Hướng dẫn chuyển khoản chỉ khi đặt phòng `CONFIRMED` và cọc đang chờ hoặc gia hạn.
 - `policyText` nguyên văn; điều khoản gắn `lang="vi"`.
 - **Loại phòng (PMS-WEB-05):** `detail.ts` đọc `GET /room-types?locale=` **nhiều nhất một lần** cho mỗi lần đọc chi tiết, chỉ khi có dòng mang `roomTypeCode`; lời gọi không mang phiên. `view.ts` ghép đúng mã (không theo tên): tên công bố, `slug`, sức chứa, diện tích, ảnh bìa qua route ảnh cùng origin. Không khớp hoặc đọc lỗi: chỉ `roomTypeName`, `quantity`; trang không lỗi. Mã không ra trình duyệt.
@@ -184,3 +184,7 @@ Liên kết phụ "Quản lý đặt phòng" tới `/manage-booking` ở trang k
 | `HOTEL_SCHEDULING_ENABLED` và job `outbox-email-dispatch` | PMS | gửi liên kết |
 
 Không bật mail hay scheduler ở M1. Chưa phát hành được quản lý đặt phòng nếu mail chưa chạy.
+
+## Mã QR trong thẻ thanh toán (PMS-WEB-03, 2026-12-03)
+
+`ManageTransfer.qrPayload` lấy từ `deposit.instruction.qr.payload` của phản hồi `detail` hiện tại, chỉ khi đặt phòng đã xác nhận và cọc `AWAITING_DEPOSIT`/`GRACE`; `DepositCard` vẽ `VietQrCode` dưới thông tin chuyển khoản với số `outstanding` của PMS. "Cập nhật" thay hoặc bỏ mã theo phản hồi mới; đọc lại không được, bị giới hạn hoặc hết phiên thì bỏ cả đặt phòng (BR8-08) nên không còn mã cũ. Phiên, token, hủy không đổi. Chi tiết và kiểm thử: [PMS-WEB-03-VIETQR/02](../PMS-WEB-03-VIETQR/02-m5b-integration-and-local-acceptance.md).

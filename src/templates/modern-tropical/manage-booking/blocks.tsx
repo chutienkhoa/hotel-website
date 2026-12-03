@@ -14,6 +14,7 @@ import {
   Landmark,
   Scan,
   User,
+  Wallet,
   type LucideIcon,
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -29,6 +30,9 @@ import type {
 } from '@/features/manage-booking/model'
 import { Link } from '@/i18n/navigation'
 import { CopyButton } from '../booking/checkout/CopyButton'
+import { renderableQr } from '@/features/payment/qr-input'
+import { ColumnHeading, DepositColumns } from '../payment/DepositColumns'
+import { VietQrCode, VietQrNotes } from '../payment/VietQrCode'
 import { TEXT_LINK } from './shared'
 
 export const CARD = 'rounded-panel border border-border-soft bg-surface-card p-4'
@@ -228,10 +232,18 @@ export function StayCard({
   )
 }
 
-/** Người liên hệ (khi PMS trả) và nhãn trạng thái của PMS. */
+/** Người liên hệ (khi PMS trả), nhãn trạng thái của PMS và các hạn theo giờ khách sạn (PMS-WEB-08, khi PMS nêu múi giờ). */
 export function InfoCard({ booking, title }: { booking: ManageBookingView; title: string }) {
   const t = useTranslations('manageBooking.detail')
   const heading = useId()
+  const { deadlines } = booking
+  const rows = (
+    [
+      ['freeCancellationUntil', deadlines?.freeCancellation],
+      ['requestExpires', deadlines?.requestExpires],
+      ['requestDecided', deadlines?.requestDecided],
+    ] as const
+  ).flatMap(([key, time]) => (time ? [{ key, time }] : []))
   return (
     <section aria-labelledby={heading} className={CARD}>
       <Title icon={FileText} id={heading}>
@@ -246,6 +258,11 @@ export function InfoCard({ booking, title }: { booking: ManageBookingView; title
         <StayRow label={t('status')}>
           <BookingStatusBadge status={booking.status} />
         </StayRow>
+        {rows.map(({ key, time }) => (
+          <StayRow key={key} label={t(key)}>
+            {t('time', { time: time.text, zone: time.zone })}
+          </StayRow>
+        ))}
       </dl>
     </section>
   )
@@ -312,14 +329,11 @@ function Transfer({ deposit }: { deposit: Extract<OpenDeposit, { state: 'awaitin
   const t = useTranslations('manageBooking.deposit')
   const { transfer } = deposit
   if (!transfer) {
-    return <p className="mt-3 rounded-control bg-note-bg p-3">{t('noTransfer')}</p>
+    return <p className="rounded-control bg-note-bg p-3">{t('noTransfer')}</p>
   }
   return (
     <>
-      <h3 className="mt-3 flex items-center gap-2 border-t border-border-soft pt-3 font-body text-base font-semibold">
-        <Landmark aria-hidden className="size-5 shrink-0 text-primary" strokeWidth={1.6} />
-        {t('transferTitle')}
-      </h3>
+      <ColumnHeading icon={Landmark}>{t('transferTitle')}</ColumnHeading>
       <dl className="mt-1 divide-y divide-border-soft">
         <Row label={t('bank')}>{transfer.bankName}</Row>
         <Row label={t('accountNumber')}>
@@ -341,6 +355,23 @@ export function DepositCard({ deposit, total }: { deposit: ManageDeposit; total:
   const heading = useId()
   const { key, box } = BANNER[deposit.state]
   const open = isOpenDeposit(deposit)
+  const payable = open && deposit.state !== 'cancel-pending' ? deposit : undefined
+  const amounts = (
+    <dl className="mt-1 divide-y divide-border-soft">
+      <Row label={t('bookingTotal')}>{total}</Row>
+      <Row label={t('required')}>{deposit.required}</Row>
+      <Row label={t('received')}>{deposit.received}</Row>
+      {open ? (
+        <Row label={t('outstanding')} strong>
+          {deposit.outstanding}
+        </Row>
+      ) : null}
+    </dl>
+  )
+  // Mã chỉ có khi có hướng dẫn chuyển khoản bằng chữ và có số còn thiếu (cùng điều kiện với `VietQrCode`).
+  const qr = payable?.transfer
+    ? renderableQr({ payload: payable.transfer.qrPayload, amount: payable.outstanding })
+    : undefined
   return (
     <section aria-labelledby={heading} className={CARD}>
       <Title icon={Coins} id={heading}>
@@ -357,23 +388,40 @@ export function DepositCard({ deposit, total }: { deposit: ManageDeposit; total:
           </p>
         ) : null}
       </div>
-      <dl className="mt-2 divide-y divide-border-soft">
-        <Row label={t('bookingTotal')}>{total}</Row>
-        <Row label={t('required')}>{deposit.required}</Row>
-        <Row label={t('received')}>{deposit.received}</Row>
-        {open ? (
-          <Row label={t('outstanding')} strong>
-            {deposit.outstanding}
-          </Row>
-        ) : null}
-      </dl>
-      {open && deposit.state !== 'cancel-pending' ? (
+      {payable ? (
         <>
-          <Deadlines deposit={deposit} />
-          <p className="mt-2 text-[15px]">{t('autoCancel')}</p>
-          <Transfer deposit={deposit} />
+          <div className="mt-3">
+            <DepositColumns
+              details={
+                <>
+                  <ColumnHeading icon={Wallet}>{t('detailsTitle')}</ColumnHeading>
+                  {amounts}
+                  <Deadlines deposit={payable} />
+                </>
+              }
+              transfer={<Transfer deposit={payable} />}
+              qr={
+                qr ? (
+                  <VietQrCode variant="column" payload={qr.payload} amount={qr.amount} />
+                ) : undefined
+              }
+            />
+          </div>
+          {/* Chân thẻ, rộng hết bề ngang: lưu ý tự hủy; lưu ý về mã khi có mã. */}
+          <div className="mt-4 space-y-2 border-t border-border-soft pt-3 text-[15px]">
+            <p className="rounded-control bg-warning-bg px-3 py-2 text-warning-fg">
+              {t('autoCancel')}
+            </p>
+            {qr ? (
+              <div className="space-y-1 text-sm text-muted">
+                <VietQrNotes />
+              </div>
+            ) : null}
+          </div>
         </>
-      ) : null}
+      ) : (
+        amounts
+      )}
     </section>
   )
 }

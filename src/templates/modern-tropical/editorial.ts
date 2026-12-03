@@ -1,6 +1,6 @@
 // Chữ mở đầu mục của trang Giới thiệu và Thư viện ảnh (PO 2026-12-01). Các trang khác, banner và trích dẫn giữ nguyên.
 
-/** Tiêu đề mục (Reddit Sans 600): 30 / 36 / 42, giãn dòng 1,25, xanh `#17391F`. */
+/** Tiêu đề mục (Reddit Sans 600): 30 / 36 / 42, giãn dòng 1,25, màu `primary`. */
 export const EDITORIAL_TITLE =
   'text-[30px] leading-[1.25] font-semibold text-balance break-words text-primary md:text-4xl xl:text-[42px]'
 

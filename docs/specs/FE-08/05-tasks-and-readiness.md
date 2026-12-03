@@ -13,7 +13,7 @@ Bộ tài liệu: [01](01-business-spec.md) · [02](02-technical-design.md) · [
 | Cổng 6 | Duyệt giao diện ([07](07-design-gate6-requirements.md)) | song song M1 | **ACCEPTED** (PO 2026-12-01, [bản ghi](../GOV-05/13-gate-6-acceptance-record.md)) |
 | M2 | Giao diện tra cứu, đón liên kết, chi tiết, trạng thái, cọc, đóng phiên | M1; Cổng 6 ACCEPT | **READY FOR PO ACCEPTANCE** (PMS giả lập); chưa commit |
 | M3 | Giao diện hủy (S08, S09, phần S10) | M2 (làm cùng đợt) | **READY FOR PO ACCEPTANCE** (PMS giả lập); chưa commit |
-| M4 | Liên kết ở trang kết quả FE-07, tích hợp PMS thật, nghiệm thu PO; **P1 đã xong** | M2, M3 được nghiệm thu; mail PMS; dữ liệu thử | BLOCKED |
+| M4 | Liên kết ở trang kết quả FE-07, tích hợp PMS thật, nghiệm thu PO. **P1 đã có ở PMS (PMS-WEB-08, 2026-12-02) và website đã nhận `booking.timeZone`**; chờ tích hợp LOCAL | M2, M3; mail PMS; dữ liệu thử. PO 2026-12-02 cho làm M4 không chờ nghiệm thu thủ công FE-07 | **ĐÃ LÀM phần không cần hộp thư** (2026-12-02); chờ PO chạy liên kết thật ([08 mục 6](08-po-acceptance.md#6-m4-hướng-dẫn-po-kiểm-với-pms-thật-2026-12-02)) |
 
 ## 2. Phân rã
 
@@ -29,7 +29,7 @@ Bộ tài liệu: [01](01-business-spec.md) · [02](02-technical-design.md) · [
 | T2.3 | Chuỗi VI/EN, metadata, header `Referrer-Policy`, cập nhật test điều hướng | M2 — xong |
 | T3.1 | Hộp xác nhận, kết quả, chưa rõ | M3 — xong |
 | T4.1 | Liên kết ở trang kết quả FE-07 | M4. Phiên `hotel-website-50` báo (2026-12-01) PO yêu cầu làm ngay cùng thiết kế lại trang kết quả FE-07; kết quả ghi ở tài liệu FE-07 |
-| T4.2 | Cấu hình và dữ liệu nghiệm thu (PO/PMS), chạy R8-01…09 | M4 |
+| T4.2 | Cấu hình và dữ liệu nghiệm thu (PO/PMS), chạy R8-01…09 | M4: dữ liệu đã có ở PMS Local; R8 kiểm được không cần hộp thư đã chạy ([04 mục 8](04-test-plan.md#8-m4-2026-12-02-kiểm-với-pms-local-thật)); phần cần hộp thư của PO chờ |
 
 ## 3. Ma trận phụ thuộc
 
@@ -76,11 +76,13 @@ Nhóm: **A** làm website ngay (sau khi duyệt M0) · **B** làm bằng hợp �
 | FE-07 M6 | điều kiện nghiệm thu giữ nguyên |
 | Rủi ro còn lại | phân bổ ở [02 mục 9](02-technical-design.md#rủi-ro-còn-lại-và-phân-bổ) |
 | M2, M3 | **READY FOR PO ACCEPTANCE** ([kết quả](04-test-plan.md#5-kết-quả-m2-và-m3-2026-12-01), [hướng dẫn](08-po-acceptance.md), [giới hạn](06-reconciliation-and-open-questions.md#7-giới-hạn-đã-biết-sau-m2-và-m3)) |
-| M4 | BLOCKED bởi nghiệm thu M2, M3 và cấu hình mail PMS |
-| Nghiệm thu cuối FE-08 | thêm **P1** (Q8-2) |
+| M4 | Không còn bị chặn (PO 2026-12-02). Còn chờ: PO bấm liên kết thật trong hộp thư; tích hợp LOCAL P1 (PMS-WEB-08) |
+| Nghiệm thu cuối FE-08 | thêm tích hợp LOCAL **P1** (Q8-2; PMS-WEB-08 đã xong ở hai repo, chờ PO) |
 | Production | thêm: FE-08 nghiệm thu (D9), P1, P2, mail thật, FE-09, FE-11, `#154` |
 
 ## 6. Task P1 cho phiên PMS
+
+**Cập nhật 2026-12-02: đã giải quyết bằng PMS-WEB-08.** PMS thêm `booking.timeZone` (D1–D6 PO duyệt; `hotel/docs/specs/PMS-WEB-08/02-final-contract-and-integration.md`); website đã đồng bộ hợp đồng và hiện hạn hủy, hạn xử lý, lúc xử lý ([04 mục 9](04-test-plan.md#9-p1-pms-web-08-2026-12-02)). Bảng dưới là yêu cầu ban đầu.
 
 Ghi nhận để PO giao cho phiên PMS; **website không sửa repo PMS**.
 

@@ -15,7 +15,7 @@ Bộ tài liệu: [01](01-business-spec.md) · [02](02-technical-design.md) · [
 | M3 | S3, S7 ở S3 | M2 | 06–08 | **ACCEPTED WITH DEFERRED INTEGRATION CHECKS** (PO 2026-12-01) |
 | M4 | S4, S8, S9, S11 đóng và gián đoạn; gửi; smoke với PMS thật | M3 | 07, 09, 10, 14 | **ACCEPTED — phạm vi implementation** (PO 2026-12-01) |
 | M5 | S5, S6, S10, S11 trang kết quả trống | M4 | 11–13, 15 | **ACCEPTED — phạm vi implementation** (PO 2026-12-01); cọc và Request **Pending Real PMS Acceptance** |
-| M6 | M6-C1…C9 ([09 mục 4](09-acceptance-record.md#4-điều-kiện-còn-lại-của-m6)) | PMS-WEB-01…04 ([mục 6](#6-dependency-pms-web-04-trạng-thái-booking-result-m6)), chỉ thị PO | 01–19 | **chưa bắt đầu** |
+| M6 | M6-C1…C9 ([09 mục 4](09-acceptance-record.md#4-điều-kiện-còn-lại-của-m6)) | PMS-WEB-01…04 ([mục 6](#6-dependency-pms-web-04-trạng-thái-booking-result-m6)), chỉ thị PO | 01–19 | **ĐÃ BẮT ĐẦU 2026-12-02**: phần chạy được không cần quyền PO đã xong (P4, Request, gửi trùng, `429`, hết phòng); chờ PO cho phần còn lại ([mục 7](#7-m6-2026-12-02-hướng-dẫn-po-kiểm-local)) |
 
 FE-07 **chưa nghiệm thu toàn bộ**. Bản ghi: [09](09-acceptance-record.md).
 
@@ -134,3 +134,22 @@ PO 2026-12-01. Nguyên nhân và quyết định: [06 mục 16](06-reconciliatio
 | Nghiệm thu với đặt phòng thật trên localhost (M6-C9) | PO | **chờ**: cần phiên trình duyệt đã gửi đặt phòng |
 
 Phụ thuộc commit: trang kết quả dùng lại chữ `manageBooking.status`, `manageBooking.deposit`, `booking.status` và màu `info`, `neutral` của FE-08, nên commit cùng hoặc sau FE-08.
+
+## 7. M6 (2026-12-02): hướng dẫn PO kiểm LOCAL
+
+Kết quả đã chạy: [04 mục 8](04-test-plan.md#8-m6-2026-12-02-kiểm-với-pms-local-thật-và-p4). Chỉ đổi mã ở `editorial.ts` (chú thích, P4).
+
+| Bước | PO làm | Kỳ vọng |
+| --- | --- | --- |
+| 1 | Bật `pnpm dev` ở `:3000`. PMS `:8080` đang ở chế độ Request | `/rooms?...` báo giá hiện nút "Gửi yêu cầu" ở bước xem lại |
+| 2 | PMS Admin → Reservations → tab **Yêu cầu đặt phòng**, tìm `N9NPNFMYHT` | thấy `R20261202-000001`, chờ duyệt (M6-C5, PMS-WEB-01, 02) |
+| 3 | Mở `http://localhost:3000/booking/result` trong **phiên trình duyệt đã gửi** (nếu không còn phiên, đặt một yêu cầu mới ở website) | "Đã tiếp nhận yêu cầu đặt phòng", chờ xác nhận |
+| 4 | Ở PMS Admin duyệt (hoặc từ chối) yêu cầu, quay lại trang kết quả, **tải lại** rồi bấm đổi VI/EN | "Đã xác nhận" (hoặc "Không được chấp nhận"), đúng trạng thái hiện tại (M6-C9) |
+| 5 | Instant có cọc (M6-C1): chạy hai lệnh API ở [04, "Bật Instant có cọc"](04-test-plan.md#bật-instant-có-cọc-và-request-trên-pms-local-po-thực-hiện), đổi chế độ về Instant, đặt thử, rồi **trả lại** | khối đặt cọc, tài khoản, nội dung chuyển khoản; trang kết quả đọc lại đúng trạng thái cọc |
+| 6 | Đóng đặt phòng trong PMS Admin, chờ tối đa 60 giây (bộ nhớ nội dung, STG-WEB-BUG-03), mở `/rooms` và `/booking` | trạng thái đóng, không gửi được (F7-F6-4) |
+
+Năm đặt phòng thử của lượt này nằm ở PMS Local, giữ nguyên: dùng cho bước 2 và 4.
+
+**Còn lại sau M6:** quy tắc lưu trú, giá đổi, báo giá hết hạn (cần cấu hình PMS), WebKit và responsive trên PMS thật, regression đầy đủ (M6-C7, chỉ khi PO cho phép).
+
+**Đề xuất sau M6:** PO nghiệm thu M6 → chuyển FE-08 M4 (tích hợp, cần mail PMS và dữ liệu thử); PMS-WEB-06 (một báo giá một đặt phòng, Q7-8) là task PMS riêng. PMS-WEB-07 và PMS-G3 đã **hủy** (PO 2026-12-02: validation bổ sung chỉ ở website).

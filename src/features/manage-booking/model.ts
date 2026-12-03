@@ -31,12 +31,27 @@ export type ManagePresentation =
 /** Mốc thời gian viết theo múi giờ PMS nêu cho đúng mốc đó. Không có múi giờ thì không có trường này. */
 export type HotelTime = { text: string; zone: string }
 
+/**
+ * Các hạn của đặt phòng viết theo giờ khách sạn (PMS-WEB-08), theo `booking.timeZone` của PMS. Chỉ có khi PMS nêu múi giờ
+ * dùng được; mốc nào không áp dụng cho trạng thái đặt phòng thì vắng. Website chỉ định dạng, không tính hạn.
+ */
+export type ManageDeadlines = {
+  /** Hạn hủy miễn phí: đặt phòng đã xác nhận mà PMS cho phép hủy. */
+  freeCancellation?: HotelTime
+  /** Hạn khách sạn xử lý yêu cầu: yêu cầu còn chờ. */
+  requestExpires?: HotelTime
+  /** Lúc khách sạn xử lý yêu cầu: đã từ chối, hết hạn hoặc đã duyệt. */
+  requestDecided?: HotelTime
+}
+
 export type ManageTransfer = {
   reference: string
   bankName: string
   accountNumber: string
   accountHolder: string
   branch?: string
+  /** Chuỗi QR do PMS cấp trong phản hồi hiện tại (PMS-WEB-03); chuỗi mờ, vắng khi PMS không phát mã. */
+  qrPayload?: string
 }
 
 type Amounts = { total: string; required: string; received: string }
@@ -94,6 +109,8 @@ export type ManageBookingView = {
   }
   /** Đi theo luồng Booking Request (kể cả sau khi đã được duyệt). */
   fromRequest: boolean
+  /** Vắng khi PMS không nêu múi giờ dùng được hoặc không có hạn nào áp dụng. */
+  deadlines?: ManageDeadlines
   deposit?: ManageDeposit
 }
 
