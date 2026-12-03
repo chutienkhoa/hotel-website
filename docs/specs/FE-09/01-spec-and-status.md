@@ -1,6 +1,6 @@
 # FE-09: bảo mật và vận hành phía Next.js — đặc tả gọn và trạng thái
 
-**Issue:** `hotel-website#10` (OPEN). **Phụ thuộc:** FE-07. **Cập nhật:** 2026-12-03. **Trạng thái:** **chưa hoàn thành**: M1 (header an toàn, CSP) và M2 (đối chiếu Host) đã được PO chấp nhận kỹ thuật ngày 2026-12-03; phần còn lại ở mục 4 cần quyết định của PO hoặc hạ tầng. Danh sách gom mọi việc trước production: [production-readiness-checklist](../../deployment/production-readiness-checklist.md).
+**Issue:** `hotel-website#10` (OPEN). **Phụ thuộc:** FE-07. **Cập nhật:** 2026-12-03 (STG-WEB-BUG-05, mục 7). **Trạng thái:** **chưa hoàn thành**: M1 (header an toàn, CSP) và M2 (đối chiếu Host) đã được PO chấp nhận kỹ thuật ngày 2026-12-03; phần còn lại ở mục 4 cần quyết định của PO hoặc hạ tầng. Danh sách gom mọi việc trước production: [production-readiness-checklist](../../deployment/production-readiness-checklist.md).
 
 Trước 2026-12-02 FE-09 chưa có thư mục đặc tả; việc đã có chỉ nằm rải rác ở FE-06 và FE-08 (origin, giới hạn body, địa chỉ khách, tần suất). Tài liệu này gom tiêu chí của Issue, ghi cái đã có, cái vừa làm và cái còn lại. Không lặp lại các cổng đã được nghiệm thu.
 
@@ -45,7 +45,7 @@ Theo quyết định của PO ngày 2026-12-01 (làm trong FE-09, sau khi triể
 - `proxy.ts` từ chối **400**, `Cache-Control: no-store`, không thân, khi `Host` hoặc `X-Forwarded-Host` nêu host ngoài `ALLOWED_HOSTS`. Áp cho trang, `/api/*` và `/media/*`; không áp cho `/_next/*` và tệp tĩnh có dấu chấm.
 - `X-Forwarded-Host` có thể là danh sách phân cách dấu phẩy: một mục lạ là từ chối.
 - **Ngoại lệ `/api/health`:** kiểm tra sức khỏe của Docker là yêu cầu HTTP/1.0 không có `Host`. Header vắng thì không bị đối chiếu.
-- **Bộ tối ưu ảnh của Next.js 16.4.6** tự gọi lại `/media/*` với `X-Forwarded-Host` là tên miền **không cổng** và không có `Host` (đo: `localhost` trong khi `ALLOWED_HOSTS=localhost:3200`). Vì vậy `X-Forwarded-Host` được khớp cả theo tên miền không cổng; `Host` vẫn khớp đúng nguyên giá trị. Thiếu điều này mọi ảnh phòng và ảnh thư viện trả 400 (E2E đã bắt được lúc phát triển).
+- **Lời gọi lại nội bộ của bộ tối ưu ảnh** (sửa ở STG-WEB-BUG-05, mục 7): Next.js 16.4.6 tự gọi lại `/media/*` **không có `Host`**, với `X-Forwarded-Host` là địa chỉ lắng nghe của server (`HOSTNAME`; Docker: `0.0.0.0`). `proxy.ts` bỏ qua đối chiếu cho đúng trường hợp `/media/*` không có `Host`. Mọi request có `Host` (mọi request đi qua Caddy) vẫn bị đối chiếu đủ, kể cả ở `/media/*`. `Host` và `X-Forwarded-Host` khớp **đúng nguyên giá trị**, kể cả cổng. Quy tắc cũ "khớp `X-Forwarded-Host` theo tên miền không cổng" đã bỏ: nó chỉ đúng khi server lắng nghe `localhost` và `ALLOWED_HOSTS` có `localhost:<cổng>`, nên che lỗi trên STAGING.
 - Cấu hình lỗi (`ConfigError`) thì `proxy` không chặn: trang cấu hình lỗi hiện có xử lý như cũ.
 - Website không dùng `Host` hay `X-Forwarded-Host` để dựng địa chỉ; URL tuyệt đối vẫn lấy từ canonical origin. `Forwarded` không được đọc ở đâu cả.
 - **Thay đổi hành vi ở Local:** mở website qua địa chỉ không có trong `ALLOWED_HOSTS` (ví dụ `127.0.0.1:3000` hoặc IP mạng nội bộ để thử trên điện thoại) nay trả 400 cho cả trang. Trước đây chỉ các cửa `POST` bị từ chối. Thêm host vào `ALLOWED_HOSTS` nếu cần thử như vậy.
@@ -87,6 +87,60 @@ Không chạy hồi quy toàn bộ và không chạy WebKit cho phần header v�
 | Phát hiện | Xử lý |
 | --- | --- |
 | Quy tắc `Referrer-Policy` chung ghi đè `no-referrer` do cửa `/api/manage-booking/*` tự đặt (`manage-booking.spec.ts:112` bắt được) | thêm `/api/manage-booking/:path*` vào quy tắc `no-referrer` ở `next.config.ts`; có kiểm tra riêng |
-| Kiểm Host làm bộ tối ưu ảnh nhận 400 | khớp `X-Forwarded-Host` theo tên miền không cổng (mục 3) |
+| Kiểm Host làm bộ tối ưu ảnh nhận 400 | lúc đầu khớp `X-Forwarded-Host` theo tên miền không cổng. Cách này chỉ đúng ở máy phát triển và gây lỗi STG-WEB-BUG-05 trên STAGING; đã thay ở mục 7 |
 | `interest-cohort` gây lỗi console | bỏ khỏi `Permissions-Policy` |
 | Hai E2E `booking.spec.ts` (`bộ đệm router`, `Back của router`) **lỗi sẵn trên HEAD** | test cũ chưa theo commit `cae4c45` (liên kết chi tiết phòng mang `?room=slug:n`, STG-WEB-BUG-04). Đã sửa kỳ vọng URL; không phải lỗi do FE-09 |
+
+## 7. STG-WEB-BUG-05: ảnh PMS qua bộ tối ưu trả 400 trên STAGING (2026-12-03)
+
+**Hiện tượng.** Trên STAGING, ảnh lấy từ PMS không hiện ở About, Gallery, danh mục phòng và chi tiết phòng; ảnh tĩnh vẫn hiện.
+- Gọi thẳng `/media/...` trả 200 `image/webp`.
+- Gọi qua `/_next/image` trả 400 `"url" parameter is valid but internal response is invalid`.
+- Log website: `internal image response failed for /media/... 400`.
+
+**Nguyên nhân gốc (đo trên bản standalone như Docker).** Bộ tối ưu ảnh tự gọi lại `/media/*` bằng một request giả lập. Request đó **không có header nào** (`headers: {}` trong `fetchInternalImage`). Next.js (`base-server.js`) điền `X-Forwarded-Host` theo công thức `req.headers.host ?? this.hostname`. Vì không có `Host`, giá trị được điền là địa chỉ lắng nghe của server. `proxy.ts` nhận đúng các header sau:
+
+```text
+x-forwarded-for: 127.0.0.1 (địa chỉ socket của request /_next/image; trên STAGING là Caddy)
+x-forwarded-host: 0.0.0.0
+x-forwarded-port: 3000
+x-forwarded-proto: http
+(không có host)
+```
+
+Dockerfile đặt `HOSTNAME=0.0.0.0`, và `ALLOWED_HOSTS=customer.pmshotelvietnam.com`. `host-guard` thấy `X-Forwarded-Host` là `0.0.0.0`, nằm ngoài danh sách, nên trả **400** (thân rỗng, `no-store`). Bộ tối ưu chuyển mã 400 đó thành lỗi `internal response is invalid`. Route ảnh không bao giờ trả 400: nó chỉ trả 404, 502 hoặc 503.
+
+**Vì sao M2 không bắt được.**
+- Ở máy phát triển và E2E, `next start` lắng nghe `localhost`, nên `X-Forwarded-Host` là `localhost`.
+- Quy tắc cũ khớp tên miền không cổng, nên `localhost` khớp với `ALLOWED_HOSTS=localhost:3200`.
+- Trên STAGING không có trùng hợp đó. Thử với `Host: localhost:3000` hay host công khai đều 400, vì lỗi nằm ở request nội bộ chứ không ở request của khách.
+
+**Cách sửa.**
+- `proxy.ts`: một request tới `/media/*` mà **không có `Host`** được coi là lời gọi lại nội bộ và không bị đối chiếu.
+- `host-guard.ts`: bỏ quy tắc khớp theo tên miền không cổng; `X-Forwarded-Host` nay khớp đúng nguyên giá trị như `Host`.
+- Không đổi `ALLOWED_HOSTS`, `next.config.ts`, route ảnh, PMS hay hợp đồng. Bộ tối ưu ảnh giữ nguyên.
+
+**Vì sao không mở cho khách.**
+- Caddy luôn gửi `Host`.
+- Node.js trả 400 cho request HTTP/1.1 thiếu `Host` (đã thử).
+- Container không publish cổng (`deploy/compose.yaml`); chỉ Caddy tới được qua mạng `hotel-web`.
+- Ngoại lệ chỉ áp cho `/media/*`, nơi chỉ có ảnh công khai, và route ảnh không dùng `Host` hay `X-Forwarded-Host`. Trang, API và `/media` có `Host` vẫn bị đối chiếu như M2. Khách gửi `X-Forwarded-Host: 0.0.0.0` kèm `Host` vẫn bị 400.
+- Kiểm tra origin của các cửa `POST` và allowlist của bộ tối ưu (`localPatterns`) không đổi.
+
+**Kiểm thử.**
+
+| Kiểm | Trước khi sửa (mã HEAD) | Sau khi sửa |
+| --- | --- | --- |
+| Bản standalone `HOSTNAME=0.0.0.0`, `ALLOWED_HOSTS=customer.pmshotelvietnam.com`, PMS giả lập ảnh thật: `/media/gallery/...` | 200 `image/webp` | 200 `image/webp` |
+| Cùng cấu hình: `/_next/image?url=/media/gallery/...` | **400**, log `internal image response failed ... 400` | 200, ảnh |
+| E2E mới `security.spec.ts` › STG-WEB-BUG-05 (`next start --hostname 0.0.0.0`, host kiểu STAGING): ảnh PMS ở About, Gallery, danh mục, chi tiết phòng; ảnh tĩnh; Host lạ | ca ảnh PMS **lỗi** (`optimized.status()` 400); 2 ca còn lại đạt | 3/3 đạt |
+| Vitest `proxy.test.ts`, `host-guard.test.ts` | — | 24 đạt |
+| Playwright `node-checks`: `security.spec.ts`, `client-ip.spec.ts` | — | 39 đạt, 1 lỗi có sẵn (dưới bảng) |
+| Playwright chromium: `gallery`, `about`, `rooms` | — | 47 đạt |
+| Chromium thật sau proxy giả Caddy (Host công khai), 10 trang `/` và `/en`: trang chủ, About, Gallery, danh mục, chi tiết phòng | — | mọi ảnh PMS và ảnh tĩnh tải được; không ảnh hỏng, không lỗi `/_next/image`, không lỗi console |
+
+`client-ip.spec.ts` › "mỗi lời gọi PMS mang đúng địa chỉ của khách đó, kể cả khi đồng thời" lỗi **giống hệt trên mã HEAD**: thiếu lời gọi `getRoomType` của trang chủ khi tải đồng thời. Lỗi này không liên quan Host hay ảnh, và chưa được xử lý trong task này.
+
+**Còn lại.**
+- Chưa chạy trên STAGING thật và chưa chạy WebKit.
+- Nếu một phiên bản Next.js sau gửi `Host` cho request nội bộ, hoặc đổi cách điền `X-Forwarded-Host`, ngoại lệ sẽ không còn khớp. Khi đó E2E STG-WEB-BUG-05 sẽ lỗi, nên cần chạy nó khi nâng Next.js.

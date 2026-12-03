@@ -28,12 +28,19 @@ describe('hostRejected (FE-09 M2)', () => {
     expect(check('hotel.test.invalid', 'hotel.test.invalid,hotel.test.invalid')).toBe(false)
   })
 
-  it('X-Forwarded-Host khớp cả tên miền không cổng (bộ tối ưu ảnh của Next.js), Host thì không', () => {
-    expect(check(null, 'localhost')).toBe(false)
-    expect(check('hotel.test.invalid', 'localhost')).toBe(false)
+  it('X-Forwarded-Host khớp đúng nguyên giá trị như Host, không nới theo tên miền bỏ cổng', () => {
+    expect(check(null, 'localhost:3000')).toBe(false)
+    expect(check('hotel.test.invalid', 'localhost')).toBe(true)
+    expect(check(null, 'localhost')).toBe(true)
     expect(check('localhost', null)).toBe(true)
     expect(check(null, 'localhost:3001')).toBe(true)
     expect(check(null, 'evil.test.invalid')).toBe(true)
+  })
+
+  it('địa chỉ lắng nghe của server (bộ tối ưu ảnh tự điền) không phải host hợp lệ ở đây', () => {
+    // Ngoại lệ cho lời gọi lại nội bộ nằm ở proxy.ts, theo đường dẫn và việc vắng Host (STG-WEB-BUG-05).
+    expect(check(null, '0.0.0.0')).toBe(true)
+    expect(check('hotel.test.invalid', '0.0.0.0')).toBe(true)
   })
 
   it('header vắng thì bỏ qua (kiểm tra sức khỏe HTTP/1.0 không có Host)', () => {

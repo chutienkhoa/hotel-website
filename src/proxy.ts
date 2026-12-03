@@ -13,9 +13,21 @@ const NON_PAGE = /^\/(api|media)(\/|$)/
 /** `/api/health` là kiểm tra sức khỏe của Docker: yêu cầu HTTP/1.0 không có `Host`, nên không bị đối chiếu. */
 const HOST_EXEMPT = '/api/health'
 
+/** Ảnh cùng origin mà bộ tối ưu ảnh của Next.js tự gọi lại (`images.localPatterns` trong `next.config.ts`). */
+const MEDIA = /^\/media\//
+
+/**
+ * Lời gọi lại nội bộ của bộ tối ưu ảnh (STG-WEB-BUG-05): Next.js 16.4.6 tạo request **không có `Host`** và tự điền
+ * `X-Forwarded-Host` bằng địa chỉ lắng nghe của chính server (`HOSTNAME`, trong Docker là `0.0.0.0`), không phải
+ * giá trị của khách. Request từ bên ngoài luôn có `Host`: Caddy luôn gửi, Node.js trả 400 cho HTTP/1.1 thiếu `Host`,
+ * và container không mở cổng ra ngoài mạng `hotel-web`. Chỉ áp cho `/media/*`; trang và API vẫn đối chiếu đủ.
+ */
+const internalImageFetch = (request: NextRequest): boolean =>
+  request.headers.get('host') === null && MEDIA.test(request.nextUrl.pathname)
+
 /** Host hoặc `X-Forwarded-Host` ngoài `ALLOWED_HOSTS` (FE-09 M2). Cấu hình lỗi thì để trang cấu hình lỗi xử lý. */
 function foreignHost(request: NextRequest): boolean {
-  if (request.nextUrl.pathname === HOST_EXEMPT) return false
+  if (request.nextUrl.pathname === HOST_EXEMPT || internalImageFetch(request)) return false
   try {
     return hostRejected(
       { host: request.headers.get('host'), forwardedHost: request.headers.get('x-forwarded-host') },
