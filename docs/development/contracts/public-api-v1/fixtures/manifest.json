@@ -660,5 +660,35 @@
     "fixture": "fixtures/booking-status.confirmed.deposit-awaiting-other-bank.json",
     "schema": "schemas/booking-status-response.schema.json",
     "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/booking-submit.confirmed.deposit-awaiting-public-reference.json",
+    "schema": "schemas/booking-submit-response.schema.json",
+    "httpStatus": 201
+  },
+  {
+    "fixture": "fixtures/booking-submit.confirmed.deposit-awaiting-legacy-reference.json",
+    "schema": "schemas/booking-submit-response.schema.json",
+    "httpStatus": 201
+  },
+  {
+    "fixture": "fixtures/reconcile.succeeded.deposit-public-reference.json",
+    "schema": "schemas/reconcile-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/reconcile.succeeded.deposit-legacy-reference.json",
+    "schema": "schemas/reconcile-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/manage-detail.deposit-awaiting-qr-public-reference.json",
+    "schema": "schemas/manage-detail-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/booking-status.confirmed.deposit-awaiting-qr-public-reference.json",
+    "schema": "schemas/booking-status-response.schema.json",
+    "httpStatus": 200
   }
 ]

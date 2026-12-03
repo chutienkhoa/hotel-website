@@ -275,6 +275,51 @@ test.describe('mã QR VietQR (PMS-WEB-03)', () => {
     expect(external).toEqual([])
   })
 
+  // Mã chuyển khoản = mã đặt phòng (PMS-WEB-03, phương án A): đặt phòng mới có mã 10 ký tự; ca 12 ký tự là các ca ở trên.
+  test('mã chuyển khoản 10 ký tự của đặt phòng mới: hiện, sao chép, QR, lưu ảnh (VI, EN)', async ({
+    page,
+    request,
+    context,
+    browserName,
+  }) => {
+    if (browserName === 'chromium') {
+      await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    }
+    const name = 'manage-detail.deposit-awaiting-qr-public-reference'
+    await sessionFor(request)
+    await answer(request, name)
+    await openBooking(page)
+    await expect(qrSvg(page)).toHaveCount(1)
+    await expect(page.locator('main')).toContainText('7K3M9Q2XDA')
+    await expect(page.locator('main')).not.toContainText('7K3M9Q2XDA4B')
+    await expectBankLogo(page, 'VCB')
+    const copy = (messages: typeof vi) =>
+      button(
+        page,
+        messages.booking.checkout.actions.copy.replace(
+          '{label}',
+          messages.manageBooking.deposit.transferReference,
+        ),
+      )
+    await copy(vi).click()
+    if (browserName === 'chromium') {
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('7K3M9Q2XDA')
+    }
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      button(page, text.vi.save).click(),
+    ])
+    expect(await decodeDownloadedQr(context, download)).toBe(
+      fixture(name).booking.deposit.instruction.qr.payload,
+    )
+
+    await answer(request, name)
+    await page.goto('/en/manage-booking/booking')
+    await expect(button(page, text.en.save)).toBeVisible()
+    await expect(copy(en)).toBeVisible()
+    await expect(page.locator('main')).not.toContainText('7K3M9Q2XDA4B')
+  })
+
   test('chờ hủy và hủy xong: không mã dù PMS còn gửi', async ({ page, request }) => {
     await sessionFor(request)
     const body = fixture('manage-detail.deposit-awaiting-qr')

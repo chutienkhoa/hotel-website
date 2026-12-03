@@ -1,0 +1,16 @@
+{
+  "title": "PMS-WEB-03 transfer reference = public reference (PO option A, 2026-12-03): depositTransferReference accepts 10 or 12 characters",
+  "schema": "schemas/common.schema.json",
+  "pointer": "/$defs/depositTransferReference",
+  "before": {
+    "pattern": "^[0-9A-HJKMNP-TV-Z]{12}$"
+  },
+  "after": {
+    "pattern": "^[0-9A-HJKMNP-TV-Z]{10}([0-9A-HJKMNP-TV-Z]{2})?$",
+    "description": "The payment reference the guest writes in the bank transfer, Crockford base32. Since PMS-WEB-03 (PO decision 2026-12-03) a new booking uses its public reference (exactly 10 characters, equal to reservationReference); a booking made before keeps its random 12-character reference. Exactly 10 or 12 characters, never 11; unique; frozen with the deposit terms and never generated again."
+  },
+  "baseCommit": "hotel-website ba71420 (common.schema.json byte-identical to the PMS canonical copy)",
+  "unchanged": [
+    "every other schema; reservationReference (10 characters); manage-detail and booking-status, whose transferReference is any string"
+  ]
+}

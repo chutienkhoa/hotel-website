@@ -45,6 +45,7 @@ describe('mọi fixture chi tiết của hợp đồng', () => {
     'deposit-awaiting-bank-code': 'deposit-awaiting',
     'deposit-awaiting-qr-bank-code': 'deposit-awaiting',
     'deposit-awaiting-other-bank': 'deposit-awaiting',
+    'deposit-awaiting-qr-public-reference': 'deposit-awaiting',
   }
 
   it('bảng này phủ đủ fixture trong manifest', () => {

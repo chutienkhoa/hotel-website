@@ -1519,7 +1519,7 @@
   {
     "id": "NC-59",
     "schema": "schemas/booking-submit-response.schema.json",
-    "reason": "CONFIRMED deposit transferReference of 10 characters",
+    "reason": "CONFIRMED deposit transferReference of 11 characters (only 10 or 12 since PMS-WEB-03)",
     "payload": {
       "outcome": "CONFIRMED",
       "reservationReference": "7K3M9Q2XDA",
@@ -1532,7 +1532,7 @@
         "depositDeadlineAt": "2026-09-02T09:30:00Z",
         "graceEndsAt": "2026-09-02T10:00:00Z",
         "timeZone": "Asia/Ho_Chi_Minh",
-        "transferReference": "7K3M9Q2XDA",
+        "transferReference": "7K3M9Q2XDA4",
         "recipient": {
           "bankName": "Ngân hàng Ví dụ",
           "accountNumber": "0123456789",

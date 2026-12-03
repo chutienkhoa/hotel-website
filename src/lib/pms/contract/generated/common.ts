@@ -58,7 +58,7 @@ export type IdempotencyKey = string
  */
 export type WholeAmount = string
 /**
- * The payment reference the guest writes in the bank transfer: Crockford base32, 12 characters, random, unique (BE-17 PublicBookingCodes.transferReference).
+ * The payment reference the guest writes in the bank transfer, Crockford base32. Since PMS-WEB-03 (PO decision 2026-12-03) a new booking uses its public reference (exactly 10 characters, equal to reservationReference); a booking made before keeps its random 12-character reference. Exactly 10 or 12 characters, never 11; unique; frozen with the deposit terms and never generated again.
  *
  * This interface was referenced by `Common`'s JSON-Schema
  * via the `definition` "depositTransferReference".

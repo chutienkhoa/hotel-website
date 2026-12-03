@@ -116,8 +116,8 @@ describe('adapter getBookingStatus', () => {
     expect(await getBookingStatus(KEY)).toMatchObject({ ok: true, data: fixture(name) })
   })
 
-  it('có đủ 23 fixture trạng thái (gồm 4 có mã QR, 3 có mã ngân hàng, 1 ngân hàng khác); khóa chỉ ở header', async () => {
-    expect(STATUS_FIXTURES).toHaveLength(23)
+  it('có đủ 24 fixture trạng thái (gồm 5 có mã QR, 4 có mã ngân hàng, 1 ngân hàng khác, 1 mã chuyển khoản 10 ký tự); khóa chỉ ở header', async () => {
+    expect(STATUS_FIXTURES).toHaveLength(24)
     await getBookingStatus(KEY)
     const [request] = mock.requests
     expect(request!.url).toBe('/api/public/v1/bookings/status')

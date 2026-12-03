@@ -899,6 +899,60 @@ test.describe('mã QR VietQR (PMS-WEB-03)', () => {
     expect(await count(request, 'getBookingStatus')).toBe(0)
   })
 
+  // Mã chuyển khoản = mã đặt phòng (PMS-WEB-03, phương án A): đặt phòng mới có mã 10 ký tự. Website hiện, sao chép và
+  // vẽ QR đúng giá trị PMS trả; ca 12 ký tự (đặt phòng cũ) là các ca ở trên, dùng fixture gốc.
+  for (const locale of ['vi', 'en'] as const) {
+    test(`mã chuyển khoản 10 ký tự của đặt phòng mới: hiện, sao chép, QR, lưu ảnh (${locale})`, async ({
+      page,
+      request,
+      context,
+      browserName,
+    }) => {
+      await page.setViewportSize(DESKTOP)
+      const seen = watch(page)
+      if (browserName === 'chromium') {
+        await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+      }
+      const messages = locale === 'en' ? en : vi
+      const text = messages.booking.checkout
+      await toConsented(page, messages, locale === 'en' ? '/en' : '')
+      await enqueue(
+        request,
+        'submitBooking',
+        { kind: 'fixture', fixture: 'booking-submit.confirmed.deposit-awaiting-public-reference' },
+        1,
+      )
+      const status = 'booking-status.confirmed.deposit-awaiting-qr-public-reference'
+      await current(request, status.replace(/^booking-status\./, ''))
+      await send(page, text.actions.submitInstant)
+      await expect(heading(page, text.result.confirmedTitle)).toBeVisible()
+      await expect(qrSvg(page)).toHaveCount(1)
+      await expect(main(page)).toContainText('7K3M9Q2XDA')
+      await expect(main(page)).not.toContainText('7K3M9Q2XDA4B')
+      await expectBankLogo(page, 'VCB')
+
+      await button(
+        page,
+        text.actions.copy.replace('{label}', text.result.deposit.transferReference),
+      ).click()
+      if (browserName === 'chromium') {
+        await expect(main(page)).toContainText(text.actions.copied)
+        expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('7K3M9Q2XDA')
+      }
+
+      const [download] = await Promise.all([
+        page.waitForEvent('download'),
+        button(page, qrText[locale].save).click(),
+      ])
+      expect(await decodeDownloadedQr(context, download)).toBe(
+        fixture(status).booking.deposit.instruction.qr.payload,
+      )
+      expect(await count(request, 'submitBooking')).toBe(1)
+      expect(await count(request, 'getBookingStatus')).toBe(1)
+      expect(seen.errors).toEqual([])
+    })
+  }
+
   // Logo ngân hàng (PMS-WEB-03): theo `recipient.bankCode` của lần hỏi trạng thái hiện tại (cùng lần lấy mã QR). Fixture
   // của PMS là Vietcombank (`VCB`); các mã khác đổi trên bản sao fixture, tên ngân hàng giữ nguyên để chứng minh website
   // chọn logo theo mã, không theo tên.

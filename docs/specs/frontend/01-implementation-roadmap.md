@@ -775,3 +775,13 @@ Backlog tài nguyên (PO: không tối ưu chuyên sâu trong STG-WEB-02; [số 
 | Kiểm | Bản standalone `HOSTNAME=0.0.0.0`, `ALLOWED_HOSTS=customer.pmshotelvietnam.com`: trước khi sửa 400, sau khi sửa 200. E2E mới trong `security.spec.ts` (lỗi trên HEAD, đạt sau sửa). `node-checks` `security`, `client-ip`; chromium `gallery`, `about`, `rooms` đạt, trừ một ca `client-ip` lỗi sẵn trên HEAD. Chromium sau proxy giả Caddy, 10 trang VI và EN: không ảnh hỏng, không lỗi console |
 | Còn lại | Chưa kiểm trên STAGING thật, chưa chạy WebKit. Ca `client-ip` "kể cả khi đồng thời" lỗi sẵn trên HEAD (thiếu `getRoomType` của trang chủ), chưa xử lý |
 | Phát hành | Chưa commit, chưa deploy. Cần PO duyệt commit, rồi build lại image và deploy STAGING |
+
+## 51. PMS-WEB-03: mã chuyển khoản bằng mã đặt phòng — Website (2026-12-03)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Quyết định | PO chọn phương án A (2026-12-03): đặt phòng mới có mã chuyển khoản bằng mã đặt phòng (10 ký tự), đặt phòng cũ giữ mã 12 ký tự |
+| Đã làm | Đồng bộ `common.schema.json` (mẫu 10 hoặc 12 ký tự), sáu fixture và manifest (136 dòng) từ overlay PMS; kiểu sinh lại. Mã ứng dụng và giao diện không đổi: Website chỉ hiển thị, sao chép và vẽ QR theo giá trị PMS trả ([PMS-WEB-03-VIETQR/04](../PMS-WEB-03-VIETQR/04-transfer-reference.md)) |
+| Phát hiện | Manifest overlay của PMS ghi `httpStatus` 200 cho hai fixture submit; `POST /bookings` trả 201, nên Website ghi 201. NC-59 ("10 ký tự bị từ chối") đổi thành 11 ký tự |
+| Kiểm | Vitest 2138 đạt; Playwright Chromium (Booking Result, Manage Booking, VietQR, khôi phục) 21 đạt. Chưa chạy WebKit, chưa kiểm với PMS thật |
+| Phát hành | Chưa commit. Website trước, PMS sau; PMS đồng bộ canonical từ commit Website do PO cho phép |
