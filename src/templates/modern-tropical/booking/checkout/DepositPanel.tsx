@@ -11,6 +11,7 @@ import type { DepositView } from '@/features/booking/checkout-model'
 import { formatHotelTime } from '@/features/booking/dates'
 import { CopyButton } from './CopyButton'
 import { renderableQr } from '@/features/payment/qr-input'
+import { BankName } from '../../payment/BankName'
 import { ColumnHeading, DepositColumns } from '../../payment/DepositColumns'
 import { VietQrCode, VietQrNotes } from '../../payment/VietQrCode'
 import { PANEL_TITLE } from './parts'
@@ -22,8 +23,9 @@ export type ShownDeposit = Exclude<DepositView, { state: 'none' | 'hidden' }>
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    // Màn rất hẹp: nhãn đứng trên giá trị để số tài khoản và nội dung chuyển khoản không bị bẻ dòng.
-    <div className="grid items-center gap-x-3 py-1 min-[26rem]:grid-cols-[minmax(0,9rem)_minmax(0,1fr)]">
+    // Cột hẹp (dưới 21 rem, theo bề rộng của chính danh sách): nhãn đứng trên giá trị để số tài khoản, nội dung chuyển
+    // khoản và tên ngân hàng kèm logo không bị bẻ giữa chữ. Mỗi `<dl>` dùng Row là một container.
+    <div className="grid items-center gap-x-3 py-1 @[21rem]:grid-cols-[minmax(0,9rem)_minmax(0,1fr)]">
       <dt className="text-[15px] text-muted">{label}</dt>
       <dd className="min-w-0 font-semibold [overflow-wrap:anywhere]">{children}</dd>
     </div>
@@ -40,7 +42,7 @@ function Copyable({ label, value }: { label: string; value: string }) {
 }
 
 function Transfer({
-  recipient: { bankName, accountNumber, accountHolder, branch },
+  recipient: { bankName, bankCode, accountNumber, accountHolder, branch },
   reference,
 }: {
   recipient: NonNullable<Required['recipient']>
@@ -50,8 +52,10 @@ function Transfer({
   return (
     <>
       <ColumnHeading icon={Landmark}>{t('transferTitle')}</ColumnHeading>
-      <dl className="mt-2">
-        <Row label={t('bank')}>{bankName}</Row>
+      <dl className="@container mt-2">
+        <Row label={t('bank')}>
+          <BankName name={bankName} code={bankCode} />
+        </Row>
         <Row label={t('accountNumber')}>
           <Copyable label={t('accountNumber')} value={accountNumber} />
         </Row>
@@ -76,7 +80,7 @@ function Terms({ deposit }: { deposit: Required }) {
   const details = (
     <>
       <ColumnHeading icon={Wallet}>{money('detailsTitle')}</ColumnHeading>
-      <dl className="mt-2">
+      <dl className="@container mt-2">
         <Row label={t('amount')}>
           <span className="text-xl text-primary">{deposit.amount}</span>
         </Row>
@@ -153,7 +157,7 @@ function Outcome({ deposit }: { deposit: Settled }) {
         <strong className="block">{t(paid ? 'paid.title' : 'cancelled.title')}</strong>
         {t(paid ? 'paid.text' : 'cancelled.text')}
       </p>
-      <dl className="mt-3">
+      <dl className="@container mt-3">
         <Row label={t('required')}>{deposit.amount}</Row>
         <Row label={t('received')}>{deposit.received}</Row>
       </dl>

@@ -4,6 +4,7 @@ import vi from '../messages/vi.json'
 import { E2E_ORIGIN } from './support/env'
 import { enqueue, resetMock } from './support/mock-control'
 import { fixture } from './support/pms-contract'
+import { expectBankLogo } from './support/bank-logo'
 import { decodeDownloadedQr } from './support/qr-decode'
 
 // Mã QR VietQR trong Quản lý đặt phòng (PMS-WEB-03 M5B) trên bản build production, PMS là mock. Chuỗi QR là dữ liệu
@@ -217,6 +218,61 @@ test.describe('mã QR VietQR (PMS-WEB-03)', () => {
       ),
     ).not.toContain(FIXTURE_PAYLOAD)
     expect(errors.filter((message) => !/Failed to load resource/.test(message))).toEqual([])
+  })
+
+  // Logo ngân hàng (PMS-WEB-03): theo `recipient.bankCode` của chi tiết hiện tại. Một ca, ít lượt đọc chi tiết (trần chung).
+  test('logo ngân hàng theo mã của PMS; không mã hoặc mã chưa có logo thì biểu tượng chung', async ({
+    page,
+    request,
+  }) => {
+    const external: string[] = []
+    page.on('request', (item) => {
+      if (!/^(data:|blob:)/.test(item.url()) && !item.url().startsWith(E2E_ORIGIN)) {
+        external.push(item.url())
+      }
+    })
+    const coded = (name: string, code?: string) => {
+      const body = fixture(name)
+      if (code) body.booking.deposit.instruction.recipient.bankCode = code
+      return {
+        kind: 'raw' as const,
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }
+    }
+    await sessionFor(request)
+    await answer(request, 'manage-detail.deposit-awaiting-qr-bank-code')
+    await openBooking(page)
+    await expectBankLogo(page, 'VCB')
+    await expect(qrSvg(page)).toHaveCount(1)
+    await manual(page)
+
+    for (const [name, code, shown, path] of [
+      ['manage-detail.deposit-awaiting-bank-code', 'MB', 'MB', '/manage-booking/booking'],
+      ['manage-detail.deposit-awaiting-qr-bank-code', 'ACB', 'ACB', '/en/manage-booking/booking'],
+      ['manage-detail.deposit-awaiting-bank-code', 'TCB', 'TCB', '/en/manage-booking/booking'],
+      ['manage-detail.deposit-awaiting-bank-code', 'ZZBANK', 'generic', '/manage-booking/booking'],
+      [
+        'manage-detail.deposit-awaiting-other-bank',
+        undefined,
+        'generic',
+        '/manage-booking/booking',
+      ],
+    ] as const) {
+      await enqueue(request, 'getManageBooking', coded(name, code), 1)
+      await page.goto(path)
+      await expectBankLogo(page, shown)
+      await expect(qrSvg(page)).toHaveCount(name.includes('-qr-') ? 1 : 0)
+      await expect(page.locator('main')).toContainText(
+        fixture(name).booking.deposit.instruction.recipient.bankName,
+      )
+    }
+    for (const width of [320, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      expect(await overflow(page), `cuộn ngang ở ${width}`).toBeLessThanOrEqual(0)
+    }
+    expect(external).toEqual([])
   })
 
   test('chờ hủy và hủy xong: không mã dù PMS còn gửi', async ({ page, request }) => {

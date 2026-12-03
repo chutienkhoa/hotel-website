@@ -625,5 +625,40 @@
     "fixture": "fixtures/booking-status.confirmed.deposit-grace-qr.json",
     "schema": "schemas/booking-status-response.schema.json",
     "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/manage-detail.deposit-awaiting-bank-code.json",
+    "schema": "schemas/manage-detail-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/manage-detail.deposit-awaiting-qr-bank-code.json",
+    "schema": "schemas/manage-detail-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/booking-status.confirmed.deposit-awaiting-bank-code.json",
+    "schema": "schemas/booking-status-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/booking-status.confirmed.deposit-awaiting-qr-bank-code.json",
+    "schema": "schemas/booking-status-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/booking-status.confirmed.deposit-grace-qr-bank-code.json",
+    "schema": "schemas/booking-status-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/manage-detail.deposit-awaiting-other-bank.json",
+    "schema": "schemas/manage-detail-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/booking-status.confirmed.deposit-awaiting-other-bank.json",
+    "schema": "schemas/booking-status-response.schema.json",
+    "httpStatus": 200
   }
 ]

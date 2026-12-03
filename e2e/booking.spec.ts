@@ -310,6 +310,110 @@ test('đổi tiêu chí tìm tại chỗ tốn hai lời gọi; Back, Forward t�
   expect(seen.errors).toEqual([])
 })
 
+for (const { locale, messages, prefix, one } of [
+  { locale: 'vi', messages: vi, prefix: '', one: '1 người lớn, 0 trẻ em' },
+  { locale: 'en', messages: en, prefix: '/en', one: '1 adult, 0 children' },
+] as const) {
+  test(`chỉ đổi số khách, lựa chọn đủ chỗ: áp dụng ngay, 0 lời gọi tìm; vượt sức chứa hoặc đổi ngày thì phải tìm lại (${locale})`, async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize(DESKTOP)
+    const seen = watch(page)
+    const stepper = (action: 'decrease' | 'increase', label: string) =>
+      page.getByRole('button', {
+        name: messages.search[action].replace('{label}', label),
+        exact: true,
+      })
+    const changeGuests = async (action: 'decrease' | 'increase', label: string) => {
+      await field(page, messages.search.guests).click()
+      await stepper(action, label).click()
+      await page.getByRole('button', { name: messages.search.done, exact: true }).click()
+    }
+    const at = (adults: number, children: number, rooms: string, checkOut = OUT) =>
+      `${E2E_ORIGIN}${prefix}/rooms?checkIn=${IN}&checkOut=${checkOut}&adults=${adults}&children=${children}${rooms}`
+    const stale = messages.booking.selection.stale.title
+
+    // PO: tìm 2 người lớn, chọn 1 phòng đơn (sức chứa 1), giảm còn 1 người lớn.
+    await open(page, `${prefix}/rooms?${query('&room=single-room:1')}`)
+    await expect(rows(page)).toHaveCount(3)
+    await forget(request)
+    seen.documents.length = 0
+    await changeGuests('decrease', messages.search.adults)
+    await expect(page).toHaveURL(at(1, 0, '&room=single-room:1'))
+    await expect(page.locator('main')).toContainText(one)
+    await expect(panel(page)).not.toContainText(stale)
+    await expect(panel(page)).toContainText('× 1')
+    await expect(quoteButton(page, messages)).toBeEnabled()
+    expect(await operations(request)).toEqual([])
+
+    // Không tự báo giá; khách bấm thì báo giá mang số khách mới, không tìm lại.
+    await quoteButton(page, messages).click()
+    // Ngân sách của báo giá giữ nguyên (đọc danh sách loại phòng, cấu hình khi hết bộ đệm); không tìm lại.
+    await expect.poll(() => operations(request)).toContain('createQuote')
+    expect(await operations(request)).not.toContain('searchAvailability')
+    const [quote] = (await pmsRequests(request)).filter((item) => item.operation === 'createQuote')
+    expect(JSON.parse(quote!.body)).toMatchObject({ adults: 1, children: 0 })
+
+    // Thêm 1 trẻ em: phòng đơn không đủ chỗ. Giữ "tiêu chí đã đổi", không bỏ phòng, URL giữ tiêu chí đang hiện.
+    await forget(request)
+    await changeGuests('increase', messages.search.children)
+    await expect(panel(page)).toContainText(stale)
+    await expect(quoteButton(page, messages)).toBeDisabled()
+    await expect(page).toHaveURL(at(1, 0, '&room=single-room:1'))
+    // Thêm một phòng đôi: hai loại phòng đủ chỗ cho 2 khách, áp dụng luôn.
+    await increase(page, 'double-room').click()
+    await expect(panel(page)).not.toContainText(stale)
+    await expect(quoteButton(page, messages)).toBeEnabled()
+    const fits = at(1, 1, '&room=single-room:1&room=double-room:1')
+    await expect(page).toHaveURL(fits)
+
+    // Đổi ngày vẫn phải tìm lại.
+    await pickRange(page, messages, IN, day(7))
+    await expect(panel(page)).toContainText(stale)
+    await expect(quoteButton(page, messages)).toBeDisabled()
+    expect(await operations(request)).toEqual([])
+    await page.getByRole('button', { name: messages.search.submit, exact: true }).click()
+    const later = at(1, 1, '&room=single-room:1&room=double-room:1', day(7))
+    await expect(page).toHaveURL(later)
+    await expect.poll(() => operations(request)).toEqual(['listRoomTypes', 'searchAvailability'])
+
+    // Back, Forward: số khách đã áp dụng nằm trong mục lịch sử; URL vẫn là nguồn của tiêu chí.
+    await forget(request)
+    await page.goBack()
+    await expect(page).toHaveURL(fits)
+    await expect(panel(page)).not.toContainText(stale)
+    await expect(quoteButton(page, messages)).toBeEnabled()
+    await expect.poll(() => operations(request)).toEqual(['listRoomTypes', 'searchAvailability'])
+    await forget(request)
+    await page.goForward()
+    await expect(page).toHaveURL(later)
+    await expect(panel(page)).not.toContainText(stale)
+    await expect.poll(() => operations(request)).toEqual(['listRoomTypes', 'searchAvailability'])
+    expect(seen.documents).toEqual([])
+    expect(seen.errors).toEqual([])
+  })
+}
+
+test('mobile: chỉ đổi số khách thì thanh dính đáy vẫn lấy được báo giá', async ({
+  page,
+  request,
+}) => {
+  await page.setViewportSize(MOBILE)
+  const seen = watch(page)
+  await open(page, `/rooms?${query('&room=single-room:1')}`)
+  await forget(request)
+  await field(page, vi.search.guests).click()
+  await page.getByRole('button', { name: 'Giảm Người lớn', exact: true }).click()
+  await page.getByRole('button', { name: vi.search.done, exact: true }).click()
+  await expect(page).toHaveURL(/adults=1&children=0&room=single-room:1$/)
+  await expect(page.locator('main')).not.toContainText(vi.booking.selection.stale.title)
+  const bar = page.locator('[data-booking-bar]')
+  await expect(bar.getByRole('button', { name: vi.booking.selection.submit })).toBeEnabled()
+  expect(await operations(request)).toEqual([])
+  expect(seen.errors).toEqual([])
+})
+
 test('trang phục hồi từ bộ đệm router thì tìm lại; báo giá còn hạn được giữ (D4)', async ({
   page,
   request,

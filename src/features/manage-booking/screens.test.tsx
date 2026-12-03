@@ -653,6 +653,53 @@ describe('đặt cọc (S05)', () => {
     })
   })
 
+  // Logo ngân hàng (PMS-WEB-03): theo `recipient.bankCode`; thiếu mã thì biểu tượng chung.
+  describe('logo ngân hàng', () => {
+    const logo = () => document.querySelector('[data-bank-logo]')?.getAttribute('data-bank-logo')
+    const coded = (name: string, bankCode?: string, locale: 'vi' | 'en' = 'vi') =>
+      booking(
+        name,
+        (draft) => {
+          if (bankCode) Object.assign(draft.deposit!.instruction!.recipient, { bankCode })
+        },
+        locale,
+      )
+
+    it.each(['vi', 'en'] as const)(
+      'có mã (%s): logo trước tên; mã QR, sao chép và lưu ảnh nguyên vẹn',
+      async (locale) => {
+        await showBooking(coded('manage-detail.deposit-awaiting-qr', 'VCB', locale), {}, locale)
+        expect(logo()).toBe('VCB')
+        expect(document.querySelectorAll('[data-bank-logo]')).toHaveLength(1)
+        expect(text()).toContain('Vietcombank')
+        expect(document.querySelector('svg[width="232"]')).not.toBeNull()
+        expect(
+          screen.getAllByRole('button', { name: /Sao chép|Copy/ }).length,
+        ).toBeGreaterThanOrEqual(2)
+      },
+    )
+
+    it('chuyển khoản bằng chữ, không mã QR: vẫn có logo khi có mã ngân hàng', async () => {
+      await showBooking(coded('manage-detail.deposit-awaiting', 'VCB'))
+      expect(logo()).toBe('VCB')
+      expect(document.querySelector('svg[width="232"]')).toBeNull()
+    })
+
+    it.each([
+      ['không có mã', undefined],
+      ['mã không có logo', 'UNKNOWN'],
+    ])('%s: biểu tượng chung, tên của PMS giữ nguyên', async (_name, code) => {
+      await showBooking(coded('manage-detail.deposit-awaiting', code))
+      expect(logo()).toBe('generic')
+      expect(text()).toContain('Vietcombank')
+    })
+
+    it('đã nhận cọc: không có tài khoản nhận nên không có logo', async () => {
+      await showBooking(booking('manage-detail.deposit-paid'))
+      expect(logo()).toBeUndefined()
+    })
+  })
+
   describe('vị trí thẻ cọc', () => {
     // Lưới hai cột của trang (cột chính + cột phụ) nhận diện bằng lớp chia cột từ xl.
     const pageGrid = () => document.querySelector('div[class*="xl:grid-cols"]')!

@@ -608,6 +608,43 @@ describe('trạng thái hiện tại (PMS-WEB-04)', () => {
     expect(text(container)).not.toContain(checkout.result.confirmedDepositText)
   })
 
+  // Logo ngân hàng (PMS-WEB-03): theo `recipient.bankCode` của bản đọc hiện tại; thiếu mã thì biểu tượng chung.
+  describe('logo ngân hàng', () => {
+    const logo = () => document.querySelector('[data-bank-logo]')?.getAttribute('data-bank-logo')
+    const withCode = (bankCode?: string, qrPayload?: string) =>
+      confirmed({
+        ...required,
+        received: '0 ₫',
+        outstanding: '600.000 ₫',
+        ...(qrPayload ? { qrPayload } : {}),
+        recipient: { ...required.recipient!, ...(bankCode ? { bankCode } : {}) },
+      })
+
+    it('có mã: logo trước tên ngân hàng; mã QR, sao chép và lưu ảnh nguyên vẹn', () => {
+      const { container } = shown(withCode('VCB', 'SYNTHETIC-NON-PAYABLE-QR-0001'))
+      expect(logo()).toBe('VCB')
+      expect(document.querySelectorAll('[data-bank-logo]')).toHaveLength(1)
+      expect(text(container)).toContain('Ngân hàng Ví dụ')
+      expect(document.querySelector('svg[width="232"]')).not.toBeNull()
+      expect(screen.getAllByRole('button', { name: /Sao chép/ }).length).toBeGreaterThanOrEqual(2)
+    })
+
+    it('chuyển khoản bằng chữ, không mã QR: vẫn có logo khi có mã ngân hàng', () => {
+      shown(withCode('ICB'))
+      expect(logo()).toBe('ICB')
+      expect(document.querySelector('svg[width="232"]')).toBeNull()
+    })
+
+    it.each([
+      ['không có mã', undefined],
+      ['mã không có logo', 'UNKNOWN'],
+    ])('%s: biểu tượng chung, tên của PMS giữ nguyên', (_name, code) => {
+      const { container } = shown(withCode(code))
+      expect(logo()).toBe('generic')
+      expect(text(container)).toContain('Ngân hàng Ví dụ')
+    })
+  })
+
   describe('mã QR của PMS (PMS-WEB-03)', () => {
     const qrText = { vi: MESSAGES.vi.payment.vietQr, en: MESSAGES.en.payment.vietQr }
     const current = {

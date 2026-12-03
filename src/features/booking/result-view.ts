@@ -98,6 +98,8 @@ function currentDeposit(
               ...(instruction.qr ? { qrPayload: instruction.qr.payload } : {}),
               recipient: {
                 bankName: account.bankName,
+                // Mã danh mục ngân hàng (PMS-WEB-03, logo): chỉ khi PMS gửi; không suy từ tên hay mã QR.
+                ...(account.bankCode === undefined ? {} : { bankCode: account.bankCode }),
                 accountNumber: account.accountNumber,
                 accountHolder: account.accountHolder,
                 ...(account.branch === undefined ? {} : { branch: account.branch }),

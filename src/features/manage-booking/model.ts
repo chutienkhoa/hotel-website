@@ -47,6 +47,8 @@ export type ManageDeadlines = {
 export type ManageTransfer = {
   reference: string
   bankName: string
+  /** Mã danh mục ngân hàng do PMS gửi, để chọn logo. Vắng: biểu tượng chung. */
+  bankCode?: string
   accountNumber: string
   accountHolder: string
   branch?: string

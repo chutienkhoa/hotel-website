@@ -53,7 +53,7 @@ Chi tiết ──┘   (chi tiết: kiểm tra ngay trong khối)    │ PMS: av
 | --- | --- | --- |
 | BR6-01 | Giá, giá từng đêm, đặt cọc, tổng, tiền tệ, tồn phòng, chế độ, điều khoản lấy nguyên từ PMS. Website **không** cộng, nhân, lấy trung bình giá hay suy ra tình trạng phòng, **trừ** giá trung bình đêm chỉ để hiển thị ở thẻ phòng (BR6-12) | PO; ADR 003, 017 |
 | BR6-02 | Ngày lưu trú là ngày lịch `YYYY-MM-DD`; không đổi theo múi giờ trình duyệt. Trả phòng sau nhận phòng, tối đa 366 đêm; người lớn 1…20, trẻ em 0…20 | ADR 009; hợp đồng |
-| BR6-03 | Đổi tiêu chí hoặc lựa chọn thì báo giá cũ **không còn hiệu lực**; phản hồi cũ đến sau bị bỏ; không lấy báo giá khi tiêu chí trên biểu mẫu khác tiêu chí của kết quả đang hiện | Issue #7, WEB-04 |
+| BR6-03 | Đổi tiêu chí hoặc lựa chọn thì báo giá cũ **không còn hiệu lực**; phản hồi cũ đến sau bị bỏ; không lấy báo giá khi tiêu chí trên biểu mẫu khác tiêu chí của kết quả đang hiện. **Chỉ đổi số khách** (cùng ngày, tiêu chí hợp lệ, lựa chọn đủ chỗ theo ADR 006: người lớn + trẻ em ≤ tổng sức chứa × số lượng; lựa chọn rỗng cũng được) thì website áp dụng ngay vào kết quả đang hiện và URL, giữ lựa chọn, không tìm lại, không tự báo giá: tìm phòng của PMS không lọc hay tính giá theo số khách. Không đủ chỗ hoặc đổi ngày thì vẫn phải tìm lại; PMS vẫn kiểm sức chứa khi báo giá | Issue #7, WEB-04; PO 2026-12-03 |
 | BR6-04 | **Hết phòng** (PMS trả `soldOut`) khác **lỗi tải**. Loại phòng PMS không trả trong kết quả thì không hiện và không gắn nhãn hết phòng | AC-04 |
 | BR6-05 | Một lần đặt chọn được **nhiều loại phòng**; số lượng mỗi loại từ 0 tới `maxSelectable`, nên không vượt số còn trống | PO; hợp đồng |
 | BR6-06 | **PMS quyết** sức chứa và tính hợp lệ của toàn bộ lựa chọn khi báo giá; website hiện sức chứa, không tự chặn | PO; ADR 006 |
@@ -172,7 +172,7 @@ Thông báo nằm trong panel "Lựa chọn của bạn" (G3), mất khi tiêu c
 | Tình huống | Mã | Khách thấy | Hành động | Khung |
 | --- | --- | --- | --- | --- |
 | Đang tìm | — | khung chờ hàng phòng khi tìm tại chỗ; spinner hiện có khi chuyển trang | — | G5 |
-| Tiêu chí đã đổi, chưa tìm lại | — | "Tiêu chí đã đổi"; "Xem tổng giá" vô hiệu; báo giá bị xóa | Tìm phòng | G3 |
+| Tiêu chí đã đổi, chưa tìm lại (đổi ngày, hoặc số khách vượt sức chứa của lựa chọn; BR6-03) | — | "Tiêu chí đã đổi"; "Xem tổng giá" vô hiệu; báo giá bị xóa | Tìm phòng | G3 |
 | Dữ liệu nhập sai | kiểm tại website; `INVALID_INPUT` | lỗi cạnh trường | sửa | G5 |
 | Không loại phòng nào | danh sách rỗng | "Chưa có phòng phù hợp cho ngày đã chọn" | đổi ngày, liên hệ | G5 |
 | Mọi loại hết phòng | `soldOut` | câu gợi ý và các hàng gắn nhãn | đổi ngày | G5 |

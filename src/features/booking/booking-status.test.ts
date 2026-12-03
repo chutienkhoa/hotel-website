@@ -116,8 +116,8 @@ describe('adapter getBookingStatus', () => {
     expect(await getBookingStatus(KEY)).toMatchObject({ ok: true, data: fixture(name) })
   })
 
-  it('có đủ 19 fixture trạng thái (gồm 2 có mã QR); khóa chỉ ở header', async () => {
-    expect(STATUS_FIXTURES).toHaveLength(19)
+  it('có đủ 23 fixture trạng thái (gồm 4 có mã QR, 3 có mã ngân hàng, 1 ngân hàng khác); khóa chỉ ở header', async () => {
+    expect(STATUS_FIXTURES).toHaveLength(23)
     await getBookingStatus(KEY)
     const [request] = mock.requests
     expect(request!.url).toBe('/api/public/v1/bookings/status')
@@ -439,5 +439,28 @@ describe('cửa status', () => {
   it('không có lượt đặt: không gọi PMS', async () => {
     expect((await browser().status()).body).toEqual({ status: 'none' })
     expect(mock.requests).toHaveLength(0)
+  })
+})
+
+// Logo ngân hàng (PMS-WEB-03): `recipient.bankCode` của PMS, chuyển tiếp nguyên văn; không suy từ tên hay mã QR.
+describe('mã ngân hàng của tài khoản nhận (bản đọc hiện tại)', () => {
+  const view = (name: string) => currentView(booking(name), 'vi')
+
+  it.each([
+    ['confirmed.deposit-awaiting-qr-bank-code'],
+    ['confirmed.deposit-grace-qr-bank-code'],
+    ['confirmed.deposit-awaiting-bank-code'],
+  ])('%s: có mã thì chuyển tiếp, có hay không có mã QR', (name) => {
+    expect(view(name)).toMatchObject({
+      deposit: { recipient: { bankName: 'Vietcombank', bankCode: 'VCB' } },
+    })
+  })
+
+  it.each([
+    ['confirmed.deposit-awaiting-other-bank'],
+    ['confirmed.deposit-awaiting'],
+    ['confirmed.deposit-awaiting-qr'],
+  ])('%s (ngân hàng khác, PMS cũ): không có khóa `bankCode`', (name) => {
+    expect(JSON.stringify(view(name))).not.toContain('bankCode')
   })
 })

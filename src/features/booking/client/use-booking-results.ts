@@ -26,6 +26,7 @@ import type { OfferedRoom, RoomExtras, RoomFacts, SearchResponse } from '../view
 import { requestQuote, requestSearch } from './api'
 import { deadlineIn, secondsUntil } from './countdown'
 import {
+  applyGuestChange,
   isStale,
   pricesDiffer,
   pruneSelection,
@@ -178,6 +179,20 @@ export function useBookingResults(start: ResultsStart, extras: RoomExtras = {}) 
     update(() => ({ quote: IDLE, priceUpdated: false }))
   }, [setHandoff, update])
 
+  /**
+   * Chỉ số khách đổi mà kết quả đang hiện còn dùng được (`applyGuestChange`): áp dụng ngay, giữ lựa chọn và số
+   * lượng, không gọi PMS, không tự lấy báo giá. Không thì giữ trạng thái "tiêu chí đã đổi". `true` khi đã áp dụng.
+   */
+  const applyGuests = useCallback((): boolean => {
+    const { draft, shown, selection, searching } = latest.current
+    if (searching) return false
+    const applied = applyGuestChange(draft, shown, selection, !earliestStayErrors(draft))
+    if (!applied) return false
+    update(() => ({ shown: applied, requested: applied.stay }))
+    writeUrl(applied.stay, selection, 'replaceState')
+    return true
+  }, [update])
+
   const search = useCallback(
     async (stay: StayCriteria, { selection, history, refresh, keep }: SearchOptions = {}) => {
       const run = searchRun.current
@@ -226,8 +241,10 @@ export function useBookingResults(start: ResultsStart, extras: RoomExtras = {}) 
         selectionDropped: refresh ? false : pruned.changed,
       }))
       if (history) writeUrl(stay, pruned.lines, history)
+      // Khách đổi số khách trong lúc đang tìm.
+      if (!refresh) applyGuests()
     },
-    [dropQuote, locale, update],
+    [applyGuests, dropQuote, locale, update],
   )
 
   /** URL là nguồn của tiêu chí: Back, Forward, trang phục hồi. */
@@ -303,8 +320,9 @@ export function useBookingResults(start: ResultsStart, extras: RoomExtras = {}) 
         for (const field of Object.keys(patch) as CriteriaField[]) delete errors[field]
         return { draft: { ...s.draft, ...patch }, errors }
       })
+      applyGuests()
     },
-    [dropQuote, update],
+    [applyGuests, dropQuote, update],
   )
 
   /** Trả ô sai đầu tiên để đặt focus; không gọi PMS khi tiêu chí sai (AC-F6-02). */
@@ -338,9 +356,10 @@ export function useBookingResults(start: ResultsStart, extras: RoomExtras = {}) 
       ).lines
       dropQuote()
       update(() => ({ selection: next, selectionDropped: false }))
-      writeUrl(shown.stay, next, 'replaceState')
+      // Số khách đang chờ tìm lại có thể vừa đủ chỗ với lựa chọn mới.
+      if (!applyGuests()) writeUrl(shown.stay, next, 'replaceState')
     },
-    [dropQuote, update],
+    [applyGuests, dropQuote, update],
   )
 
   const getQuote = useCallback(async () => {

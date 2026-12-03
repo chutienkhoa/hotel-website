@@ -31,6 +31,7 @@ import type {
 import { Link } from '@/i18n/navigation'
 import { CopyButton } from '../booking/checkout/CopyButton'
 import { renderableQr } from '@/features/payment/qr-input'
+import { BankName } from '../payment/BankName'
 import { ColumnHeading, DepositColumns } from '../payment/DepositColumns'
 import { VietQrCode, VietQrNotes } from '../payment/VietQrCode'
 import { TEXT_LINK } from './shared'
@@ -335,7 +336,9 @@ function Transfer({ deposit }: { deposit: Extract<OpenDeposit, { state: 'awaitin
     <>
       <ColumnHeading icon={Landmark}>{t('transferTitle')}</ColumnHeading>
       <dl className="mt-1 divide-y divide-border-soft">
-        <Row label={t('bank')}>{transfer.bankName}</Row>
+        <Row label={t('bank')}>
+          <BankName name={transfer.bankName} code={transfer.bankCode} />
+        </Row>
         <Row label={t('accountNumber')}>
           <Copyable label={t('accountNumber')} value={transfer.accountNumber} />
         </Row>

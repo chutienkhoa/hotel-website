@@ -39,6 +39,10 @@ export type BookingStatusResponse =
                 transferReference: string
                 recipient: {
                   bankName: string
+                  /**
+                   * Stable bank directory code of the frozen bank account revision (the code of src/main/resources/vietqr/banks.json whose bin equals the revision's bankBin). Optional and never null: omitted when the revision has no BIN ("Other bank") or the BIN is not in the directory. Identifies the bank for display only (logo); independent of VietQR availability.
+                   */
+                  bankCode?: string
                   accountNumber: string
                   accountHolder: string
                   branch?: string

@@ -53,6 +53,8 @@ export type DepositView =
       qrPayload?: string
       recipient?: {
         bankName: string
+        /** Mã danh mục ngân hàng do PMS gửi (chỉ ở bản đọc hiện tại), để chọn logo. Vắng: biểu tượng chung. */
+        bankCode?: string
         accountNumber: string
         accountHolder: string
         branch?: string

@@ -141,6 +141,10 @@ function depositView(booking: Booking, deposit: Deposit, locale: Locale): Manage
           transfer: {
             reference: instruction.transferReference,
             bankName: instruction.recipient.bankName,
+            // Mã danh mục ngân hàng (PMS-WEB-03, logo): chỉ khi PMS gửi; không suy từ tên hay mã QR.
+            ...(instruction.recipient.bankCode === undefined
+              ? {}
+              : { bankCode: instruction.recipient.bankCode }),
             accountNumber: instruction.recipient.accountNumber,
             accountHolder: instruction.recipient.accountHolder,
             ...(instruction.recipient.branch === undefined

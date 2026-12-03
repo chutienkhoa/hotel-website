@@ -4,6 +4,7 @@ import vi from '../messages/vi.json'
 import { E2E_ORIGIN, MOCK_PMS_ORIGIN, SECRET_SENTINEL } from './support/env'
 import { enqueue, resetMock, useDemoData as showDemoData } from './support/mock-control'
 import { fixture } from './support/pms-contract'
+import { expectBankLogo } from './support/bank-logo'
 import { decodeDownloadedQr } from './support/qr-decode'
 import type { MockRequest } from './support/mock-pms/server.mjs'
 
@@ -897,6 +898,56 @@ test.describe('mã QR VietQR (PMS-WEB-03)', () => {
     await expect(heading(page, checkout.result.confirmedTitle)).toBeVisible()
     expect(await count(request, 'getBookingStatus')).toBe(0)
   })
+
+  // Logo ngân hàng (PMS-WEB-03): theo `recipient.bankCode` của lần hỏi trạng thái hiện tại (cùng lần lấy mã QR). Fixture
+  // của PMS là Vietcombank (`VCB`); các mã khác đổi trên bản sao fixture, tên ngân hàng giữ nguyên để chứng minh website
+  // chọn logo theo mã, không theo tên.
+  for (const [label, source, code, shown, locale] of [
+    ['VCB có VietQR', 'confirmed.deposit-awaiting-qr-bank-code', undefined, 'VCB', 'vi'],
+    ['MB không VietQR (cờ tắt)', 'confirmed.deposit-awaiting-bank-code', 'MB', 'MB', 'vi'],
+    ['ACB có VietQR, EN', 'confirmed.deposit-awaiting-qr-bank-code', 'ACB', 'ACB', 'en'],
+    ['TCB gia hạn', 'confirmed.deposit-grace-qr-bank-code', 'TCB', 'TCB', 'vi'],
+    ['mã chưa có logo', 'confirmed.deposit-awaiting-bank-code', 'ZZBANK', 'generic', 'vi'],
+    [
+      'ngân hàng khác (không mã)',
+      'confirmed.deposit-awaiting-other-bank',
+      undefined,
+      'generic',
+      'en',
+    ],
+  ] as const) {
+    test(`logo ngân hàng: ${label}`, async ({ page, request }) => {
+      await page.setViewportSize(DESKTOP)
+      const seen = watch(page)
+      const messages = locale === 'en' ? en : vi
+      await bookWithDeposit(page, request, locale === 'en' ? '/en' : '', messages)
+      const body = fixture(`booking-status.${source}`)
+      if (code) body.booking.deposit.instruction.recipient.bankCode = code
+      await enqueue(
+        request,
+        'getBookingStatus',
+        {
+          kind: 'raw',
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        },
+        1,
+      )
+      await send(page, messages.booking.checkout.actions.submitInstant)
+      await expect(heading(page, messages.booking.checkout.result.confirmedTitle)).toBeVisible()
+      await expectBankLogo(page, shown)
+      await expect(main(page)).toContainText(body.booking.deposit.instruction.recipient.bankName)
+      for (const width of [320, 768, 1440]) {
+        await page.setViewportSize({ width, height: 900 })
+        expect(await overflow(page), `cuộn ngang ở ${width}`).toBeLessThanOrEqual(0)
+      }
+      expect(
+        seen.urls.filter((url) => !/^(data:|blob:)/.test(url) && !url.startsWith(E2E_ORIGIN)),
+      ).toEqual([])
+      expect(seen.errors).toEqual([])
+    })
+  }
 
   test('EN: mã, số tiền và nút lưu theo ngôn ngữ; không tràn ngang ở 320, 390, 768, 1440', async ({
     page,

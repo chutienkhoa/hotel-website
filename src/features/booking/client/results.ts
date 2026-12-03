@@ -58,3 +58,47 @@ export function pricesDiffer(quote: QuoteView, rooms: readonly OfferedRoom[]): b
 /** Tiêu chí trên biểu mẫu khác tiêu chí của kết quả đang hiện: không được lấy báo giá (BR6-03). */
 export const isStale = (draft: StayCriteria, shown: Shown | undefined): boolean =>
   shown !== undefined && !sameStay(draft, shown.stay)
+
+/**
+ * Lựa chọn đủ chỗ cho số khách theo quy tắc sức chứa công khai của PMS (ADR 006, `GuestCapacityRules`): người lớn
+ * cộng trẻ em không quá tổng `capacity × số lượng` của cả lựa chọn; không có giới hạn riêng cho người lớn hay trẻ em.
+ * Lựa chọn rỗng thì không có phòng nào phải chứa. Phòng không có trong kết quả thì không xác định được: coi là không đủ.
+ */
+export function selectionFits(
+  stay: Pick<StayCriteria, 'adults' | 'children'>,
+  selection: readonly SelectionLine[],
+  rooms: readonly OfferedRoom[],
+): boolean {
+  let total = 0
+  for (const line of selection) {
+    const room = rooms.find((item) => item.slug === line.slug)
+    if (!room || !Number.isInteger(room.capacity) || room.capacity < 1) return false
+    total += room.capacity * line.quantity
+  }
+  return selection.length === 0 || stay.adults + stay.children <= total
+}
+
+/**
+ * Chỉ số khách đổi: áp dụng ngay vào kết quả đang hiện, không tìm lại, khi kết quả đó còn dùng được. Tìm phòng của PMS
+ * chỉ kiểm khoảng số khách, không lọc hay tính giá theo số khách (PMS-0034 BE-13), nên với cùng ngày danh sách, tồn
+ * phòng và giá không đổi. Cần: kết quả `ok`, cùng ngày, tiêu chí hợp lệ (`valid`, từ `earliestStayErrors`) và lựa
+ * chọn đủ chỗ. Trả kết quả mang tiêu chí mới; `undefined` khi phải giữ trạng thái "tiêu chí đã đổi". PMS vẫn kiểm lại
+ * sức chứa khi báo giá (BR6-06).
+ */
+export function applyGuestChange(
+  draft: StayCriteria,
+  shown: Shown | undefined,
+  selection: readonly SelectionLine[],
+  valid: boolean,
+): Shown | undefined {
+  if (!shown || shown.response.status !== 'ok' || !valid || sameStay(draft, shown.stay)) {
+    return undefined
+  }
+  if (draft.checkIn !== shown.stay.checkIn || draft.checkOut !== shown.stay.checkOut) {
+    return undefined
+  }
+  const { result } = shown.response
+  if (!selectionFits(draft, selection, result.rooms)) return undefined
+  const stay: StayCriteria = { ...draft }
+  return { ...shown, stay, response: { status: 'ok', result: { ...result, stay } } }
+}

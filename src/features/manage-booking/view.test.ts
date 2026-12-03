@@ -42,6 +42,9 @@ describe('mọi fixture chi tiết của hợp đồng', () => {
     'room-type-code-unavailable': 'confirmed',
     'time-zone-other': 'confirmed',
     'deposit-awaiting-qr': 'deposit-awaiting',
+    'deposit-awaiting-bank-code': 'deposit-awaiting',
+    'deposit-awaiting-qr-bank-code': 'deposit-awaiting',
+    'deposit-awaiting-other-bank': 'deposit-awaiting',
   }
 
   it('bảng này phủ đủ fixture trong manifest', () => {
@@ -457,5 +460,35 @@ describe('chỉ trường công khai được phép', () => {
     const result = view(load('cancellable'), 'en')
     expect(result.stay).toMatchObject({ nights: 3, adults: 2, children: 0 })
     expect(result.total.replace(/\s/g, ' ')).toContain('3,300,000')
+  })
+})
+
+// Logo ngân hàng (PMS-WEB-03): `recipient.bankCode` của PMS, chuyển tiếp nguyên văn; không suy từ tên hay mã QR.
+describe('mã ngân hàng của tài khoản nhận', () => {
+  it.each([['deposit-awaiting-qr-bank-code'], ['deposit-awaiting-bank-code']])(
+    '%s: có mã thì chuyển tiếp, có hay không có mã QR',
+    (name) => {
+      expect(view(load(name)).deposit).toMatchObject({
+        transfer: { bankName: 'Vietcombank', bankCode: 'VCB' },
+      })
+    },
+  )
+
+  it.each([['deposit-awaiting-other-bank'], ['deposit-awaiting'], ['deposit-awaiting-qr']])(
+    '%s (ngân hàng khác, PMS cũ): không có khóa `bankCode`, tên ngân hàng của PMS giữ nguyên',
+    (name) => {
+      const data = load(name)
+      const result = view(data)
+      expect(result.deposit).toMatchObject({
+        transfer: { bankName: data.booking.deposit!.instruction!.recipient.bankName },
+      })
+      expect(JSON.stringify(result)).not.toContain('bankCode')
+    },
+  )
+
+  it('chờ hủy: không có tài khoản nhận nên không có mã', () => {
+    const data = load('deposit-awaiting-bank-code')
+    data.booking.deposit!.state = 'CANCEL_PENDING'
+    expect(JSON.stringify(view(data))).not.toContain('bankCode')
   })
 })

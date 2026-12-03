@@ -106,8 +106,8 @@ describe('detail', () => {
     .filter((row) => row.schema === 'schemas/manage-detail-response.schema.json')
     .map((row) => row.fixture.replace(/^fixtures\//, '').replace(/\.json$/, ''))
 
-  it('có 12 fixture chi tiết (gồm 1 có mã QR)', () => {
-    expect(details).toHaveLength(12)
+  it('có 15 fixture chi tiết (gồm 2 có mã QR, 2 có mã ngân hàng, 1 ngân hàng khác)', () => {
+    expect(details).toHaveLength(15)
   })
 
   it.each(details)('%s đi qua nguyên văn', async (name) => {
