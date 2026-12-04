@@ -353,7 +353,16 @@ function Transfer({ deposit }: { deposit: Extract<OpenDeposit, { state: 'awaitin
 }
 
 /** "Thông tin thanh toán" (S05): đúng số tiền, hạn và tài khoản PMS đang trả. */
-export function DepositCard({ deposit, total }: { deposit: ManageDeposit; total: string }) {
+export function DepositCard({
+  deposit,
+  total,
+  status,
+}: {
+  deposit: ManageDeposit
+  total: string
+  /** Dòng tự kiểm tra cọc (PMS-SEPAY M6), dưới dải trạng thái cọc; chỉ khi cọc đang thu. */
+  status?: ReactNode
+}) {
   const t = useTranslations('manageBooking.deposit')
   const heading = useId()
   const { key, box } = BANNER[deposit.state]
@@ -391,6 +400,7 @@ export function DepositCard({ deposit, total }: { deposit: ManageDeposit; total:
           </p>
         ) : null}
       </div>
+      {payable ? status : null}
       {payable ? (
         <>
           <div className="mt-3">

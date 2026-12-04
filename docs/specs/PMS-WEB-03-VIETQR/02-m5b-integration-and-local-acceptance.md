@@ -1,5 +1,7 @@
 # PMS-WEB-03 VietQR: Website M5B, tích hợp và hướng dẫn nghiệm thu LOCAL
 
+> **2026-12-04 (PMS-SEPAY M6):** các câu "không polling / không tự hỏi lại" dưới đây đã được thay bằng việc tự kiểm tra trạng thái cọc có giới hạn theo D8: xem [05-m6-deposit-auto-refresh.md](05-m6-deposit-auto-refresh.md). Các quy tắc QR khác giữ nguyên.
+
 **Ngày:** 2026-12-03 · **Nguồn hợp đồng cuối:** `hotel/docs/specs/PMS-WEB-03/04-m4b-vietqr-implementation.md` (mục 10, 11) và `src/test/resources/contracts/public-api-v1/pms-web-03-qr/` · **Trạng thái (PO 2026-12-03):** **M5B: Technical Accepted.** Bố cục thẻ cọc (Kết quả đặt phòng và Quản lý đặt phòng): **Technical Accepted và PO LOCAL Accepted** (mục 10). Nghiệm thu nghiệp vụ LOCAL chung (M6): **chờ**. **M6: chờ** (cần PMS M4C hoàn tất, đang làm ở phiên PMS riêng, và PO ra lệnh chạy chung). **B-1 và B-2 mở.** PMS-WEB-08 tích hợp LOCAL: **chờ**. FE-09 và FE-10: chưa hoàn thành. Chưa commit, chưa deploy. Không bật VietQR trên STAGING hay PRODUCTION. Không tuyên bố tương thích ứng dụng ngân hàng thật.
 
 Hợp đồng cuối của PMS thay các giả định tạm của [01](01-website-m5a-m5b.md). Điểm khác biệt đã xử lý: payload tối đa **255** ký tự (M5A để trần 512 khi vẽ; giữ nguyên làm lớp an toàn khi vẽ, hợp đồng chặt hơn ở validator), `qr` nằm trong `deposit.instruction` nên không thể có khi PMS không phát hướng dẫn chuyển khoản.

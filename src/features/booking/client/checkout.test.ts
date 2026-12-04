@@ -3,7 +3,13 @@ import { describe, expect, it, vi } from 'vitest'
 import { flowReducer, INITIAL_FLOW } from '../flow/reducer'
 import { createFlowStore } from '../flow/store'
 import type { BookingHandoff } from '../handoff'
-import { AUTO_CHECKS, createCheckout, SUBMIT_TIMEOUT_MS } from './checkout'
+import {
+  AUTO_CHECKS,
+  awaitingDeposit,
+  createCheckout,
+  depositWatchKey,
+  SUBMIT_TIMEOUT_MS,
+} from './checkout'
 
 type Step = unknown | Error | 'hang'
 
@@ -324,5 +330,173 @@ describe('mã QR sau khi đặt phòng (PMS-WEB-03)', () => {
     await checkout.refresh('en')
     expect(store.get().result).toEqual({ kind: 'unverified', reference: 'R' })
     expect(JSON.stringify(store.get().result)).not.toContain('qrPayload')
+  })
+})
+
+// PMS-SEPAY D8, M6: lần TỰ kiểm tra cọc của trang kết quả. Chỉ đọc, không đối soát, không gia hạn cookie.
+describe('tự kiểm tra cọc (PMS-SEPAY M6)', () => {
+  const required = (extra: Record<string, unknown> = {}) => ({
+    state: 'required' as const,
+    status: 'AWAITING_DEPOSIT' as const,
+    amount: '20.000 ₫',
+    received: '0 ₫',
+    outstanding: '20.000 ₫',
+    deadlineAt: '2026-12-05T09:30:00Z',
+    graceEndsAt: '2026-12-05T10:00:00Z',
+    timeZone: 'Asia/Ho_Chi_Minh',
+    transferReference: 'JX0V7BTTFY',
+    qrPayload: 'SYNTHETIC-PAYLOAD-20000',
+    recipient: { bankName: 'MB', accountNumber: '1', accountHolder: 'H' },
+    ...extra,
+  })
+  const confirmed = (deposit: unknown, reference = 'JX0V7BTTFY') => ({
+    status: 'booked',
+    result: { kind: 'confirmed', reference, total: '500.000 ₫', deposit },
+  })
+  const awaiting = confirmed(required())
+
+  /** Trang kết quả mở lại, đã có trạng thái hiện tại đang chờ cọc. */
+  async function shown(script: Step[]) {
+    const env = setup([awaiting, ...script])
+    env.store.reset()
+    await env.checkout.resume('vi')
+    env.calls.length = 0
+    return env
+  }
+
+  it('chỉ đặt phòng đã xác nhận, cọc đang chờ và vừa đọc trạng thái hiện tại mới được tự kiểm tra', () => {
+    expect(awaitingDeposit(awaiting.result as never)).toBe(true)
+    expect(awaitingDeposit(confirmed(required({ status: 'GRACE' })).result as never)).toBe(true)
+    for (const deposit of [
+      required({ status: 'CANCEL_PENDING' }),
+      // Phản hồi lúc gửi: chưa có số còn thiếu.
+      required({ outstanding: undefined, received: undefined }),
+      { state: 'paid', amount: '1', received: '1' },
+      { state: 'none' },
+      { state: 'unknown' },
+    ]) {
+      expect(awaitingDeposit(confirmed(deposit).result as never)).toBe(false)
+    }
+    expect(awaitingDeposit({ kind: 'unverified', reference: 'R' })).toBe(false)
+  })
+
+  it('khóa phiên xem theo mã đặt phòng; không có khi chưa xong hoặc không chờ cọc', async () => {
+    const { store } = await shown([])
+    expect(depositWatchKey(store.get())).toBe('result:JX0V7BTTFY')
+    expect(depositWatchKey(INITIAL_FLOW)).toBeUndefined()
+  })
+
+  it('một lời đọc "watch", không attemptId; vẫn chờ cọc thì tiếp tục', async () => {
+    const { store, checkout, calls } = await shown([awaiting])
+    expect(await checkout.poll('vi')).toEqual({ kind: 'continue' })
+    expect(calls.map((call) => [call.path, call.body])).toEqual([
+      ['/api/booking/status', { locale: 'vi', watch: true }],
+    ])
+    expect(store.get().result).toEqual(awaiting.result)
+  })
+
+  it('cọc một phần: số tiền và mã QR mới thay tại chỗ, mã chuyển khoản giữ nguyên', async () => {
+    const partial = confirmed(
+      required({ received: '5.000 ₫', outstanding: '15.000 ₫', qrPayload: 'SYNTHETIC-15000' }),
+    )
+    const { store, checkout } = await shown([partial])
+    expect(await checkout.poll('vi')).toEqual({ kind: 'continue' })
+    const { result } = store.get()
+    expect(result).toEqual(partial.result)
+    expect(result?.kind === 'confirmed' && result.deposit.state === 'required').toBe(true)
+  })
+
+  it('đủ cọc: hiện "đã đặt cọc" và dừng', async () => {
+    const paid = confirmed({ state: 'paid', amount: '20.000 ₫', received: '20.000 ₫' })
+    const { store, checkout } = await shown([paid])
+    expect(await checkout.poll('vi')).toEqual({ kind: 'settled' })
+    expect(store.get().result).toEqual(paid.result)
+    expect(JSON.stringify(store.get().result)).not.toContain('qrPayload')
+  })
+
+  it('đã hủy vì quá hạn cọc: hiện trạng thái PMS và dừng', async () => {
+    const cancelled = {
+      status: 'booked',
+      result: {
+        kind: 'lifecycle',
+        status: 'CANCELLED',
+        reference: 'JX0V7BTTFY',
+        total: '500.000 ₫',
+        deposit: { state: 'timed-out', amount: '20.000 ₫', received: '0 ₫' },
+      },
+    }
+    const { store, checkout } = await shown([cancelled])
+    expect(await checkout.poll('vi')).toEqual({ kind: 'settled' })
+    expect(store.get().result).toEqual(cancelled.result)
+  })
+
+  it.each([
+    ['mất mạng', new Error('offline'), { kind: 'failed' }],
+    ['lỗi máy chủ', 'Bad gateway', { kind: 'failed' }],
+    [
+      'không đọc được PMS',
+      { status: 'booked', result: { kind: 'unverified', reference: 'JX0V7BTTFY' } },
+      { kind: 'failed' },
+    ],
+    ['hết phiên xem kết quả', { status: 'none' }, { kind: 'failed' }],
+    ['cookie nay của đặt phòng khác', confirmed(required(), 'KHAC123456'), { kind: 'failed' }],
+    [
+      'bị giới hạn',
+      { status: 'limited', retryAfterSeconds: 30 },
+      { kind: 'limited', retryAfterSeconds: 30 },
+    ],
+  ])(
+    '%s: giữ đặt phòng và thông tin cọc, bỏ mã QR, dừng; không nói đã trả hay chưa',
+    async (_, answer, tick) => {
+      const { store, checkout } = await shown([answer])
+      expect(await checkout.poll('vi')).toEqual(tick)
+      const { phase, result } = store.get()
+      expect(phase).toBe('done')
+      expect(result?.kind).toBe('confirmed')
+      if (result?.kind !== 'confirmed' || result.deposit.state !== 'required') throw new Error()
+      expect(result.reference).toBe('JX0V7BTTFY')
+      expect(result.deposit.outstanding).toBe('20.000 ₫')
+      expect(result.deposit.transferReference).toBe('JX0V7BTTFY')
+      expect(result.deposit.qrPayload).toBeUndefined()
+    },
+  )
+
+  it('không còn chờ cọc hoặc đang đọc lại theo ngôn ngữ khác: không gửi gì', async () => {
+    const { checkout, calls } = await shown([])
+    expect(await checkout.poll('en')).toEqual({ kind: 'skipped' })
+    expect(calls).toHaveLength(0)
+    const idle = setup([])
+    expect(await idle.checkout.poll('vi')).toEqual({ kind: 'settled' })
+    expect(idle.calls).toHaveLength(0)
+  })
+
+  it('khách đang bấm kiểm tra: lần tự đọc nhường, không chồng request', async () => {
+    const { checkout, calls } = await shown(['hang'])
+    const manual = checkout.refresh('vi')
+    expect(await checkout.poll('vi')).toEqual({ kind: 'skipped' })
+    expect(calls.filter((call) => call.body.watch)).toHaveLength(0)
+    void manual
+  })
+
+  it('kết quả bị thay trong lúc chờ (đổi ngôn ngữ): bản đọc tự động bị bỏ', async () => {
+    const { store, checkout } = await shown([
+      confirmed(required({ received: '5.000 ₫', outstanding: '15.000 ₫' })),
+    ])
+    const polling = checkout.poll('vi')
+    store.dispatch({
+      type: 'result/refreshed',
+      result: { kind: 'unverified', reference: 'JX0V7BTTFY' },
+      locale: 'en',
+    })
+    expect(await polling).toEqual({ kind: 'continue' })
+    expect(store.get().result).toEqual({ kind: 'unverified', reference: 'JX0V7BTTFY' })
+  })
+
+  it('không bao giờ gửi lại đặt phòng hay đối soát', async () => {
+    const { checkout, paths } = await shown([awaiting, new Error('offline')])
+    await checkout.poll('vi')
+    await checkout.poll('vi')
+    // Chỉ đọc trạng thái; việc dừng sau lỗi thuộc bộ tự kiểm tra (deposit-watch).
+    expect(paths()).toEqual(['status', 'status'])
   })
 })

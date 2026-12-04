@@ -1,5 +1,7 @@
 # PMS-WEB-03 VietQR: phía Website, M5A và M5B
 
+> **2026-12-04 (PMS-SEPAY M6):** các câu "không polling / không tự hỏi lại" dưới đây đã được thay bằng việc tự kiểm tra trạng thái cọc có giới hạn theo D8: xem [05-m6-deposit-auto-refresh.md](05-m6-deposit-auto-refresh.md). Các quy tắc QR khác giữ nguyên.
+
 **Ngày:** 2026-12-02 · **Nguồn thiết kế:** `hotel/docs/specs/PMS-WEB-03/03-m4a-vietqr-verification-and-design.md` (PMS M4A, chờ PO duyệt; PMS M4B đang làm) · **Trạng thái:** **M5A đã làm; M5B đã làm ngày 2026-12-03 sau khi PMS M4B công bố hợp đồng cuối: xem [02](02-m5b-integration-and-local-acceptance.md).** Mục 6 và 7 dưới đây là kế hoạch ban đầu; hợp đồng cuối của PMS và 02 thay thế khi khác. **Không bật VietQR trên STAGING hay PRODUCTION.**
 
 ## 1. Chia M5

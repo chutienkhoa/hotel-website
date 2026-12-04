@@ -5,6 +5,7 @@
 // - Trạng thái hủy chưa rõ gắn với đúng phiên đang xem (`viewId`): phiên khác không thừa hưởng, không gửi lại được.
 
 import { deadlineIn, secondsUntil, type Deadline } from '@/features/booking/client/countdown'
+import type { WatchTick } from '@/features/payment/client/deposit-watch'
 import { checkLookup, normalizeReference } from '../input'
 import type {
   CancelRefusal,
@@ -107,6 +108,37 @@ export type ManageApi = {
 const API: ManageApi = { requestLink, readBooking, cancelBooking, closeSession, openLink }
 
 export type ManagePage = 'lookup' | 'booking'
+
+/** Đặt phòng đã xác nhận và cọc đang thu (chờ cọc hoặc gia hạn; không gồm chờ hủy). */
+export function awaitingDeposit(booking: ManageBookingView | undefined): boolean {
+  const state = booking?.deposit?.state
+  return booking?.status === 'CONFIRMED' && (state === 'awaiting' || state === 'grace')
+}
+
+/**
+ * Phiên xem của việc tự kiểm tra cọc (PMS-SEPAY D8, M6): theo `viewId`; vắng khi không tự kiểm tra. Không tự kiểm tra
+ * khi đang gửi hoặc còn lệnh hủy chưa rõ, hay đang đóng phiên.
+ */
+export function depositWatchKey({
+  session,
+  cancel,
+}: Pick<ManageState, 'session' | 'cancel'>): string | undefined {
+  if (session.phase !== 'ready' || session.viewId === undefined) return undefined
+  if (cancel.sending || cancel.open || cancel.result?.kind === 'cancelled' || session.closing) {
+    return undefined
+  }
+  return awaitingDeposit(session.booking) ? `manage:${session.viewId}` : undefined
+}
+
+/** Không đọc được trạng thái mới: không giữ mã QR cũ (PMS-WEB-03 M5B mục 6); phần còn lại giữ nguyên. */
+function withoutQr(booking: ManageBookingView): ManageBookingView {
+  const { deposit } = booking
+  if (deposit?.state !== 'awaiting' && deposit?.state !== 'grace') return booking
+  if (deposit.transfer?.qrPayload === undefined) return booking
+  const transfer = { ...deposit.transfer }
+  delete transfer.qrPayload
+  return { ...booking, deposit: { ...deposit, transfer } }
+}
 
 export function createManageController({
   api = API,
@@ -223,6 +255,37 @@ export function createManageController({
     const response = await api.readBooking({ locale })
     if (ticket !== reads) return
     applyDetail(response, afterCancel)
+  }
+
+  /**
+   * Một lần TỰ kiểm tra cọc (PMS-SEPAY D8, M6): cùng lời đọc chi tiết (không ghi lại cookie, nên phiên không được gia
+   * hạn), nhưng không hiện trạng thái "đang cập nhật". Đọc được: áp dụng như mọi lần đọc (kể cả hết phiên, đổi phiên).
+   * Không đọc được hoặc bị giới hạn: giữ đặt phòng đang hiện, bỏ mã QR, dừng tự kiểm tra; không kết luận gì về tiền.
+   */
+  async function poll(locale: Locale): Promise<WatchTick> {
+    const { session, cancel } = state
+    if (session.phase !== 'ready' || !awaitingDeposit(session.booking)) return { kind: 'settled' }
+    // Khách đang thao tác (đọc lại, hủy, đóng phiên) hoặc vừa đổi ngôn ngữ: lần đó quyết định.
+    if (session.refreshing || cancel.sending || cancel.open || session.closing) {
+      return { kind: 'skipped' }
+    }
+    if (language !== locale) return { kind: 'skipped' }
+    const ticket = ++reads
+    const viewId = session.viewId
+    const response = await api.readBooking({ locale })
+    // Đã gửi (tính lượt) nhưng một lần đọc hay thao tác mới hơn đã thay: lần đó quyết định.
+    if (ticket !== reads) return { kind: 'continue' }
+    if (response.status === 'ok' || response.status === 'none' || response.status === 'expired') {
+      applyDetail(response, false)
+      return state.session.viewId === viewId && awaitingDeposit(state.session.booking)
+        ? { kind: 'continue' }
+        : { kind: 'settled' }
+    }
+    const shown = state.session.booking
+    if (shown) setSession({ booking: withoutQr(shown) })
+    return response.status === 'limited'
+      ? { kind: 'limited', retryAfterSeconds: response.retryAfterSeconds }
+      : { kind: 'failed' }
   }
 
   /** Trang chi tiết đã đóng: dữ liệu đặt phòng không ở lại bộ nhớ; giữ phiên đang xem và lần hủy chưa rõ. */
@@ -463,6 +526,7 @@ export function createManageController({
     },
 
     load,
+    poll,
     /** Trang hiện lại từ bộ nhớ của trình duyệt: không tin dữ liệu cũ, bỏ rồi đọc lại. */
     async restore(locale: Locale): Promise<void> {
       checkExpiry()

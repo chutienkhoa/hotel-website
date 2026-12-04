@@ -1,8 +1,15 @@
 // Trình duyệt chạy luồng đặt phòng qua ba cửa của website (FE-07/02 mục 9). Không tự gửi lại lần đặt: chỉ tự HỎI
 // trạng thái vài lần khi kết quả chưa rõ. Không giữ gì ngoài bộ nhớ của trang.
 
-import type { AttemptResponse, Locale, StatusResponse, SubmitResponse } from '../checkout-model'
-import { canCheck, canSubmit } from '../flow/reducer'
+import type { WatchTick } from '@/features/payment/client/deposit-watch'
+import type {
+  AttemptResponse,
+  BookingResultView,
+  Locale,
+  StatusResponse,
+  SubmitResponse,
+} from '../checkout-model'
+import { canCheck, canSubmit, type FlowState } from '../flow/reducer'
 import type { FlowStore } from '../flow/store'
 
 /** Dài hơn hạn 20 giây của lời gọi gửi đặt phòng tới PMS. */
@@ -74,6 +81,34 @@ const STATUS: Shapes<StatusResponse['status']> = {
   invalid: bare,
   limited: withWait,
   unavailable: bare,
+}
+
+/**
+ * Kết quả đang hiện là đặt phòng đã xác nhận, cọc đang chờ (chờ cọc hoặc gia hạn) và vừa đọc từ trạng thái HIỆN TẠI
+ * (có số còn thiếu; phản hồi lúc gửi thì không). Chỉ khi đó trang kết quả tự kiểm tra cọc (PMS-SEPAY D8).
+ */
+export function awaitingDeposit(result: BookingResultView | undefined): boolean {
+  if (result?.kind !== 'confirmed') return false
+  const { deposit } = result
+  return (
+    deposit.state === 'required' &&
+    (deposit.status === 'AWAITING_DEPOSIT' || deposit.status === 'GRACE') &&
+    deposit.outstanding !== undefined
+  )
+}
+
+/** Phiên xem của việc tự kiểm tra cọc trên trang kết quả: theo mã đặt phòng; vắng khi không tự kiểm tra. */
+export function depositWatchKey({ phase, result }: FlowState): string | undefined {
+  return phase === 'done' && awaitingDeposit(result) ? `result:${result?.reference}` : undefined
+}
+
+/** Kết quả không còn mã QR: không đọc được trạng thái mới thì không giữ mã cũ (PMS-WEB-03 M5B mục 6). */
+function withoutQr(result: BookingResultView): BookingResultView {
+  if (result.kind !== 'confirmed' || result.deposit.state !== 'required') return result
+  if (result.deposit.qrPayload === undefined) return result
+  const deposit = { ...result.deposit }
+  delete deposit.qrPayload
+  return { ...result, deposit }
 }
 
 export function createCheckout({
@@ -189,6 +224,38 @@ export function createCheckout({
     store.dispatch({ type: 'result/enriched', result: read, locale })
   }
 
+  /**
+   * Một lần TỰ kiểm tra cọc (PMS-SEPAY D8, M6). Chỉ đọc, không gia hạn cookie, không đối soát lần đặt chưa rõ. Cùng
+   * đặt phòng và vẫn đọc được: thay kết quả tại chỗ (giữ kỳ nghỉ đã nhớ). Không đọc được, bị giới hạn hoặc cookie nay
+   * thuộc đặt phòng khác: giữ đặt phòng và thông tin cọc đang hiện nhưng bỏ mã QR, rồi dừng; không kết luận gì về tiền.
+   */
+  async function poll(locale: Locale): Promise<WatchTick> {
+    const { phase, result: shown, resultLocale } = store.get()
+    if (phase !== 'done' || !shown || !awaitingDeposit(shown)) return { kind: 'settled' }
+    // Đang đọc lại vì khách bấm hoặc đổi ngôn ngữ: lần đó quyết định.
+    if (resultLocale !== locale || refreshing.size > 0) return { kind: 'skipped' }
+    const response = await post<StatusResponse>(
+      '/api/booking/status',
+      { locale, watch: true },
+      STATUS,
+      CHECK_TIMEOUT_MS,
+    )
+    const now = store.get()
+    // Đã gửi (tính lượt) nhưng kết quả đang hiện đã được một lần đọc khác thay: lần đó quyết định.
+    if (now.phase !== 'done' || now.result !== shown || now.resultLocale !== locale) {
+      return { kind: 'continue' }
+    }
+    const read = response?.status === 'booked' ? response.result : undefined
+    if (read && read.kind !== 'unverified' && read.reference === shown.reference) {
+      store.dispatch({ type: 'result/enriched', result: read, locale })
+      return awaitingDeposit(read) ? { kind: 'continue' } : { kind: 'settled' }
+    }
+    store.dispatch({ type: 'result/enriched', result: withoutQr(shown), locale })
+    return response?.status === 'limited'
+      ? { kind: 'limited', retryAfterSeconds: response.retryAfterSeconds }
+      : { kind: 'failed' }
+  }
+
   /** Kết quả chưa rõ: hỏi lại tối đa 5 lần, cách 2 giây; sau đó khách tự bấm kiểm tra. */
   async function followUp(locale: Locale): Promise<void> {
     for (let count = 0; count < AUTO_CHECKS; count += 1) {
@@ -274,7 +341,7 @@ export function createCheckout({
   }
 
   /** `check`: một lần hỏi theo thao tác của khách. */
-  return { submit, check, resume, refresh, showBooked }
+  return { submit, check, resume, refresh, showBooked, poll }
 }
 
 export type Checkout = ReturnType<typeof createCheckout>

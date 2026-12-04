@@ -218,6 +218,42 @@ describe('kết quả (S5, S6)', () => {
     expect(text(container)).not.toContain(checkout.result.deposit.branch)
   })
 
+  it.each(['result/enriched', 'result/refreshed'] as const)(
+    'cọc chuyển sang đủ ngay trên trang (PMS-SEPAY M6, %s): trình đọc màn hình nghe một lần, focus không đổi',
+    (type) => {
+      answered({ status: 'booked', result: confirmed(required) })
+      review()
+      const live = screen.getByTestId('deposit-paid-live')
+      expect(live.getAttribute('aria-live')).toBe('polite')
+      expect(live.textContent).toBe('')
+      // Một phần tử còn lại sau khi thẻ đổi (nút sao chép đi cùng khối chuyển khoản).
+      const kept = manageLink()
+      expect(kept).toBeTruthy()
+      kept?.focus()
+      act(() =>
+        flowStore.dispatch({
+          type,
+          locale: 'vi',
+          result: confirmed({ state: 'paid', amount: '600.000 ₫', received: '600.000 ₫' }),
+        }),
+      )
+      const paid = MESSAGES.vi.manageBooking.deposit.paid
+      expect(screen.getByTestId('deposit-paid-live').textContent).toBe(
+        `${paid.title}. ${paid.text}`,
+      )
+      expect(document.activeElement).toBe(kept)
+    },
+  )
+
+  it('mở trang khi cọc đã đủ: không thông báo', () => {
+    answered({
+      status: 'booked',
+      result: confirmed({ state: 'paid', amount: '600.000 ₫', received: '600.000 ₫' }),
+    })
+    review()
+    expect(screen.getByTestId('deposit-paid-live').textContent).toBe('')
+  })
+
   it('quá hạn còn gia hạn: sắc cảnh báo, không chúc mừng', () => {
     answered({ status: 'booked', result: confirmed({ ...required, status: 'GRACE' }) })
     const { container } = review()

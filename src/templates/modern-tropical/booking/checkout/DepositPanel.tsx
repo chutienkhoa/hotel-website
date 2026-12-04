@@ -172,7 +172,14 @@ function Outcome({ deposit }: { deposit: Settled }) {
   )
 }
 
-export function DepositPanel({ deposit }: { deposit: ShownDeposit }) {
+export function DepositPanel({
+  deposit,
+  status,
+}: {
+  deposit: ShownDeposit
+  /** Dòng tự kiểm tra cọc (PMS-SEPAY M6), ngay dưới tiêu đề; chỉ khi cọc đang chờ. */
+  status?: ReactNode
+}) {
   const t = useTranslations('booking.checkout.result.deposit')
   const heading = useId()
   return (
@@ -184,6 +191,7 @@ export function DepositPanel({ deposit }: { deposit: ShownDeposit }) {
         <Coins aria-hidden className="mt-result-icon size-7 shrink-0" strokeWidth={1.6} />
         {t('title')}
       </h2>
+      {deposit.state === 'required' ? status : null}
       {deposit.state === 'unknown' ? (
         <p className="mt-3 rounded-control bg-warning-bg p-3 text-warning-fg">{t('unknown')}</p>
       ) : deposit.state === 'required' ? (

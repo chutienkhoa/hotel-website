@@ -1162,10 +1162,20 @@
       "amountLabel": "Số tiền còn thiếu",
       "imageLabel": "Mã QR chuyển khoản, số tiền {amount}",
       "verifyHolder": "Trước khi xác nhận, hãy kiểm tra tên chủ tài khoản hiển thị trên ứng dụng ngân hàng.",
-      "manualFallback": "Mã chỉ cho số tiền còn thiếu tại thời điểm tải trang. Nếu không quét được, hãy dùng thông tin chuyển khoản trên trang.",
+      "manualFallback": "Mã chỉ cho số tiền còn thiếu tại lần cập nhật gần nhất. Nếu không quét được, hãy dùng thông tin chuyển khoản trên trang.",
       "save": "Lưu ảnh QR",
       "saved": "Đã lưu ảnh QR.",
       "saveFailed": "Không lưu được ảnh. Hãy chụp màn hình mã QR hoặc dùng thông tin chuyển khoản trên trang."
+    },
+    "depositWatch": {
+      "checking": "Đang tự động kiểm tra trạng thái thanh toán.",
+      "elsewhere": "Trạng thái thanh toán đang được tự động kiểm tra ở một tab khác.",
+      "manual": "Bấm \"Kiểm tra trạng thái\" để cập nhật trạng thái thanh toán.",
+      "ended": "Đã dừng tự động kiểm tra trạng thái thanh toán.",
+      "failed": "Chưa kiểm tra được trạng thái thanh toán lúc này. Mã QR tạm ẩn; điều này không có nghĩa là thanh toán không thành công.",
+      "noDuplicate": "Nếu bạn đã chuyển khoản, đừng chuyển lại: trạng thái sẽ cập nhật khi khách sạn ghi nhận khoản tiền.",
+      "check": "Kiểm tra trạng thái",
+      "retryAfter": "Thử lại sau {seconds} giây"
     }
   }
 }

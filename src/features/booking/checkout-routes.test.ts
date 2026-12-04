@@ -812,3 +812,56 @@ describe('bộ điều khiển của trình duyệt chạy cùng ba cửa', () =
     expect(submits()[1]!.body).toBe(submits()[0]!.body)
   })
 })
+
+// PMS-SEPAY D8, M6: lần tự kiểm tra cọc của trang kết quả đi qua đúng cửa `status`, chỉ đọc.
+describe('tự kiểm tra cọc: `watch` (PMS-SEPAY M6)', () => {
+  it('đặt phòng đã ghi nhận: một lời gọi đọc trạng thái, không ghi lại cookie (không gia hạn phiên xem)', async () => {
+    const tab = browser()
+    const { sent } = await tab.book(payload())
+    expect(sent.body.status).toBe('booked')
+    const before = calls('getBookingStatus').length
+    const watched = await tab.status({ watch: true })
+    expect(watched.http).toBe(200)
+    expect(watched.body).toMatchObject({ status: 'booked', result: { kind: 'confirmed' } })
+    expect(watched.setCookie).toBeNull()
+    expect(watched.headers.get('cache-control')).toBe('no-store')
+    expect(calls('getBookingStatus')).toHaveLength(before + 1)
+    expect(calls('reconcileBooking')).toHaveLength(0)
+    expect(submits()).toHaveLength(1)
+    // Đọc thường (tải lại, đổi ngôn ngữ) vẫn như cũ.
+    expect((await tab.status()).setCookie).toContain('Max-Age=1800')
+  })
+
+  it('lần đặt chưa rõ kết quả: không đối soát, không đọc PMS', async () => {
+    const tab = browser()
+    const opened = await tab.attempt(payload())
+    mock.enqueue('submitBooking', { kind: 'lost-response' })
+    expect((await tab.submit(opened.body.attemptId)).body).toEqual({ status: 'unknown' })
+    const watched = await tab.status({ watch: true })
+    expect(watched.body).toEqual({ status: 'superseded' })
+    expect(watched.setCookie).toBeNull()
+    expect(calls('reconcileBooking')).toHaveLength(0)
+    expect(calls('getBookingStatus')).toHaveLength(0)
+  })
+
+  it('không còn cookie (hết hạn xem kết quả): không gọi PMS', async () => {
+    const tab = browser()
+    expect((await tab.status({ watch: true })).body).toEqual({ status: 'none' })
+    expect(mock.requests).toHaveLength(0)
+  })
+
+  it('PMS không đọc được: "chưa xác minh", không cookie', async () => {
+    const tab = browser()
+    await tab.book(payload())
+    mock.enqueue('getBookingStatus', { kind: 'disconnect' })
+    const watched = await tab.status({ watch: true })
+    expect(watched.body).toMatchObject({ status: 'booked', result: { kind: 'unverified' } })
+    expect(watched.setCookie).toBeNull()
+  })
+
+  it('`watch` khác `true` bị từ chối như đầu vào sai', async () => {
+    const tab = browser()
+    expect((await tab.status({ watch: false })).body).toEqual({ status: 'invalid' })
+    expect((await tab.status({ watch: 'yes' })).body).toEqual({ status: 'invalid' })
+  })
+})

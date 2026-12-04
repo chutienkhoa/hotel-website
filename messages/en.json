@@ -1162,10 +1162,20 @@
       "amountLabel": "Outstanding amount",
       "imageLabel": "Bank transfer QR code, amount {amount}",
       "verifyHolder": "Before you confirm, check the account holder name shown in your banking app.",
-      "manualFallback": "The code carries the outstanding amount as of when this page loaded. If you cannot scan it, use the transfer details on this page.",
+      "manualFallback": "The code carries the outstanding amount as of the latest update. If you cannot scan it, use the transfer details on this page.",
       "save": "Save QR image",
       "saved": "QR image saved.",
       "saveFailed": "Could not save the image. Take a screenshot of the QR code or use the transfer details on this page."
+    },
+    "depositWatch": {
+      "checking": "Checking your payment status automatically.",
+      "elsewhere": "Your payment status is being checked automatically in another tab.",
+      "manual": "Select \"Check status\" to update your payment status.",
+      "ended": "Automatic payment status checks have stopped.",
+      "failed": "We could not check your payment status just now. The QR code is hidden for now; this does not mean your payment failed.",
+      "noDuplicate": "If you have already transferred, do not transfer again: the status updates once the hotel records your payment.",
+      "check": "Check status",
+      "retryAfter": "Try again in {seconds} s"
     }
   }
 }

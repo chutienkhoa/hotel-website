@@ -9,7 +9,12 @@ import type {
   ManageBookingView,
   ManageStatus,
 } from '../model'
-import { createManageController, type ManageController } from './controller'
+import {
+  awaitingDeposit,
+  createManageController,
+  depositWatchKey,
+  type ManageController,
+} from './controller'
 import type { LinkResult } from './link-token'
 
 const view = (status: ManageStatus = 'CONFIRMED', available = true): ManageBookingView => ({
@@ -553,5 +558,172 @@ describe('hủy', () => {
     await server.load('vi')
     expect(server.get().lookup.draft.email).toBe('')
     expect(server.get().session.booking).toBeUndefined()
+  })
+})
+
+// PMS-SEPAY D8, M6: lần TỰ kiểm tra cọc của Quản lý đặt phòng. Cùng lời đọc chi tiết, không gia hạn phiên.
+describe('tự kiểm tra cọc (PMS-SEPAY M6)', () => {
+  const awaiting = (extra: Record<string, unknown> = {}): ManageBookingView => ({
+    ...view(),
+    deposit: {
+      state: 'awaiting',
+      total: '500.000 ₫',
+      required: '20.000 ₫',
+      received: '0 ₫',
+      outstanding: '20.000 ₫',
+      transfer: {
+        reference: 'JX0V7BTTFY',
+        bankName: 'MB',
+        accountNumber: '0000000001',
+        accountHolder: 'SUNSET',
+        qrPayload: 'SYNTHETIC-20000',
+      },
+      ...extra,
+    } as ManageBookingView['deposit'],
+  })
+  const paid = (): ManageBookingView => ({
+    ...view(),
+    deposit: { state: 'paid', total: '500.000 ₫', required: '20.000 ₫', received: '20.000 ₫' },
+  })
+
+  it('chỉ đặt phòng đã xác nhận có cọc chờ hoặc gia hạn; khóa theo phiên xem', async () => {
+    expect(awaitingDeposit(awaiting())).toBe(true)
+    expect(awaitingDeposit(awaiting({ state: 'grace' }))).toBe(true)
+    expect(awaitingDeposit(awaiting({ state: 'cancel-pending' }))).toBe(false)
+    expect(awaitingDeposit(paid())).toBe(false)
+    expect(awaitingDeposit({ ...awaiting(), status: 'CANCELLED' })).toBe(false)
+    expect(awaitingDeposit(view())).toBe(false)
+    await opened(shown('view-a', awaiting()))
+    expect(depositWatchKey(controller.get())).toBe('manage:view-a')
+  })
+
+  it('không tự kiểm tra khi lệnh hủy đang gửi, chưa rõ hoặc đang đóng phiên', async () => {
+    await opened(shown('view-a', awaiting(), { cancelUnresolved: true }))
+    expect(controller.get().cancel.open).toBe('unknown')
+    expect(depositWatchKey(controller.get())).toBeUndefined()
+    const { session } = controller.get()
+    // Không có lệnh hủy nào chưa rõ thì phiên này được tự kiểm tra; đang gửi hoặc đang đóng thì không.
+    expect(depositWatchKey({ session, cancel: { sending: false } })).toBe('manage:view-a')
+    expect(depositWatchKey({ session, cancel: { sending: true } })).toBeUndefined()
+    expect(
+      depositWatchKey({ session: { ...session, closing: true }, cancel: { sending: false } }),
+    ).toBeUndefined()
+  })
+
+  it('vẫn chờ cọc: một lời đọc chi tiết, không hiện "đang cập nhật", tiếp tục', async () => {
+    await opened(shown('view-a', awaiting()))
+    const wait = deferred<DetailResponse>()
+    api.readBooking.answers.push(wait.promise)
+    const polling = controller.poll('vi')
+    expect(controller.get().session.refreshing).toBe(false)
+    wait.resolve(shown('view-a', awaiting()))
+    expect(await polling).toEqual({ kind: 'continue' })
+    expect(api.readBooking).toHaveBeenCalledTimes(2)
+    expect(api.readBooking).toHaveBeenLastCalledWith({ locale: 'vi' })
+  })
+
+  it('cọc một phần: số tiền và mã QR mới, mã chuyển khoản giữ nguyên', async () => {
+    await opened(shown('view-a', awaiting()))
+    const partial = awaiting({
+      received: '5.000 ₫',
+      outstanding: '15.000 ₫',
+      transfer: {
+        reference: 'JX0V7BTTFY',
+        bankName: 'MB',
+        accountNumber: '0000000001',
+        accountHolder: 'SUNSET',
+        qrPayload: 'SYNTHETIC-15000',
+      },
+    })
+    api.readBooking.answers.push(shown('view-a', partial))
+    expect(await controller.poll('vi')).toEqual({ kind: 'continue' })
+    expect(controller.get().session.booking).toEqual(partial)
+  })
+
+  it('đủ cọc: hiện "đã đặt cọc", dừng', async () => {
+    await opened(shown('view-a', awaiting()))
+    api.readBooking.answers.push(shown('view-a', paid()))
+    expect(await controller.poll('vi')).toEqual({ kind: 'settled' })
+    expect(controller.get().session.booking?.deposit?.state).toBe('paid')
+  })
+
+  it.each([
+    ['hết phiên', { status: 'expired' } as DetailResponse, 'expired'],
+    ['không còn phiên', { status: 'none' } as DetailResponse, 'none'],
+  ])('%s: áp dụng như mọi lần đọc (bỏ dữ liệu) và dừng', async (_, answer, phase) => {
+    await opened(shown('view-a', awaiting()))
+    api.readBooking.answers.push(answer)
+    expect(await controller.poll('vi')).toEqual({ kind: 'settled' })
+    expect(controller.get().session.phase).toBe(phase)
+    expect(controller.get().session.booking).toBeUndefined()
+  })
+
+  it.each([
+    ['không đọc được', { status: 'unavailable' } as DetailResponse, { kind: 'failed' }],
+    [
+      'bị giới hạn',
+      { status: 'limited', retryAfterSeconds: 25 } as DetailResponse,
+      { kind: 'limited', retryAfterSeconds: 25 },
+    ],
+  ])(
+    '%s: giữ đặt phòng và thông tin cọc, bỏ mã QR, dừng; không nói đã trả hay chưa',
+    async (_, answer, tick) => {
+      await opened(shown('view-a', awaiting()))
+      api.readBooking.answers.push(answer)
+      expect(await controller.poll('vi')).toEqual(tick)
+      const { session } = controller.get()
+      expect(session.phase).toBe('ready')
+      const deposit = session.booking?.deposit
+      expect(deposit?.state).toBe('awaiting')
+      if (deposit?.state !== 'awaiting') throw new Error()
+      expect(deposit.outstanding).toBe('20.000 ₫')
+      expect(deposit.transfer?.reference).toBe('JX0V7BTTFY')
+      expect(deposit.transfer?.qrPayload).toBeUndefined()
+    },
+  )
+
+  it('khách bấm "Cập nhật" đang chạy: lần tự đọc nhường, không chồng request', async () => {
+    await opened(shown('view-a', awaiting()))
+    const wait = deferred<DetailResponse>()
+    api.readBooking.answers.push(wait.promise)
+    const manual = controller.load('vi')
+    expect(await controller.poll('vi')).toEqual({ kind: 'skipped' })
+    expect(api.readBooking).toHaveBeenCalledTimes(2)
+    wait.resolve(shown('view-a', awaiting()))
+    await manual
+  })
+
+  it('lần đọc mới hơn thay trong lúc chờ: bản tự đọc bị bỏ nhưng vẫn tính lượt', async () => {
+    await opened(shown('view-a', awaiting()))
+    const slow = deferred<DetailResponse>()
+    api.readBooking.answers.push(slow.promise, shown('view-a', paid()))
+    const polling = controller.poll('vi')
+    await controller.load('vi')
+    slow.resolve(shown('view-a', awaiting()))
+    expect(await polling).toEqual({ kind: 'continue' })
+    expect(controller.get().session.booking?.deposit?.state).toBe('paid')
+  })
+
+  it('đổi ngôn ngữ: lần tự đọc theo ngôn ngữ cũ không gửi', async () => {
+    await opened(shown('view-a', awaiting()))
+    expect(await controller.poll('en')).toEqual({ kind: 'skipped' })
+    expect(api.readBooking).toHaveBeenCalledTimes(1)
+  })
+
+  it('không gia hạn phiên: hạn hiện tại theo server, không cộng thêm', async () => {
+    await opened(shown('view-a', awaiting(), { expiresInSeconds: 60 }))
+    await vi.advanceTimersByTimeAsync(30_000)
+    api.readBooking.answers.push(shown('view-a', awaiting(), { expiresInSeconds: 30 }))
+    await controller.poll('vi')
+    await vi.advanceTimersByTimeAsync(30_000)
+    expect(controller.get().session.phase).toBe('expired')
+  })
+
+  it('không bao giờ gửi lệnh hủy hay đổi liên kết', async () => {
+    await opened(shown('view-a', awaiting()))
+    api.readBooking.answers.push({ status: 'unavailable' })
+    await controller.poll('vi')
+    expect(api.cancelBooking).not.toHaveBeenCalled()
+    expect(api.openLink).not.toHaveBeenCalled()
   })
 })

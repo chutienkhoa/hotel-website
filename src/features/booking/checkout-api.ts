@@ -71,7 +71,15 @@ const attemptBody = z.strictObject({
   acknowledge: z.boolean().optional(),
 })
 
-const statusBody = z.strictObject({ attemptId: attemptId.optional(), locale })
+/**
+ * `watch`: lần TỰ kiểm tra cọc của trang kết quả (PMS-SEPAY D8, M6). Chỉ đọc trạng thái đặt phòng đã được ghi nhận,
+ * không đối soát lần đặt chưa rõ và không gia hạn cookie.
+ */
+const statusBody = z.strictObject({
+  attemptId: attemptId.optional(),
+  locale,
+  watch: z.literal(true).optional(),
+})
 
 // Trần rộng hơn quy tắc để lỗi độ dài hiện đúng ô thay vì thành lỗi chung.
 const submitBody = z.strictObject({

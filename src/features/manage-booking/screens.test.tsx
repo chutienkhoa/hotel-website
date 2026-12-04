@@ -497,6 +497,31 @@ describe('đặt cọc (S05)', () => {
   const deposit = (change: (value: NonNullable<Booking['deposit']>) => void = () => {}) =>
     booking('manage-detail.deposit-awaiting', (draft) => change(draft.deposit!))
 
+  it('chuyển sang đủ cọc ngay trên trang (PMS-SEPAY M6): trình đọc màn hình nghe một lần, focus không đổi', async () => {
+    await showBooking(deposit())
+    const live = screen.getByTestId('deposit-paid-live')
+    expect(live.getAttribute('aria-live')).toBe('polite')
+    expect(live.textContent).toBe('')
+    const refresh = button(messages.actions.refresh)
+    refresh.focus()
+    answers.detail = [detail(deposit())]
+    fireEvent.click(refresh)
+    await settle()
+    expect(screen.getByTestId('deposit-paid-live').textContent).toBe('')
+    answers.detail = [detail(booking('manage-detail.deposit-paid'))]
+    fireEvent.click(refresh)
+    await settle()
+    expect(screen.getByTestId('deposit-paid-live').textContent).toBe(
+      `${messages.deposit.paid.title}. ${messages.deposit.paid.text}`,
+    )
+    expect(document.activeElement).toBe(button(messages.actions.refresh))
+  })
+
+  it('mở trang khi đã đủ cọc: không thông báo', async () => {
+    await showBooking(booking('manage-detail.deposit-paid'))
+    expect(screen.getByTestId('deposit-paid-live').textContent).toBe('')
+  })
+
   it('chờ đặt cọc: số tiền, hạn kèm múi giờ và tài khoản của PMS', async () => {
     const view = deposit()
     await showBooking(view)

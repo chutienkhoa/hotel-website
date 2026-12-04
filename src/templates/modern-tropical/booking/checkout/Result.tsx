@@ -26,13 +26,17 @@ import {
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Button, buttonClass } from '@/components/ui/Button'
+import { depositWatchKey } from '@/features/booking/client/checkout'
 import { bookingCheckout } from '@/features/booking/client/instance'
+import { checkDeposit, useDepositWatch } from '@/features/payment/client/use-deposit-watch'
 import type {
   BookingResultView,
   DepositView,
   LifecycleStatus,
 } from '@/features/booking/checkout-model'
 import { Link } from '@/i18n/navigation'
+import { DepositPaidAnnouncement } from '../../payment/DepositPaidAnnouncement'
+import { DepositWatchNotice } from '../../payment/DepositWatchNotice'
 import { DepositPanel, type ShownDeposit } from './DepositPanel'
 import type { Tone } from './parts'
 import { Processing } from './Processing'
@@ -135,9 +139,30 @@ function confirmedLook(deposit: DepositView): ConfirmedLook {
   return { ...calm, status: 'statusAwaitingDeposit', badge: 'warning', mark: Hourglass }
 }
 
+/**
+ * Tự kiểm tra cọc đang chờ (PMS-SEPAY D8, M6) và nút kiểm tra của khách; cả hai chỉ ĐỌC trạng thái hiện tại. Nút
+ * dùng chung lần tự đọc đang chạy và đọc lại như khi đổi ngôn ngữ.
+ */
+function useResultDepositWatch(checkout: Checkout) {
+  const locale = useLocale()
+  const key = depositWatchKey(checkout.flow)
+  const view = useDepositWatch(key, () => bookingCheckout.poll(locale))
+  const [busy, setBusy] = useState(false)
+  const check = async () => {
+    setBusy(true)
+    try {
+      await checkDeposit(key, () => bookingCheckout.refresh(locale))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return <DepositWatchNotice view={view} busy={busy} onCheck={() => void check()} />
+}
+
 function ConfirmedResult({ checkout, result }: { checkout: Checkout; result: Confirmed }) {
   const t = useTranslations('booking.checkout')
   const wording = useTranslations('manageBooking.status')
+  const watch = useResultDepositWatch(checkout)
   const { deposit } = result
   const panel = shownDeposit(deposit)
   const cancelling = deposit.state === 'required' && deposit.status === 'CANCEL_PENDING'
@@ -192,7 +217,11 @@ function ConfirmedResult({ checkout, result }: { checkout: Checkout; result: Con
             : t(transfer ? 'result.confirmedDepositText' : 'result.confirmedText')}
         </p>
       </ResultHero>
-      {panel ? <DepositPanel deposit={panel} /> : null}
+      {panel ? <DepositPanel deposit={panel} status={watch} /> : null}
+      <DepositPaidAnnouncement
+        awaiting={deposit.state === 'required' && !cancelling}
+        paid={deposit.state === 'paid'}
+      />
       <Footnotes checkout={checkout} title={t('review.importantTitle')} items={points} />
     </Frame>
   )

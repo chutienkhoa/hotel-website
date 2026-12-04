@@ -25,6 +25,8 @@ export type StatusRequestBody = {
   /** Vắng sau khi tải lại trang: hỏi lần đặt đang giữ trong cookie. */
   attemptId?: string
   locale: Locale
+  /** Tự kiểm tra cọc (PMS-SEPAY D8, M6): chỉ đọc đặt phòng đã ghi nhận, không gia hạn cookie. */
+  watch?: true
 }
 
 export type DepositView =

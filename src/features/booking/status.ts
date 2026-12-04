@@ -18,11 +18,12 @@ import { idempotencyKeyFor } from './seal'
 export async function handleStatus(request: Request): Promise<Response> {
   const accepted = await acceptCheckout(request, 'status', parseStatus)
   if ('refusal' in accepted) return accepted.refusal
-  const { attemptId, locale } = accepted.data
+  const { attemptId, locale, watch } = accepted.data
 
   const attempt = readAttempt(request)
   if (!attempt) return reply({ status: 'none' })
   if (attemptId !== undefined && attempt.id !== attemptId) return reply({ status: 'superseded' })
+  if (watch) return watched(request, attempt, locale)
   if (attempt.resolved === 'not-booked') return reply({ status: 'not-booked' })
 
   const ledger = bookingLedger()
@@ -86,9 +87,22 @@ export async function handleStatus(request: Request): Promise<Response> {
 }
 
 /**
+ * Lần tự kiểm tra cọc (PMS-SEPAY D8, M6): một lời gọi đọc trạng thái, chỉ cho đặt phòng đã được PMS ghi nhận trong
+ * cookie. Không bao giờ đối soát lần đặt chưa rõ (đó không phải luồng đối soát ngân hàng) và không ghi lại cookie, nên
+ * thời hạn xem kết quả không được gia hạn. Cookie nay thuộc lần đặt khác: trang không còn hỏi được đặt phòng đang hiện.
+ */
+async function watched(request: Request, attempt: Attempt, locale: Locale): Promise<Response> {
+  if (attempt.resolved !== 'booked') return reply({ status: 'superseded' })
+  const key = idempotencyKeyFor(attempt.quote.quoteId)
+  if (key === undefined) return reply({ status: 'unavailable' })
+  return booked(attempt, key, locale, pmsContextFrom(request.headers), undefined, false)
+}
+
+/**
  * Lần đặt đã được PMS ghi nhận. Chỉ trạng thái vừa đọc mới được nói là hiện tại: lỗi, quá hạn truy cập hay
  * `NOT_AVAILABLE` đều thành "chưa xác minh" (không phải "chưa đặt"), kèm mã đặt phòng nếu còn nhớ. `fallbackCookie`:
- * cookie phải ghi dù không đọc được; thiếu nó thì thời hạn xem kết quả không được gia hạn.
+ * cookie phải ghi dù không đọc được; thiếu nó thì thời hạn xem kết quả không được gia hạn. `renew: false` (tự kiểm
+ * tra cọc): không ghi cookie nào.
  */
 async function booked(
   attempt: Attempt,
@@ -96,19 +110,22 @@ async function booked(
   locale: Locale,
   context: PmsRequestContext,
   fallbackCookie?: string,
+  renew = true,
 ): Promise<Response> {
   const read = await getBookingStatus(key, context)
   if (read.ok && read.data.state === 'AVAILABLE') {
     const { booking } = read.data
     return reply(
       { status: 'booked', result: currentView(booking, locale) },
-      {
-        cookie: attemptCookie({
-          ...attempt,
-          resolved: 'booked',
-          reference: booking.reservationReference,
-        }),
-      },
+      renew
+        ? {
+            cookie: attemptCookie({
+              ...attempt,
+              resolved: 'booked',
+              reference: booking.reservationReference,
+            }),
+          }
+        : {},
     )
   }
   const { reference } = attempt

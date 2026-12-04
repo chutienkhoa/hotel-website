@@ -21,15 +21,22 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
 import { Button, buttonClass } from '@/components/ui/Button'
 import { useSecondsLeft } from '@/features/booking/client/countdown'
-import type { CancelState, SessionState } from '@/features/manage-booking/client/controller'
+import {
+  depositWatchKey,
+  type CancelState,
+  type SessionState,
+} from '@/features/manage-booking/client/controller'
 import { hasLinkToken } from '@/features/manage-booking/client/link-token'
 import { manageBooking, useLinkToken, useManage } from '@/features/manage-booking/client/use-manage'
 import type { Locale, ManageBookingView } from '@/features/manage-booking/model'
+import { checkDeposit, useDepositWatch } from '@/features/payment/client/use-deposit-watch'
 import { Link, useRouter } from '@/i18n/navigation'
 import { Alert } from '../booking/Alert'
 import { BookingState, Support } from '../booking/checkout/BookingState'
 import { Medallion, Notes, useArrival } from '../booking/checkout/parts'
 import { CONTAINER } from '../home/layout'
+import { DepositPaidAnnouncement } from '../payment/DepositPaidAnnouncement'
+import { DepositWatchNotice } from '../payment/DepositWatchNotice'
 import { DepositCard, InfoCard, StayCard, depositShown, isOpenDeposit } from './blocks'
 import { CancelDialog } from './CancelDialog'
 import { LOOKUP_PATH, Leaves, type Contact } from './shared'
@@ -215,9 +222,15 @@ function Detail({
   onAskCancel: () => void
 }) {
   const t = useTranslations('manageBooking')
+  const locale: Locale = useLocale() === 'en' ? 'en' : 'vi'
   const wait = useSecondsLeft(
     cancel.result?.kind === 'limited' ? cancel.result.deadline : undefined,
   )
+  // Tự kiểm tra cọc đang thu (PMS-SEPAY D8, M6). "Cập nhật" và nút trong thẻ cọc dùng chung lần tự đọc đang chạy.
+  const watchKey = depositWatchKey({ session, cancel })
+  const watch = useDepositWatch(watchKey, () => manageBooking.poll(locale))
+  const check = () => void checkDeposit(watchKey, () => manageBooking.load(locale))
+  const watchNotice = <DepositWatchNotice view={watch} busy={session.refreshing} onCheck={check} />
   const { presentation, status } = booking
   const request = presentation === 'request-waiting' || presentation === 'request-overdue'
   const success = cancel.result?.kind === 'cancelled'
@@ -262,7 +275,7 @@ function Detail({
             className="-mr-4 ml-auto md:-mr-5"
             busy={session.refreshing}
             disabled={cancel.sending || session.closing}
-            onClick={onRefresh}
+            onClick={check}
           >
             <RefreshCw aria-hidden className="size-5" />
             {t('actions.refresh')}
@@ -283,10 +296,14 @@ function Detail({
           ) : null}
           <CancelNotice cancel={cancel} wait={wait} />
         </div>
+        <DepositPaidAnnouncement
+          awaiting={wideDeposit !== undefined}
+          paid={deposit?.state === 'paid'}
+        />
         {wideDeposit ? (
           <div className="mt-4 space-y-4">
             {statusBlock}
-            <DepositCard deposit={wideDeposit} total={booking.total} />
+            <DepositCard deposit={wideDeposit} total={booking.total} status={watchNotice} />
           </div>
         ) : null}
         {/* Thứ tự trong trang là thứ tự mobile; từ 1280 chia hai cột. */}
