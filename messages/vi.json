@@ -335,7 +335,7 @@
           "timeZoneLabel": "Múi giờ khách sạn",
           "graceEnds": "Thời gian gia hạn đến {deadline} (giờ khách sạn)",
           "overdue": "Đã quá hạn chuyển khoản. Khách sạn còn nhận tiền cọc đến {deadline} (giờ khách sạn).",
-          "cancelPending": "Đã quá thời gian nhận tiền cọc. Đặt phòng đang chờ hủy, vui lòng liên hệ khách sạn.",
+          "cancelPending": "Đã hết thời hạn thanh toán. Hệ thống đang kiểm tra trạng thái thanh toán của bạn. Nếu bạn đã chuyển khoản, vui lòng không chuyển thêm tiền.",
           "autoCancel": "Nếu khách sạn chưa nhận được tiền cọc trước khi hết thời gian gia hạn, đặt phòng sẽ tự hủy.",
           "transferTitle": "Thông tin chuyển khoản",
           "bank": "Ngân hàng",
@@ -1068,7 +1068,7 @@
       },
       "cancelPending": {
         "title": "Chờ hủy",
-        "text": "Đã hết thời gian nhận tiền cọc. Đừng chuyển khoản; vui lòng liên hệ khách sạn."
+        "text": "Đã hết thời hạn thanh toán. Hệ thống đang kiểm tra trạng thái thanh toán của bạn. Nếu bạn đã chuyển khoản, vui lòng không chuyển thêm tiền."
       },
       "paid": {
         "title": "Đã đặt cọc",

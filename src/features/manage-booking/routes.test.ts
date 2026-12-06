@@ -78,6 +78,8 @@ function browser() {
   const exchange = (token = LINK_TOKEN, options?: Options) =>
     post(exchangeModule.POST, { token }, options)
   const detail = (locale = 'vi', options?: Options) => post(detailModule.POST, { locale }, options)
+  /** Lần tự kiểm tra cọc: chỉ trạng thái (PERF-1C). */
+  const watchDetail = (locale = 'vi', options?: Options) => post(detailModule.POST, { locale, watch: true }, options)
   const cancel = (viewId: unknown, options?: Options) =>
     post(cancelModule.POST, { viewId, confirm: true }, options)
   const close = (options?: Options) => post(closeModule.POST, {}, options)
@@ -88,7 +90,7 @@ function browser() {
     const shown = await detail()
     return { shown, viewId: shown.body.viewId as string }
   }
-  return { jar, post, lookup, exchange, detail, cancel, close, open }
+  return { jar, post, lookup, exchange, detail, watchDetail, cancel, close, open }
 }
 
 const json = { 'Content-Type': 'application/json' }
@@ -483,6 +485,23 @@ describe('chi tiết', () => {
     for (const secret of ['DBL-SEA', 'roomTypeCode', TEST_SERVICE_KEY, SESSION_TOKEN]) {
       expect(answer.text).not.toContain(secret)
     }
+  })
+
+  it('lần tự kiểm tra cọc (watch) không gọi danh mục loại phòng; lần đọc đầy đủ vẫn gọi (PERF-1C)', async () => {
+    const client = browser()
+    sessionAnswer()
+    await client.exchange()
+    const data = fixture('manage-detail.cancellable') as ManageDetailResponse
+    data.booking.rooms = [{ roomTypeName: 'Deluxe Double', roomTypeCode: 'DBL-SEA', quantity: 1 }]
+    for (let times = 0; times < 2; times += 1) {
+      mock.enqueue('getManageBooking', { kind: 'raw', status: 200, headers: json, body: JSON.stringify(data) })
+    }
+    const watched = await client.watchDetail('en')
+    expect(watched.body).toMatchObject({ status: 'ok' })
+    expect(calls('listRoomTypes')).toHaveLength(0)
+    expect(calls('getManageBooking')).toHaveLength(1)
+    await client.detail('en')
+    expect(calls('listRoomTypes')).toHaveLength(1)
   })
 
   it('PMS cũ không gửi mã loại phòng: không gọi danh sách, chỉ tên và số lượng', async () => {

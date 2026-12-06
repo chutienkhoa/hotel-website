@@ -32,6 +32,6 @@ export function useDepositWatch(
 }
 
 /** Khách bấm kiểm tra: dùng chung lần tự đọc đang chạy nếu có. */
-export function checkDeposit(key: string | undefined, run: () => Promise<void>): Promise<void> {
-  return key === undefined ? run() : depositWatch.check(key, run)
+export function checkDeposit(key: string | undefined, run: () => Promise<void | WatchTick>): Promise<void> {
+  return key === undefined ? run().then(() => undefined) : depositWatch.check(key, run)
 }

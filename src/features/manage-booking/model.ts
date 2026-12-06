@@ -144,7 +144,8 @@ export type ExchangeResponse =
   /** Liên kết có thể đã bị dùng; không tự gửi lại. */
   | { status: 'unknown' }
 
-export type DetailRequestBody = { locale: Locale }
+/** `watch: true`: lần tự kiểm tra cọc (chỉ trạng thái); máy chủ bỏ phần danh mục loại phòng, màn giữ phần đó từ lần đọc đầy đủ. */
+export type DetailRequestBody = { locale: Locale; watch?: boolean }
 export type DetailResponse =
   | {
       status: 'ok'

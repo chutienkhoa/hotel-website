@@ -619,7 +619,26 @@ describe('tự kiểm tra cọc (PMS-SEPAY M6)', () => {
     wait.resolve(shown('view-a', awaiting()))
     expect(await polling).toEqual({ kind: 'continue' })
     expect(api.readBooking).toHaveBeenCalledTimes(2)
-    expect(api.readBooking).toHaveBeenLastCalledWith({ locale: 'vi' })
+    expect(api.readBooking).toHaveBeenLastCalledWith({ locale: 'vi', watch: true })
+  })
+
+  it('lần tự kiểm tra không có danh mục loại phòng: giữ phần phòng của lần đọc đầy đủ, cập nhật phần còn lại (PERF-1C)', async () => {
+    const full = awaiting({
+      rooms: [{ name: 'Phòng đôi', quantity: 1, slug: 'phong-doi', image: { src: '/media/room-types/x.jpg', alt: 'Phòng đôi' } }],
+    })
+    await opened(shown('view-a', full))
+    const stripped = { ...awaiting({ received: '5.000 ₫', outstanding: '15.000 ₫' }), rooms: [{ name: 'Phòng đôi', quantity: 1 }] }
+    api.readBooking.answers.push(shown('view-a', stripped))
+    expect(await controller.poll('vi')).toEqual({ kind: 'continue' })
+    const booking = controller.get().session.booking
+    expect(booking?.rooms).toEqual(full.rooms)
+    expect(booking?.deposit).toMatchObject({ received: '5.000 ₫', outstanding: '15.000 ₫' })
+  })
+
+  it('lần bấm kiểm tra gặp giới hạn: trả kết quả để thời gian chờ Retry-After dùng chung', async () => {
+    await opened(shown('view-a', awaiting()))
+    api.readBooking.answers.push({ status: 'limited', retryAfterSeconds: 17 })
+    expect(await controller.load('vi')).toEqual({ kind: 'limited', retryAfterSeconds: 17 })
   })
 
   it('cọc một phần: số tiền và mã QR mới, mã chuyển khoản giữ nguyên', async () => {

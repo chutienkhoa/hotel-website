@@ -335,7 +335,7 @@
           "timeZoneLabel": "Hotel time zone",
           "graceEnds": "Grace period ends {deadline} (hotel time)",
           "overdue": "The transfer deadline has passed. The hotel still accepts the deposit until {deadline} (hotel time).",
-          "cancelPending": "The time to pay the deposit has passed. The booking is awaiting cancellation; please contact the hotel.",
+          "cancelPending": "The payment deadline has passed. We are checking your payment status. If you have already transferred the money, please do not make another transfer.",
           "autoCancel": "If the hotel has not received the deposit before the grace period ends, the booking is cancelled automatically.",
           "transferTitle": "Bank transfer details",
           "bank": "Bank",
@@ -1068,7 +1068,7 @@
       },
       "cancelPending": {
         "title": "Pending cancellation",
-        "text": "The deposit period has ended. Don’t transfer money; please contact the hotel."
+        "text": "The payment deadline has passed. We are checking your payment status. If you have already transferred the money, please do not make another transfer."
       },
       "paid": {
         "title": "Deposit received",

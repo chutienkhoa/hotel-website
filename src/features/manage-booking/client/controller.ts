@@ -248,13 +248,15 @@ export function createManageController({
     if (expiresInSeconds <= 0) checkExpiry()
   }
 
-  async function read(locale: Locale, afterCancel: boolean): Promise<void> {
+  async function read(locale: Locale, afterCancel: boolean): Promise<WatchTick | void> {
     const ticket = ++reads
     if (state.session.booking) setSession({ refreshing: true, closeFailed: false })
     else setSession({ phase: 'loading', wait: undefined, closeFailed: false })
     const response = await api.readBooking({ locale })
     if (ticket !== reads) return
     applyDetail(response, afterCancel)
+    // Lần bấm kiểm tra gặp giới hạn: báo cho bộ tự kiểm tra để thời gian chờ Retry-After dùng chung (PERF-1C).
+    if (response.status === 'limited') return { kind: 'limited', retryAfterSeconds: response.retryAfterSeconds }
   }
 
   /**
@@ -272,7 +274,12 @@ export function createManageController({
     if (language !== locale) return { kind: 'skipped' }
     const ticket = ++reads
     const viewId = session.viewId
-    const response = await api.readBooking({ locale })
+    // PERF-1C: chỉ cần trạng thái; máy chủ bỏ danh mục loại phòng nên phần phòng đang hiện được giữ nguyên.
+    const reading = await api.readBooking({ locale, watch: true })
+    const response: DetailResponse =
+      reading.status === 'ok' && session.booking?.reference === reading.booking.reference
+        ? { ...reading, booking: { ...reading.booking, rooms: session.booking.rooms } }
+        : reading
     // Đã gửi (tính lượt) nhưng một lần đọc hay thao tác mới hơn đã thay: lần đó quyết định.
     if (ticket !== reads) return { kind: 'continue' }
     if (response.status === 'ok' || response.status === 'none' || response.status === 'expired') {
@@ -302,7 +309,7 @@ export function createManageController({
   }
 
   /** Đọc chi tiết mới (mở trang, đổi ngôn ngữ, "Cập nhật", thử lại). */
-  async function load(locale: Locale): Promise<void> {
+  async function load(locale: Locale): Promise<WatchTick | void> {
     language = locale
     if (state.cancel.sending || state.session.closing) return
     const { wait } = state.session
@@ -313,7 +320,7 @@ export function createManageController({
       if (result.kind === 'superseded') setSession({ viewId: undefined })
       set({ cancel: { sending: false, ...(open ? { open } : {}) } })
     }
-    await read(locale, state.cancel.result?.kind === 'cancelled')
+    return read(locale, state.cancel.result?.kind === 'cancelled')
   }
 
   /** Một lời gọi hủy cho phiên đang xem, rồi đọc lại chi tiết. */
@@ -530,7 +537,10 @@ export function createManageController({
     /** Trang hiện lại từ bộ nhớ của trình duyệt: không tin dữ liệu cũ, bỏ rồi đọc lại. */
     async restore(locale: Locale): Promise<void> {
       checkExpiry()
-      if (state.cancel.sending || !state.session.booking) return load(locale)
+      if (state.cancel.sending || !state.session.booking) {
+        await load(locale)
+        return
+      }
       setSession({ booking: undefined })
       await load(locale)
     },

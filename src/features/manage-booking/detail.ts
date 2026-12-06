@@ -32,7 +32,7 @@ async function publishedRoomTypes(
   return list.ok ? list.data.roomTypes : []
 }
 
-const body = z.strictObject({ locale: z.enum(['vi', 'en']) })
+const body = z.strictObject({ locale: z.enum(['vi', 'en']), watch: z.boolean().optional() })
 
 const expired = () => reply({ status: 'expired' }, { cookie: clearedSessionCookie() })
 const none = () => reply({ status: 'none' }, { cookie: clearedSessionCookie() })
@@ -52,7 +52,8 @@ export async function handleDetail(request: Request): Promise<Response> {
   const result = await getManageBooking(session.token, context)
   if (result.ok) {
     const { locale } = accepted.data
-    const published = await publishedRoomTypes(result.data, locale, context)
+    // Lần tự kiểm tra cọc chỉ cần trạng thái: không gọi danh mục loại phòng (PERF-1C); màn giữ phần đó từ lần đọc đầy đủ.
+    const published = accepted.data.watch === true ? [] : await publishedRoomTypes(result.data, locale, context)
     const now = Date.now()
     return reply({
       status: 'ok',

@@ -167,13 +167,13 @@ export function createCheckout({
     })
   }
 
-  const refreshing = new Map<Locale, Promise<void>>()
+  const refreshing = new Map<Locale, Promise<WatchTick | void>>()
 
   /**
    * Đã có kết quả, khách đổi ngôn ngữ hoặc bấm kiểm tra: đọc lại trạng thái hiện tại, một lượt cho mỗi ngôn ngữ đang
    * chờ. Không đọc được, hoặc cookie nay thuộc đặt phòng khác, thì "chưa xác minh"; không giữ bản cũ.
    */
-  function refresh(locale: Locale): Promise<void> {
+  function refresh(locale: Locale): Promise<WatchTick | void> {
     let task = refreshing.get(locale)
     if (!task) {
       task = readAgain(locale).finally(() => refreshing.delete(locale))
@@ -182,7 +182,7 @@ export function createCheckout({
     return task
   }
 
-  async function readAgain(locale: Locale): Promise<void> {
+  async function readAgain(locale: Locale): Promise<WatchTick | void> {
     const { phase, result: shown } = store.get()
     if (phase !== 'done' || !shown) return
     const response = await post<StatusResponse>(
@@ -199,6 +199,8 @@ export function createCheckout({
         ? read
         : { kind: 'unverified' as const, reference: reference ?? read?.reference }
     store.dispatch({ type: 'result/refreshed', result, locale })
+    // Lần bấm kiểm tra gặp giới hạn: báo cho bộ tự kiểm tra để thời gian chờ Retry-After dùng chung (PERF-1C).
+    if (response?.status === 'limited') return { kind: 'limited', retryAfterSeconds: response.retryAfterSeconds }
   }
 
   /**

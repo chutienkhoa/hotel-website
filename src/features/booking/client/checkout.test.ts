@@ -195,6 +195,13 @@ describe('xem đặt phòng và định dạng lại', () => {
     expect(paths()).toEqual(['attempt', 'submit', 'status'])
   })
 
+  it('đọc lại gặp giới hạn: trả kết quả để thời gian chờ Retry-After dùng chung với bộ tự kiểm tra (PERF-1C)', async () => {
+    const { checkout } = setup([ready, booked, { status: 'limited', retryAfterSeconds: 9 }, booked])
+    await checkout.submit('vi')
+    expect(await checkout.refresh('vi')).toEqual({ kind: 'limited', retryAfterSeconds: 9 })
+    expect(await checkout.refresh('vi')).toBeUndefined()
+  })
+
   it('đọc lại nhiều lần cùng lúc chỉ một lượt hỏi', async () => {
     const { checkout, paths } = setup([ready, booked, booked])
     await checkout.submit('vi')
