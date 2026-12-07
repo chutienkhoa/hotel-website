@@ -175,7 +175,7 @@ M3 chỉ là rà soát và chốt phạm vi, không đổi mã. Hai khoảng tr�
 | Khi dịch vụ lỗi | Thông báo VI/EN kèm điện thoại, email khách sạn công bố trên PMS |
 | CSP | Thêm đúng `https://challenges.cloudflare.com` vào `script-src` và `frame-src`, cho mọi trang (chuyển trang client-side giữ CSP của tài liệu đầu tiên) |
 | Cấu hình | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` ([biến môi trường](../../development/environment-variables.md)). Ngoài loopback: thiếu hoặc là khóa thử thì website **không khởi động**. Không có công tắc tắt xác minh |
-| Log | Chỉ `{"event":"turnstile_unverified","reason":…}` cho lỗi cấu hình, nhà cung cấp hoặc sai hostname/action; không token, bí mật, địa chỉ hay dữ liệu khách |
+| Log | Chỉ `{"event":"turnstile_unverified","reason":…}` cho lỗi cấu hình, nhà cung cấp hoặc sai hostname/action; không token, bí mật, địa chỉ hay dữ liệu khách. Trình duyệt: `console.warn` `[turnstile] widget error <mã số>` khi widget lỗi, giá trị khác dạng số ghi `unknown` |
 
 ### 8.3 Giới hạn bảo mật
 

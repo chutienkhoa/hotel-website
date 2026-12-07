@@ -354,6 +354,18 @@ describe('xác minh chống bot trên biểu mẫu (FE-09 M4)', () => {
     expect(widget.reset).toHaveBeenCalledOnce()
   })
 
+  it('console chỉ ghi mã lỗi số của widget, không ghi giá trị khác', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    widget = stubTurnstileWidget({ auto: false })
+    render(full)
+    act(() => void widget.latest()['error-callback']('110200'))
+    act(() => void widget.latest()['error-callback']('secret-or-token lan@example.com'))
+    expect(warn.mock.calls).toEqual([
+      ['[turnstile] widget error 110200'],
+      ['[turnstile] widget error unknown'],
+    ])
+  })
+
   it('mỗi lần gửi một token mới', async () => {
     fetchMock.mockImplementation(() => answer('challenge-failed', 403))
     render(full)

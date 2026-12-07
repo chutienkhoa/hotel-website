@@ -65,7 +65,11 @@ export function useTurnstile({
           clear('expired')
           api.reset(id)
         },
-        'error-callback': () => {
+        'error-callback': (code: unknown) => {
+          // Chỉ mã số của Cloudflare (ví dụ 110200: tên miền không được phép) để chẩn đoán cấu hình. Giá trị khác
+          // dạng thì không ghi: không token, khóa hay dữ liệu khách nào lọt vào console.
+          const value = String(code)
+          console.warn(`[turnstile] widget error ${/^\d{1,12}$/.test(value) ? value : 'unknown'}`)
           clear('error')
           return true
         },
