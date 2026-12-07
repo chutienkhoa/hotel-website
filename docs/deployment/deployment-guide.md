@@ -39,6 +39,17 @@ printf 'header = "X-PMS-Service-Key: %s"\n' "$PMS_PUBLIC_SERVICE_KEY" |
     console.log("heroTitle hợp lệ")'
 ```
 
+Từ [FE-09 M5](staging-hardening-m5.md) (2026-12-07), STAGING chỉ cho container website gọi public API: lệnh này nhận `404` từ máy khác. Khi đó chạy trong container website, nơi đã có sẵn hai biến:
+
+```bash
+sudo docker exec -i hotel-website node - <<'JS'
+fetch(process.env.PMS_ORIGIN + '/api/public/v1/website-content?locale=vi', { headers: { 'X-PMS-Service-Key': process.env.PMS_PUBLIC_SERVICE_KEY } })
+  .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+  .then((b) => { const t = b.content?.heroTitle; if (typeof t !== 'string' || !t.trim()) throw new Error('heroTitle không hợp lệ'); console.log('heroTitle hợp lệ') })
+  .catch((e) => { console.error(e.message); process.exit(1) })
+JS
+```
+
 ### 2.2 Địa chỉ khách và giới hạn tần suất (ADR 032)
 
 Bổ sung 2026-11-30 (FE-06.1; PO nghiệm thu ở phạm vi Local ngày 2026-12-01). Áp dụng khi triển khai website cùng VPS với PMS (FE-11). **Chưa áp dụng cho production.** Trên STAGING, phần cấu hình phía PMS đã áp dụng và được PO nghiệm thu ngày 2026-12-01; website chưa deploy. Các điều kiện bắt buộc trước production: F11-IP-1…6 ở [lộ trình mục 29](../specs/frontend/01-implementation-roadmap.md#29-nghiệm-thu-fe-061-2026-12-01).

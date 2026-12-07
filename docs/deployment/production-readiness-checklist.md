@@ -10,12 +10,14 @@ Ký hiệu trạng thái: **Đạt** có bằng chứng; **Mở** chưa làm; **
 
 > **Cập nhật 2026-12-07 (FE-09 M4):** Turnstile cho gửi đặt phòng và liên hệ đã triển khai ở Local ([FE-09/01 mục 8](../specs/FE-09/01-spec-and-status.md#8-m3-và-m4-chống-bot-2026-12-07)), chờ PO nghiệm thu; **G-1 vẫn Mở**. Tìm phòng và báo giá không thêm xác minh (quyết định phạm vi của PO).
 
+> **Cập nhật 2026-12-07 (FE-09 M4 closeout, M5):** PO xác nhận Turnstile hoạt động đúng trên STAGING bằng khóa thật ([FE-09/01 mục 8.7](../specs/FE-09/01-spec-and-status.md#87-closeout-po-xác-nhận-trên-staging-2026-12-07)). M5 (gia cố Caddy) **đã áp dụng trên STAGING, chờ PO nghiệm thu** ([runbook](staging-hardening-m5.md)); production chưa. **G-1 và G-2 vẫn Mở.**
+
 ## 1. Cổng chặn (không qua thì không phát hành production)
 
 | ID | Việc | Chủ | Trạng thái | Nguồn |
 | --- | --- | --- | --- | --- |
-| G-1 | Chống bot và lạm dụng cho tìm phòng, báo giá, submit, liên hệ (`hotel-system#154`); nếu dùng dịch vụ bên thứ ba thì cập nhật CSP và quyền riêng tư | PO chọn giải pháp, PMS, Website | **Mở**. Đã làm: Turnstile ở submit và liên hệ (M4, Local). Còn: nghiệm thu, khóa thật và kiểm trên STAGING, công bố quyền riêng tư, quyết định về phần hoãn của #154 | [FE-09/01 mục 8](../specs/FE-09/01-spec-and-status.md#8-m3-và-m4-chống-bot-2026-12-07) (F9-BOT) |
-| G-2 | Reverse proxy: chặn `/api/public/v1` từ ngoài, header bí mật giữa proxy và website, log Caddy lọc khóa dịch vụ, địa chỉ khách và `X-Manage-Session` | FE-11, hạ tầng | **Mở** | F9-PROXY; F11-IP-1…6; [guide 2.2](deployment-guide.md#22-địa-chỉ-khách-và-giới-hạn-tần-suất-adr-032) |
+| G-1 | Chống bot và lạm dụng cho tìm phòng, báo giá, submit, liên hệ (`hotel-system#154`); nếu dùng dịch vụ bên thứ ba thì cập nhật CSP và quyền riêng tư | PO chọn giải pháp, PMS, Website | **Mở**. Đã làm: Turnstile ở submit và liên hệ (M4); PO xác nhận trên STAGING bằng khóa thật. Còn: kịch bản chưa có bằng chứng (FE-09/01 mục 8.7), công bố quyền riêng tư, quyết định về phần hoãn của #154 | [FE-09/01 mục 8](../specs/FE-09/01-spec-and-status.md#8-m3-và-m4-chống-bot-2026-12-07) (F9-BOT) |
+| G-2 | Reverse proxy: chặn `/api/public/v1` từ ngoài, header bí mật giữa proxy và website, log Caddy lọc khóa dịch vụ, địa chỉ khách và `X-Manage-Session` | FE-11, hạ tầng | **Mở**. M5: chặn public API và access log đã áp dụng trên STAGING ([kết quả](../specs/FE-09/01-spec-and-status.md#94-triển-khai-và-kiểm-trên-staging-2026-12-07-1051-utc)), chờ PO nghiệm thu; **header bí mật chưa làm** (backlog, PO 2026-12-07); production chưa | F9-PROXY; F11-IP-1…6; [guide 2.2](deployment-guide.md#22-địa-chỉ-khách-và-giới-hạn-tần-suất-adr-032) |
 | G-3 | Giới hạn tần suất PMS (OPS-2): một lượt mở trang chủ dùng 15 đến 18 lời gọi trên bộ đếm 60/phút; kiểm bằng hai mạng thật (RL-09), NAT, IPv6, đăng nhập quản trị | FE-11, PO | **Mở** | roadmap mục 12; F11-IP-4, 5 |
 | G-4 | Một instance website, không triển khai chồng khi đang mở đặt phòng; PMS giữ khóa chống trùng ≥ 48 giờ | FE-11 | **Mở** (kiểm khi triển khai) | F11-BK-2, F11-IP-6 |
 | G-5 | `BOOKING_ATTEMPT_SECRET` đặt ở mọi môi trường trước khi triển khai mã FE-07 | FE-11 | **Mở** | F11-BK-1 |

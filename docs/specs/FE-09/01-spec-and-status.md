@@ -1,6 +1,6 @@
 # FE-09: bảo mật và vận hành phía Next.js — đặc tả gọn và trạng thái
 
-**Issue:** `hotel-website#10` (OPEN). **Phụ thuộc:** FE-07. **Cập nhật:** 2026-12-07 (M4 chống bot, mục 8). **Trạng thái:** **chưa hoàn thành**: M1 (header an toàn, CSP) và M2 (đối chiếu Host) đã được PO chấp nhận kỹ thuật ngày 2026-12-03; M4 đã triển khai ở Local, **chờ PO nghiệm thu**; M5 và M8 chưa bắt đầu; phần còn lại ở mục 4 cần quyết định của PO hoặc hạ tầng. Danh sách gom mọi việc trước production: [production-readiness-checklist](../../deployment/production-readiness-checklist.md).
+**Issue:** `hotel-website#10` (OPEN). **Phụ thuộc:** FE-07. **Cập nhật:** 2026-12-07 (M4 closeout mục 8.7, M5 mục 9). **Trạng thái:** **chưa hoàn thành**: M1 (header an toàn, CSP) và M2 (đối chiếu Host) đã được PO chấp nhận kỹ thuật ngày 2026-12-03; M4 (Turnstile) **PO đã xác nhận hoạt động đúng trên STAGING bằng khóa thật** ngày 2026-12-07; M5 (gia cố Caddy) **đã áp dụng trên STAGING, chờ PO nghiệm thu** (mục 9.4); M8 chưa bắt đầu; phần còn lại ở mục 4 cần quyết định của PO hoặc hạ tầng. Danh sách gom mọi việc trước production: [production-readiness-checklist](../../deployment/production-readiness-checklist.md).
 
 Trước 2026-12-02 FE-09 chưa có thư mục đặc tả; việc đã có chỉ nằm rải rác ở FE-06 và FE-08 (origin, giới hạn body, địa chỉ khách, tần suất). Tài liệu này gom tiêu chí của Issue, ghi cái đã có, cái vừa làm và cái còn lại. Không lặp lại các cổng đã được nghiệm thu.
 
@@ -55,14 +55,14 @@ Theo quyết định của PO ngày 2026-12-01 (làm trong FE-09, sau khi triể
 
 | ID | Việc | Phụ thuộc | Ghi chú |
 | --- | --- | --- | --- |
-| F9-BOT | Chống bot cho tìm phòng, báo giá, submit, liên hệ (`hotel-system#154`) | PO chọn Cloudflare Turnstile cho **gửi đặt phòng và liên hệ** (2026-12-07, mục 8); tìm phòng và báo giá không thêm xác minh | M4 đã triển khai, chờ nghiệm thu và kiểm trên STAGING. `hotel-system#154` **vẫn mở** (mục 8.4); cổng production giữ nguyên |
+| F9-BOT | Chống bot cho tìm phòng, báo giá, submit, liên hệ (`hotel-system#154`) | PO chọn Cloudflare Turnstile cho **gửi đặt phòng và liên hệ** (2026-12-07, mục 8); tìm phòng và báo giá không thêm xác minh | M4 đã triển khai; PO xác nhận trên STAGING (mục 8.7). `hotel-system#154` **vẫn mở** (mục 8.4); cổng production giữ nguyên |
 | F9-RL | Giới hạn tần suất của website là bộ đếm trong bộ nhớ của **một instance**; chưa có giới hạn phân tán | **Hoãn** (PO 2026-12-03) tới khi cần nhiều instance | V2A hiện một instance cho mỗi khách sạn |
 | F9-CON-1 | Giới hạn gửi lời nhắn liên hệ theo từng địa chỉ khách | địa chỉ khách tin cậy (OPS-2), có từ FE-06.1 | **Đã làm (WEB-FINAL-A3, 2026-12-07; PO duyệt số):** 2/phút và 5/giờ mỗi khách, giữ 5/phút cho cả instance và 20/giờ của PMS. Test đơn vị và E2E Chromium, WebKit. **Còn lại: kiểm trên STAGING với hai mạng thật** (thương mại, RL-09) |
 | F9-CON-2, 3 | Gia cố biểu mẫu liên hệ; nội dung đồng ý xử lý dữ liệu | Chuẩn bị để PO duyệt trước production (PO 2026-12-03); nội dung pháp lý | [roadmap mục 25, 26](../frontend/01-implementation-roadmap.md) |
 | F9-MAP-2 | Quyền riêng tư của bản đồ Google: khách gọi Google khi bản đồ tới gần màn hình (địa chỉ IP, trình duyệt, origin, cookie trong khung) | **Hoãn** (PO 2026-12-03): không thêm hộp đồng ý, giữ hành vi hiện có. Ghi cho rà soát production: chính sách riêng tư của khách sạn phải nêu bản đồ Google; CSP đang mở `frame-src` và `connect-src` cho `https://www.google.com`; cân nhắc lại hộp đồng ý hoặc ảnh tĩnh nếu pháp lý yêu cầu | |
 | B-5 / F11-RES-4 | Route ảnh nhận mọi `v` nguyên dương nên cache ảnh có thể lớn tùy ý; trần đĩa | thiết kế nhỏ + FE-11 | `/media` đã qua kiểm tra Host (M2). **Đã làm (WEB-FINAL-A2, 2026-12-07; PO duyệt):** `images.maximumDiskCacheSize` 256 MB (LRU) ở `next.config.ts`, có test đơn vị. Mỗi `v` lạ vẫn tốn một lời gọi PMS ảnh: chặn ở reverse proxy (G-2, thương mại) |
 | B-3 | HTTP 503 khi PMS gián đoạn | kiểm ở FE-11 | |
-| F9-PROXY | Chặn `/api/public/v1` từ ngoài ở reverse proxy; header bí mật giữa proxy và website; log proxy lọc `X-Manage-Session` (F11-IP-2) | Giữ làm điều kiện production (PO 2026-12-03); hạ tầng FE-11 (Caddy) | Không thuộc mã website |
+| F9-PROXY | Chặn `/api/public/v1` từ ngoài ở reverse proxy; header bí mật giữa proxy và website; log proxy lọc `X-Manage-Session` (F11-IP-2) | Giữ làm điều kiện production (PO 2026-12-03); hạ tầng FE-11 (Caddy) | Không thuộc mã website. M5 (mục 9) đã áp dụng trên STAGING phần chặn public API, trusted proxy, HSTS và access log (chờ PO nghiệm thu; production chưa). **Header bí mật giữa proxy và website chưa làm** |
 | F9-MON | Theo dõi và cảnh báo (429, 5xx, lỗi PMS) | FE-11 (vận hành, PO 2026-12-03); hạ tầng | |
 | O-1 | CSP không `'unsafe-inline'` (nonce) | **Hoãn** (PO 2026-12-03), xét lại ở cổng production, mục 2 | |
 | WEB-10 | Bằng chứng sitemap, log, cache qua proxy/CDN | STAGING (FE-11) | Header và `no-store` đã có bằng chứng tự động |
@@ -159,7 +159,7 @@ Dockerfile đặt `HOSTNAME=0.0.0.0`, và `ALLOWED_HOSTS=customer.pmshotelvietna
 | 6 | **Hoãn** chấm điểm rủi ro, xác minh email, phân loại spam; không migration |
 | 7 | Widget đặt ngay trên nút gửi cuối, theo thiết kế đã duyệt |
 
-M3 chỉ là rà soát và chốt phạm vi, không đổi mã. Hai khoảng trống còn lại của M3 (chặn `/api/public/v1` từ ngoài, HSTS và log ở reverse proxy) thuộc M5, **chưa bắt đầu**.
+M3 chỉ là rà soát và chốt phạm vi, không đổi mã. Hai khoảng trống còn lại của M3 (chặn `/api/public/v1` từ ngoài, HSTS và log ở reverse proxy) thuộc M5 (mục 9).
 
 ### 8.2 Thiết kế đã làm
 
@@ -225,4 +225,93 @@ Phần "Hoãn" và "Chưa làm" cần PO quyết riêng trước khi đóng #154
 
 **Sự cố nghiệm thu Local (2026-12-07), không phải lỗi mã:** `.env.local` còn khóa thật của widget không khai `localhost` (khóa thử đã sửa trong editor chưa được ghi vào tệp). Widget báo "Không thể kết nối với trang web", Cloudflare trả `400`, `error-callback` nhận mã **`110200`** (tên miền không được phép). Sửa: đặt cặp khóa thử rồi khởi động lại `next start` (biến chỉ đọc lúc khởi động).
 
-**Chưa kiểm:** khóa thật của STAGING, hành vi thật khi Cloudflare ngừng hoặc khi thử thách bắt tương tác, thiết bị thật, toàn bộ E2E (cố ý không chạy).
+**Chưa kiểm (lúc chạy ở Local; STAGING xem mục 8.7):** khóa thật của STAGING, hành vi thật khi Cloudflare ngừng hoặc khi thử thách bắt tương tác, thiết bị thật, toàn bộ E2E (cố ý không chạy).
+
+### 8.7 Closeout: PO xác nhận trên STAGING (2026-12-07)
+
+PO xác nhận **Cloudflare Turnstile hoạt động đúng trên STAGING với khóa thật**. Khảo sát chỉ đọc cùng ngày: STAGING chạy image website `v20261207-091934-d7df264`. Không chạy lại test M4.
+
+| Kịch bản | Bằng chứng nghiệm thu |
+| --- | --- |
+| Turnstile trên STAGING với khóa thật (widget và xác minh ở server) | **PO xác nhận** |
+| Gửi đặt phòng và gửi lời nhắn, có và không có token, VI/EN, lỗi và chặn script, 320 đến 1440 | Chỉ ở Local bằng khóa thử và giả lập (mục 8.6) |
+| Trên STAGING: từng biểu mẫu và từng ngôn ngữ riêng | Chưa có (xác nhận của PO là xác nhận chung, không liệt kê kịch bản) |
+| Trên STAGING: token thiếu, sai, hết hạn, dùng lại bị từ chối | Chưa có |
+| Cloudflare ngừng hoặc bị chặn ở máy khách; thử thách bắt tương tác | Chưa có |
+| Thiết bị thật | Chưa có |
+
+`hotel-system#154` **vẫn mở** (mục 8.4). Cổng production G-1 giữ nguyên.
+
+## 9. M5: gia cố hạ tầng (2026-12-07)
+
+Chỉ cấu hình Caddy của STAGING, **đã áp dụng ngày 2026-12-07** (mục 9.4). Áp dụng và hoàn tác: [runbook M5](../../deployment/staging-hardening-m5.md). Cấu hình: `deploy/caddy/`.
+
+### 9.1 Khảo sát STAGING (chỉ đọc, 2026-12-07)
+
+| Điểm | Kết quả |
+| --- | --- |
+| Caddy 2.11.7 | `172.18.0.4` (`backend`), `172.19.0.2` (`hotel-web`) |
+| Website | `172.19.0.10`, chỉ trên `hotel-web`, không publish port; phân giải `pmshotelvietnam.com` ra `172.19.0.2` |
+| Địa chỉ nguồn từ Internet | DNAT vào `172.18.0.4`, giữ địa chỉ khách. Kết nối IPv6 (không có bản ghi AAAA) đi qua `docker-proxy` nên mang địa chỉ gateway, cũng không phải `172.19.0.10` (suy từ cấu hình, chưa gửi thử) |
+| PMS `app` | chỉ `127.0.0.1:8080` trên host; `SERVER_FORWARD_HEADERS_STRATEGY=framework`; `LOGIN_THROTTLE_TRUSTED_PROXIES=172.18.0.4,172.19.0.10`; 0 dòng `Ignoring X-Forwarded-For` |
+| Public API từ Internet | hiện tới được PMS (`401` khi không khóa): service key là lớp bảo vệ duy nhất |
+| HSTS | PMS đang gửi `max-age=31536000 ; includeSubDomains`; site website không có |
+
+### 9.2 Thiết kế
+
+| Phần | Cách làm |
+| --- | --- |
+| A. Public API | Tên miền PMS: `404` cho `/api/public/v1` và dưới nó, trừ khi **địa chỉ kết nối** (`remote_ip`) là `172.19.0.10`. Không dùng `client_ip` (với website đó là địa chỉ khách). Tên miền website: `404` luôn (sau Basic Auth). Thêm `404` cho mọi đường dẫn có `;` ở PMS: `/api;x/public/v1` lọt matcher đường dẫn, và PMS vốn đã từ chối `;` |
+| B. Trusted proxy | Giữ nguyên `trusted_proxies`, `LOGIN_THROTTLE_TRUSTED_PROXIES`, `X-Client-IP`. Caddy đã tự ghi đè `X-Forwarded-For`, `-Host`, `-Proto` của khách. **Khoảng trống tìm thấy:** `Forwarded`, `X-Forwarded-Port`, `-Prefix`, `-Ssl` đi thẳng tới PMS, vốn tin chúng ở chế độ `framework`; nay bị bỏ (cùng `X-Real-IP`) |
+| C. HSTS | PO quyết 2026-12-07: hai tên miền PMS giữ nguyên `max-age=31536000; includeSubDomains` của PMS; website `max-age=300`, không `includeSubDomains`, không `preload`. Website là tên miền con nên có thể đã chịu HSTS kế thừa ([runbook mục 2](../../deployment/staging-hardening-m5.md#2-quyết-định-và-hệ-quả)) |
+| D. Access log | Chỉ site website, ghi ở Caddy: thời gian, method, giao thức, host, đường dẫn không query, status, thời lượng, kích thước, địa chỉ cắt còn `/24` hoặc `/48`. Không header, cookie, `Authorization`, thân request, TLS, tên Basic Auth. Xoay mỗi ngày hoặc 10 MiB, 14 tệp, 14 ngày. Đường dẫn của website không chứa token (liên kết quản lý đặt phòng để token ở fragment) |
+
+Cấu hình nằm ở hai nơi giống hệt nhau (`deploy/caddy/` ở đây và `scripts/deploy/caddy/` của repo PMS, nơi tệp mẫu đã có hai dòng `import`) để dựng lại proxy không làm mất M5.
+
+Không đụng: Booking, Payment, VietQR, SePay, Turnstile, mã website và PMS, CSDL, Basic Auth, LOCAL, log bền của ứng dụng PMS (`hotel-system#178`).
+
+### 9.3 Kiểm thử trên máy phát triển (2026-12-07)
+
+| Kiểm | Kết quả |
+| --- | --- |
+| `scripts/deploy/test-caddy-hardening.sh` (Caddy 2.11.7, container tạm; PMS và website giả lập) | 65 đạt: chặn và các biến thể đường dẫn, header giả, HSTS (PMS giữ nguyên, website `300`, kể cả `401`, `404`, `502`), access log và log lỗi, đường không bị ảnh hưởng, áp dụng bằng `reload` và hoàn tác, hai repo khớp nhau |
+| Cùng bộ test trên cấu trúc đang chạy (tệp mẫu PMS ở HEAD, khớp checksum VPS) | 65 đạt |
+| PMS cục bộ, `GET` đường dẫn có `;` | `400` hoặc chuyển về `/login`, không tới public API |
+
+Không chạy Vitest hay Playwright vì không đổi mã website; không chạy test Java vì không đổi mã PMS.
+
+### 9.4 Triển khai và kiểm trên STAGING (2026-12-07, 10:51 UTC)
+
+PO duyệt áp dụng. `caddy reload`, không container nào được tạo lại hay khởi động lại. Bản sao lưu: `/opt/hotel-pms/backups/m5-20261207-105102`. Không cần hoàn tác. Không gửi email, đặt phòng, giao dịch hay webhook.
+
+| Kiểm | Kết quả | Bằng chứng |
+| --- | --- | --- |
+| `caddy validate` bằng đúng image đang chạy (2.11.7) | PASS | `Valid configuration`; mỗi tệp thêm đúng một dòng |
+| `/api/public/v1` và bên dưới từ Internet, hai tên miền PMS (gồm 11 biến thể đường dẫn, header giả, kèm khóa sai, `HEAD`) | PASS | tất cả `404`; trước M5 là `401` |
+| Cùng đường trên tên miền website, **chưa** xác thực | PASS | `401` của Basic Auth |
+| Cùng đường trên tên miền website, **đã** xác thực | NOT VERIFIED | không có mật khẩu. Cấu hình đang chạy có `404` cho đường này giữa `basic_auth` và `reverse_proxy`; hành vi đã kiểm bằng container |
+| Nguồn khác: host VPS (IPv4, IPv6 toàn cục), container khác trên `hotel-web` | PASS | `404` |
+| IPv6 và HTTP/3 từ Internet | NOT VERIFIED | không có bản ghi AAAA; `curl` dùng để kiểm không có HTTP/3 |
+| Website → PMS qua mạng nội bộ | PASS | phân giải `172.19.0.2`; không khóa `401`, khóa sai `401`, khóa đúng `200` |
+| Header chuyển tiếp giả tới PMS | PASS | `X-Forwarded-Prefix` giả hiện **30 lần** ở `/login` trước M5, **0** sau |
+| Giả `X-Forwarded-For` đối với giới hạn đăng nhập | NOT VERIFIED trên STAGING | không thử đăng nhập sai; đã kiểm bằng container; 0 dòng `Ignoring X-Forwarded-For` |
+| PMS Admin (trang đăng nhập, chuyển hướng), API nghiệp vụ, ảnh email | PASS | mã, chuyển hướng và HSTS giống hệt trước |
+| PMS Admin sau khi đăng nhập | NOT VERIFIED | chờ PO |
+| Route webhook SePay vẫn tới PMS | PASS (chỉ `GET`) | `404` kèm HSTS của PMS, giống trước |
+| Lần giao webhook SePay thật | NOT VERIFIED | chờ lần giao kế tiếp |
+| Website: health, 8 trang công khai và một trang phòng, ảnh | PASS (hỏi thẳng trong container) | `200`; không liên kết nào trỏ trình duyệt vào tên miền PMS; 0 `pms_call` lỗi |
+| Website qua Caddy sau Basic Auth, bằng trình duyệt | NOT VERIFIED | chờ PO |
+| Basic Auth, service key | PASS | `401` khi chưa xác thực; hai thứ không bị sửa |
+| HSTS | PASS | hai tên miền PMS giữ `max-age=31536000 ; includeSubDomains`; website `max-age=300` |
+| Access log: nội dung | PASS | chuỗi đánh dấu ở query, header, cookie, tài khoản, thân request: 0 lần; địa chỉ đã cắt; chỉ site website |
+| Xoay và lưu log: cấu hình đang chạy | PASS | 24 giờ hoặc 10 MiB, 14 tệp, 14 ngày |
+| Xoay và xóa log theo thời gian thực | NOT VERIFIED | cần chạy qua ngày |
+| Không đi vòng qua Caddy | PASS | từ Internet `8080`, `5432`, `3000`, `2019`, `8443` đóng; `app` chỉ `127.0.0.1:8080`; UFW chỉ mở 22, 80, 443 |
+| Hoàn tác trên VPS | NOT VERIFIED | không cần dùng; đã kiểm bằng container |
+
+### 9.5 Còn lại sau M5
+
+- Header bí mật giữa proxy và website (G-2) chưa làm, giữ trong backlog production.
+- Kiểm hai mạng thật (G-3, RL-09).
+- Basic Auth không giới hạn số lần thử (đã ghi ở runbook PMS).
+- Script deploy PMS sao lưu `Caddyfile` và `website.caddy`, chưa sao lưu hai snippet (nguồn của chúng nằm trong hai repo).

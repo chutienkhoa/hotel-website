@@ -248,6 +248,7 @@ Khi đã mở đặt phòng: đổi `BOOKING_ATTEMPT_SECRET` hoặc quay về b�
 
 ## 5. Vận hành
 
+- **Gia cố Caddy (FE-09 M5):** áp dụng, access log của website và hoàn tác ở [runbook M5](staging-hardening-m5.md) (đã áp dụng 2026-12-07). Dựng lại `Caddyfile` hay `website.caddy` phải giữ dòng `import` của M5.
 - **Đổi `deploy/compose.yaml`:** script chỉ cảnh báo khi tệp trên VPS khác. Chép tay (backup tệp cũ), `sudo docker compose config --quiet`, rồi deploy.
 - **Dọn image cũ:** chỉ xóa theo tag, giữ bản đang chạy và ít nhất một bản trước: `sudo docker images ghcr.io/chutienkhoa/hotel-website`, `sudo docker image rm ghcr.io/chutienkhoa/hotel-website:<tag>`. **Không** `prune`: mất image rollback của PMS.
 - Không `docker compose down` trên VPS khi không có lý do; không xóa network `hotel-web`.
