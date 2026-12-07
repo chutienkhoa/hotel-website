@@ -34,6 +34,8 @@ export function useTurnstile({
   const [container, setContainer] = useState<HTMLElement | null>(null)
   const [state, setState] = useState<ChallengeState>('waiting')
   const [token, setToken] = useState<string>()
+  // Widget `interaction-only` cao 0px khi tự xác minh; có chiều cao nghĩa là Cloudflare đang hiện nó cho khách.
+  const [shown, setShown] = useState(false)
   // Tăng để dựng lại widget (sau lỗi nạp, hoặc khi bề rộng đổi nhóm kích thước).
   const [round, setRound] = useState(0)
   const widget = useRef<{ api: TurnstileApi; id: string }>(undefined)
@@ -54,6 +56,7 @@ export function useTurnstile({
         action,
         language,
         theme: 'light',
+        appearance: 'interaction-only',
         size: compact ? 'compact' : 'flexible',
         'response-field': false,
         callback: (value: string) => {
@@ -94,6 +97,7 @@ export function useTurnstile({
       typeof ResizeObserver === 'undefined'
         ? undefined
         : new ResizeObserver(() => {
+            setShown(container.clientHeight > 0)
             if (container.clientWidth > 0 && narrow() !== compact) setRound((value) => value + 1)
           })
     observer?.observe(container)
@@ -102,6 +106,7 @@ export function useTurnstile({
       observer?.disconnect()
       if (widget.current) widget.current.api.remove(widget.current.id)
       widget.current = undefined
+      setShown(false)
       clear('waiting')
     }
   }, [siteKey, container, action, language, round])
@@ -113,10 +118,15 @@ export function useTurnstile({
     else setRound((value) => value + 1)
   }, [])
 
+  const current = siteKey ? state : ('unavailable' as const)
   return {
     /** Gắn vào phần tử chứa widget. */
     ref: setContainer,
-    state: siteKey ? state : ('unavailable' as const),
+    state: current,
+    /** Widget đang hiện cho khách. */
+    shown,
+    /** Khối xác minh có thứ nhìn thấy (widget hoặc thông báo lỗi) nên cần khoảng cách. */
+    occupied: shown || current === 'error' || current === 'unavailable',
     token,
     reset,
   }

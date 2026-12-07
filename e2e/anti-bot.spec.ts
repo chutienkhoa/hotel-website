@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
 import en from '../messages/en.json'
 import vi from '../messages/vi.json'
 import { MOCK_PMS_ORIGIN } from './support/env'
@@ -46,6 +46,11 @@ const widget = (page: Page) => page.locator('main [data-stub-action]')
 const send = (page: Page, name: string) =>
   page.locator('main').getByRole('button', { name, exact: true })
 
+const interactive = (page: Page) =>
+  page.addInitScript(() => {
+    ;(window as unknown as { __turnstile: string }).__turnstile = 'interactive'
+  })
+
 /** Theo dõi lỗi console, vi phạm CSP và request tới Cloudflare. */
 function watch(page: Page) {
   const errors: string[] = []
@@ -60,7 +65,7 @@ function watch(page: Page) {
   return { errors, provider }
 }
 
-/** Widget nằm ngay trên nút gửi, không tràn ngang, ở mọi bề rộng. */
+/** Widget đang hiện để khách thao tác: ngay trên nút gửi, không tràn ngang, ở mọi bề rộng. */
 async function expectPlaced(page: Page, button: string) {
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 900 })
@@ -74,7 +79,10 @@ async function expectPlaced(page: Page, button: string) {
       )
       .toBe(true)
     await expect(widget(page)).toHaveCount(1)
-    await expect(send(page, button)).toBeEnabled()
+    // Khoảng cách theo widget cập nhật sau khi widget dựng lại: chờ câu hướng dẫn hiện rồi mới đo.
+    await expect(page.getByTestId('turnstile').locator('+ [role="status"]')).not.toHaveClass(
+      'sr-only',
+    )
     const box = (await widget(page).boundingBox())!
     const below = (await send(page, button).boundingBox())!
     const gap = below.y - (box.y + box.height)
@@ -109,6 +117,7 @@ for (const { locale, messages, prefix } of LOCALES) {
     page,
   }) => {
     const seen = watch(page)
+    await interactive(page)
     await page.goto(prefix || '/')
     await page.waitForLoadState('networkidle')
     expect(seen.provider).toEqual([])
@@ -125,6 +134,7 @@ for (const { locale, messages, prefix } of LOCALES) {
     page,
   }) => {
     const seen = watch(page)
+    await interactive(page)
     await toReview(page, messages, prefix)
     await expect(widget(page)).toHaveAttribute('data-stub-action', 'booking_submit')
     await expect(widget(page)).toHaveAttribute('data-stub-language', locale)
@@ -134,6 +144,54 @@ for (const { locale, messages, prefix } of LOCALES) {
     expect(seen.errors).toEqual([])
   })
 }
+
+/** Khoảng trống giữa đáy phần tử đứng trước khối xác minh và đỉnh nút gửi. */
+const spaceAbove = async (page: Page, previous: Locator, button: string) => {
+  const above = (await previous.boundingBox())!
+  const below = (await send(page, button).boundingBox())!
+  return Math.round(below.y - (above.y + above.height))
+}
+
+for (const { locale, messages, prefix } of LOCALES) {
+  test(`tự xác minh (${locale}): không widget, không chữ, không khoảng trống thừa`, async ({
+    page,
+  }) => {
+    const idle = async (button: string) => {
+      await expect(send(page, button)).toBeEnabled()
+      expect((await widget(page).boundingBox())!.height).toBe(0)
+      const status = page.locator('main [data-testid="turnstile"] + [role="status"]')
+      await expect(status).toHaveText('')
+      await expect(status).toHaveClass('sr-only')
+    }
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(`${prefix}/contact`)
+      await idle(messages.contact.form.submit)
+      // Lưới các ô nhập đứng ngay trên nút.
+      const fields = page.locator('main form > div.grid')
+      const space = await spaceAbove(page, fields, messages.contact.form.submit)
+      expect(space, `liên hệ ${width}`).toBe(24)
+    }
+    await toReview(page, messages, prefix)
+    await page.getByRole('checkbox').check()
+    await idle(messages.booking.checkout.actions.submitInstant)
+    // Phần tử ngay trước khối xác minh: chỉ còn một nhịp `space-y-3` tới hàng nút.
+    const summary = page.getByTestId('turnstile').locator('xpath=../preceding-sibling::*[1]')
+    const button = messages.booking.checkout.actions.submitInstant
+    expect(await spaceAbove(page, summary, button)).toBe(12)
+  })
+}
+
+test('Cloudflare cần khách thao tác: widget và hướng dẫn hiện, xong thì gửi được', async ({
+  page,
+}) => {
+  await interactive(page)
+  await page.goto('/contact')
+  await expect(page.getByText(vi.antiBot.waiting)).not.toHaveClass('sr-only')
+  await expect(send(page, vi.contact.form.submit)).toBeDisabled()
+  await widget(page).click()
+  await expect(send(page, vi.contact.form.submit)).toBeEnabled()
+})
 
 test('widget hẹp dưới 300px dùng cỡ compact, rộng hơn dùng flexible', async ({ page }) => {
   for (const [width, size] of [
@@ -153,7 +211,8 @@ test('chưa xác minh xong: nút gửi khóa và nói bước còn thiếu', asy
   await page.goto('/contact')
   await expect(widget(page)).toHaveCount(1)
   await expect(send(page, vi.contact.form.submit)).toBeDisabled()
-  await expect(page.getByText(vi.antiBot.waiting)).toBeVisible()
+  // Đang tự xác minh: câu này chỉ dành cho trình đọc màn hình.
+  await expect(page.getByText(vi.antiBot.waiting)).toHaveClass('sr-only')
   expect(await count(request, 'sendContactInquiry')).toBe(0)
 })
 

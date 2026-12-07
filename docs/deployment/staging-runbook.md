@@ -126,7 +126,7 @@ awk -F= '/^TURNSTILE_/ { print $1, length($0) - length($1) - 1 }' .env
 ```
 
 5. Trên Mac: `./deploy-production.sh --dry-run --basic-auth`, rồi `./deploy-production.sh --basic-auth` (giữ Basic Auth).
-6. Sau deploy: mở `/contact` và `/en/contact`, thấy widget, gửi một lời nhắn thử (thư STAGING về địa chỉ override). Bị từ chối thì xem `sudo docker compose logs website | grep turnstile_unverified`.
+6. Sau deploy: mở `/contact` và `/en/contact`, chờ nút gửi bật (widget chỉ hiện khi Cloudflare cần khách thao tác), gửi một lời nhắn thử (thư STAGING về địa chỉ override). Bị từ chối thì xem `sudo docker compose logs website | grep turnstile_unverified`.
 
 ### 2.4 Phía PMS: Caddy, trusted proxy, link email
 

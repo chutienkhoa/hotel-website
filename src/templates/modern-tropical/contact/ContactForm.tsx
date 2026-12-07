@@ -325,13 +325,13 @@ export function ContactForm({
             </Notice>
           </div>
         ) : null}
-        <div className="mt-6">
+        <div className={challenge.occupied ? 'mt-6' : undefined}>
           <TurnstileField challenge={challenge} statusId={verifyHint} contacts={contacts} />
         </div>
         <Button
           type="submit"
           size="lg"
-          className="mt-2 w-full"
+          className={challenge.occupied ? 'mt-2 w-full' : 'mt-6 w-full'}
           busy={sending}
           disabled={!ready || challenge.token === undefined}
           aria-describedby={challenge.token === undefined ? verifyHint : undefined}

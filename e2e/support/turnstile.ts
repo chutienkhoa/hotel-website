@@ -1,5 +1,6 @@
 // `api.js` giả của Turnstile cho trình duyệt E2E (FE-09 M4): giữ đúng kích thước của widget thật (65px, hoặc 150×140
-// khi hẹp) và phát token cho Siteverify giả. Test đổi hành vi bằng `window.__turnstile`.
+// khi hẹp; cao 0px khi `interaction-only` tự xác minh) và phát token cho Siteverify giả. Test đổi hành vi bằng
+// `window.__turnstile`; `interactive` hiện widget và chỉ phát token khi được bấm.
 import type { BrowserContext } from '@playwright/test'
 
 export const TURNSTILE_ORIGIN = 'https://challenges.cloudflare.com'
@@ -15,7 +16,7 @@ const STUB = `
     if (!widget) return
     const { options } = widget
     const mode = window.__turnstile ?? 'pass'
-    if (mode === 'wait') return
+    if (mode === 'wait' || mode === 'interactive') return
     if (mode === 'error') return options['error-callback']('600010')
     options.callback('fake|' + mode + '|' + options.action + '|' + crypto.randomUUID())
   }
@@ -30,6 +31,11 @@ const STUB = `
       box.style.cssText = options.size === 'compact'
         ? 'width:150px;height:140px;background:#eee'
         : 'width:100%;min-width:300px;height:65px;background:#eee'
+      if ((window.__turnstile ?? 'pass') === 'interactive') {
+        box.onclick = () => options.callback('fake|pass|' + options.action + '|' + crypto.randomUUID())
+      } else if (options.appearance === 'interaction-only') {
+        box.style.height = '0'
+      }
       container.append(box)
       widgets.set(id, { options, box })
       later(id)

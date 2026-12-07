@@ -1,5 +1,6 @@
-// Chỗ đặt widget Turnstile ngay trên nút gửi (FE-09 M4): giữ sẵn chiều cao để trang không nhảy, nói bước còn thiếu và
-// khi không xác minh được thì chỉ cách liên hệ khách sạn (điện thoại, email khách sạn công bố trên PMS).
+// Chỗ đặt widget Turnstile ngay trên nút gửi (FE-09 M4). Tự xác minh thì không chiếm chỗ; chỉ khi Cloudflare cần khách
+// thao tác mới hiện widget và nói bước còn thiếu. Không xác minh được thì chỉ cách liên hệ khách sạn (điện thoại, email
+// khách sạn công bố trên PMS).
 
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/Button'
@@ -18,21 +19,25 @@ export function TurnstileField({
   contacts: ContactLink[]
 }) {
   const t = useTranslations('antiBot')
-  const { state, ref, reset } = challenge
+  const { state, ref, reset, shown } = challenge
   const broken = state === 'error' || state === 'unavailable'
   return (
-    <div className="@container w-full min-w-0">
-      {/* Chiều cao giữ sẵn theo widget thật đo được: 73px, hoặc 148px khi compact. */}
+    <div className="w-full min-w-0">
       <div
         ref={ref}
         data-testid="turnstile"
         hidden={state === 'unavailable'}
-        className="flex min-h-[148px] justify-center @min-[300px]:min-h-[73px]"
+        className={shown ? 'flex justify-center' : undefined}
       />
+      {/* Ẩn khỏi mắt khi widget ẩn, vẫn còn cho trình đọc màn hình vì nút gửi đang khóa trỏ tới đây. */}
       <p
         id={statusId}
         role="status"
-        className="mt-1 min-h-5 text-center text-sm leading-5 text-muted"
+        className={
+          shown && (state === 'waiting' || state === 'expired')
+            ? 'mt-1 text-center text-sm leading-5 text-muted'
+            : 'sr-only'
+        }
       >
         {state === 'waiting' ? t('waiting') : state === 'expired' ? t('expired') : null}
       </p>

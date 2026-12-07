@@ -334,13 +334,39 @@ describe('xác minh chống bot trên biểu mẫu (FE-09 M4)', () => {
     expect(screen.getByText(antiBot.waiting).id).toBe(
       submitButton().getAttribute('aria-describedby'),
     )
-    expect(widget.latest()).toMatchObject({ action: 'contact_inquiry', language: 'vi' })
+    expect(widget.latest()).toMatchObject({
+      action: 'contact_inquiry',
+      language: 'vi',
+      appearance: 'interaction-only',
+    })
     act(() => widget.latest().callback('widget-token-a'))
     expect(disabled()).toBe(false)
     act(() => widget.latest()['expired-callback']())
     expect(disabled()).toBe(true)
     expect(screen.getByText(antiBot.expired)).toBeTruthy()
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('câu hướng dẫn chỉ hiện ra khi widget hiện cho khách', () => {
+    let resized = () => {}
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          resized = callback
+        }
+        observe() {}
+        disconnect() {}
+      },
+    )
+    widget = stubTurnstileWidget({ auto: false })
+    render(full)
+    const status = () => screen.getByText(antiBot.waiting)
+    expect(status().className).toBe('sr-only')
+    const box = screen.getByTestId('turnstile')
+    Object.defineProperty(box, 'clientHeight', { configurable: true, value: 69 })
+    act(() => resized())
+    expect(status().className).not.toContain('sr-only')
   })
 
   it('xác minh lỗi: thông báo, điện thoại và email của khách sạn, thử lại được', () => {
