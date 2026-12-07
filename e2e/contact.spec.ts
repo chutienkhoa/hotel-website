@@ -8,10 +8,17 @@ import { fixture } from './support/pms-contract'
 import type { MockRequest, MockScenario } from './support/mock-pms/server.mjs'
 
 // Trang Liên hệ (FE-05, M13, ADR 030) trên bản build production. Dữ liệu trình diễn của mock theo khung của M13
-// nên số đo so được với mockup (quy về khung 1440). Website giới hạn 5 lời nhắn/phút cho cả server, nên chỉ vài
-// ca gửi thật; mọi nhánh còn lại đã có unit test của route.
+// nên số đo so được với mockup (quy về khung 1440). Website giới hạn lời nhắn theo từng khách (2/phút, 5/giờ) và 5/phút
+// cho cả server (F9-CON-1), nên chỉ vài ca gửi thật; mọi nhánh còn lại đã có unit test của route.
+let network = 0
+
 test.beforeEach(async ({ context }) => {
   await stubMap(context)
+  // Mỗi ca một địa chỉ khách riêng (E2E đóng vai reverse proxy) để giới hạn theo khách không dồn giữa các ca.
+  network += 1
+  await context.setExtraHTTPHeaders({
+    'x-client-ip': `10.${(process.pid % 200) + 1}.202.${(network % 250) + 1}`,
+  })
 })
 test.afterEach(async ({ request }) => {
   await resetMock(request)
@@ -387,31 +394,37 @@ test('sitemap có trang Liên hệ ở cả hai ngôn ngữ', async ({ request }
   expect(sitemap).toContain(`<loc>${E2E_ORIGIN}/en/contact</loc>`)
 })
 
-// Chạy cuối, chỉ ở WebKit (project cuối): dùng hết hạn mức 5 lời nhắn/phút của server.
-test('giới hạn gửi của website: quá hạn mức trả 429 và không gọi PMS thêm', async ({
+// Chạy cuối, chỉ ở WebKit (project cuối): dùng hết hạn mức 2 lời nhắn/phút của MỘT khách (F9-CON-1). Trần 5/phút cho
+// cả server có thể đã bị các ca gửi trước (cả Chromium) dùng một phần trong phút này, nên số lượt được nhận có thể
+// ít hơn 2; điều khẳng định là không bao giờ quá 2, lượt cuối bị từ chối kèm `Retry-After` và PMS chỉ nhận lượt đã
+// được nhận. Tính độc lập giữa các khách và các con số chính xác do unit test của route kiểm.
+test('giới hạn gửi của website: quá hạn mức theo khách trả 429 và không gọi PMS thêm', async ({
   request,
   browserName,
 }) => {
   test.skip(browserName !== 'webkit', 'hạn mức dùng chung của server, kiểm một lần ở cuối')
-  const statuses: number[] = []
-  for (let index = 0; index < 8; index += 1) {
-    const response = await request.post('/api/contact', {
-      headers: { origin: E2E_ORIGIN },
-      data: {
-        submissionId: `3f0c9b1e-6d2a-4a4e-9b51-2b7f0a6d4c${String(index).padStart(2, '0')}`,
-        locale: 'vi',
-        fullName: 'Khách',
-        email: 'guest@example.com',
-        subject: 'OTHER',
-        message: 'Nội dung đủ dài để gửi.',
-        website: '',
-        elapsedMs: 10_000,
-      },
-    })
-    statuses.push(response.status())
+  const responses = []
+  for (let index = 0; index < 5; index += 1) {
+    responses.push(
+      await request.post('/api/contact', {
+        headers: { origin: E2E_ORIGIN, 'x-client-ip': '192.0.2.201' },
+        data: {
+          submissionId: `3f0c9b1e-6d2a-4a4e-9b51-2b7f0a6d4c${String(index).padStart(2, '0')}`,
+          locale: 'vi',
+          fullName: 'Khách',
+          email: 'guest@example.com',
+          subject: 'OTHER',
+          message: 'Nội dung đủ dài để gửi.',
+          website: '',
+          elapsedMs: 10_000,
+        },
+      }),
+    )
   }
+  const statuses = responses.map((response) => response.status())
   const accepted = statuses.filter((status) => status === 202).length
-  expect(accepted).toBeLessThanOrEqual(5)
+  expect(accepted).toBeLessThanOrEqual(2)
   expect(statuses.at(-1)).toBe(429)
+  expect(Number(responses.at(-1)?.headers()['retry-after'])).toBeGreaterThan(0)
   expect(await sentMessages(request)).toHaveLength(accepted)
 })

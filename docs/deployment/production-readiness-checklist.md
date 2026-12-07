@@ -4,6 +4,10 @@
 
 Ký hiệu trạng thái: **Đạt** có bằng chứng; **Mở** chưa làm; **Hoãn** PO đã hoãn có chủ đích, phải xét lại ở cổng này; **Chờ PO** cần quyết định hay việc của PO.
 
+> **Cập nhật 2026-12-07 (WEB-FINAL-A1):** phạm vi Website V1 đã đóng băng ở [WEB-FINAL/01](../specs/WEB-FINAL/01-gap-reconciliation-and-scope-freeze.md); mọi cổng ở mục 1 và các mục **Mở** còn lại thuộc giai đoạn "PMS V2 Commercial Readiness", **không bị miễn và không được đánh dấu Đạt** chỉ vì Website V1 hoàn thành phát triển.
+>
+> **Cập nhật 2026-12-07 (WEB-FINAL-A8):** Website V1 hoàn thành phát triển và có bằng chứng nghiệm thu kỹ thuật, chức năng ([WEB-FINAL/02](../specs/WEB-FINAL/02-website-v1-closeout.md)); phê duyệt cuối của PO ghi riêng. **Mọi cổng ở mục 1 vẫn mở, không cổng nào được miễn hay đánh dấu Đạt vì closeout.** Sẵn sàng thương mại: **chưa**.
+
 ## 1. Cổng chặn (không qua thì không phát hành production)
 
 | ID | Việc | Chủ | Trạng thái | Nguồn |
@@ -27,10 +31,10 @@ Ký hiệu trạng thái: **Đạt** có bằng chứng; **Mở** chưa làm; **
 | FE9-3 | Origin, body, ảnh ngoài allowlist, CORS có bằng chứng ở biên HTTP | **Đạt** |
 | FE9-4 | **O-1** CSP bỏ `'unsafe-inline'` (nonce) | **Hoãn** (PO 2026-12-03). Hiện `script-src` và `style-src` còn `'unsafe-inline'`; nonce buộc mọi trang dựng động, mất bộ nhớ nội dung, tăng lời gọi PMS. **Xét lại ở cổng này** |
 | FE9-5 | **F9-MAP-2** bản đồ Google: khách gọi Google khi bản đồ tới gần màn hình (địa chỉ IP, trình duyệt, origin, cookie trong khung) | **Hoãn** (PO 2026-12-03): không thêm hộp đồng ý; giữ hành vi hiện có. Ghi cho rà soát production: chính sách riêng tư của khách sạn phải nêu bản đồ Google; CSP đang mở `frame-src` và `connect-src` cho `https://www.google.com`; cân nhắc lại hộp đồng ý hoặc ảnh tĩnh nếu pháp lý yêu cầu |
-| FE9-6 | F9-CON-1 giới hạn liên hệ theo từng địa chỉ khách (hiện 5/phút và 20/giờ cho cả instance); cần PO chốt số và kiểm trên STAGING | **Mở** |
+| FE9-6 | F9-CON-1 giới hạn liên hệ theo từng địa chỉ khách | **Đạt** ở Local (2/phút và 5/giờ mỗi khách, 5/phút cả instance; PO duyệt, WEB-FINAL-A3 2026-12-07). **Mở:** kiểm trên STAGING bằng hai mạng thật (RL-09) |
 | FE9-7 | F9-CON-2, 3: gia cố biểu mẫu liên hệ; nội dung đồng ý xử lý dữ liệu (chuẩn bị để PO duyệt) | **Chờ PO** |
 | FE9-8 | F9-RL giới hạn tần suất phân tán | **Hoãn** tới khi cần nhiều instance (PO 2026-12-03) |
-| FE9-9 | B-5 / F11-RES-4: route ảnh nhận mọi `v` nguyên dương nên cache ảnh lớn tùy ý; trần đĩa | **Mở** (thiết kế nhỏ cùng FE-11) |
+| FE9-9 | B-5 / F11-RES-4: cache ảnh lớn tùy ý | **Đạt** phần trần đĩa 256 MB (WEB-FINAL-A2). **Mở:** mỗi `v` lạ vẫn tốn một lời gọi PMS ảnh; chặn ở reverse proxy (G-2); đo đỉnh bộ nhớ và đĩa trên VPS (F11-RES) |
 | FE9-10 | B-3: HTTP 503 khi PMS gián đoạn | **Mở** (kiểm ở FE-11) |
 | FE9-11 | Theo dõi và cảnh báo: 429, 5xx, lỗi PMS, `OUTBOX_EVENT_FAILED`, `CONTACT_INQUIRY_LIMIT_REACHED` | **Mở** (FE-11, F11-CON-3) |
 | FE9-12 | WEB-10: bằng chứng sitemap, log, cache qua proxy và CDN | **Mở** (STAGING) |
@@ -71,7 +75,7 @@ Ký hiệu trạng thái: **Đạt** có bằng chứng; **Mở** chưa làm; **
 | ID | Việc | Trạng thái |
 | --- | --- | --- |
 | P-1 | Đồng bộ `canonical/` về PMS cho PMS-WEB-08 và PMS-WEB-03 (từng byte, `PROVENANCE.sha256`, bỏ thư mục mở rộng và dòng phủ); cần commit Website trước để có "commit nguồn" | **Mở** (PMS, khi PO cho phép) |
-| P-2 | PMS-WEB-06; PMS-PAY-01 (QR cũ, chuyển lặp hay dư) | **Mở** (PMS) |
+| P-2 | PMS-WEB-06 (một báo giá một đặt phòng; V105, khóa dòng quote, `PmsWeb06QuoteSingleConsumptionIntegrationTest`; PO nghiệm thu kỹ thuật 2026-12-02, commit PMS `dc9bd6c6`); PMS-PAY-01 (QR cũ, chuyển lặp hay dư) | PMS-WEB-06: **Đạt** về mã; **Mở** phần xác nhận V105 trong `flyway_schema_history` của từng môi trường đích. PMS-PAY-01: **Mở** (PMS) |
 | P-3 | BE-21 (bằng chứng PMS test cho hành vi ghi), BE-22 (#148, vận hành và runbook) | **Mở** |
 | P-4 | Danh mục BIN ngân hàng đối chiếu danh sách NHNN hoặc NAPAS (U-6) | **Mở** (PMS, PO) |
 

@@ -63,6 +63,21 @@ const operations = async (request: APIRequestContext) =>
     .filter((name) => !name?.endsWith('Image'))
     .sort()
 
+/**
+ * Back, Forward dùng cache router (FE-05 `02-technical-design.md` mục 11.8, TP5-29): số lời gọi PMS là 0 khi mục lịch sử
+ * còn trong cache, hoặc đúng một lần đọc danh sách loại phòng và một lần tìm phòng khi phải dựng lại. WebKit chọn một
+ * trong hai tùy thời điểm (đo: khi chạy lặp trên bản HEAD không đổi, ca này lúc đạt lúc lỗi), nên yêu cầu "đúng hai lời gọi"
+ * không phải hợp đồng. Hợp đồng là: giao diện đúng (đã kiểm ở các dòng trước), không có thao tác nào ngoài hai thao tác
+ * đọc này và không thao tác nào lặp lại (không báo giá, không tìm hai lần).
+ */
+async function withinSearchBudget(request: APIRequestContext) {
+  const seen = await operations(request)
+  expect(seen.filter((name) => name !== 'listRoomTypes' && name !== 'searchAvailability')).toEqual(
+    [],
+  )
+  expect(new Set(seen).size).toBe(seen.length)
+}
+
 function watch(page: Page) {
   const seen = { documents: [] as string[], prefetches: [] as string[], errors: [] as string[] }
   page.on('request', (item) => {
@@ -384,12 +399,12 @@ for (const { locale, messages, prefix, one } of [
     await expect(page).toHaveURL(fits)
     await expect(panel(page)).not.toContainText(stale)
     await expect(quoteButton(page, messages)).toBeEnabled()
-    await expect.poll(() => operations(request)).toEqual(['listRoomTypes', 'searchAvailability'])
+    await withinSearchBudget(request)
     await forget(request)
     await page.goForward()
     await expect(page).toHaveURL(later)
     await expect(panel(page)).not.toContainText(stale)
-    await expect.poll(() => operations(request)).toEqual(['listRoomTypes', 'searchAvailability'])
+    await withinSearchBudget(request)
     expect(seen.documents).toEqual([])
     expect(seen.errors).toEqual([])
   })
@@ -565,6 +580,12 @@ for (const { locale, messages, prefix } of [
         await forget(request)
         await field(page, search.checkIn).click()
         await picker.getByRole('button', { name: search.clear }).click()
+        if (wide) {
+          // Bảng nổi mở ở tháng của ngày nhận đã có trong URL (`DatePicker.tsx`: `stay.checkIn > today`), mà `query()` ở
+          // đường dẫn cuối cách hôm nay 31 ngày; "Xóa" không đổi tháng đang xem. Lùi về tháng đầu để thấy ngày sắp tới.
+          const previous = picker.getByRole('button', { name: search.previousMonth })
+          while (await previous.isEnabled()) await previous.click()
+        }
         await day(from).click()
         // Mới chọn ngày nhận: đã có nền, không bị gạch dù không thể chọn làm ngày trả.
         await page.mouse.move(0, 0)

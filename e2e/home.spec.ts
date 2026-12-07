@@ -829,7 +829,10 @@ test.describe('SEO', () => {
       for (const agent of AGENTS) {
         const tags = await head(request, path ?? '/', {
           'User-Agent': agent,
-          'X-Forwarded-Host': 'evil.example',
+          // Giá trị hợp lệ theo `ALLOWED_HOSTS`. Host lạ là 400 (FE-09 M2, `security.spec.ts`), nên không còn là
+          // cách thử URL tuyệt đối; header giao thức thì không bị đối chiếu và vẫn không được dùng để dựng URL.
+          'X-Forwarded-Host': new URL(E2E_ORIGIN).host,
+          'X-Forwarded-Proto': 'https',
         })
         expect(tags).toContain('<title>Sunrise Boutique Hotel</title>')
         expect(tags).toContain(`<meta name="description" content="${description}`)
@@ -845,7 +848,7 @@ test.describe('SEO', () => {
         expect(tags).toContain(`<meta property="og:url" content="${canonical}"/>`)
         expect(tags).toContain('<meta property="og:site_name" content="Sunrise Boutique Hotel"/>')
         expect(tags).toContain(`<meta property="og:locale" content="${locale}"/>`)
-        expect(tags).not.toContain('evil.example')
+        expect(tags).not.toContain('https://localhost')
       }
     })
   }

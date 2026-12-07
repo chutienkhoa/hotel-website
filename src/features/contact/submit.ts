@@ -11,7 +11,7 @@ import {
   type InquiryOutcome,
   type InquiryPayload,
 } from './inquiry'
-import { sendSlotWaitSeconds, takeSendSlot } from './rate-limit'
+import { takeContactSlot } from './rate-limit'
 
 // `POST /api/contact` (ADR 030): kiểm tại biên, chống spam, rồi chuyển cho PMS. Không ghi thân, tên, email hay
 // nội dung vào log; mọi phản hồi `no-store`.
@@ -123,7 +123,8 @@ export async function handleContactInquiry(request: Request): Promise<Response> 
   if (Object.keys(problems).length > 0 || !isContactSubject(subject)) {
     return answer({ status: 'invalid', fields: INQUIRY_FIELDS.filter((name) => problems[name]) })
   }
-  if (!takeSendSlot()) return answer({ status: 'limited' }, STATUS.limited, sendSlotWaitSeconds())
+  const slot = takeContactSlot(request.headers)
+  if (!slot.allowed) return answer({ status: 'limited' }, STATUS.limited, slot.retryAfterSeconds)
   const result = await sendContactInquiry(
     {
       submissionId: payload.submissionId,

@@ -7,12 +7,7 @@ import {
   type CapturedLog,
 } from '../../../e2e/support/pms-harness'
 import type { MockPms } from '../../../e2e/support/mock-pms/server.mjs'
-import {
-  resetSendSlotsForTests,
-  sendSlotWaitSeconds,
-  SENDS_PER_WINDOW,
-  takeSendSlot,
-} from './rate-limit'
+import { resetContactLimitsForTests, takeContactSlot } from './rate-limit'
 import { handleContactInquiry } from './submit'
 import { resetServerConfigForTests } from '@/lib/config/server'
 
@@ -50,13 +45,20 @@ function post(body: unknown, headers: Record<string, string> = {}): Promise<Resp
 
 const sent = () => mock.requests.filter((item) => item.operation === 'sendContactInquiry')
 
+/** Đóng vai reverse proxy tin cậy: website chỉ đọc địa chỉ khách từ header này (ADR 032). */
+function trustProxy(): void {
+  vi.stubEnv('TRUSTED_CLIENT_IP_HEADER', 'x-client-ip')
+  resetServerConfigForTests()
+}
+const from = (ip: string): Record<string, string> => ({ 'x-client-ip': ip })
+
 beforeAll(async () => {
   mock = await startMockWebsiteTarget()
 })
 
 beforeEach(() => {
   mock.reset()
-  resetSendSlotsForTests()
+  resetContactLimitsForTests()
   logs = captureLogs()
   pointWebsiteAt(mock.origin)
   origin = 'http://localhost:3000'
@@ -159,24 +161,6 @@ describe('gửi lời nhắn', () => {
     expect(sent()).toHaveLength(0)
   })
 
-  it(`quá ${SENDS_PER_WINDOW} lời nhắn trong một phút: 429 và không gọi PMS`, async () => {
-    for (let index = 0; index < SENDS_PER_WINDOW; index += 1) {
-      expect((await post(payload())).status).toBe(202)
-    }
-    const response = await post(payload())
-    expect(response.status).toBe(429)
-    expect(await response.json()).toEqual({ status: 'limited' })
-    expect(Number(response.headers.get('retry-after'))).toBeGreaterThan(0)
-    expect(Number(response.headers.get('retry-after'))).toBeLessThanOrEqual(60)
-    expect(sent()).toHaveLength(SENDS_PER_WINDOW)
-  })
-
-  it('số giây chờ tính theo lượt cũ nhất còn trong phút', () => {
-    for (let index = 0; index < SENDS_PER_WINDOW; index += 1) takeSendSlot(1_000 + index * 1_000)
-    expect(sendSlotWaitSeconds(31_000)).toBe(30)
-    expect(sendSlotWaitSeconds(60_999)).toBe(1)
-  })
-
   it('PMS báo hết lượt: giữ Retry-After của PMS, đúng một lời gọi, không tự gửi lại', async () => {
     mock.enqueue('sendContactInquiry', { kind: 'fixture', fixture: 'error.rate-limited' })
     const response = await post(payload())
@@ -205,12 +189,6 @@ describe('gửi lời nhắn', () => {
   it('chưa cấu hình proxy: không gửi địa chỉ nào dù trình duyệt tự khai', async () => {
     await post(payload(), { 'x-client-ip': '203.0.113.9', 'x-forwarded-for': '198.51.100.1' })
     expect(sent()[0].headers['x-forwarded-for']).toBeUndefined()
-  })
-
-  it('lượt gửi mở lại sau một phút; lời gọi bị chặn không tốn lượt', async () => {
-    for (let index = 0; index < SENDS_PER_WINDOW; index += 1) expect(takeSendSlot(1_000)).toBe(true)
-    expect(takeSendSlot(60_999)).toBe(false)
-    expect(takeSendSlot(61_000)).toBe(true)
   })
 
   it.each([
@@ -246,9 +224,101 @@ describe('gửi lời nhắn', () => {
   })
 
   it('gửi lại cùng mã và nội dung: vẫn tiếp nhận; cùng mã nội dung khác: xung đột', async () => {
-    expect((await post(payload())).status).toBe(202)
-    expect((await post(payload())).status).toBe(202)
-    const other = await post(payload({ message: 'Một nội dung khác hẳn.' }))
+    trustProxy()
+    expect((await post(payload(), from('203.0.113.31'))).status).toBe(202)
+    expect((await post(payload(), from('203.0.113.32'))).status).toBe(202)
+    const other = await post(payload({ message: 'Một nội dung khác hẳn.' }), from('203.0.113.33'))
     expect(await other.json()).toEqual({ status: 'conflict' })
+  })
+})
+
+// F9-CON-1 (PO duyệt 2026-12-07): 2 mỗi phút và 5 mỗi giờ cho mỗi khách; 5 mỗi phút cho cả instance.
+describe('giới hạn theo từng khách', () => {
+  const body = (index: number) =>
+    payload({ submissionId: `3f0c9b1e-6d2a-4a4e-9b51-2b7f0a6d4c${String(index).padStart(2, '0')}` })
+
+  beforeEach(() => trustProxy())
+
+  it('hai lời nhắn mỗi phút cho một khách; lời thứ ba: 429, Retry-After, không gọi PMS', async () => {
+    const guest = from('203.0.113.1')
+    expect((await post(body(1), guest)).status).toBe(202)
+    expect((await post(body(2), guest)).status).toBe(202)
+    const refused = await post(body(3), guest)
+    expect(refused.status).toBe(429)
+    expect(await refused.json()).toEqual({ status: 'limited' })
+    const wait = Number(refused.headers.get('retry-after'))
+    expect(wait).toBeGreaterThan(0)
+    expect(wait).toBeLessThanOrEqual(60)
+    expect(sent()).toHaveLength(2)
+  })
+
+  it('khách khác không bị ảnh hưởng khi một khách đã hết lượt', async () => {
+    const heavy = from('203.0.113.1')
+    for (let index = 1; index <= 3; index += 1) await post(body(index), heavy)
+    expect((await post(body(4), from('203.0.113.2'))).status).toBe(202)
+    expect(sent()).toHaveLength(3)
+  })
+
+  it('X-Forwarded-For, X-Real-IP và Forwarded của trình duyệt không đổi được khách', async () => {
+    const guest = (spoof: string) => ({
+      ...from('203.0.113.1'),
+      'x-forwarded-for': spoof,
+      'x-real-ip': spoof,
+      forwarded: `for=${spoof}`,
+    })
+    expect((await post(body(1), guest('198.51.100.1'))).status).toBe(202)
+    expect((await post(body(2), guest('198.51.100.2'))).status).toBe(202)
+    expect((await post(body(3), guest('198.51.100.3'))).status).toBe(429)
+  })
+
+  it('IPv6 cùng /64 là một khách', async () => {
+    expect((await post(body(1), from('2001:db8:0:7::1'))).status).toBe(202)
+    expect((await post(body(2), from('2001:db8:0:7:ffff::2'))).status).toBe(202)
+    expect((await post(body(3), from('2001:db8:0:7::3'))).status).toBe(429)
+    expect((await post(body(4), from('2001:db8:0:8::1'))).status).toBe(202)
+  })
+
+  it('lời nhắn bị từ chối không làm tăng bộ đếm của khách', async () => {
+    const guest = from('203.0.113.1')
+    for (let index = 1; index <= 5; index += 1) {
+      expect((await post(payload({ elapsedMs: 100 }), guest)).status).toBe(422)
+    }
+    expect((await post(body(1), guest)).status).toBe(202)
+    expect((await post(body(2), guest)).status).toBe(202)
+  })
+
+  it('trần cả instance vẫn là 5 mỗi phút, giữa nhiều khách', async () => {
+    for (let index = 1; index <= 5; index += 1) {
+      expect((await post(body(index), from(`203.0.113.${index}`))).status).toBe(202)
+    }
+    const refused = await post(body(6), from('203.0.113.6'))
+    expect(refused.status).toBe(429)
+    expect(await refused.json()).toEqual({ status: 'limited' })
+    expect(sent()).toHaveLength(5)
+  })
+
+  it('khách không xác định được dùng chung một bộ đếm', async () => {
+    vi.stubEnv('TRUSTED_CLIENT_IP_HEADER', 'x-client-ip')
+    resetServerConfigForTests()
+    expect((await post(body(1))).status).toBe(202)
+    expect((await post(body(2), { 'x-client-ip': 'khong-phai-dia-chi' })).status).toBe(202)
+    expect((await post(body(3))).status).toBe(429)
+  })
+
+  it('lượt mở lại sau một phút; trần một giờ là 5 lượt; lượt bị chặn không tốn lượt', () => {
+    const headers = new Headers({ 'x-client-ip': '203.0.113.1' })
+    const take = (now: number) => takeContactSlot(headers, now)
+    expect(take(1_000).allowed).toBe(true)
+    expect(take(2_000).allowed).toBe(true)
+    expect(take(3_000)).toEqual({ allowed: false, retryAfterSeconds: 58 })
+    expect(take(60_999)).toEqual({ allowed: false, retryAfterSeconds: 1 })
+    // Hai lượt bị chặn ở trên không tốn lượt: sau một phút còn đủ chỗ cho lượt 3, 4, 5 của giờ.
+    expect(take(61_001).allowed).toBe(true)
+    expect(take(62_000).allowed).toBe(true)
+    expect(take(122_000).allowed).toBe(true)
+    // Lượt thứ sáu trong giờ bị chặn dù cửa sổ phút đã mở lại.
+    expect(take(183_000)).toEqual({ allowed: false, retryAfterSeconds: 3_418 })
+    // Hết giờ thì mở lại.
+    expect(take(3_601_001).allowed).toBe(true)
   })
 })

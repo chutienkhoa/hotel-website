@@ -21,7 +21,7 @@
 
 5. Trình duyệt → `POST /api/contact` (Next.js) → `POST /contact-inquiries` (PMS) → bảng email outbox sẵn có → SMTP → **email của Hotel Settings**, Reply-To là email khách, From là địa chỉ hệ thống. Client không chọn được người nhận. Không gửi email cho khách. **Không** CRM, hộp thư hay danh sách lời nhắn trong PMS.
 6. Chỉ báo "đã nhận lời nhắn" khi PMS đã ghi vào outbox; không nói email đã gửi. Biểu mẫu chỉ hiện khi `inquiryAvailable` (khách sạn bật **và** PMS đang gửi email, có địa chỉ nhận); ngược lại là thẻ "Liên hệ trực tiếp" (gọi, email).
-7. **Chống spam và gửi trùng:** nút khóa khi đang gửi; `submissionId` giữ nguyên khi gửi lại cùng nội dung; ô bẫy ẩn và thời gian điền tối thiểu 3 giây (bị chặn thì báo lỗi, không giả thành công); website tối đa 5 lời nhắn/phút cho cả instance; PMS tối đa 20/giờ cho cả khách sạn. Không CAPTCHA.
+7. **Chống spam và gửi trùng:** nút khóa khi đang gửi; `submissionId` giữ nguyên khi gửi lại cùng nội dung; ô bẫy ẩn và thời gian điền tối thiểu 3 giây (bị chặn thì báo lỗi, không giả thành công); website tối đa 5 lời nhắn/phút cho cả instance; PMS tối đa 20/giờ cho cả khách sạn. Không CAPTCHA. **Cập nhật 2026-12-07 (F9-CON-1, PO duyệt):** thêm giới hạn theo từng khách 2 lời nhắn/phút và 5/giờ (cùng lõi `createRateLimiter` với đặt phòng, ADR 032); trần 5/phút cho cả instance và 20/giờ của PMS giữ nguyên.
 8. Dữ liệu khách không vào URL, log, analytics hay bộ nhớ trình duyệt. PMS xóa nội dung dòng outbox đã kết thúc sau 30 ngày.
 
 ## Hợp đồng và giao diện

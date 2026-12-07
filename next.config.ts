@@ -17,6 +17,10 @@ const buildConfig = (development: boolean): NextConfig => ({
   // `.next/static` không nằm trong đó: Dockerfile chép kèm. `next start` vẫn chạy ở máy phát triển và in cảnh báo.
   output: 'standalone',
   images: {
+    // F11-RES-4, B-5 (PO duyệt 2026-12-07): bộ nhớ ảnh đã tối ưu trên đĩa có trần cố định 256 MB; vượt trần thì
+    // bỏ mục dùng lâu nhất (LRU). Không đặt thì Next.js dùng 50% đĩa trống lúc khởi động. Mỗi `v` lạ vẫn là một mục
+    // và một lời gọi PMS; phần đó chặn ở reverse proxy (FE-11, G-2), không phải ở đây.
+    maximumDiskCacheSize: 256_000_000,
     // Chỉ tối ưu ảnh cùng origin ở bốn nơi này. Ảnh phòng và ảnh thư viện có `?v=` thay đổi theo phiên bản nên không thể
     // cố định `search`; route ảnh tự từ chối tham số lạ.
     localPatterns: [

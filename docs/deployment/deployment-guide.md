@@ -2,6 +2,9 @@
 
 **Runbook đề xuất.** Cần chốt hosting, Next.js runtime, cách build và quyền vận hành trước khi chạy. Kiến trúc yêu cầu môi trường hỗ trợ render phía server và Route Handler cho giao dịch booking. Static export chỉ cung cấp tài nguyên tĩnh và không hỗ trợ những phần này. [Kiến trúc client](../coding-rules/client-architecture.md), [Triển khai Next.js](https://nextjs.org/docs/app/getting-started/deploying#static-export)
 
+
+> **Trạng thái 2026-12-07 (WEB-FINAL-A8):** mã Website V1 (gồm giới hạn Liên hệ theo khách và trần cache ảnh 256 MB) hoàn thành phát triển và nghiệm thu LOCAL, **chưa triển khai lên STAGING**; việc triển khai cần chỉ thị riêng của PO, lệnh chuẩn `./deploy-production.sh --basic-auth`, giữ Basic Auth. Không đổi biến môi trường, không migration. Thứ tự: PMS đích đã có PMS-WEB-06 (V105) và PMS-WEB-08, rồi Website. Chi tiết và tác động: [WEB-FINAL/02 mục 7.3](../specs/WEB-FINAL/02-website-v1-closeout.md). Triển khai production **chưa được phép**: các cổng thương mại còn mở.
+
 ## 1. Chuẩn bị bản phát hành và đích triển khai
 
 - **Thứ tự từ UI-01…UI-03 (2026-11-29): triển khai PMS trước, website sau; quay lui website trước, PMS sau.** Website đọc nội dung bằng `?locale=`; PMS cũ bỏ qua tham số và trả hình dạng cũ, website từ chối theo schema và hiện trạng thái gián đoạn. Website cũ chạy đúng trên PMS mới.
@@ -68,6 +71,8 @@ Cập nhật 2026-12-01 (STG-WEB, PO chấp thuận): website chạy **Compose p
 | Website cả instance: tìm · báo giá | 100 · 30 | như trên |
 | Website theo khách: mở lần đặt · gửi · kiểm tra | 10 · 5 (và 20 lượt gửi/giờ) · 30 | ba cửa đặt phòng (FE-07) |
 | Website cả instance: mở lần đặt · gửi · kiểm tra | 30 · 15 · 60 | như trên |
+| Website theo khách: gửi lời nhắn liên hệ | 2 (và 5/giờ) | F9-CON-1, WEB-FINAL-A3; khách không xác định dùng chung một bộ đếm |
+| Website cả instance: gửi lời nhắn liên hệ · PMS cả khách sạn | 5 · 20/giờ | không đổi |
 
 **Một instance website** trong phạm vi V1 (PO, 2026-12-01). Bộ đếm website nằm trong bộ nhớ: nhiều instance thì mỗi instance đếm riêng và khởi động lại thì xóa. Không chạy nhiều instance khi chưa có quyết định mới.
 
@@ -89,7 +94,7 @@ Bổ sung 2026-12-01 (FE-07 M1). PO chấp nhận **một instance website** cho
 | --- | --- |
 | Đặt `BOOKING_ATTEMPT_SECRET` (khác nhau giữa các môi trường, khác khóa dịch vụ) **trước khi** triển khai bản website có mã FE-07 | thiếu biến thì website ngoài localhost **không khởi động** |
 | PMS giữ khóa idempotency ≥ 48 giờ, báo giá ≤ 1 giờ (`security.public-api` của PMS); đồng hồ hai bên đồng bộ (NTP, lệch dưới 2 phút) | quy tắc khôi phục dựa vào các điều này |
-| Không mở đặt phòng production trước khi FE-08 hoàn thành, chống bot (`hotel-system#154`) đã xử lý, hạng mục đặt trùng khi mất cookie (P3, backlog trước production) đã xử lý | D9, D13, Q7-2 |
+| Không mở đặt phòng production trước khi FE-08 hoàn thành, chống bot (`hotel-system#154`) đã xử lý, hạng mục đặt trùng khi mất cookie (P3) đã xử lý. **Cập nhật 2026-12-07:** P3 đã xử lý ở PMS bằng PMS-WEB-06 (V105, mỗi báo giá một đặt phòng; xem [WEB-FINAL/01](../specs/WEB-FINAL/01-gap-reconciliation-and-scope-freeze.md)); còn lại là xác nhận V105 đã chạy trên môi trường đích | D9, D13, Q7-2 |
 
 **Ràng buộc một instance.** Sổ lần gửi chống đặt trùng và bộ đếm giới hạn nằm trong bộ nhớ của **một tiến trình** Node.
 
@@ -113,7 +118,7 @@ docker buildx build --platform linux/amd64 --load -t hotel-website:<tag> .
 - Build từ thư mục có `public/instance/` của đúng instance (ảnh không nằm trong Git). Thiếu `hero.json`, liên kết hỏng hay thiếu tệp được khai thì build thất bại; instance không có banner dùng `--build-arg INSTANCE_ASSETS=none`.
 - Không biến cấu hình hay secret nào cần lúc build. Container nhận sáu biến [cấu hình](../development/environment-variables.md) lúc chạy.
 - Chạy `node server.js` bằng người dùng `node`, cổng 3000; health check gọi `/api/health` (không gọi PMS).
-- Chi tiết và kết quả kiểm: [STG-WEB/03](../specs/STG-WEB/03-packaging.md). Deploy STAGING bằng `./deploy-production.sh` theo [runbook](staging-runbook.md); **chưa triển khai môi trường nào**.
+- Chi tiết và kết quả kiểm: [STG-WEB/03](../specs/STG-WEB/03-packaging.md). Deploy STAGING (đang bật Basic Auth) bằng `./deploy-production.sh --basic-auth` theo [runbook](staging-runbook.md). STAGING đã được triển khai và PO nghiệm thu hạ tầng ngày 2026-12-01; **production chưa có đích triển khai**.
 
 ## 3. Đưa vào phục vụ và theo dõi
 

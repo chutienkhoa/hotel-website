@@ -30,10 +30,13 @@ let sentAt = 0
 
 /**
  * Website nhận tối đa 15 lượt gửi mỗi phút cho cả server (ADR 032) và cả tệp này dùng chung một server: các lượt gửi
- * cách nhau ít nhất 4 giây, như thao tác thật.
+ * cách nhau như thao tác thật. 60 000 / 15 = 4 000 ms là mức tối thiểu để không vượt; khoảng cách 4 100 ms trước đây gần
+ * như không có biên (độ trễ từng lần bấm làm 16 lượt rơi vào cùng một cửa sổ, kết quả là `429` "Bạn đã thao tác quá
+ * nhiều" lúc có lúc không), nên cộng 15% biên an toàn.
  */
+const SUBMIT_SPACING_MS = Math.ceil((60_000 / 15) * 1.15)
 async function pace() {
-  const wait = sentAt + 4_100 - Date.now()
+  const wait = sentAt + SUBMIT_SPACING_MS - Date.now()
   if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait))
   sentAt = Date.now()
 }
@@ -989,7 +992,12 @@ test.describe('mã QR VietQR (PMS-WEB-03)', () => {
         1,
       )
       await send(page, messages.booking.checkout.actions.submitInstant)
-      await expect(heading(page, messages.booking.checkout.result.confirmedTitle)).toBeVisible()
+      // Đặt phòng trong thời gian gia hạn (GRACE) đổi tiêu đề khi lần hỏi trạng thái về (`Result.tsx`: `overdue`), nên
+      // chờ "thành công" ở ca này là chạy đua với lần hỏi đó: lúc đạt lúc lỗi tùy ai tới trước.
+      const title = source.includes('grace')
+        ? messages.manageBooking.status['deposit-grace'].title
+        : messages.booking.checkout.result.confirmedTitle
+      await expect(heading(page, title)).toBeVisible()
       await expectBankLogo(page, shown)
       await expect(main(page)).toContainText(body.booking.deposit.instruction.recipient.bankName)
       for (const width of [320, 768, 1440]) {

@@ -156,6 +156,11 @@ test.describe('khởi động với cấu hình sai (tiến trình thật)', () 
         NODE_ENV: 'production',
         NEXT_TELEMETRY_DISABLED: '1',
         ...VALID_CONFIG_ENV,
+        // FE-09 M2: `Host` phải nằm trong `ALLOWED_HOSTS` (khớp cả cổng), và danh sách phải chứa host của
+        // `CANONICAL_ORIGIN`. Server chạy ở cổng riêng của ca này, nên cả hai nêu đúng cổng đó; giữ cổng của server
+        // E2E chung thì request của ca này bị 400.
+        CANONICAL_ORIGIN: `http://localhost:${port}`,
+        ALLOWED_HOSTS: `localhost:${port}`,
       },
     })
     try {

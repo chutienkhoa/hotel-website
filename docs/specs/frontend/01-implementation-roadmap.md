@@ -4,6 +4,8 @@
 **Căn cứ:** [baseline đã duyệt](00-approved-baseline.md) (mã sai lệch `D-xx`, câu hỏi PO `Q-xx`), [implementation plan](../../development/issue-30-implementation-plan.md), [client-specs](../client-specs.md), GitHub Issues của `chutienkhoa/hotel-website` (#1 đến #14) và `chutienkhoa/hotel-system` (#30 và các Issue con).
 **Không làm:** không tạo hay sửa GitHub Issue, không sửa hợp đồng API, không đổi backend, không thiết kế lại mockup, không chọn công nghệ.
 
+> **Hiện hành (2026-12-07, WEB-FINAL-A1):** các mục 1 đến 8 giữ hiện trạng lúc lập (2026-11-27) và **không còn đúng**. FE-01 đến FE-08 đã triển khai; trạng thái hiện hành, backlog P0/P1/P2 và phạm vi đóng băng nằm ở [mục 52](#52-web-final-a1-đối-chiếu-và-đóng-băng-phạm-vi-website-v1-2026-12-07) và [WEB-FINAL/01](../WEB-FINAL/01-gap-reconciliation-and-scope-freeze.md). Nhiều ghi chú "chưa commit" ở các mục sau cũng là lịch sử: cây làm việc đã sạch và HEAD là `b8d0d4f`.
+
 ## 1. Hiện trạng triển khai
 
 **Repo chưa có mã ứng dụng** (xem baseline mục 1). Phân loại theo bằng chứng mã nguồn:
@@ -419,7 +421,7 @@ Chỉ thị PO ngày 2026-11-30: các chỗ chưa đạt AA được ghi vào FE
 
 | ID | Việc |
 | --- | --- |
-| B5-8 | Hợp đồng công khai chỉ biểu diễn được chính sách hủy có mức miễn phí đầu 24, 48 hoặc 72 giờ (`freeCancellationHours`, BE-16 PD-3). Chính sách `FREE_CANCELLATION`, `NON_REFUNDABLE` (và tùy chỉnh ngoài ba mức) bị trả `null`: website hiện "chưa công bố" và PMS không cho kích hoạt khi đang mở đặt phòng. **Phải quyết định và đổi hợp đồng trước khi luồng đặt phòng (FE-06, FE-07) hỗ trợ các loại này** |
+| B5-8 | Hợp đồng công khai chỉ biểu diễn được chính sách hủy có mức miễn phí đầu 24, 48 hoặc 72 giờ (`freeCancellationHours`, BE-16 PD-3). Chính sách `FREE_CANCELLATION`, `NON_REFUNDABLE` (và tùy chỉnh ngoài ba mức) bị trả `null`: website hiện "chưa công bố" và PMS không cho kích hoạt khi đang mở đặt phòng. **Phải quyết định và đổi hợp đồng trước khi luồng đặt phòng (FE-06, FE-07) hỗ trợ các loại này** **PO 2026-12-07 (WEB-FINAL-A5): V1 giữ chính sách hủy 24/48/72 giờ; mọi loại khác chuyển P2, không còn là chặn.** |
 
 **Việc chuyển task khác:**
 
@@ -785,3 +787,15 @@ Backlog tài nguyên (PO: không tối ưu chuyên sâu trong STG-WEB-02; [số 
 | Phát hiện | Manifest overlay của PMS ghi `httpStatus` 200 cho hai fixture submit; `POST /bookings` trả 201, nên Website ghi 201. NC-59 ("10 ký tự bị từ chối") đổi thành 11 ký tự |
 | Kiểm | Vitest 2138 đạt; Playwright Chromium (Booking Result, Manage Booking, VietQR, khôi phục) 21 đạt. Chưa chạy WebKit, chưa kiểm với PMS thật |
 | Phát hành | Chưa commit. Website trước, PMS sau; PMS đồng bộ canonical từ commit Website do PO cho phép |
+
+## 52. WEB-FINAL-A1: đối chiếu và đóng băng phạm vi Website V1 (2026-12-07)
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Tài liệu | [WEB-FINAL/01](../WEB-FINAL/01-gap-reconciliation-and-scope-freeze.md): trạng thái hợp nhất và bản ghi nghiệm thu, phát hiện hiện hành, phát hiện lịch sử đã loại khỏi backlog, backlog P0/P1/P2, gói việc A1 đến A8, quyết định PO còn chờ |
+| Đối chiếu | PMS-WEB-06 **đã triển khai** (V105; một báo giá một đặt phòng): phát hiện P3 là lịch sử. FE-04 B-9 không còn là mục riêng: gộp vào F10-01…08. F7-POL-1 **đã có** (ô đồng ý có liên kết ba trang). B5-8 là ràng buộc được PMS chặn có chủ đích (24/48/72 giờ). PAY-F1/F2 **bị thay thế** bởi hợp đồng cọc hiện hành (BE-17, PMS-WEB-03) |
+| STAGING | Basic Auth đã khôi phục (PO); lệnh chuẩn `./deploy-production.sh --basic-auth` ([runbook](../../deployment/staging-runbook.md)); mặc định bên trong script không đổi |
+| Phạm vi | Đóng băng Website V1: A1 đến A8; không thêm tính năng. Cổng thương mại (chống bot, proxy, log, mạng thật, tải, pháp lý, VietQR/SePay) chuyển nguyên vẹn sang "PMS V2 Commercial Readiness", không miễn, không đánh dấu Đạt |
+| Mã | A2 (trần cache ảnh 256 MB), A3 (liên hệ 2/phút, 5/giờ mỗi khách) và A4 (sửa E2E `client-ip`) đã làm sau PO APPROVED 2026-12-07; kết quả A6 ở [WEB-FINAL/01 mục 12 đến 14](../WEB-FINAL/01-gap-reconciliation-and-scope-freeze.md); chờ PO nghiệm thu chức năng (A7). Chưa commit |
+
+**Cập nhật A8 (2026-12-07):** A2 đến A7C đã thực hiện; phát triển Website V1 hoàn thành trong phạm vi đóng băng, bằng chứng nghiệm thu ở [WEB-FINAL/01 mục 12 đến 19](../WEB-FINAL/01-gap-reconciliation-and-scope-freeze.md), chuẩn bị closeout ở [WEB-FINAL/02](../WEB-FINAL/02-website-v1-closeout.md). Chờ PO phê duyệt cuối; **không phải phê duyệt thương mại**, các cổng thương mại giữ nguyên.

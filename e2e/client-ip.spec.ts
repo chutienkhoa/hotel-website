@@ -59,11 +59,31 @@ test('mỗi lời gọi PMS mang đúng địa chỉ của khách đó, kể c�
     await Promise.all(CLIENTS.map(({ ip, path }) => visit(request, path, ip)))
   }
   const together = await calls(request)
-  for (const { ip, path } of CLIENTS) {
-    const expected = Array.from({ length: rounds }, () => alone[ip] ?? []).flat()
-    expect(summary(together, ip), `${path} đồng thời`).toEqual(expected.sort())
+  // Từ STG-WEB-BUG-03, các request đồng thời cần cùng một tài nguyên công khai dùng chung MỘT lời gọi đang bay
+  // (`lib/pms/etag-store.ts`, bước 3); lời gọi mang địa chỉ của khách đến trước. Vì vậy một khách có thể có ít lời
+  // gọi hơn khi chạy một mình, nhưng không bao giờ nhiều hơn, và không lời gọi nào mang địa chỉ khác. Việc gán đúng
+  // địa chỉ cho từng lời gọi được khẳng định chính xác ở pha "chạy một mình" ở trên.
+  const known = new Set(CLIENTS.map(({ ip }) => ip))
+  expect(together.length, 'có lời gọi PMS').toBeGreaterThan(0)
+  for (const item of together) {
+    const sent = item.headers['x-forwarded-for']
+    expect(known.has(typeof sent === 'string' ? sent : ''), `${item.operation} có địa chỉ lạ`).toBe(
+      true,
+    )
   }
-  expect(together).toHaveLength(
+  for (const { ip, path } of CLIENTS) {
+    const allowed = new Map<string, number>()
+    for (const entry of alone[ip] ?? []) allowed.set(entry, (allowed.get(entry) ?? 0) + rounds)
+    for (const entry of summary(together, ip)) {
+      const left = (allowed.get(entry) ?? 0) - 1
+      expect(
+        left,
+        `${path} đồng thời: ${entry} nhiều hơn khi chạy một mình`,
+      ).toBeGreaterThanOrEqual(0)
+      allowed.set(entry, left)
+    }
+  }
+  expect(together.length).toBeLessThanOrEqual(
     rounds * Object.values(alone).reduce((total, list) => total + list.length, 0),
   )
 })

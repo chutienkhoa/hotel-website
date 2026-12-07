@@ -54,9 +54,11 @@ Cách script thực hiện P4: rollback khi health hay smoke lỗi, phản hồi
 
 **Nguyên nhân.** Lần deploy `bf9560e` dừng ở phase B với `FATAL https://customer.pmshotelvietnam.com answered 200 without a password; STAGING must require Basic Auth (expected 401)`. Script coi `401` là điều kiện duy nhất của site công khai (phase B) và coi `200` không mật khẩu là lỗi phải rollback (phase I), còn `netrc` chỉ phục vụ kiểm Basic Auth. PO đã tạm tắt Basic Auth trên Caddy để truy cập từ nhiều thiết bị (HTTPS và `X-Robots-Tag: noindex, nofollow` giữ nguyên), nên script chặn đúng ở bước đọc, trước khi đổi VPS. Image đang chạy vẫn là `v20261201-143943-6b85375`; không cần rollback.
 
+**Cập nhật 2026-12-07 (WEB-FINAL-A1):** PO đã khôi phục Basic Auth trên STAGING, nên lệnh chuẩn là `./deploy-production.sh --basic-auth`. Cột "mặc định" dưới đây là mặc định bên trong script (`WEB_BASIC_AUTH=off`, không đổi), không phải trạng thái STAGING hiện tại.
+
 **Cách sửa.** Hai chế độ, script chỉ kiểm chứ không đổi Caddy:
 
-| | Basic Auth tắt (mặc định) | Basic Auth bật |
+| | Basic Auth tắt (mặc định của script) | Basic Auth bật (trạng thái hiện tại) |
 | --- | --- | --- |
 | Chọn | `./deploy-production.sh` hoặc `--no-basic-auth` hoặc `WEB_BASIC_AUTH=off` | `--basic-auth` hoặc `WEB_BASIC_AUTH=on` |
 | Phase B | `200` và `noindex, nofollow` (thiếu header: BLOCKER); `502`/`503`/`504` chấp nhận vì Caddy và TLS đã trả lời mà website chưa chạy; `401`, không tới được, mã khác: BLOCKER | `401` như trước |
