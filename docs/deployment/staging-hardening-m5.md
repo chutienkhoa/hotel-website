@@ -1,6 +1,6 @@
 # Runbook: FE-09 M5, gia cố hạ tầng STAGING
 
-**Trạng thái (2026-12-07): đã áp dụng trên STAGING, chờ PO nghiệm thu.** Bản sao lưu `/opt/hotel-pms/backups/m5-20261207-105102`; kết quả ở [FE-09/01 mục 9.4](../specs/FE-09/01-spec-and-status.md#94-triển-khai-và-kiểm-trên-staging-2026-12-07-1051-utc). Các mục dưới giữ để tra cứu, hoàn tác và dựng lại. Chỉ dành cho STAGING. Không đổi mã website, mã PMS, Compose, `.env` hay CSDL. Không tắt Basic Auth.
+**Trạng thái (2026-12-07): đã áp dụng trên STAGING, PO xác nhận hoạt động đúng.** Các kịch bản NOT VERIFIED giữ nguyên. Bản sao lưu `/opt/hotel-pms/backups/m5-20261207-105102`; kết quả ở [FE-09/01 mục 9.4](../specs/FE-09/01-spec-and-status.md#94-triển-khai-và-kiểm-trên-staging-2026-12-07-1051-utc). Các mục dưới giữ để tra cứu, hoàn tác và dựng lại. Chỉ dành cho STAGING. Không đổi mã website, mã PMS, Compose, `.env` hay CSDL. Không tắt Basic Auth.
 
 Phạm vi và bằng chứng: [FE-09/01 mục 9](../specs/FE-09/01-spec-and-status.md#9-m5-gia-cố-hạ-tầng-2026-12-07).
 

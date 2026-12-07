@@ -3,6 +3,8 @@
 **Runbook đề xuất.** Cần chốt hosting, Next.js runtime, cách build và quyền vận hành trước khi chạy. Kiến trúc yêu cầu môi trường hỗ trợ render phía server và Route Handler cho giao dịch booking. Static export chỉ cung cấp tài nguyên tĩnh và không hỗ trợ những phần này. [Kiến trúc client](../coding-rules/client-architecture.md), [Triển khai Next.js](https://nextjs.org/docs/app/getting-started/deploying#static-export)
 
 
+> **Cập nhật 2026-12-07 (FE-09 M8), thay câu "chưa triển khai lên STAGING" dưới đây:** image STAGING ghi nhận sau đó (`d7df264`) đã chứa giới hạn Liên hệ theo khách và trần cache ảnh ([FE-09/02 mục 7](../specs/FE-09/02-final-security-acceptance-report.md#7-trạng-thái-staging)).
+>
 > **Trạng thái 2026-12-07 (WEB-FINAL-A8):** mã Website V1 (gồm giới hạn Liên hệ theo khách và trần cache ảnh 256 MB) hoàn thành phát triển và nghiệm thu LOCAL, **chưa triển khai lên STAGING**; việc triển khai cần chỉ thị riêng của PO, lệnh chuẩn `./deploy-production.sh --basic-auth`, giữ Basic Auth. Không đổi biến môi trường, không migration. Thứ tự: PMS đích đã có PMS-WEB-06 (V105) và PMS-WEB-08, rồi Website. Chi tiết và tác động: [WEB-FINAL/02 mục 7.3](../specs/WEB-FINAL/02-website-v1-closeout.md). Triển khai production **chưa được phép**: các cổng thương mại còn mở.
 
 ## 1. Chuẩn bị bản phát hành và đích triển khai

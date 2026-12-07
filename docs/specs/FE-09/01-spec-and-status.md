@@ -1,6 +1,6 @@
 # FE-09: bảo mật và vận hành phía Next.js — đặc tả gọn và trạng thái
 
-**Issue:** `hotel-website#10` (OPEN). **Phụ thuộc:** FE-07. **Cập nhật:** 2026-12-07 (M4 closeout mục 8.7, M5 mục 9). **Trạng thái:** **chưa hoàn thành**: M1 (header an toàn, CSP) và M2 (đối chiếu Host) đã được PO chấp nhận kỹ thuật ngày 2026-12-03; M4 (Turnstile) **PO đã xác nhận hoạt động đúng trên STAGING bằng khóa thật** ngày 2026-12-07; M5 (gia cố Caddy) **đã áp dụng trên STAGING, chờ PO nghiệm thu** (mục 9.4); M8 chưa bắt đầu; phần còn lại ở mục 4 cần quyết định của PO hoặc hạ tầng. Danh sách gom mọi việc trước production: [production-readiness-checklist](../../deployment/production-readiness-checklist.md).
+**Issue:** `hotel-website#10` (OPEN). **Phụ thuộc:** FE-07. **Cập nhật:** 2026-12-07 (final closeout). **Trạng thái:** **phạm vi phát triển FE-09 COMPLETED; M8 PO APPROVED.** M1, M2 PO chấp nhận kỹ thuật (2026-12-03); M4, M5 PO ACCEPTED ON STAGING (M6, M7 gộp trong M5); Turnstile UI Refinement PO ACCEPTED ON LOCAL (STAGING chưa). **Sẵn sàng thương mại: NOT READY.** Tổng kết: [02-final-security-acceptance-report](02-final-security-acceptance-report.md); mọi việc trước production: [production-readiness-checklist](../../deployment/production-readiness-checklist.md).
 
 Trước 2026-12-02 FE-09 chưa có thư mục đặc tả; việc đã có chỉ nằm rải rác ở FE-06 và FE-08 (origin, giới hạn body, địa chỉ khách, tần suất). Tài liệu này gom tiêu chí của Issue, ghi cái đã có, cái vừa làm và cái còn lại. Không lặp lại các cổng đã được nghiệm thu.
 
@@ -62,12 +62,12 @@ Theo quyết định của PO ngày 2026-12-01 (làm trong FE-09, sau khi triể
 | F9-MAP-2 | Quyền riêng tư của bản đồ Google: khách gọi Google khi bản đồ tới gần màn hình (địa chỉ IP, trình duyệt, origin, cookie trong khung) | **Hoãn** (PO 2026-12-03): không thêm hộp đồng ý, giữ hành vi hiện có. Ghi cho rà soát production: chính sách riêng tư của khách sạn phải nêu bản đồ Google; CSP đang mở `frame-src` và `connect-src` cho `https://www.google.com`; cân nhắc lại hộp đồng ý hoặc ảnh tĩnh nếu pháp lý yêu cầu | |
 | B-5 / F11-RES-4 | Route ảnh nhận mọi `v` nguyên dương nên cache ảnh có thể lớn tùy ý; trần đĩa | thiết kế nhỏ + FE-11 | `/media` đã qua kiểm tra Host (M2). **Đã làm (WEB-FINAL-A2, 2026-12-07; PO duyệt):** `images.maximumDiskCacheSize` 256 MB (LRU) ở `next.config.ts`, có test đơn vị. Mỗi `v` lạ vẫn tốn một lời gọi PMS ảnh: chặn ở reverse proxy (G-2, thương mại) |
 | B-3 | HTTP 503 khi PMS gián đoạn | kiểm ở FE-11 | |
-| F9-PROXY | Chặn `/api/public/v1` từ ngoài ở reverse proxy; header bí mật giữa proxy và website; log proxy lọc `X-Manage-Session` (F11-IP-2) | Giữ làm điều kiện production (PO 2026-12-03); hạ tầng FE-11 (Caddy) | Không thuộc mã website. M5 (mục 9) đã áp dụng trên STAGING phần chặn public API, trusted proxy, HSTS và access log (chờ PO nghiệm thu; production chưa). **Header bí mật giữa proxy và website chưa làm** |
+| F9-PROXY | Chặn `/api/public/v1` từ ngoài ở reverse proxy; header bí mật giữa proxy và website; log proxy lọc `X-Manage-Session` (F11-IP-2) | Giữ làm điều kiện production (PO 2026-12-03); hạ tầng FE-11 (Caddy) | Không thuộc mã website. M5 (mục 9) đã áp dụng trên STAGING phần chặn public API, trusted proxy, HSTS và access log (PO xác nhận 2026-12-07; production chưa). **Header bí mật giữa proxy và website chưa làm** |
 | F9-MON | Theo dõi và cảnh báo (429, 5xx, lỗi PMS) | FE-11 (vận hành, PO 2026-12-03); hạ tầng | |
 | O-1 | CSP không `'unsafe-inline'` (nonce) | **Hoãn** (PO 2026-12-03), xét lại ở cổng production, mục 2 | |
-| WEB-10 | Bằng chứng sitemap, log, cache qua proxy/CDN | STAGING (FE-11) | Header và `no-store` đã có bằng chứng tự động |
+| WEB-10 | Bằng chứng sitemap, log, cache qua proxy/CDN | STAGING (FE-11) | Header và `no-store` đã có bằng chứng tự động. Đề xuất chuyển sang `hotel-website#12`: [03 mục A](03-follow-up-issue-drafts.md#a-bình-luận-cho-hotel-website12-fe-11-nhận-phần-web-10-còn-lại-từ-fe-09) |
 
-**Chưa cho phép chuyển FE-09 sang "hoàn thành":** F9-BOT và F9-PROXY chặn production. Không có mục nào trong bảng đòi hợp đồng PMS mới ngoài F9-BOT.
+F9-BOT và F9-PROXY **vẫn chặn production**: phạm vi phát triển FE-09 hoàn thành (M8) không đổi điều này. Không có mục nào trong bảng đòi hợp đồng PMS mới ngoài F9-BOT.
 
 ## 5. Kiểm thử đã chạy (2026-12-02, có phạm vi)
 
@@ -220,7 +220,6 @@ Phần "Hoãn" và "Chưa làm" cần PO quyết riêng trước khi đóng #154
 | Playwright Chromium: ca chạm trang Liên hệ của `policy`, `navigation`, `loading`, `shell` | 18 đạt |
 | Widget và Siteverify **thật**, khóa thử, PMS giả lập, bản build production | `/contact`, `/en/contact` gửi `202`; đặt phòng `booked`; không lỗi console hay API; không tràn ngang ở 320 đến 1440 |
 | Instance riêng nối PMS cục bộ, khóa thử, chỉ mở trang | `/contact`, `/en/contact` ở 390 và 1440: widget xác minh xong, không lỗi |
-
 | Website của PO ở `:3000` (Chrome thật, PMS cục bộ, khóa thử), sau khi sửa cấu hình | `/contact` gửi `202`, thiếu token `403`; `/en/contact` và bước Xem lại VI, EN xác minh xong, nút gửi bật; không lỗi console hay API; không bấm đặt phòng |
 
 **Sự cố nghiệm thu Local (2026-12-07), không phải lỗi mã:** `.env.local` còn khóa thật của widget không khai `localhost` (khóa thử đã sửa trong editor chưa được ghi vào tệp). Widget báo "Không thể kết nối với trang web", Cloudflare trả `400`, `error-callback` nhận mã **`110200`** (tên miền không được phép). Sửa: đặt cặp khóa thử rồi khởi động lại `next start` (biến chỉ đọc lúc khởi động).
@@ -239,6 +238,8 @@ PO xác nhận **Cloudflare Turnstile hoạt động đúng trên STAGING với 
 | Trên STAGING: token thiếu, sai, hết hạn, dùng lại bị từ chối | Chưa có |
 | Cloudflare ngừng hoặc bị chặn ở máy khách; thử thách bắt tương tác | Chưa có |
 | Thiết bị thật | Chưa có |
+
+**Turnstile UI Refinement** (`interaction-only`, mục 8.2, commit `c9cbbcd`), làm sau closeout này: **PO ACCEPTED ON LOCAL** (2026-12-07). Kết quả đã báo cáo khi triển khai: unit 147/147, E2E anti-bot 24/24, E2E booking 72/72, lint, typecheck, build PASS. **Chưa có bằng chứng triển khai và nghiệm thu trên STAGING.**
 
 `hotel-system#154` **vẫn mở** (mục 8.4). Cổng production G-1 giữ nguyên.
 
@@ -310,6 +311,8 @@ PO duyệt áp dụng. `caddy reload`, không container nào được tạo lạ
 | Hoàn tác trên VPS | NOT VERIFIED | không cần dùng; đã kiểm bằng container |
 
 ### 9.5 Còn lại sau M5
+
+**PO kiểm tra và xác nhận M5 hoạt động đúng trên STAGING (2026-12-07); M6 và M7 đã tích hợp trong M5.** Xác nhận chung, không liệt kê kịch bản: các dòng NOT VERIFIED ở mục 9.4 giữ nguyên.
 
 - Header bí mật giữa proxy và website (G-2) chưa làm, giữ trong backlog production.
 - Kiểm hai mạng thật (G-3, RL-09).
