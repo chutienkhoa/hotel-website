@@ -90,6 +90,28 @@ const cases: Array<{ name: string; env: Record<string, string | undefined>; vari
       variables: ['BOOKING_ATTEMPT_SECRET'],
     },
     {
+      name: 'website ngoài localhost thiếu khóa Turnstile',
+      env: {
+        ...VALID_CONFIG_ENV,
+        CANONICAL_ORIGIN: `https://${SENTINEL}.test.invalid`.toLowerCase(),
+        ALLOWED_HOSTS: `${SENTINEL}.test.invalid`,
+        TURNSTILE_SITE_KEY: undefined,
+        TURNSTILE_SECRET_KEY: undefined,
+      },
+      variables: ['TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY'],
+    },
+    {
+      name: 'website ngoài localhost dùng khóa thử Turnstile',
+      env: {
+        ...VALID_CONFIG_ENV,
+        CANONICAL_ORIGIN: `https://${SENTINEL}.test.invalid`.toLowerCase(),
+        ALLOWED_HOSTS: `${SENTINEL}.test.invalid`,
+        TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+        TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA',
+      },
+      variables: ['TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY'],
+    },
+    {
       name: 'TRUSTED_CLIENT_IP_HEADER là header trình duyệt tự gửi được',
       env: { ...VALID_CONFIG_ENV, TRUSTED_CLIENT_IP_HEADER: 'x-forwarded-for' },
       variables: ['TRUSTED_CLIENT_IP_HEADER'],

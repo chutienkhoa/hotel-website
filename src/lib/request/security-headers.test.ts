@@ -15,15 +15,26 @@ describe('Content-Security-Policy (FE-09 M1)', () => {
     expect(directive('form-action')).toBe("form-action 'self'")
   })
 
-  it('mặc định cùng origin; không script, kiểu, ảnh hay phông bên thứ ba', () => {
+  it('mặc định cùng origin; không kiểu, ảnh hay phông bên thứ ba', () => {
     expect(directive('default-src')).toBe("default-src 'self'")
-    for (const name of ['script-src', 'style-src', 'img-src', 'font-src']) {
+    for (const name of ['style-src', 'img-src', 'font-src']) {
       expect(directive(name), name).not.toMatch(/https?:/)
     }
   })
 
+  it('Turnstile chỉ ở script-src và frame-src (FE-09 M4)', () => {
+    expect(directive('script-src')).toBe(
+      "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+    )
+    for (const name of ['connect-src', 'style-src', 'img-src', 'default-src']) {
+      expect(directive(name), name).not.toContain('cloudflare')
+    }
+  })
+
   it('Google chỉ ở frame-src và connect-src (bản đồ nhúng), không `*` ở đâu cả', () => {
-    expect(directive('frame-src')).toBe('frame-src https://www.google.com')
+    expect(directive('frame-src')).toBe(
+      'frame-src https://www.google.com https://challenges.cloudflare.com',
+    )
     expect(directive('connect-src')).toBe("connect-src 'self' https://www.google.com")
     expect(policy()).not.toContain('*')
   })

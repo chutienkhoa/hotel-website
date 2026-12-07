@@ -7,6 +7,7 @@ import {
   type CapturedLog,
 } from '../../../e2e/support/pms-harness'
 import type { MockPms } from '../../../e2e/support/mock-pms/server.mjs'
+import { fakeToken, installTurnstileFake } from '../../../e2e/support/turnstile-fake.mjs'
 import { resetContactLimitsForTests, takeContactSlot } from './rate-limit'
 import { handleContactInquiry } from './submit'
 import { resetServerConfigForTests } from '@/lib/config/server'
@@ -26,12 +27,14 @@ const payload = (changes: Record<string, unknown> = {}) => ({
   message: MESSAGE,
   website: '',
   elapsedMs: 8_000,
+  turnstileToken: fakeToken('pass', 'contact_inquiry'),
   ...changes,
 })
 
 let mock: MockPms
 let origin: string
 let logs: CapturedLog[]
+let provider: ReturnType<typeof installTurnstileFake>
 
 function post(body: unknown, headers: Record<string, string> = {}): Promise<Response> {
   return handleContactInquiry(
@@ -57,6 +60,7 @@ beforeAll(async () => {
 })
 
 beforeEach(() => {
+  provider = installTurnstileFake()
   mock.reset()
   resetContactLimitsForTests()
   logs = captureLogs()
@@ -65,6 +69,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  provider.restore()
   vi.restoreAllMocks()
 })
 
@@ -320,5 +325,59 @@ describe('giới hạn theo từng khách', () => {
     expect(take(183_000)).toEqual({ allowed: false, retryAfterSeconds: 3_418 })
     // Hết giờ thì mở lại.
     expect(take(3_601_001).allowed).toBe(true)
+  })
+})
+
+describe('chống bot ở cửa liên hệ (FE-09 M4)', () => {
+  const token = (kind: string, action = 'contact_inquiry') => fakeToken(kind, action)
+
+  it.each([
+    ['thiếu token', undefined, 403, 'challenge-failed'],
+    ['token không hợp lệ', 'bogus', 403, 'challenge-failed'],
+    ['token hết hạn', 'expired', 403, 'challenge-failed'],
+    ['sai hostname', 'host', 403, 'challenge-failed'],
+    ['nhà cung cấp 503', 'down', 503, 'challenge-unavailable'],
+    ['mất kết nối', 'network', 503, 'challenge-unavailable'],
+  ] as const)('%s: không gọi PMS', async (_name, kind, status, outcome) => {
+    const response = await post(payload({ turnstileToken: kind && token(kind) }))
+    expect(response.status).toBe(status)
+    expect(await response.json()).toEqual({ status: outcome })
+    expect(response.headers.get('cache-control')).toBe('no-store')
+    expect(sent()).toHaveLength(0)
+  })
+
+  it('token của cửa đặt phòng và token dùng lại bị từ chối', async () => {
+    const other = await post(payload({ turnstileToken: token('pass', 'booking_submit') }))
+    expect(other.status).toBe(403)
+    const used = token('pass')
+    expect((await post(payload({ turnstileToken: used }))).status).toBe(202)
+    expect((await post(payload({ turnstileToken: used }))).status).toBe(403)
+    expect(sent()).toHaveLength(1)
+  })
+
+  it('ô bẫy và gửi quá nhanh bị chặn trước, không gọi nhà cung cấp', async () => {
+    await post(payload({ website: 'spam' }))
+    await post(payload({ elapsedMs: 100 }))
+    expect(provider.calls).toHaveLength(0)
+  })
+
+  it('xác minh hỏng không tốn hạn mức gửi; dồn dập thì bị chặn trước khi gọi nhà cung cấp', async () => {
+    for (let index = 0; index < 8; index += 1) {
+      expect((await post(payload({ turnstileToken: token('bogus') }))).status).toBe(403)
+    }
+    expect((await post(payload())).status).toBe(202)
+    expect((await post(payload())).status).toBe(202)
+    // Lượt xác minh thứ 11 trong một phút.
+    const limited = await post(payload())
+    expect(limited.status).toBe(429)
+    expect(Number(limited.headers.get('retry-after'))).toBeGreaterThan(0)
+    expect(provider.calls).toHaveLength(10)
+    expect(sent()).toHaveLength(2)
+  })
+
+  it('log không có token', async () => {
+    const bad = token('down')
+    await post(payload({ turnstileToken: bad }))
+    expect(logs.map((line) => line.text).join('\n')).not.toContain(bad)
   })
 })

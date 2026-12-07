@@ -1,6 +1,7 @@
 // Máy trạng thái của luồng đặt phòng (FE-07/02 mục 8). Hàm thuần: không gọi mạng, không đọc đồng hồ. Mọi quyết
 // định về đặt phòng đến từ câu trả lời của server; ở đây chỉ giữ việc khách đang ở bước nào và được làm gì.
 
+import type { ChallengeRefusal } from '@/features/anti-bot/actions'
 import type {
   AttemptResponse,
   BookingResultView,
@@ -43,6 +44,8 @@ export type Notice =
   | { kind: 'limited'; retryAfterSeconds: number }
   | { kind: 'unavailable' }
   | { kind: 'closed' }
+  /** Chống bot từ chối (FE-09 M4): lần này không gửi đi. */
+  | { kind: 'challenge'; reason: ChallengeRefusal }
   | { kind: 'superseded' }
   /** Đã hỏi server và trình duyệt này không có lượt đặt nào (trang kết quả trống). */
   | { kind: 'no-booking' }
@@ -307,6 +310,14 @@ function submitAnswered(state: FlowState, response: SubmitResponse, locale?: Loc
       return unresolved(state, 'unknown')
     case 'new-quote':
       return ended(state, { kind: 'new-quote', reason: response.reason })
+    case 'challenge': {
+      // Lần này không tới PMS: giữ nguyên điều đang biết về lần đặt, khách xác minh lại rồi tự gửi.
+      const notice: Notice = { kind: 'challenge', reason: response.reason }
+      if (earlier) return unresolved(state, earlier, notice)
+      return response.mayHaveBooked
+        ? unresolved(state, 'unknown', notice)
+        : backToReview(state, notice)
+    }
     case 'superseded':
     case 'none':
       return earlier ? unresolved(state, 'lost') : backToReview(state, { kind: 'superseded' })

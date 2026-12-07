@@ -16,6 +16,8 @@ export const CONFIG_VARIABLES = [
   'TRUSTED_CLIENT_IP_HEADER',
   'BOOKING_ATTEMPT_SECRET',
   'PMS_CONTENT_CACHE_TTL_SECONDS',
+  'TURNSTILE_SITE_KEY',
+  'TURNSTILE_SECRET_KEY',
 ] as const
 
 export type ConfigVariable = (typeof CONFIG_VARIABLES)[number]
@@ -46,6 +48,11 @@ export type ServerConfig = {
    * nhớ nội dung hoàn toàn (kể cả bản cũ khi PMS trả 429). Mặc định 60.
    */
   contentCacheTtlSeconds: number
+  /**
+   * Cloudflare Turnstile (FE-09 M4). Vắng (chỉ được phép trên loopback): gửi đặt phòng và gửi lời nhắn bị từ chối vì
+   * không xác minh được. `testing`: cặp khóa thử công khai của Cloudflare, chỉ được phép trên loopback.
+   */
+  turnstile?: { siteKey: string; secretKey: string; testing: boolean }
 }
 
 export type ParseResult = { ok: true; config: ServerConfig } | { ok: false; issues: ConfigIssue[] }
@@ -68,6 +75,13 @@ const RULES = {
   attemptSecretRequired: 'bắt buộc khi CANONICAL_ORIGIN không phải localhost, 127.0.0.1 hoặc [::1]',
   attemptSecretDistinct: 'phải khác PMS_PUBLIC_SERVICE_KEY',
   cacheTtl: 'phải là số nguyên từ 0 đến 600 (giây); 0 tắt bộ nhớ nội dung',
+  turnstileFormat: 'phải là khóa Turnstile: 16 đến 128 ký tự chữ, số, gạch nối hoặc gạch dưới',
+  turnstileRequired: 'bắt buộc khi CANONICAL_ORIGIN không phải localhost, 127.0.0.1 hoặc [::1]',
+  turnstilePair: 'phải đặt cùng cặp TURNSTILE_SITE_KEY và TURNSTILE_SECRET_KEY',
+  turnstileTestKey:
+    'không được là khóa thử của Cloudflare khi CANONICAL_ORIGIN không phải localhost, 127.0.0.1 hoặc [::1]',
+  turnstileMixed: 'hai khóa Turnstile phải cùng là khóa thật hoặc cùng là khóa thử',
+  turnstileDistinct: 'phải khác TURNSTILE_SITE_KEY',
 } as const
 
 // Phản chiếu quy tắc của PMS cho PMS_PUBLIC_SERVICE_KEY (hotel-system BE-22, 02-configuration-reference).
@@ -82,6 +96,9 @@ const KEY_PLACEHOLDERS = [
   '>',
 ]
 const LOOPBACK_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]'])
+// Khóa thử công khai của Cloudflare: `1x00…AA`, `2x00…AB`, `3x00…FF`.
+const TURNSTILE_TEST_KEY = /^[123]x0{19,}[A-Z]{2}$/
+const TURNSTILE_KEY = /^[A-Za-z0-9_-]{16,128}$/
 const HOST_PATTERN = /^(?:[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?|\[[0-9a-f:]+\])(?::\d{1,5})?$/
 
 type OriginCheck = { ok: true; origin: string; host: string } | { ok: false; rule: string }
@@ -170,6 +187,17 @@ const cacheTtlSchema = z
     }
   })
 
+// Tùy chọn ở loopback: vắng hoặc chỉ khoảng trắng đều là "chưa cấu hình".
+const turnstileKeySchema = z
+  .string()
+  .optional()
+  .transform((value) => value?.trim() || undefined)
+  .superRefine((value, ctx) => {
+    if (value !== undefined && !TURNSTILE_KEY.test(value)) {
+      ctx.addIssue({ code: 'custom', message: RULES.turnstileFormat })
+    }
+  })
+
 const envSchema = z.object({
   PMS_ORIGIN: originSchema,
   PMS_PUBLIC_SERVICE_KEY: keySchema,
@@ -178,6 +206,8 @@ const envSchema = z.object({
   TRUSTED_CLIENT_IP_HEADER: clientIpHeaderSchema,
   BOOKING_ATTEMPT_SECRET: attemptSecretSchema,
   PMS_CONTENT_CACHE_TTL_SECONDS: cacheTtlSchema,
+  TURNSTILE_SITE_KEY: turnstileKeySchema,
+  TURNSTILE_SECRET_KEY: turnstileKeySchema,
 })
 
 function isConfigVariable(value: unknown): value is ConfigVariable {
@@ -227,6 +257,12 @@ export function parseServerConfig(
   if (bookingAttemptSecret !== undefined && bookingAttemptSecret === PMS_PUBLIC_SERVICE_KEY) {
     issues.push({ variable: 'BOOKING_ATTEMPT_SECRET', rule: RULES.attemptSecretDistinct })
   }
+  const turnstile = readTurnstile(
+    parsed.data.TURNSTILE_SITE_KEY,
+    parsed.data.TURNSTILE_SECRET_KEY,
+    local,
+    issues,
+  )
   if (issues.length > 0) return { ok: false, issues }
 
   return {
@@ -242,8 +278,39 @@ export function parseServerConfig(
         parsed.data.PMS_CONTENT_CACHE_TTL_SECONDS === undefined
           ? DEFAULT_CONTENT_CACHE_TTL_SECONDS
           : Number(parsed.data.PMS_CONTENT_CACHE_TTL_SECONDS),
+      ...(turnstile === undefined ? {} : { turnstile }),
     },
   }
+}
+
+/** Quy tắc của cặp khóa Turnstile. Ngoài loopback không có đường nào bỏ qua xác minh: thiếu hay khóa thử là lỗi. */
+function readTurnstile(
+  siteKey: string | undefined,
+  secretKey: string | undefined,
+  local: boolean,
+  issues: ConfigIssue[],
+): ServerConfig['turnstile'] {
+  const entries = [
+    ['TURNSTILE_SITE_KEY', siteKey],
+    ['TURNSTILE_SECRET_KEY', secretKey],
+  ] as const
+  for (const [variable, value] of entries) {
+    if (value === undefined) {
+      if (!local) issues.push({ variable, rule: RULES.turnstileRequired })
+      else if (siteKey !== secretKey) issues.push({ variable, rule: RULES.turnstilePair })
+    } else if (!local && TURNSTILE_TEST_KEY.test(value)) {
+      issues.push({ variable, rule: RULES.turnstileTestKey })
+    }
+  }
+  if (siteKey === undefined || secretKey === undefined) return undefined
+  const testing = TURNSTILE_TEST_KEY.test(secretKey)
+  if (testing !== TURNSTILE_TEST_KEY.test(siteKey)) {
+    issues.push({ variable: 'TURNSTILE_SECRET_KEY', rule: RULES.turnstileMixed })
+  }
+  if (siteKey === secretKey) {
+    issues.push({ variable: 'TURNSTILE_SECRET_KEY', rule: RULES.turnstileDistinct })
+  }
+  return { siteKey, secretKey, testing }
 }
 
 /** Thông điệp an toàn: tên biến và quy tắc, không có giá trị. */

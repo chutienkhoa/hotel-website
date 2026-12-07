@@ -18,6 +18,7 @@ const STATUS: Partial<Record<CheckoutBody['status'], number>> = {
   invalid: 400,
   closed: 503,
   unavailable: 502,
+  challenge: 403,
 }
 
 export function reply(
@@ -92,6 +93,8 @@ const submitBody = z.strictObject({
     notes: z.string().max(8000).optional(),
   }),
   consent: z.literal(true),
+  // Thiếu hoặc quá cỡ là việc của bước xác minh, không phải lỗi hình dạng.
+  turnstileToken: z.string().max(4096).optional(),
 })
 
 function strict<T>(schema: z.ZodType<T>, invalid: () => Response) {
@@ -104,13 +107,18 @@ function strict<T>(schema: z.ZodType<T>, invalid: () => Response) {
 export const parseAttempt = strict(attemptBody, () => reply({ status: 'invalid' }))
 export const parseStatus = strict(statusBody, () => reply({ status: 'invalid' }))
 
-export type CheckedSubmit = { attemptId: string; locale: 'vi' | 'en'; guest: GuestDetails }
+export type CheckedSubmit = {
+  attemptId: string
+  locale: 'vi' | 'en'
+  guest: GuestDetails
+  turnstileToken?: string
+}
 
 export function parseSubmit(value: unknown): Parsed<CheckedSubmit> {
   const parsed = submitBody.safeParse(value)
   if (!parsed.success) return { refusal: reply({ status: 'invalid', fields: {} }) }
-  const { guest, attemptId: id, locale: language } = parsed.data
+  const { guest, attemptId: id, locale: language, turnstileToken } = parsed.data
   const checked = checkGuest({ ...guest, notes: guest.notes ?? '' })
   if (!checked.ok) return { refusal: reply({ status: 'invalid', fields: checked.errors }) }
-  return { data: { attemptId: id, locale: language, guest: checked.guest } }
+  return { data: { attemptId: id, locale: language, guest: checked.guest, turnstileToken } }
 }

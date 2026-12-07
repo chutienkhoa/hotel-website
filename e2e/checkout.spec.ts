@@ -4,6 +4,7 @@ import vi from '../messages/vi.json'
 import { E2E_ORIGIN, MOCK_PMS_ORIGIN, SECRET_SENTINEL } from './support/env'
 import { enqueue, resetMock, useDemoData as showDemoData } from './support/mock-control'
 import type { MockRequest } from './support/mock-pms/server.mjs'
+import { stubTurnstile } from './support/turnstile'
 
 // Lối vào đặt phòng, thông tin khách và xem lại (FE-07 M2, M3: S1, S2, S3, S7, S11, D4) trên bản build production,
 // PMS là mock. Không ca nào gửi đặt phòng; gửi, kết quả và khôi phục ở `result.spec.ts`.
@@ -27,6 +28,7 @@ const GUEST_PAGE_CALLS = ['getRoomType', 'getRoomType', 'getSiteConfig', 'getWeb
 let network = 0
 
 test.beforeEach(async ({ request, page }) => {
+  await stubTurnstile(page.context())
   await resetMock(request)
   await showDemoData(request, { bookingOpen: true })
   // Mỗi ca một địa chỉ khách riêng để giới hạn của website không dồn giữa các ca.

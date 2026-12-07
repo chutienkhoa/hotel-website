@@ -13,6 +13,7 @@ import { flowStore } from '@/features/booking/flow/store'
 import { toHandoff } from '@/features/booking/handoff'
 import type { QuoteView } from '@/features/booking/view-model'
 import { MESSAGES, renderIntl } from '@/test/render'
+import { stubTurnstileWidget } from '@/test/turnstile'
 import { setLocation } from '@/test/navigation-mock'
 import { ResultView } from './ResultView'
 import { ReviewView, type ReviewViewProps } from './ReviewView'
@@ -50,6 +51,7 @@ const quote: QuoteView = {
   },
 }
 const props: ReviewViewProps = {
+  turnstileSiteKey: 'unit-turnstile-site-key-01',
   bookingEnabled: true,
   hotelName: 'Khách sạn Thử',
   contact: { phone: '+84 297 000 000' },
@@ -123,6 +125,7 @@ const tone = (container: HTMLElement) =>
   container.querySelector('.mt-result-card')?.getAttribute('data-tone')
 
 beforeEach(() => {
+  stubTurnstileWidget()
   vi.stubGlobal(
     'matchMedia',
     vi.fn(() => ({ matches: false, addEventListener() {}, removeEventListener() {} })),
@@ -825,5 +828,54 @@ describe('trạng thái hiện tại (PMS-WEB-04)', () => {
     expect(text(view.container)).toContain('7K3M9Q2XDA')
     expect(text(view.container)).not.toContain(en.confirmedTitle)
     expect(paths()).toEqual(['/api/booking/status'])
+  })
+})
+
+describe('xác minh chống bot khi gửi đặt phòng (FE-09 M4)', () => {
+  const { antiBot } = MESSAGES.vi
+  const send = () =>
+    screen.getByRole<HTMLButtonElement>('button', { name: checkout.actions.submitInstant })
+  const resend = () =>
+    screen.getByRole<HTMLButtonElement>('button', { name: checkout.actions.resend })
+
+  it('xem lại: đã đồng ý nhưng chưa xác minh thì chưa gửi được; xác minh xong gửi kèm token', async () => {
+    const widget = stubTurnstileWidget({ auto: false })
+    reviewing()
+    review()
+    expect(send().disabled).toBe(true)
+    expect(screen.getByText(antiBot.waiting).id).toBe(send().getAttribute('aria-describedby'))
+    expect(widget.latest()).toMatchObject({ action: 'booking_submit', language: 'vi' })
+    act(() => widget.latest().callback('widget-token-a'))
+    expect(send().disabled).toBe(false)
+    answers.push({ status: 'ready', attemptId: 'at1' }, { status: 'challenge', reason: 'failed' })
+    await act(async () => {
+      fireEvent.click(send())
+    })
+    const [, init] = fetched.mock.calls[1] as unknown as [string, { body: string }]
+    expect(JSON.parse(init.body).turnstileToken).toBe('widget-token-a')
+    // Bị từ chối: ở lại bước xem lại, widget mới, nút khóa tới khi xác minh lại.
+    expect(screen.getByText(checkout.notices.challenge.failed.title)).toBeTruthy()
+    expect(send().disabled).toBe(true)
+  })
+
+  it('dịch vụ xác minh không dùng được: chỉ số điện thoại của khách sạn', () => {
+    const widget = stubTurnstileWidget({ auto: false })
+    reviewing()
+    const { container } = review()
+    act(() => widget.latest()['error-callback']('200500') as unknown as void)
+    expect(screen.getByText(antiBot.error.title)).toBeTruthy()
+    expect(container.querySelector('a[href="tel:+84297000000"]')).toBeTruthy()
+    expect(send().disabled).toBe(true)
+  })
+
+  it('gửi lại sau kết quả chưa rõ cần token mới; kiểm tra trạng thái thì không', () => {
+    stubTurnstileWidget({ auto: false })
+    answered({ status: 'unknown' })
+    checked({ status: 'retryable', attemptId: 'at1' })
+    review()
+    expect(resend().disabled).toBe(true)
+    expect(
+      screen.getByRole<HTMLButtonElement>('button', { name: checkout.actions.check }).disabled,
+    ).toBe(false)
   })
 })

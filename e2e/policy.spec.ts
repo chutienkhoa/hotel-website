@@ -6,6 +6,7 @@ import { stubMap } from './support/map'
 import { enqueue, resetMock, siteConfigScenario } from './support/mock-control'
 import { fixture } from './support/pms-contract'
 import type { MockRequest, MockScenario } from './support/mock-pms/server.mjs'
+import { stubTurnstile } from './support/turnstile'
 
 // Ba trang chính sách (FE-05, ADR 031) trên bản build production, PMS là mock dựng từ fixture canonical.
 const DESKTOP = { width: 1440, height: 900 }
@@ -21,6 +22,7 @@ const LOCALES = [
 
 test.beforeEach(async ({ context, request }) => {
   await stubMap(context)
+  await stubTurnstile(context)
   await resetMock(request)
 })
 test.afterEach(async ({ request }) => {

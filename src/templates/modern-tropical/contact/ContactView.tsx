@@ -33,11 +33,13 @@ export function ContactView({
   hotelName,
   image,
   contact,
+  turnstileSiteKey,
 }: {
   content?: ContactContent
   hotelName: string
   image?: HeroProps['image']
   contact: SiteView['contact']
+  turnstileSiteKey?: string
 }) {
   const t = useTranslations()
   const title = content?.intro.title
@@ -95,7 +97,11 @@ export function ContactView({
         {hasCard ? (
           <div className="min-w-0 xl:col-start-2 xl:row-span-2 xl:row-start-1">
             {open ? (
-              <ContactForm contacts={contacts} privacyPublished={content.privacyPublished} />
+              <ContactForm
+                contacts={contacts}
+                privacyPublished={content.privacyPublished}
+                turnstileSiteKey={turnstileSiteKey}
+              />
             ) : (
               <DirectContact contacts={contacts} />
             )}

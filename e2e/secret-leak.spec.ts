@@ -35,7 +35,11 @@ function walk(dir: string, skip: (path: string) => boolean): string[] {
 const contains = (file: string, needle: string) =>
   unlessVanished(file, () => readFileSync(file).includes(needle), false)
 
-const SECRETS = [SECRET_SENTINEL, VALID_CONFIG_ENV.BOOKING_ATTEMPT_SECRET]
+const SECRETS = [
+  SECRET_SENTINEL,
+  VALID_CONFIG_ENV.BOOKING_ATTEMPT_SECRET,
+  VALID_CONFIG_ENV.TURNSTILE_SECRET_KEY,
+]
 
 function filesContaining(files: string[]): string[] {
   return files.filter((file) => SECRETS.some((secret) => contains(file, secret)))

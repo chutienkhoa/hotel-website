@@ -2,6 +2,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ContactContent } from '@/features/contact/view-model'
 import { MESSAGES, renderIntl } from '@/test/render'
+import { stubTurnstileWidget } from '@/test/turnstile'
 import { ContactView } from './ContactView'
 
 vi.mock('next/navigation', async () => (await import('@/test/navigation-mock')).navigationModule)
@@ -34,6 +35,7 @@ const render = (content: ContactContent | undefined, contacts = contact) =>
       hotelName="Khách sạn A"
       image={{ src: '/instance/hero/contact.webp' }}
       contact={contacts}
+      turnstileSiteKey="unit-turnstile-site-key-01"
     />,
   )
 const headings = (level: number) =>
@@ -43,8 +45,10 @@ const fetchMock = vi.fn()
 const answer = (status: string, code = 202, extra: object = {}) =>
   Promise.resolve(Response.json({ status, ...extra }, { status: code }))
 let clock = 0
+let widget: ReturnType<typeof stubTurnstileWidget>
 
 beforeEach(() => {
+  widget = stubTurnstileWidget()
   clock = 0
   fetchMock.mockReset().mockImplementation(() => answer('accepted'))
   vi.stubGlobal('fetch', fetchMock)
@@ -315,5 +319,57 @@ describe('biểu mẫu liên hệ', () => {
     await press()
     expect(stored).not.toHaveBeenCalled()
     expect(window.location.href).not.toContain('lan')
+  })
+})
+
+describe('xác minh chống bot trên biểu mẫu (FE-09 M4)', () => {
+  const { antiBot } = MESSAGES.vi
+  const disabled = () => (submitButton() as HTMLButtonElement).disabled
+
+  it('chưa xác minh: nút khóa và nói bước còn thiếu; token hết hạn thì khóa lại', async () => {
+    widget = stubTurnstileWidget({ auto: false })
+    render(full)
+    fill()
+    expect(disabled()).toBe(true)
+    expect(screen.getByText(antiBot.waiting).id).toBe(
+      submitButton().getAttribute('aria-describedby'),
+    )
+    expect(widget.latest()).toMatchObject({ action: 'contact_inquiry', language: 'vi' })
+    act(() => widget.latest().callback('widget-token-a'))
+    expect(disabled()).toBe(false)
+    act(() => widget.latest()['expired-callback']())
+    expect(disabled()).toBe(true)
+    expect(screen.getByText(antiBot.expired)).toBeTruthy()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('xác minh lỗi: thông báo, điện thoại và email của khách sạn, thử lại được', () => {
+    widget = stubTurnstileWidget({ auto: false })
+    render(full)
+    act(() => void widget.latest()['error-callback']('600010'))
+    const notice = screen.getByText(antiBot.error.title).closest('div')!.parentElement!
+    expect(within(notice).getByRole('link', { name: contact.phone })).toBeTruthy()
+    expect(within(notice).getByRole('link', { name: contact.email })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: antiBot.retry }))
+    expect(widget.reset).toHaveBeenCalledOnce()
+  })
+
+  it('mỗi lần gửi một token mới', async () => {
+    fetchMock.mockImplementation(() => answer('challenge-failed', 403))
+    render(full)
+    fill()
+    clock = 10_000
+    await press()
+    expect(screen.getByText(text.result['challenge-failed'].title)).toBeTruthy()
+    await press()
+    expect(body(0).turnstileToken).toBeTruthy()
+    expect(body(1).turnstileToken).not.toBe(body(0).turnstileToken)
+  })
+
+  it('website chưa cấu hình: không gửi được, chỉ cách liên hệ', () => {
+    renderIntl(<ContactView content={full} hotelName="Khách sạn A" contact={contact} />)
+    expect(disabled()).toBe(true)
+    expect(screen.getByText(antiBot.unavailable.title)).toBeTruthy()
+    expect(widget.render).not.toHaveBeenCalled()
   })
 })

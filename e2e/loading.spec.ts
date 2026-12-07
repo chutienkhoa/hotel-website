@@ -3,6 +3,7 @@ import en from '../messages/en.json'
 import vi from '../messages/vi.json'
 import { stubMap } from './support/map'
 import { enqueue, resetMock, useDemoData } from './support/mock-control'
+import { stubTurnstile } from './support/turnstile'
 
 // Chuyển trang client-side: trang đang mở giữ nguyên, chỉ thêm spinner giữa màn hình; trang mới thay vào khi đã
 // đủ dữ liệu. Bản build production, PMS là mock được làm chậm hoặc trả lỗi.
@@ -13,6 +14,7 @@ const SLOW = { kind: 'delay', ms: 2500 } as const
 
 test.beforeEach(async ({ context, request }) => {
   await stubMap(context)
+  await stubTurnstile(context)
   await useDemoData(request)
 })
 test.afterEach(async ({ request }) => {

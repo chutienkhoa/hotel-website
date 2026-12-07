@@ -6,8 +6,13 @@
 
 import { CloudCog, Headset, RefreshCw, Send, TriangleAlert } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
+import { useId } from 'react'
 import { buttonClass, Button } from '@/components/ui/Button'
+import { CHALLENGE_ACTION } from '@/features/anti-bot/actions'
+import { useTurnstile } from '@/features/anti-bot/client/use-turnstile'
 import { bookingCheckout } from '@/features/booking/client/instance'
+import { directContacts } from '../../contact/DirectContact'
+import { TurnstileField } from '../../TurnstileField'
 import { Alert } from '../Alert'
 import { HotelLink } from '../HotelLink'
 import { Support } from './BookingState'
@@ -22,6 +27,13 @@ export function Recovery({ checkout }: { checkout: Checkout }) {
   const heading = useArrival<HTMLHeadingElement>()
   const { phase, unresolved, sent, notice, facts } = checkout.flow
   const wait = useNoticeWait(notice)
+  const verifyHint = useId()
+  // Gửi lại là một thao tác ghi mới nên cần token mới (FE-09 M4). Kiểm tra trạng thái thì không.
+  const challenge = useTurnstile({
+    siteKey: checkout.turnstileSiteKey,
+    action: CHALLENGE_ACTION.bookingSubmit,
+    language: locale,
+  })
   if (!unresolved) return null
 
   const checking = phase === 'checking'
@@ -84,6 +96,25 @@ export function Recovery({ checkout }: { checkout: Checkout }) {
             <p>{t('states.closed.description')}</p>
           </Alert>
         ) : null}
+        {notice?.kind === 'challenge' ? (
+          <Alert
+            tone="warning"
+            title={t(`notices.challenge.${notice.reason}.title`)}
+            announce
+            size="base"
+          >
+            <p>{t(`notices.challenge.${notice.reason}.description`)}</p>
+          </Alert>
+        ) : null}
+        {resend ? (
+          <div className="md:ml-auto md:max-w-sm">
+            <TurnstileField
+              challenge={challenge}
+              statusId={verifyHint}
+              contacts={directContacts(checkout.support.contact)}
+            />
+          </div>
+        ) : null}
         <div className="flex flex-col-reverse gap-3 md:flex-row md:items-center md:justify-between">
           <BackLink href="/" label={t('actions.home')} className="self-center md:self-auto" />
           <div className="flex flex-col-reverse gap-3 md:flex-row md:flex-wrap md:justify-end">
@@ -98,8 +129,9 @@ export function Recovery({ checkout }: { checkout: Checkout }) {
               <Button
                 size="lg"
                 variant="secondary"
-                disabled={checking || wait > 0}
-                onClick={() => void bookingCheckout.submit(locale)}
+                disabled={checking || wait > 0 || challenge.token === undefined}
+                aria-describedby={challenge.token === undefined ? verifyHint : undefined}
+                onClick={() => void bookingCheckout.submit(locale, challenge.token)}
               >
                 <Send aria-hidden className="size-5" />
                 {waiting(t('actions.resend'))}

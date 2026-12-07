@@ -4,6 +4,7 @@ import vi from '../messages/vi.json'
 import { SECRET_SENTINEL } from './support/env'
 import { stubMap } from './support/map'
 import { enqueue, resetMock, siteConfigScenario } from './support/mock-control'
+import { stubTurnstile } from './support/turnstile'
 
 // Vỏ website Modern Tropical (FE-03) trên bản build production, PMS là mock từ fixture canonical.
 const HOTEL = 'Sunrise Boutique Hotel'
@@ -24,6 +25,7 @@ const MOBILE = { width: 390, height: 844 }
 
 test.beforeEach(async ({ context }) => {
   await stubMap(context)
+  await stubTurnstile(context)
 })
 test.afterEach(async ({ request }) => {
   await resetMock(request)

@@ -8,11 +8,13 @@ Ký hiệu trạng thái: **Đạt** có bằng chứng; **Mở** chưa làm; **
 >
 > **Cập nhật 2026-12-07 (WEB-FINAL-A8):** Website V1 hoàn thành phát triển và có bằng chứng nghiệm thu kỹ thuật, chức năng ([WEB-FINAL/02](../specs/WEB-FINAL/02-website-v1-closeout.md)); phê duyệt cuối của PO ghi riêng. **Mọi cổng ở mục 1 vẫn mở, không cổng nào được miễn hay đánh dấu Đạt vì closeout.** Sẵn sàng thương mại: **chưa**.
 
+> **Cập nhật 2026-12-07 (FE-09 M4):** Turnstile cho gửi đặt phòng và liên hệ đã triển khai ở Local ([FE-09/01 mục 8](../specs/FE-09/01-spec-and-status.md#8-m3-và-m4-chống-bot-2026-12-07)), chờ PO nghiệm thu; **G-1 vẫn Mở**. Tìm phòng và báo giá không thêm xác minh (quyết định phạm vi của PO).
+
 ## 1. Cổng chặn (không qua thì không phát hành production)
 
 | ID | Việc | Chủ | Trạng thái | Nguồn |
 | --- | --- | --- | --- | --- |
-| G-1 | Chống bot và lạm dụng cho tìm phòng, báo giá, submit, liên hệ (`hotel-system#154`); nếu dùng dịch vụ bên thứ ba thì cập nhật CSP và quyền riêng tư | PO chọn giải pháp, PMS, Website | **Mở** | [FE-09/01 mục 4](../specs/FE-09/01-spec-and-status.md#4-phần-còn-lại-của-fe-09) (F9-BOT) |
+| G-1 | Chống bot và lạm dụng cho tìm phòng, báo giá, submit, liên hệ (`hotel-system#154`); nếu dùng dịch vụ bên thứ ba thì cập nhật CSP và quyền riêng tư | PO chọn giải pháp, PMS, Website | **Mở**. Đã làm: Turnstile ở submit và liên hệ (M4, Local). Còn: nghiệm thu, khóa thật và kiểm trên STAGING, công bố quyền riêng tư, quyết định về phần hoãn của #154 | [FE-09/01 mục 8](../specs/FE-09/01-spec-and-status.md#8-m3-và-m4-chống-bot-2026-12-07) (F9-BOT) |
 | G-2 | Reverse proxy: chặn `/api/public/v1` từ ngoài, header bí mật giữa proxy và website, log Caddy lọc khóa dịch vụ, địa chỉ khách và `X-Manage-Session` | FE-11, hạ tầng | **Mở** | F9-PROXY; F11-IP-1…6; [guide 2.2](deployment-guide.md#22-địa-chỉ-khách-và-giới-hạn-tần-suất-adr-032) |
 | G-3 | Giới hạn tần suất PMS (OPS-2): một lượt mở trang chủ dùng 15 đến 18 lời gọi trên bộ đếm 60/phút; kiểm bằng hai mạng thật (RL-09), NAT, IPv6, đăng nhập quản trị | FE-11, PO | **Mở** | roadmap mục 12; F11-IP-4, 5 |
 | G-4 | Một instance website, không triển khai chồng khi đang mở đặt phòng; PMS giữ khóa chống trùng ≥ 48 giờ | FE-11 | **Mở** (kiểm khi triển khai) | F11-BK-2, F11-IP-6 |
@@ -20,7 +22,7 @@ Ký hiệu trạng thái: **Đạt** có bằng chứng; **Mở** chưa làm; **
 | G-6 | FE-07 và FE-08 được PO nghiệm thu; không mở đặt phòng trước khi FE-08 hoàn thành (D9). Còn mở: PMS-WEB-08 chờ PO tích hợp LOCAL; mục F7-F6-1…7 kiểm với PMS thật | PO | **Chờ PO** | roadmap mục 41, 45, 46 |
 | G-7 | VietQR (M5B đã được nghiệm thu kỹ thuật 2026-12-03; M6 chờ PMS M4C và lệnh của PO): **B-1** (văn bản NAPAS hoặc miễn trừ có điều kiện) và **B-2** (quét bằng ít nhất ba ứng dụng ngân hàng, iOS và Android, P-1…P-13) phải đạt trước khi bật `HOTEL_VIETQR_ENABLED` ở production; Website luôn phát hành trước PMS | PO (M6) | **Chờ PO** | [PMS-WEB-03-VIETQR/02](../specs/PMS-WEB-03-VIETQR/02-m5b-integration-and-local-acceptance.md) |
 | G-8 | Cổng kiểm trước phát hành: nội dung công bố đúng schema ở `vi` và `en`, `heroTitle` hợp lệ, `bookingEnabled=false` tới khi luồng đặt phòng xong, giới hạn tần suất | FE-11 | **Mở** | [guide 2.1](deployment-guide.md#21-cổng-kiểm-bắt-buộc-trước-phát-hành) |
-| G-9 | Văn bản chính thức VI và EN: Điều khoản, Quyền riêng tư, chính sách hủy (kể cả bản tiếng Anh), nội dung đồng ý xử lý dữ liệu; không chép văn bản demo của Local | PO, khách sạn | **Chờ PO** | F11-POL-1, F9-CON-3, F7-POL-1 |
+| G-9 | Văn bản chính thức VI và EN: Điều khoản, Quyền riêng tư, chính sách hủy (kể cả bản tiếng Anh), nội dung đồng ý xử lý dữ liệu; không chép văn bản demo của Local. Quyền riêng tư phải nêu **Cloudflare Turnstile** và bản đồ Google | PO, khách sạn | **Chờ PO** | F11-POL-1, F9-CON-3, F7-POL-1 |
 
 ## 2. FE-09: bảo mật và vận hành phía Next.js
 

@@ -11,6 +11,7 @@ import { resetClientIpReportsForTests } from '@/lib/request/pms-context'
 import { startMockPms, type MockPms } from '../../../e2e/support/mock-pms/server.mjs'
 import { fixture, manifest } from '../../../e2e/support/pms-contract'
 import { captureLogs, pointWebsiteAt, TEST_SERVICE_KEY } from '../../../e2e/support/pms-harness'
+import { fakeToken, installTurnstileFake } from '../../../e2e/support/turnstile-fake.mjs'
 import { readAttempt } from './attempt-cookie'
 import { addDays, earliestCheckIn } from './dates'
 import { resetBookingLedgerForTests } from './ledger'
@@ -77,7 +78,8 @@ function browser() {
     return opened.body.attemptId as string
   }
   async function submit(attemptId: string) {
-    return post(submitRoute, { attemptId, locale: 'vi', guest, consent: true })
+    const turnstileToken = fakeToken('pass', 'booking_submit')
+    return post(submitRoute, { attemptId, locale: 'vi', guest, consent: true, turnstileToken })
   }
   async function book() {
     return submit(await open())
@@ -92,7 +94,10 @@ const forgetCalls = () => (mock.requests.length = 0)
 const current = (name: string) =>
   mock.enqueue('getBookingStatus', { kind: 'current', fixture: `booking-status.${name}` })
 
+let provider: ReturnType<typeof installTurnstileFake>
+
 beforeEach(async () => {
+  provider = installTurnstileFake()
   captureLogs()
   mock = await startMockPms({ serviceKey: TEST_SERVICE_KEY, demo: true })
   pointWebsiteAt(mock.origin)
@@ -104,6 +109,7 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
+  provider.restore()
   await mock.close()
   vi.unstubAllEnvs()
   vi.restoreAllMocks()

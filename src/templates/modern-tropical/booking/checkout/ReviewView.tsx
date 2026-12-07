@@ -7,6 +7,8 @@ import { CloudOff, Hourglass, Send, Zap } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useId } from 'react'
 import { Button, buttonClass } from '@/components/ui/Button'
+import { CHALLENGE_ACTION } from '@/features/anti-bot/actions'
+import { useTurnstile } from '@/features/anti-bot/client/use-turnstile'
 import { secondsUntil } from '@/features/booking/client/countdown'
 import { bookingCheckout } from '@/features/booking/client/instance'
 import { outcomeScreen } from '@/features/booking/flow/reducer'
@@ -14,9 +16,11 @@ import { flowStore } from '@/features/booking/flow/store'
 import { checkGuest } from '@/features/booking/guest'
 import { quoteChanges, type QuoteChanges } from '@/features/booking/quote-compare'
 import { Link, useRouter } from '@/i18n/navigation'
+import { directContacts } from '../../contact/DirectContact'
+import { TurnstileField } from '../../TurnstileField'
 import { Alert } from '../Alert'
 import { useAddress } from './address'
-import { BookingState } from './BookingState'
+import { BookingState, Support } from './BookingState'
 import { BookingSummary, Validity } from './BookingSummary'
 import { Comparison } from './Comparison'
 import { ConsentBlock } from './ConsentBlock'
@@ -48,6 +52,12 @@ export function ReviewView(props: ReviewViewProps) {
   const { flow, handoff, expired, loading, guestHref } = checkout
   const { notice } = flow
   const hint = useId()
+  const verifyHint = useId()
+  const challenge = useTurnstile({
+    siteKey: checkout.turnstileSiteKey,
+    action: CHALLENGE_ACTION.bookingSubmit,
+    language: locale,
+  })
   const wait = useNoticeWait(notice)
 
   const screen = outcomeScreen(flow)
@@ -107,12 +117,14 @@ export function ReviewView(props: ReviewViewProps) {
       ? quoteChanges(checkout.replaced, quote)
       : undefined
   const accepted = flow.consent && !expired
-  const ready = accepted && !loading && wait === 0 && notice?.kind !== 'previous-booked'
+  const { token } = challenge
+  const ready =
+    accepted && token !== undefined && !loading && wait === 0 && notice?.kind !== 'previous-booked'
   const Icon = instant ? Zap : Send
 
   const send = () => {
     // Đồng hồ hiển thị cập nhật mỗi giây; bấm đúng lúc hết hạn vẫn không được tính. Bấm lặp không làm gì.
-    if (ready && secondsUntil(handoff.expires) > 0) void bookingCheckout.submit(locale)
+    if (ready && secondsUntil(handoff.expires) > 0) void bookingCheckout.submit(locale, token)
   }
 
   const edit = (className: string) => (
@@ -166,7 +178,20 @@ export function ReviewView(props: ReviewViewProps) {
               </BookingSummary>
             </>
           )}
-          <SubmitNotice checkout={checkout} wait={wait} onRetry={send} expired={expired} />
+          <SubmitNotice
+            checkout={checkout}
+            wait={wait}
+            onRetry={send}
+            expired={expired}
+            verified={token !== undefined}
+          />
+          {expired ? null : (
+            <TurnstileField
+              challenge={challenge}
+              statusId={verifyHint}
+              contacts={directContacts(checkout.support.contact)}
+            />
+          )}
           <div className="flex flex-col gap-3 md:flex-row">
             {expired && !checkout.problem ? (
               <div className="min-w-0 md:flex-1">
@@ -176,7 +201,15 @@ export function ReviewView(props: ReviewViewProps) {
             <button
               type="button"
               disabled={!ready}
-              aria-describedby={!expired && !flow.consent ? hint : undefined}
+              aria-describedby={
+                expired
+                  ? undefined
+                  : !flow.consent
+                    ? hint
+                    : token === undefined
+                      ? verifyHint
+                      : undefined
+              }
               onClick={send}
               className={buttonClass({ size: 'lg' }, 'w-full md:flex-1')}
             >
@@ -220,11 +253,14 @@ function SubmitNotice({
   checkout,
   wait,
   expired,
+  verified,
   onRetry,
 }: {
   checkout: Checkout
   wait: number
   expired: boolean
+  /** Đã có token xác minh cho lần gửi tiếp theo. */
+  verified: boolean
   onRetry: () => void
 }) {
   const t = useTranslations('booking.checkout')
@@ -245,7 +281,11 @@ function SubmitNotice({
           note={t('states.outage.dataKept')}
           actions={
             <>
-              <Button size="lg" disabled={wait > 0 || expired || !consent} onClick={onRetry}>
+              <Button
+                size="lg"
+                disabled={wait > 0 || expired || !consent || !verified}
+                onClick={onRetry}
+              >
                 {wait > 0 ? t('actions.retryAfter', { seconds: wait }) : t('actions.retry')}
               </Button>
               <Link href="/" className={buttonClass({ variant: 'secondary', size: 'lg' })}>
@@ -275,6 +315,20 @@ function SubmitNotice({
       )
     case 'superseded':
       return <Alert tone="info" title={t('notices.superseded')} announce size="base" />
+    case 'challenge':
+      return (
+        <>
+          <Alert
+            tone="error"
+            title={t(`notices.challenge.${notice.reason}.title`)}
+            announce
+            size="base"
+          >
+            <p>{t(`notices.challenge.${notice.reason}.description`)}</p>
+          </Alert>
+          {notice.reason === 'unavailable' ? <Support {...checkout.support} flush /> : null}
+        </>
+      )
     default:
       return null
   }

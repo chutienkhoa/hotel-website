@@ -1,6 +1,6 @@
 # Cấu hình môi trường Hotel Website
 
-**Trạng thái:** áp dụng từ FE-01 (2026-11-27). Bốn biến đầu đã được PO duyệt tên và ngữ nghĩa (Q-05); `TRUSTED_CLIENT_IP_HEADER` thêm ở FE-06.1 (2026-11-30, [ADR 032](../decisions/032-trusted-client-ip-and-booking-limits.md)); `BOOKING_ATTEMPT_SECRET` thêm ở FE-07 M1 (2026-12-01, [ADR 034](../decisions/034-booking-submission-and-recovery.md)). Tất cả được triển khai trong `src/lib/config/`. Các kiểm soát vận hành khác (kích thước body, nguồn ảnh, làm mới cache) **chưa có cấu hình** vì thuộc các task sau; xem mục "Chưa cấu hình".
+**Trạng thái:** áp dụng từ FE-01 (2026-11-27). Bốn biến đầu đã được PO duyệt tên và ngữ nghĩa (Q-05); `TRUSTED_CLIENT_IP_HEADER` thêm ở FE-06.1 (2026-11-30, [ADR 032](../decisions/032-trusted-client-ip-and-booking-limits.md)); `BOOKING_ATTEMPT_SECRET` thêm ở FE-07 M1 (2026-12-01, [ADR 034](../decisions/034-booking-submission-and-recovery.md)); `TURNSTILE_SITE_KEY` và `TURNSTILE_SECRET_KEY` thêm ở FE-09 M4 (2026-12-07, [FE-09/01 mục 8](../specs/FE-09/01-spec-and-status.md#8-m3-và-m4-chống-bot-2026-12-07)). Tất cả được triển khai trong `src/lib/config/`. Các kiểm soát vận hành khác (kích thước body, nguồn ảnh, làm mới cache) **chưa có cấu hình** vì thuộc các task sau; xem mục "Chưa cấu hình".
 
 Mỗi instance phục vụ một khách sạn. Giá trị gắn với đúng khách sạn và đúng môi trường (local, test, staging, production).
 
@@ -17,8 +17,10 @@ Tất cả là biến **server**, đọc lúc **chạy** qua `getServerConfig()`
 | `TRUSTED_CLIENT_IP_HEADER` | **Có, khi `CANONICAL_ORIGIN` không phải loopback** | Không | Tên một header riêng (chữ, số, gạch nối, ≤ 64; chuẩn hóa chữ thường) mà reverse proxy **ghi đè** bằng địa chỉ khách, ví dụ `x-client-ip`. Không nhận `forwarded`, `x-forwarded-*`, `host`, `cookie`, `authorization`. Cục bộ để trống | Website đọc đúng header này và gửi địa chỉ cho PMS (`X-Forwarded-For`) để PMS và website giới hạn theo từng khách ([hướng dẫn triển khai mục 2.2](../deployment/deployment-guide.md#22-địa-chỉ-khách-và-giới-hạn-tần-suất-adr-032)) |
 | `BOOKING_ATTEMPT_SECRET` | **Có, khi `CANONICAL_ORIGIN` không phải loopback** | **Có** | Cùng quy tắc độ mạnh với khóa dịch vụ (≥ 32 ký tự, ≥ 8 ký tự khác nhau, không mẫu giữ chỗ) và **khác** `PMS_PUBLIC_SERVICE_KEY`. Cục bộ để trống được: các cửa đặt phòng và quản lý đặt phòng trả `503`, báo giá không kèm bản niêm phong | Bí mật gốc, mỗi việc một khóa dẫn xuất: niêm phong báo giá, mã hóa cookie lần đặt, suy khóa chống đặt trùng ([FE-07/02](../specs/FE-07/02-technical-design.md#3-báo-giá-niêm-phong)); mã hóa cookie phiên quản lý đặt phòng và suy khóa chống hủy lặp ([ADR 035](../decisions/035-manage-booking-session.md)) |
 | `PMS_CONTENT_CACHE_TTL_SECONDS` | Không (mặc định `60`) | Không | Số nguyên từ 0 đến 600 (giây). Vắng hoặc rỗng: 60. `0` tắt bộ nhớ nội dung (kể cả bản cũ khi PMS trả `429`) | Thời gian website tin nội dung công bố đã đọc (cấu hình, nội dung, loại phòng, theo ngôn ngữ) mà không hỏi lại PMS ([STG-WEB-BUG-03](../specs/STG-WEB/05-pms-call-reduction.md)). Không áp cho tồn phòng, báo giá, đặt phòng, quản lý đặt phòng, ảnh. E2E đặt `0` để mỗi ca thấy ngay dữ liệu mock vừa đổi |
+| `TURNSTILE_SITE_KEY` | **Có, khi `CANONICAL_ORIGIN` không phải loopback** | Không (đưa xuống trình duyệt) | 16 đến 128 ký tự chữ, số, `-`, `_`. Đi cặp với khóa bí mật. Ngoài loopback không được là khóa thử | Dựng widget chống bot ở bước Xem lại và biểu mẫu Liên hệ |
+| `TURNSTILE_SECRET_KEY` | **Có, khi `CANONICAL_ORIGIN` không phải loopback** | **Có** | Cùng quy tắc; khác khóa công khai; cùng loại (cả hai thật hoặc cả hai thử). Ngoài loopback không được là khóa thử | Server gọi Siteverify cho `POST /api/booking/submit` và `POST /api/contact` |
 
-Cấu hình đã chuẩn hóa mà `getServerConfig()` trả về: `pmsOrigin`, `pmsServiceKey`, `canonicalOrigin`, `allowedHosts`, `contentCacheTtlSeconds` và, khi có, `trustedClientIpHeader`, `bookingAttemptSecret`.
+Cấu hình đã chuẩn hóa mà `getServerConfig()` trả về: `pmsOrigin`, `pmsServiceKey`, `canonicalOrigin`, `allowedHosts`, `contentCacheTtlSeconds` và, khi có, `trustedClientIpHeader`, `bookingAttemptSecret`, `turnstile`.
 
 **Chỉ đặt biến này khi website chỉ nhận request qua proxy đó.** Không có proxy ghi đè header thì trình duyệt tự chọn được địa chỉ của mình. Host từ request chỉ dùng để đối chiếu allowlist, không chọn khách sạn hay PMS upstream.
 
@@ -35,6 +37,19 @@ Cấu hình đã chuẩn hóa mà `getServerConfig()` trả về: `pmsOrigin`, `
 | Cấu hình hợp lệ | Khởi động bình thường; kết quả được giữ trong bộ nhớ, không đọc lại môi trường |
 
 Thông điệp lỗi chỉ gồm **tên biến và quy tắc**, không bao giờ chứa giá trị (có thể là bí mật). Có test cho thông điệp, `issues` và đầu ra của tiến trình thật.
+
+## Turnstile theo môi trường (FE-09 M4)
+
+Hostname được chấp nhận **không có biến riêng**: server đối chiếu `hostname` do Siteverify trả với tên miền trong `ALLOWED_HOSTS` (bỏ cổng). Widget trên Cloudflare phải khai đúng các tên miền đó.
+
+| Môi trường | Khóa | Ghi chú |
+| --- | --- | --- |
+| LOCAL | Cặp **khóa thử** công khai: `1x00000000000000000000AA` và `1x0000000000000000000000000000000AA` (luôn đạt) | Chỉ chạy khi `CANONICAL_ORIGIN` là loopback. Siteverify trả `hostname` `example.com`, không có `action`, nên server chỉ đối chiếu hostname đó. Để trống cả hai thì gửi đặt phòng và lời nhắn bị từ chối. Dùng khóa thật của widget không khai `localhost` thì widget lỗi `110200` (Cloudflare trả `400`). Đổi biến xong phải khởi động lại server |
+| Test tự động | Cặp khóa tổng hợp; `api.js` và Siteverify **giả lập** (`e2e/support/turnstile*.{ts,mjs}`) | Không phụ thuộc Cloudflare |
+| STAGING | Khóa thật của widget, hostname `customer.pmshotelvietnam.com` | Đặt trong `/opt/hotel-website/.env` ([runbook](../deployment/staging-runbook.md#turnstile-fe-09-m4)) |
+| PRODUCTION | Khóa thật, widget riêng của khách sạn, đúng tên miền | Thiếu hoặc là khóa thử thì website không khởi động |
+
+Khóa thử khác để dựng tình huống ở LOCAL: sitekey `2x00000000000000000000AB` (widget luôn thất bại), `3x00000000000000000000FF` (bắt khách tương tác); secret `2x0000000000000000000000000000000AA` (Siteverify luôn từ chối).
 
 ## Hằng của adapter và biến chỉ dùng cho công cụ (FE-02)
 
@@ -68,6 +83,8 @@ CANONICAL_ORIGIN=http://localhost:3000
 ALLOWED_HOSTS=localhost:3000
 TRUSTED_CLIENT_IP_HEADER=                 # để trống: chạy cục bộ không có proxy ghi đè header
 BOOKING_ATTEMPT_SECRET=<chuỗi ngẫu nhiên ≥ 32 ký tự>   # cần để chạy bước đặt phòng
+TURNSTILE_SITE_KEY=1x00000000000000000000AA                    # khóa thử công khai của Cloudflare
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA       # chỉ dùng được ở localhost
 ```
 
 - `.env.example` là tệp duy nhất được commit; giá trị khóa mẫu trong đó **cố ý không hợp lệ**, và có test bảo đảm sao chép nguyên văn sẽ bị từ chối.
@@ -83,7 +100,7 @@ Các biến ở trên truyền vào container **lúc chạy**; build image khôn
 | Cấu hình cần quản lý | Task | Ghi chú |
 | --- | --- | --- |
 | Nguồn ảnh được phép | FE-05 | **Không có nguồn ảnh từ xa** (Q-06): `images.remotePatterns` để trống. Ảnh phòng đi qua route cùng origin; Next.js 16 yêu cầu `images.localPatterns` có `search` cho URL ảnh có query. Cấu hình ảnh được cố định lúc **build**, không phải runtime |
-| Kích thước body, chống bot | FE-09 | Giới hạn tần suất và cỡ thân của các cửa đặt phòng nằm trong mã (`src/features/booking/limit.ts`, `api.ts`, `checkout-api.ts`; ADR 032, 034), không phải biến |
+| Kích thước body, mức giới hạn tần suất | FE-09 | Nằm trong mã (`src/features/booking/limit.ts`, `api.ts`, `checkout-api.ts`; `features/contact/rate-limit.ts`), không phải biến |
 | Proxy và danh sách tin cậy trên máy chủ thật | FE-11 | Website đã gửi địa chỉ khách (FE-06.1). Caddy, Compose và `LOGIN_THROTTLE_TRUSTED_PROXIES` của PMS áp khi triển khai; kiểm trên staging (OPS-2) **chặn phát hành** |
 | Làm mới cache nội dung công bố | FE-04, FE-11 | Đã làm ở STG-WEB-BUG-03: bộ nhớ tiến trình, `PMS_CONTENT_CACHE_TTL_SECONDS` (mặc định 60 giây), hỏi lại bằng `ETag` khi hết hạn |
 | Origin cho thao tác ghi | FE-09 | Suy từ `ALLOWED_HOSTS` và scheme của `CANONICAL_ORIGIN`; FE-09 (2026-12-02) quyết: **không cần biến riêng** |

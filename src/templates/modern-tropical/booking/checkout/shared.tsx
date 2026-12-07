@@ -32,6 +32,8 @@ export type CheckoutProps = {
   receptionHours?: Text
   /** Tiêu chí và phòng trên URL; vắng khi URL thiếu hoặc sai. */
   criteria?: { stay: StayCriteria; rooms: SelectionLine[] }
+  /** Khóa công khai Turnstile (FE-09 M4); vắng khi website chưa cấu hình. */
+  turnstileSiteKey?: string
 }
 
 const SECONDARY = buttonClass({ variant: 'secondary', size: 'lg' })
@@ -42,6 +44,7 @@ export function useCheckout({
   contact,
   receptionHours,
   criteria,
+  turnstileSiteKey,
 }: CheckoutProps) {
   const locale = useLocale()
   const flow = useBookingFlow()
@@ -77,6 +80,7 @@ export function useCheckout({
     changed: handoff && replaced ? quoteDiffers(replaced, handoff.quote) : false,
     bookingEnabled,
     hotelName,
+    turnstileSiteKey,
     problem: requote.state.phase === 'problem' ? requote.state.problem : undefined,
     loading: requote.state.phase === 'loading',
     wait,

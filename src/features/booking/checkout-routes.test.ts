@@ -14,6 +14,7 @@ import {
   shortenTimeouts,
   TEST_SERVICE_KEY,
 } from '../../../e2e/support/pms-harness'
+import { fakeToken, installTurnstileFake } from '../../../e2e/support/turnstile-fake.mjs'
 import { ATTEMPT_COOKIE } from './attempt-cookie'
 import { createCheckout } from './client/checkout'
 import { addDays, earliestCheckIn } from './dates'
@@ -39,7 +40,9 @@ const guest = {
 }
 
 let mock: MockPms
+let provider: ReturnType<typeof installTurnstileFake>
 let quotes = 0
+const token = (kind = 'pass', action = 'booking_submit') => fakeToken(kind, action)
 
 function payload(over: Partial<QuotePayload> = {}): QuotePayload {
   quotes += 1
@@ -99,7 +102,11 @@ function browser() {
   const attempt = (quote: QuotePayload, extra: object = {}) =>
     post(attemptRoute, { token: tokenFor(quote), ...extra })
   const submit = (attemptId: unknown, over: object = {}, options?: Options) =>
-    post(submitRoute, { attemptId, locale: 'vi', guest, consent: true, ...over }, options)
+    post(
+      submitRoute,
+      { attemptId, locale: 'vi', guest, consent: true, turnstileToken: token(), ...over },
+      options,
+    )
   const status = (body: object = {}, options?: Options) =>
     post(statusRoute, { locale: 'vi', ...body }, options)
   /** Mở lần đặt rồi gửi. */
@@ -127,6 +134,7 @@ const pause = (milliseconds: number) => new Promise((resolve) => setTimeout(reso
 
 beforeEach(async () => {
   mock = await startMockPms({ serviceKey: TEST_SERVICE_KEY, demo: true })
+  provider = installTurnstileFake()
   pointWebsiteAt(mock.origin)
   vi.stubEnv('BOOKING_ATTEMPT_SECRET', SECRET)
   resetServerConfigForTests()
@@ -136,6 +144,7 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
+  provider.restore()
   await mock.close()
   vi.unstubAllEnvs()
   vi.restoreAllMocks()
@@ -795,7 +804,7 @@ describe('bộ điều khiển của trình duyệt chạy cùng ba cửa', () =
   it('mất phản hồi: tự hỏi lại và kết thúc ở kết quả đã đặt, một lần gửi', async () => {
     const { store, checkout } = wired()
     mock.enqueue('submitBooking', { kind: 'lost-response' })
-    await Promise.all([checkout.submit('vi'), checkout.submit('vi')])
+    await Promise.all([checkout.submit('vi', token()), checkout.submit('vi', token())])
     expect(store.get()).toMatchObject({ phase: 'done', result: { kind: 'confirmed' } })
     expect(store.get().guest.email).toBe('')
     expect(submits()).toHaveLength(1)
@@ -804,9 +813,9 @@ describe('bộ điều khiển của trình duyệt chạy cùng ba cửa', () =
   it('gián đoạn khi gửi rồi gửi lại: cùng khóa, cùng nội dung, ra kết quả', async () => {
     const { store, checkout } = wired()
     mock.enqueue('submitBooking', { kind: 'disconnect' })
-    await checkout.submit('vi')
+    await checkout.submit('vi', token())
     expect(store.get()).toMatchObject({ phase: 'unresolved', unresolved: 'retryable' })
-    await checkout.submit('vi')
+    await checkout.submit('vi', token())
     expect(store.get().phase).toBe('done')
     expect(new Set(keys()).size).toBe(1)
     expect(submits()[1]!.body).toBe(submits()[0]!.body)
@@ -863,5 +872,166 @@ describe('tự kiểm tra cọc: `watch` (PMS-SEPAY M6)', () => {
     const tab = browser()
     expect((await tab.status({ watch: false })).body).toEqual({ status: 'invalid' })
     expect((await tab.status({ watch: 'yes' })).body).toEqual({ status: 'invalid' })
+  })
+})
+
+describe('chống bot ở cửa gửi đặt phòng (FE-09 M4)', () => {
+  const refused: [string, () => string | undefined, number, string][] = [
+    ['thiếu token', () => undefined, 403, 'failed'],
+    ['token không hợp lệ', () => token('bogus'), 403, 'failed'],
+    ['token hết hạn', () => token('expired'), 403, 'failed'],
+    ['sai hostname', () => token('host'), 403, 'failed'],
+    ['token của biểu mẫu liên hệ', () => token('pass', 'contact_inquiry'), 403, 'failed'],
+    ['nhà cung cấp 503', () => token('down'), 503, 'unavailable'],
+    ['mất kết nối tới nhà cung cấp', () => token('network'), 503, 'unavailable'],
+  ]
+
+  it.each(refused)(
+    '%s: không gọi PMS, không đổi cookie; lần đặt đó vẫn gửi được sau',
+    async (_name, make, http, reason) => {
+      const tab = browser()
+      const quote = payload()
+      const opened = await tab.attempt(quote)
+      const cookie = tab.jar.cookie
+      const answer = await tab.submit(opened.body.attemptId, { turnstileToken: make() })
+      expect(answer.http).toBe(http)
+      expect(answer.body).toEqual({ status: 'challenge', reason })
+      expect(answer.setCookie).toBeNull()
+      expect(answer.headers.get('cache-control')).toBe('no-store')
+      expect(mock.requests).toHaveLength(0)
+      expect(tab.jar.cookie).toBe(cookie)
+      // Cùng báo giá: cùng lần đặt, không tạo lần mới.
+      expect((await tab.attempt(quote)).body.attemptId).toBe(opened.body.attemptId)
+      expect((await tab.submit(opened.body.attemptId)).body.status).toBe('booked')
+      expect(submits()).toHaveLength(1)
+    },
+  )
+
+  it('quá hạn chờ nhà cung cấp: unavailable, không gọi PMS', async () => {
+    const tab = browser()
+    const opened = await tab.attempt(payload())
+    shortenTimeouts(20)
+    const answer = await tab.submit(opened.body.attemptId, { turnstileToken: token('hang') })
+    expect(answer.body).toEqual({ status: 'challenge', reason: 'unavailable' })
+    expect(mock.requests).toHaveLength(0)
+  })
+
+  it('token đã dùng cho một lần đặt không dùng được cho lần khác', async () => {
+    const tab = browser()
+    const used = token()
+    const first = await tab.attempt(payload())
+    await tab.submit(first.body.attemptId, { turnstileToken: used })
+    const second = await tab.attempt(payload(), { acknowledge: true })
+    const answer = await tab.submit(second.body.attemptId, { turnstileToken: used })
+    expect(answer.body).toEqual({ status: 'challenge', reason: 'failed' })
+    expect(submits()).toHaveLength(1)
+  })
+
+  it('sau lần gửi chưa rõ kết quả: báo có thể đã đặt, đối soát và khóa chống trùng giữ nguyên', async () => {
+    const tab = browser()
+    const opened = await tab.attempt(payload())
+    mock.enqueue('submitBooking', { kind: 'disconnect' })
+    expect((await tab.submit(opened.body.attemptId)).body).toEqual({ status: 'unknown' })
+    const blocked = await tab.submit(opened.body.attemptId, { turnstileToken: token('down') })
+    expect(blocked.body).toEqual({
+      status: 'challenge',
+      reason: 'unavailable',
+      mayHaveBooked: true,
+    })
+    expect(submits()).toHaveLength(1)
+    // Kiểm tra trạng thái không cần token và không gọi nhà cung cấp.
+    const asked = provider.calls.length
+    const status = await tab.status({ attemptId: opened.body.attemptId })
+    expect(status.body.status).toBe('retryable')
+    expect(provider.calls).toHaveLength(asked)
+    expect((await tab.submit(opened.body.attemptId)).body.status).toBe('booked')
+    expect(new Set(keys()).size).toBe(1)
+  })
+
+  it('cửa mở lần đặt và kiểm trạng thái (kể cả tự kiểm cọc) không xác minh', async () => {
+    const tab = browser()
+    const { id } = await tab.book(payload())
+    const asked = provider.calls.length
+    await tab.status({ attemptId: id })
+    await tab.status({ watch: true })
+    await tab.attempt(payload())
+    expect(provider.calls).toHaveLength(asked)
+  })
+
+  it('giới hạn tần suất vẫn đứng trước: token hỏng dồn dập bị 429, không gọi thêm nhà cung cấp', async () => {
+    const tab = browser()
+    const opened = await tab.attempt(payload())
+    const answers = []
+    for (let index = 0; index < 7; index += 1) {
+      answers.push(await tab.submit(opened.body.attemptId, { turnstileToken: token('bogus') }))
+    }
+    expect(answers.map((answer) => answer.http)).toEqual([403, 403, 403, 403, 403, 429, 429])
+    expect(provider.calls).toHaveLength(5)
+    expect(mock.requests).toHaveLength(0)
+  })
+
+  it('trình duyệt: gửi lại bị từ chối thì vẫn ở trạng thái gửi lại được; xác minh lại thì đặt được', async () => {
+    const tab = browser()
+    const store = createFlowStore()
+    const checkout = createCheckout({
+      store,
+      sleep: async () => {},
+      exclusive: (task) => task(),
+      fetcher: async (input, init) => {
+        const route = String(input).endsWith('submit')
+          ? submitRoute
+          : String(input).endsWith('status')
+            ? statusRoute
+            : attemptRoute
+        const answer = await tab.post(route, undefined, { raw: init!.body as string })
+        return Response.json(answer.body, { status: answer.http })
+      },
+    })
+    const quote = payload()
+    store.dispatch({ type: 'locale/entered', locale: 'vi' })
+    store.dispatch({
+      type: 'quote/received',
+      locale: 'vi',
+      quote: toHandoff(
+        quote.stay,
+        {
+          quoteId: quote.quoteId,
+          token: tokenFor(quote),
+          secondsLeft: 900,
+          bookingMode: 'INSTANT',
+          lines: [],
+          total: '1 ₫',
+          cancellation: { revision: 3, text: 'x' },
+          deposit: { policyRevision: 9, required: false, none: true, deadlineHours: 24, text: '' },
+        },
+        { monotonic: 0, wall: 0 },
+      ),
+    })
+    for (const [field, value] of Object.entries(guest)) {
+      store.dispatch({ type: 'guest/changed', field: field as keyof typeof guest, value })
+    }
+    store.dispatch({ type: 'guest/continued' })
+    store.dispatch({ type: 'consent/changed', accepted: true })
+
+    await checkout.submit('vi', token('bogus'))
+    expect(store.get()).toMatchObject({
+      phase: 'review',
+      consent: true,
+      sent: undefined,
+      notice: { kind: 'challenge', reason: 'failed' },
+    })
+    mock.enqueue('submitBooking', { kind: 'disconnect' })
+    await checkout.submit('vi', token())
+    expect(store.get()).toMatchObject({ phase: 'unresolved', unresolved: 'retryable' })
+    await checkout.submit('vi', token('down'))
+    expect(store.get()).toMatchObject({
+      phase: 'unresolved',
+      unresolved: 'retryable',
+      notice: { kind: 'challenge', reason: 'unavailable' },
+    })
+    await checkout.submit('vi', token())
+    expect(store.get().phase).toBe('done')
+    expect(new Set(keys()).size).toBe(1)
+    expect(submits()).toHaveLength(2)
   })
 })

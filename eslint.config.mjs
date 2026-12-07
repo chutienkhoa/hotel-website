@@ -8,6 +8,7 @@ const serverOnlyModules = [
   '@/lib/pms/*',
   '@/lib/request/*',
   '@/features/booking/limit',
+  '@/features/anti-bot/verify',
   // Thân hai cửa đặt phòng và lần mở trang kết quả chỉ chạy ở server (FE-06).
   '@/features/booking/api',
   '@/features/booking/availability',

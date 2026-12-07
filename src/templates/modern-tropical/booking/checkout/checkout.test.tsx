@@ -8,6 +8,7 @@ import { flowStore } from '@/features/booking/flow/store'
 import { toHandoff } from '@/features/booking/handoff'
 import type { QuoteResponse, QuoteView } from '@/features/booking/view-model'
 import { MESSAGES, renderIntl } from '@/test/render'
+import { stubTurnstileWidget } from '@/test/turnstile'
 import { BookingBar } from '../BookingBar'
 import { QuoteSummary } from '../QuoteSummary'
 import { GuestView, type GuestViewProps } from './GuestView'
@@ -71,6 +72,7 @@ function seed(view = quoteView(), seconds = 900) {
 }
 
 const props: GuestViewProps = {
+  turnstileSiteKey: 'unit-turnstile-site-key-01',
   bookingEnabled: true,
   contact: { phone: '+84 297 000 000', email: 'stay@example.com' },
   criteria: { stay, rooms },
@@ -91,6 +93,7 @@ const fetched = vi.fn(async () => {
 })
 
 beforeEach(() => {
+  stubTurnstileWidget()
   vi.stubGlobal(
     'matchMedia',
     vi.fn(() => ({ matches: false, addEventListener() {}, removeEventListener() {} })),

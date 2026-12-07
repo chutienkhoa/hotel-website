@@ -7,6 +7,7 @@ import { loadContact } from '@/features/content/load-content'
 import { loadRoomDescriptions } from '@/features/rooms/load-rooms'
 import type { SiteView } from '@/features/website-config/view-model'
 import { isAppLocale, type AppLocale } from '@/i18n/messages'
+import { getServerConfig } from '@/lib/config/server'
 
 export type CheckoutPageProps = {
   params: Promise<{ locale: string }>
@@ -56,6 +57,7 @@ export async function loadCheckout(
       contact: site.contact,
       receptionHours: page.kind === 'ready' ? page.content.receptionHours : undefined,
       criteria,
+      turnstileSiteKey: getServerConfig().turnstile?.siteKey,
     },
     descriptions,
   }
@@ -69,5 +71,6 @@ export async function loadResult(locale: AppLocale, site: SiteView | undefined) 
     hotelName: site?.hotelName,
     contact: site?.contact ?? {},
     receptionHours: page?.kind === 'ready' ? page.content.receptionHours : undefined,
+    turnstileSiteKey: getServerConfig().turnstile?.siteKey,
   }
 }

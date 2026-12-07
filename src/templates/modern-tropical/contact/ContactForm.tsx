@@ -2,13 +2,15 @@
 
 import { Send } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
-import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
 import { Button } from '@/components/ui/Button'
 import { ErrorSummary, type FieldError } from '@/components/ui/ErrorSummary'
 import { Notice } from '@/components/ui/Notice'
 import { SelectField } from '@/components/ui/SelectField'
 import { TextareaField } from '@/components/ui/TextareaField'
 import { TextField } from '@/components/ui/TextField'
+import { CHALLENGE_ACTION } from '@/features/anti-bot/actions'
+import { useTurnstile } from '@/features/anti-bot/client/use-turnstile'
 import {
   CONTACT_LIMITS,
   CONTACT_SUBJECTS,
@@ -24,6 +26,7 @@ import {
   type InquiryValues,
 } from '@/features/contact/inquiry'
 import { Link } from '@/i18n/navigation'
+import { TurnstileField } from '../TurnstileField'
 import type { ContactLink } from './DirectContact'
 import { CARD, CARD_TITLE } from './card'
 
@@ -40,6 +43,8 @@ const STATUSES: InquiryOutcome['status'][] = [
   'accepted',
   'invalid',
   'blocked',
+  'challenge-failed',
+  'challenge-unavailable',
   'limited',
   'unavailable',
   'conflict',
@@ -67,9 +72,12 @@ async function readOutcome(response: Response): Promise<InquiryOutcome> {
 export function ContactForm({
   contacts,
   privacyPublished,
+  turnstileSiteKey,
 }: {
   contacts: ContactLink[]
   privacyPublished: boolean
+  /** Khóa công khai Turnstile (FE-09 M4); vắng khi website chưa cấu hình. */
+  turnstileSiteKey?: string
 }) {
   const t = useTranslations('contact')
   const locale = useLocale()
@@ -90,6 +98,12 @@ export function ContactForm({
   // Mã của một lời nhắn: gửi lại cùng nội dung giữ mã, đổi nội dung thì mã mới.
   const submission = useRef<{ id: string; content: string }>(undefined)
   const done = useRef<HTMLDivElement>(null)
+  const verifyHint = useId()
+  const challenge = useTurnstile({
+    siteKey: turnstileSiteKey,
+    action: CHALLENGE_ACTION.contactInquiry,
+    language: locale,
+  })
 
   useEffect(() => {
     startedAt.current = performance.now()
@@ -116,7 +130,9 @@ export function ContactForm({
 
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (inFlight.current) return
+    // Chưa xác minh xong thì không gửi, kể cả khi khách bấm Enter trong một ô.
+    const { token } = challenge
+    if (inFlight.current || token === undefined) return
     const found = validateInquiry(values)
     showProblems(found)
     setOutcome(undefined)
@@ -139,6 +155,7 @@ export function ContactForm({
           ...normalized,
           website,
           elapsedMs: Math.round(performance.now() - startedAt.current),
+          turnstileToken: token,
         }),
         cache: 'no-store',
         signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
@@ -149,6 +166,8 @@ export function ContactForm({
     }
     inFlight.current = false
     setSending(false)
+    // Token dùng một lần: xin token mới cho lần gửi sau.
+    challenge.reset()
     if (result.status === 'conflict') submission.current = undefined
     if (result.status === 'invalid' && result.fields.length > 0) {
       showProblems(Object.fromEntries(result.fields.map((field) => [field, 'format'])))
@@ -306,7 +325,17 @@ export function ContactForm({
             </Notice>
           </div>
         ) : null}
-        <Button type="submit" size="lg" className="mt-6 w-full" busy={sending} disabled={!ready}>
+        <div className="mt-6">
+          <TurnstileField challenge={challenge} statusId={verifyHint} contacts={contacts} />
+        </div>
+        <Button
+          type="submit"
+          size="lg"
+          className="mt-2 w-full"
+          busy={sending}
+          disabled={!ready || challenge.token === undefined}
+          aria-describedby={challenge.token === undefined ? verifyHint : undefined}
+        >
           <Send aria-hidden className="size-5" strokeWidth={1.7} />
           {t('form.submit')}
         </Button>

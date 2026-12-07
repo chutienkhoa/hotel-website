@@ -132,8 +132,9 @@ git_repo init -q && git_repo add -A && git_repo commit -qm fixture || { echo "ca
 VPS="$T/vps/hotel-website"
 cp "$REPO/deploy/compose.yaml" "$VPS/compose.yaml"
 KEY="$(openssl rand -hex 32)"; SECRET="$(openssl rand -hex 32)"
+TS_SITE="0x4$(openssl rand -hex 10)"; TS_SECRET="0x4$(openssl rand -hex 16)"
 reset_env() {
-  printf '# fixture\nWEBSITE_IMAGE=%s/hotel-website:not-deployed\nWEBSITE_INTERNAL_IP=172.30.77.10\nPMS_PUBLIC_SERVICE_KEY=%s\nBOOKING_ATTEMPT_SECRET=%s\n' "$REGISTRY" "$KEY" "$SECRET" >"$VPS/.env"
+  printf '# fixture\nWEBSITE_IMAGE=%s/hotel-website:not-deployed\nWEBSITE_INTERNAL_IP=172.30.77.10\nPMS_PUBLIC_SERVICE_KEY=%s\nBOOKING_ATTEMPT_SECRET=%s\nTURNSTILE_SITE_KEY=%s\nTURNSTILE_SECRET_KEY=%s\n' "$REGISTRY" "$KEY" "$SECRET" "$TS_SITE" "$TS_SECRET" >"$VPS/.env"
   chmod 600 "$VPS/.env"
 }
 reset_env
@@ -198,6 +199,16 @@ sed -i.bak 's/^BOOKING_ATTEMPT_SECRET=.*/BOOKING_ATTEMPT_SECRET=/' "$VPS/.env"
 deploy --first-deploy
 is "missing secret: exit code 1" "$RC" 1
 says "missing secret named" "required variable BOOKING_ATTEMPT_SECRET is missing"
+rm -f "$VPS/.env.bak"; reset_env
+sed -i.bak 's/^TURNSTILE_SECRET_KEY=.*/TURNSTILE_SECRET_KEY=/' "$VPS/.env"
+deploy --first-deploy
+is "missing Turnstile secret: exit code 1" "$RC" 1
+says "missing Turnstile secret named" "required variable TURNSTILE_SECRET_KEY is missing"
+rm -f "$VPS/.env.bak"; reset_env
+sed -i.bak -e 's/^TURNSTILE_SITE_KEY=.*/TURNSTILE_SITE_KEY=1x00000000000000000000AA/' -e 's/^TURNSTILE_SECRET_KEY=.*/TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA/' "$VPS/.env"
+deploy --dry-run --first-deploy --image "$BASE_IMAGE"
+is "Turnstile test key: blocked" "$RC" 2
+says "Turnstile test key refused" "Cloudflare TEST key"
 rm -f "$VPS/.env.bak"; reset_env
 printf 'services:\n  website:\n    ports: ["3000:3000"]\n' >"$VPS/compose.override.yaml"
 deploy --dry-run --first-deploy --image "$BASE_IMAGE"
@@ -284,7 +295,7 @@ is "other .env lines untouched" "$(grep -v '^WEBSITE_IMAGE=' "$VPS/.env")" "$oth
 is ".env mode kept" "$(stat -f '%Lp' "$VPS/.env" 2>/dev/null || stat -c '%a' "$VPS/.env")" 600
 is "no published port" "$(website '{{range $p, $b := .NetworkSettings.Ports}}{{range $b}}x{{end}}{{end}}')" ""
 is "limits applied" "$(website '{{.HostConfig.Memory}} {{.HostConfig.MemorySwap}} {{.HostConfig.NanoCpus}}')" "805306368 805306368 1000000000"
-if grep -qF -e "$KEY" -e "$SECRET" "$T/out.log" "$T"/state/logs/*; then fail "a secret appears in the output"; else pass "no secret in output or logs"; fi
+if grep -qF -e "$KEY" -e "$SECRET" -e "$TS_SECRET" "$T/out.log" "$T"/state/logs/*; then fail "a secret appears in the output"; else pass "no secret in output or logs"; fi
 no_locks "first deployment"
 GOOD_IMAGE="$(env_image)"; GOOD_ID="$(website '{{.Image}}')"
 

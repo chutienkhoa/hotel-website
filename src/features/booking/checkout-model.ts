@@ -1,6 +1,7 @@
 // Hợp đồng giữa trình duyệt và ba cửa đặt phòng `POST /api/booking/{attempt,submit,status}` (FE-07/03).
 // Tệp thuần: không import lớp PMS. Khóa chống trùng, `roomTypeCode`, mã lỗi gốc và `requestId` không có ở đây.
 
+import type { ChallengeRefusal } from '@/features/anti-bot/actions'
 import type { GuestDetails, GuestErrors } from './guest'
 import type { BookingMode, StayRule } from './view-model'
 
@@ -19,6 +20,8 @@ export type SubmitRequestBody = {
   guest: GuestDetails
   /** D6: một ô đồng ý bắt buộc. Phiên bản chính sách đã chấp nhận nằm trong lần đặt. */
   consent: true
+  /** Token Turnstile dùng một lần (FE-09 M4): mỗi lần gửi, kể cả gửi lại, một token mới. */
+  turnstileToken?: string
 }
 
 export type StatusRequestBody = {
@@ -140,6 +143,11 @@ export type SubmitResponse =
   | { status: 'new-quote'; reason: 'used' }
   /** Khách sạn đang tạm không nhận đặt phòng trực tuyến. */
   | { status: 'closed' }
+  /**
+   * Chống bot từ chối: lần này KHÔNG gửi tới PMS, lần đặt giữ nguyên. `mayHaveBooked`: một lần gửi trước đó có thể
+   * đã đặt được, nên không được hiểu là chưa có gì xảy ra.
+   */
+  | { status: 'challenge'; reason: ChallengeRefusal; mayHaveBooked?: true }
   | Limited
   | Unavailable
 

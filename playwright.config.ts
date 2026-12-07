@@ -23,13 +23,13 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
       testMatch:
-        /(shell|home|navigation|loading|content|rooms|gallery|about|location|contact|policy|booking|checkout|result|manage-booking|csp|vietqr-manage)\.spec\.ts/,
+        /(shell|home|navigation|loading|content|rooms|gallery|about|location|contact|policy|booking|checkout|result|manage-booking|csp|vietqr-manage|anti-bot)\.spec\.ts/,
     },
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
       testMatch:
-        /(shell|home|navigation|loading|content|rooms|gallery|about|location|contact|policy|booking|checkout|result|manage-booking)\.spec\.ts/,
+        /(shell|home|navigation|loading|content|rooms|gallery|about|location|contact|policy|booking|checkout|result|manage-booking|anti-bot)\.spec\.ts/,
     },
     // Kiểm tra không phụ thuộc trình duyệt: quét rò bí mật, hành vi khi cấu hình sai, địa chỉ khách gửi tới PMS.
     { name: 'node-checks', testMatch: /(secret-leak|config-failure|client-ip|security)\.spec\.ts/ },
@@ -46,7 +46,12 @@ export default defineConfig({
       url: E2E_ORIGIN,
       reuseExistingServer: false,
       timeout: 240_000,
-      env: { ...VALID_CONFIG_ENV, NEXT_TELEMETRY_DISABLED: '1' },
+      env: {
+        ...VALID_CONFIG_ENV,
+        NEXT_TELEMETRY_DISABLED: '1',
+        // Siteverify giả trong tiến trình server: E2E không gọi Cloudflare.
+        NODE_OPTIONS: '--import ./e2e/support/turnstile-preload.mjs',
+      },
     },
   ],
 })

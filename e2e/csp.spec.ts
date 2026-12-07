@@ -1,11 +1,13 @@
 import { expect, test } from '@playwright/test'
 import { stubMap } from './support/map'
 import { resetMock, useDemoData } from './support/mock-control'
+import { stubTurnstile } from './support/turnstile'
 
 // FE-09 M1: CSP đang áp dụng không được chặn nguồn nào website thực sự dùng. Mở các trang chính ở VI và EN, kể cả
 // khung bản đồ, và đòi không có vi phạm CSP nào (trình duyệt báo qua sự kiện `securitypolicyviolation`).
 test.beforeEach(async ({ context, request }) => {
   await stubMap(context)
+  await stubTurnstile(context)
   await useDemoData(request)
 })
 test.afterEach(async ({ request }) => {

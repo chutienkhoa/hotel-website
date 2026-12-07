@@ -6,6 +6,9 @@ const KEY = 'kqzv7-Wm3Xn9-Rt5Hp2-Ub8Ld4-Fy6Gc1-Sj0'
 
 const ATTEMPT_SECRET = 'Vt6-Hq2Mx8-Ln4Rc9-Dw3Kp7-Zs1Bf5-Ey0-SECRET'
 
+const SITE_KEY = '0x4AAAAAAA-site-key-0001'
+const TURNSTILE_SECRET = '0x4AAAAAAA-secret-key-Hq2Mx8Ln4Rc9'
+
 const valid = {
   PMS_ORIGIN: 'https://pms.test.invalid',
   PMS_PUBLIC_SERVICE_KEY: KEY,
@@ -13,6 +16,8 @@ const valid = {
   ALLOWED_HOSTS: 'hotel.test.invalid',
   TRUSTED_CLIENT_IP_HEADER: 'x-client-ip',
   BOOKING_ATTEMPT_SECRET: ATTEMPT_SECRET,
+  TURNSTILE_SITE_KEY: SITE_KEY,
+  TURNSTILE_SECRET_KEY: TURNSTILE_SECRET,
 }
 
 function issuesOf(input: Record<string, string | undefined>) {
@@ -37,6 +42,7 @@ describe('parseServerConfig: cấu hình hợp lệ', () => {
         trustedClientIpHeader: 'x-client-ip',
         bookingAttemptSecret: ATTEMPT_SECRET,
         contentCacheTtlSeconds: 60,
+        turnstile: { siteKey: SITE_KEY, secretKey: TURNSTILE_SECRET, testing: false },
       },
     })
   })
@@ -84,6 +90,8 @@ describe('parseServerConfig: biến thiếu hoặc rỗng', () => {
         TRUSTED_CLIENT_IP_HEADER: 'forwarded',
         BOOKING_ATTEMPT_SECRET: `${ATTEMPT_SECRET}-changeme`,
         PMS_CONTENT_CACHE_TTL_SECONDS: '601',
+        TURNSTILE_SITE_KEY: 'bad key',
+        TURNSTILE_SECRET_KEY: 'bad key',
       })
         .map((i) => i.variable)
         .sort(),
@@ -215,6 +223,8 @@ describe('không rò giá trị đầu vào', () => {
       TRUSTED_CLIENT_IP_HEADER: `bad header ${secretish}`,
       BOOKING_ATTEMPT_SECRET: `short-${secretish}`,
       PMS_CONTENT_CACHE_TTL_SECONDS: `${secretish}`,
+      TURNSTILE_SITE_KEY: `bad ${secretish}`,
+      TURNSTILE_SECRET_KEY: `bad ${secretish}`,
     }
     const issues = issuesOf(bad)
     const text = `${formatConfigIssues(issues)} ${JSON.stringify(issues)}`
@@ -318,5 +328,59 @@ describe('BOOKING_ATTEMPT_SECRET (ADR 034)', () => {
     }
     expect(rules(input).length).toBeGreaterThan(0)
     expect(JSON.stringify(issuesOf(input))).not.toContain(value)
+  })
+})
+
+describe('Turnstile (FE-09 M4)', () => {
+  const TEST_SITE = '1x00000000000000000000AA'
+  const TEST_SECRET = '1x0000000000000000000000000000000AA'
+  const local = {
+    ...valid,
+    CANONICAL_ORIGIN: 'http://localhost:3000',
+    ALLOWED_HOSTS: 'localhost:3000',
+  }
+  const without = { TURNSTILE_SITE_KEY: undefined, TURNSTILE_SECRET_KEY: undefined }
+
+  it('ngoài loopback: thiếu khóa là lỗi, không có đường bỏ qua', () => {
+    expect(issuesOf({ ...valid, ...without }).map((i) => i.variable)).toEqual([
+      'TURNSTILE_SITE_KEY',
+      'TURNSTILE_SECRET_KEY',
+    ])
+  })
+
+  it.each([
+    ['1x00000000000000000000AA', '1x0000000000000000000000000000000AA'],
+    ['2x00000000000000000000AB', '2x0000000000000000000000000000000AA'],
+    ['3x00000000000000000000FF', '3x0000000000000000000000000000000AA'],
+  ])('ngoài loopback: khóa thử %s bị từ chối', (site, secret) => {
+    const issues = issuesOf({
+      ...valid,
+      TURNSTILE_SITE_KEY: site,
+      TURNSTILE_SECRET_KEY: secret,
+    })
+    expect(issues.map((i) => i.variable)).toEqual(['TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY'])
+  })
+
+  it('loopback: để trống thì không có trường; khóa thử được đánh dấu', () => {
+    const empty = parseServerConfig({ ...local, ...without })
+    expect(empty.ok && empty.config.turnstile).toBeUndefined()
+    const testing = parseServerConfig({
+      ...local,
+      TURNSTILE_SITE_KEY: TEST_SITE,
+      TURNSTILE_SECRET_KEY: TEST_SECRET,
+    })
+    expect(testing.ok && testing.config.turnstile?.testing).toBe(true)
+  })
+
+  it('chỉ một khóa, trộn khóa thử với khóa thật, hoặc hai giá trị trùng: lỗi', () => {
+    expect(issuesOf({ ...local, TURNSTILE_SECRET_KEY: undefined }).map((i) => i.variable)).toEqual([
+      'TURNSTILE_SECRET_KEY',
+    ])
+    expect(issuesOf({ ...local, TURNSTILE_SITE_KEY: TEST_SITE }).map((i) => i.variable)).toEqual([
+      'TURNSTILE_SECRET_KEY',
+    ])
+    expect(issuesOf({ ...local, TURNSTILE_SECRET_KEY: SITE_KEY }).map((i) => i.variable)).toEqual([
+      'TURNSTILE_SECRET_KEY',
+    ])
   })
 })

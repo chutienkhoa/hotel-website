@@ -1,4 +1,6 @@
 import 'server-only'
+import { CHALLENGE_ACTION } from '@/features/anti-bot/actions'
+import { verifyChallenge } from '@/features/anti-bot/verify'
 import { submitBooking, type BookingOutcome, type BookingSubmitRequest } from '@/lib/pms'
 import { pmsContextFrom } from '@/lib/request/pms-context'
 import { attemptCookie, readAttempt, type Attempt } from './attempt-cookie'
@@ -15,14 +17,14 @@ import { idempotencyKeyFor } from './seal'
 const DEFAULT_WAIT_SECONDS = 60
 
 /**
- * `POST /api/booking/submit` (FE-07/02 mục 5.2): gửi lần đặt đang giữ trong cookie. Đúng MỘT lời gọi PMS, khóa
- * suy từ báo giá; không tự gửi lại. Mọi dữ liệu đặt phòng lấy từ cookie (đã niêm phong), trình duyệt chỉ gửi
+ * `POST /api/booking/submit` (FE-07/02 mục 5.2): gửi lần đặt đang giữ trong cookie. Xác minh chống bot (FE-09 M4)
+ * rồi đúng MỘT lời gọi PMS, khóa suy từ báo giá; không tự gửi lại. Mọi dữ liệu đặt phòng lấy từ cookie (đã niêm phong), trình duyệt chỉ gửi
  * thông tin khách.
  */
 export async function handleSubmit(request: Request): Promise<Response> {
   const accepted = await acceptCheckout(request, 'submit', parseSubmit)
   if ('refusal' in accepted) return accepted.refusal
-  const { attemptId, locale, guest } = accepted.data
+  const { attemptId, locale, guest, turnstileToken } = accepted.data
 
   const attempt = readAttempt(request)
   if (!attempt) return reply({ status: 'none' })
@@ -38,6 +40,16 @@ export async function handleSubmit(request: Request): Promise<Response> {
   if (key === undefined) return reply({ status: 'unavailable' })
 
   const ledger = bookingLedger()
+  // Xác minh TRƯỚC khi ghi sổ: bị từ chối thì sổ, cookie và khóa chống trùng giữ nguyên, lần đặt vẫn gửi lại được.
+  const challenge = await verifyChallenge(turnstileToken, CHALLENGE_ACTION.bookingSubmit)
+  if (challenge !== 'passed') {
+    const earlier = earlierSendMayHaveBooked(ledger.view(attempt.quote))
+    return reply(
+      { status: 'challenge', reason: challenge, ...(earlier ? { mayHaveBooked: true } : {}) },
+      { status: challenge === 'unavailable' ? 503 : 403 },
+    )
+  }
+  // Từ đây tới `begin` không có `await`: hai lượt gửi chồng nhau vẫn chỉ một lượt tới PMS.
   const before = ledger.view(attempt.quote)
   const started = ledger.begin(attempt.quote, attempt.id)
   if (started === 'inflight') return reply({ status: 'pending' })

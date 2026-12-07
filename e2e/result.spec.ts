@@ -7,6 +7,7 @@ import { fixture } from './support/pms-contract'
 import { expectBankLogo } from './support/bank-logo'
 import { decodeDownloadedQr } from './support/qr-decode'
 import type { MockRequest } from './support/mock-pms/server.mjs'
+import { stubTurnstile, TURNSTILE_SCRIPT_URL } from './support/turnstile'
 
 // Gửi đặt phòng, kết quả và khôi phục (FE-07 M4, M5: S4, S5, S6, S8, S9, S10, S11; TP7-22…25) trên bản build
 // production, PMS là mock. Kết quả của mock KHÔNG chứng minh hành vi ghi của PMS thật.
@@ -51,6 +52,7 @@ async function send(page: Page, name: string) {
 }
 
 test.beforeEach(async ({ request, page }) => {
+  await stubTurnstile(page.context())
   await resetMock(request)
   await showDemoData(request, { bookingOpen: true })
   // Mỗi ca một địa chỉ khách riêng để giới hạn của website không dồn giữa các ca.
@@ -832,11 +834,15 @@ test.describe('mã QR VietQR (PMS-WEB-03)', () => {
 
     expect(await count(request, 'submitBooking')).toBe(1)
     expect(await count(request, 'reconcileBooking')).toBe(0)
-    // Mã không ra URL hay bộ nhớ trình duyệt; không request nào ra ngoài website và mock.
+    // Mã không ra URL hay bộ nhớ trình duyệt; ngoài website và mock chỉ có `api.js` của Turnstile (FE-09 M4).
     expect(seen.urls.join('\n')).not.toContain(FIXTURE_PAYLOAD)
     expect(
       seen.urls.every(
-        (url) => url.startsWith(E2E_ORIGIN) || url.startsWith('data:') || url.startsWith('blob:'),
+        (url) =>
+          url === TURNSTILE_SCRIPT_URL ||
+          url.startsWith(E2E_ORIGIN) ||
+          url.startsWith('data:') ||
+          url.startsWith('blob:'),
       ),
     ).toBe(true)
     expect(
@@ -1005,7 +1011,12 @@ test.describe('mã QR VietQR (PMS-WEB-03)', () => {
         expect(await overflow(page), `cuộn ngang ở ${width}`).toBeLessThanOrEqual(0)
       }
       expect(
-        seen.urls.filter((url) => !/^(data:|blob:)/.test(url) && !url.startsWith(E2E_ORIGIN)),
+        seen.urls.filter(
+          (url) =>
+            !/^(data:|blob:)/.test(url) &&
+            !url.startsWith(E2E_ORIGIN) &&
+            url !== TURNSTILE_SCRIPT_URL,
+        ),
       ).toEqual([])
       expect(seen.errors).toEqual([])
     })

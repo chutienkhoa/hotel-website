@@ -7,23 +7,29 @@
 // - khung bản đồ Google ở trang Vị trí (ADR 029): `frame-src` cho khung và `connect-src` vì trang tự `fetch` địa chỉ
 //   nhúng trước khi gắn khung (đo ở E2E: thiếu thì trình duyệt báo vi phạm `connect-src`). Không cần `script-src`:
 //   CSP của trang nhúng không chi phối các request bên trong khung;
+// - Cloudflare Turnstile (FE-09 M4): `script-src` cho `api.js` và `frame-src` cho khung xác minh. Áp cho MỌI trang vì
+//   chuyển trang client-side giữ CSP của tài liệu tải đầu tiên; script chỉ được nạp ở biểu mẫu cần xác minh;
 // - `script-src` và `style-src` còn `'unsafe-inline'`: Next.js chèn script khởi tạo và kiểu nội tuyến. CSP theo
 //   `nonce` buộc mọi trang dựng động, mất bộ nhớ nội dung; chưa chọn (quyết định mở FE-09/01).
 
 export type SecurityHeader = { key: string; value: string }
 
 const GOOGLE_MAPS_FRAME = 'https://www.google.com'
+const TURNSTILE = 'https://challenges.cloudflare.com'
 
 /** `development`: `next dev` cần `eval` cho bản dựng gỡ lỗi của React và WebSocket cho HMR. */
 export function contentSecurityPolicy({ development }: { development: boolean }): string {
   const directives: Array<[string, string[]]> = [
     ['default-src', ["'self'"]],
-    ['script-src', ["'self'", "'unsafe-inline'", ...(development ? ["'unsafe-eval'"] : [])]],
+    [
+      'script-src',
+      ["'self'", "'unsafe-inline'", TURNSTILE, ...(development ? ["'unsafe-eval'"] : [])],
+    ],
     ['style-src', ["'self'", "'unsafe-inline'"]],
     ['img-src', ["'self'", 'data:', 'blob:']],
     ['font-src', ["'self'"]],
     ['connect-src', ["'self'", GOOGLE_MAPS_FRAME, ...(development ? ['ws:', 'wss:'] : [])]],
-    ['frame-src', [GOOGLE_MAPS_FRAME]],
+    ['frame-src', [GOOGLE_MAPS_FRAME, TURNSTILE]],
     ['manifest-src', ["'self'"]],
     ['object-src', ["'none'"]],
     ['base-uri', ["'self'"]],

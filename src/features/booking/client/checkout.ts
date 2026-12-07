@@ -65,6 +65,7 @@ const SUBMIT: Shapes<SubmitResponse['status']> = {
   'previous-booked': bare,
   'new-quote': withReason,
   closed: bare,
+  challenge: withReason,
   limited: withWait,
   unavailable: bare,
 }
@@ -269,7 +270,7 @@ export function createCheckout({
     }
   }
 
-  async function send(locale: Locale): Promise<void> {
+  async function send(locale: Locale, turnstileToken?: string): Promise<void> {
     const { sent, acknowledged } = store.get()
     if (!sent?.attemptId) {
       const token = sent?.quote?.quote.token
@@ -287,7 +288,13 @@ export function createCheckout({
     if (phase !== 'submitting' || !ready?.attemptId || !ready.guest) return
     const response = await post<SubmitResponse>(
       '/api/booking/submit',
-      { attemptId: ready.attemptId, locale, guest: ready.guest, consent: true },
+      {
+        attemptId: ready.attemptId,
+        locale,
+        guest: ready.guest,
+        consent: true,
+        ...(turnstileToken === undefined ? {} : { turnstileToken }),
+      },
       SUBMIT,
       SUBMIT_TIMEOUT_MS,
     )
@@ -306,12 +313,15 @@ export function createCheckout({
     }
   }
 
-  /** Một thao tác bấm của khách. Bấm lặp trong lúc đang gửi không làm gì. */
-  async function submit(locale: Locale): Promise<void> {
+  /**
+   * Một thao tác bấm của khách. Bấm lặp trong lúc đang gửi không làm gì. `turnstileToken`: token vừa xác minh của
+   * chính lần bấm này (dùng một lần, không giữ lại).
+   */
+  async function submit(locale: Locale, turnstileToken?: string): Promise<void> {
     if (!canSubmit(store.get())) return
     store.dispatch({ type: 'submit/started' })
     try {
-      await exclusive(() => send(locale))
+      await exclusive(() => send(locale, turnstileToken))
     } catch {
       // `release` quyết định trạng thái.
     } finally {

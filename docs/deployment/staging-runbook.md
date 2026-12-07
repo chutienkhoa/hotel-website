@@ -94,6 +94,40 @@ Giữ dòng `PMS_PUBLIC_SERVICE_KEY=` để trống: runbook PMS bước F3 đi�
 
 Package `ghcr.io/chutienkhoa/hotel-website` phải **riêng tư**. VPS cần quyền pull: nếu token đang đăng nhập cho PMS không đọc được package mới, chạy `sudo docker login ghcr.io` với token có `read:packages`.
 
+### Turnstile (FE-09 M4)
+
+Làm **một lần**, trước lần deploy đầu tiên có M4. Script không tự sửa `compose.yaml` hay secret trên VPS; chưa làm bước này thì preflight dừng trước khi build.
+
+1. Cloudflare dashboard → Turnstile: widget chế độ **Managed**, hostname `customer.pmshotelvietnam.com` (không thêm `localhost` vào widget của STAGING). Giữ Site Key và Secret Key; không dán vào chat, Issue hay repo.
+2. Trên VPS, thêm hai biến vào `.env` **trước** (bản `compose.yaml` cũ bỏ qua chúng). Secret không hiện ra màn hình:
+
+```bash
+cd /opt/hotel-website
+cp -p .env backups/env.before-turnstile && cp -p compose.yaml backups/compose.before-turnstile.yaml
+grep -q '^TURNSTILE_' .env && echo "đã có biến TURNSTILE: sửa tay, không chạy lệnh dưới"
+read -rp 'Turnstile Site Key: ' SITE; read -rsp 'Turnstile Secret Key: ' SECRET; echo
+[ -z "$(tail -c1 .env)" ] || echo >> .env
+printf 'TURNSTILE_SITE_KEY=%s\nTURNSTILE_SECRET_KEY=%s\n' "$SITE" "$SECRET" >> .env
+unset SITE SECRET; chmod 600 .env
+```
+
+3. Trên Mac, trong repo website ở đúng commit sẽ deploy, chép `compose.yaml` của repo:
+
+```bash
+scp -i ~/.ssh/ovh_hotel_pms deploy/compose.yaml <user>@<vps>:/opt/hotel-website/
+```
+
+4. Trên VPS, kiểm (chỉ in tên và độ dài). Chép tệp không tạo lại container nào:
+
+```bash
+cd /opt/hotel-website
+sudo docker compose config --quiet && echo "compose OK"
+awk -F= '/^TURNSTILE_/ { print $1, length($0) - length($1) - 1 }' .env
+```
+
+5. Trên Mac: `./deploy-production.sh --dry-run --basic-auth`, rồi `./deploy-production.sh --basic-auth` (giữ Basic Auth).
+6. Sau deploy: mở `/contact` và `/en/contact`, thấy widget, gửi một lời nhắn thử (thư STAGING về địa chỉ override). Bị từ chối thì xem `sudo docker compose logs website | grep turnstile_unverified`.
+
 ### 2.4 Phía PMS: Caddy, trusted proxy, link email
 
 Làm bước **A–G** của runbook repo PMS `docs/operations/website-staging-infrastructure.md` (giữ cả hai khóa deploy trong lúc làm, nhả ở cuối). Nó cài `/opt/hotel-pms/compose.override.yaml` và `/opt/hotel-pms/caddy-sites/website.caddy`, và tạo lại `caddy` rồi `app` (PMS gián đoạn ngắn). Website cần kết quả sau:

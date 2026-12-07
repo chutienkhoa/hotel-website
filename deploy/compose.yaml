@@ -20,6 +20,9 @@ services:
       ALLOWED_HOSTS: customer.pmshotelvietnam.com
       TRUSTED_CLIENT_IP_HEADER: x-client-ip
       BOOKING_ATTEMPT_SECRET: ${BOOKING_ATTEMPT_SECRET:?set BOOKING_ATTEMPT_SECRET in .env}
+      # Cloudflare Turnstile (FE-09 M4): real keys only; the website refuses to start with a test key here.
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:?set TURNSTILE_SITE_KEY in .env}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:?set TURNSTILE_SECRET_KEY in .env}
       NODE_OPTIONS: --max-old-space-size=512
     # No `ports:` key: only Caddy, over hotel-web, reaches the website. The website cannot reach the PMS app or database.
     networks:

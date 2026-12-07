@@ -6,6 +6,7 @@ import { stubMap } from './support/map'
 import { enqueue, resetMock, useDemoData } from './support/mock-control'
 import { fixture } from './support/pms-contract'
 import type { MockRequest, MockScenario } from './support/mock-pms/server.mjs'
+import { stubTurnstile } from './support/turnstile'
 
 // Trang Liên hệ (FE-05, M13, ADR 030) trên bản build production. Dữ liệu trình diễn của mock theo khung của M13
 // nên số đo so được với mockup (quy về khung 1440). Website giới hạn lời nhắn theo từng khách (2/phút, 5/giờ) và 5/phút
@@ -14,6 +15,7 @@ let network = 0
 
 test.beforeEach(async ({ context }) => {
   await stubMap(context)
+  await stubTurnstile(context)
   // Mỗi ca một địa chỉ khách riêng (E2E đóng vai reverse proxy) để giới hạn theo khách không dồn giữa các ca.
   network += 1
   await context.setExtraHTTPHeaders({
@@ -417,6 +419,8 @@ test('giới hạn gửi của website: quá hạn mức theo khách trả 429 v
           message: 'Nội dung đủ dài để gửi.',
           website: '',
           elapsedMs: 10_000,
+          // Token của Siteverify giả (FE-09 M4): thiếu thì bị 403 trước khi tới hạn mức gửi.
+          turnstileToken: `fake|pass|contact_inquiry|limit-${index}`,
         },
       }),
     )

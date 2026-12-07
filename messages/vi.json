@@ -430,7 +430,17 @@
         "newQuoteUsed": "Báo giá này đã được dùng. Lấy báo giá mới để đặt tiếp.",
         "notBooked": "Lượt đặt trước không tạo đặt phòng nào. Lấy báo giá mới để đặt lại.",
         "stayPast": "Ngày nhận phòng đã qua. Chọn ngày khác và tìm lại.",
-        "superseded": "Lượt đặt này đã được thay bằng một lượt khác. Vui lòng kiểm tra thông tin trước khi gửi."
+        "superseded": "Lượt đặt này đã được thay bằng một lượt khác. Vui lòng kiểm tra thông tin trước khi gửi.",
+        "challenge": {
+          "failed": {
+            "title": "Chưa gửi đặt phòng",
+            "description": "Xác minh không thành công. Thông tin của bạn vẫn còn; vui lòng xác minh lại rồi gửi lại."
+          },
+          "unavailable": {
+            "title": "Chưa gửi đặt phòng",
+            "description": "Hiện không xác minh được nên yêu cầu chưa được gửi. Thông tin của bạn vẫn còn; vui lòng thử lại sau hoặc liên hệ khách sạn."
+          }
+        }
       },
       "states": {
         "closed": {
@@ -738,6 +748,14 @@
       "unknown": {
         "title": "Chưa xác nhận được lời nhắn",
         "description": "Chưa xác nhận được khách sạn đã nhận lời nhắn. Bạn có thể bấm gửi lại; sẽ không tạo lời nhắn thứ hai."
+      },
+      "challenge-failed": {
+        "title": "Chưa gửi lời nhắn",
+        "description": "Xác minh không thành công. Vui lòng xác minh lại rồi gửi lại."
+      },
+      "challenge-unavailable": {
+        "title": "Chưa gửi lời nhắn",
+        "description": "Hiện không xác minh được nên lời nhắn chưa được gửi. Vui lòng thử lại sau hoặc liên hệ khách sạn."
       }
     },
     "direct": {
@@ -1176,6 +1194,19 @@
       "noDuplicate": "Nếu bạn đã chuyển khoản, đừng chuyển lại: trạng thái sẽ cập nhật khi khách sạn ghi nhận khoản tiền.",
       "check": "Kiểm tra trạng thái",
       "retryAfter": "Thử lại sau {seconds} giây"
+    }
+  },
+  "antiBot": {
+    "waiting": "Hoàn tất bước xác minh để gửi.",
+    "expired": "Phiên xác minh đã hết hạn, đang xác minh lại.",
+    "retry": "Xác minh lại",
+    "error": {
+      "title": "Xác minh chưa thành công",
+      "description": "Vui lòng xác minh lại. Nếu vẫn không được, hãy liên hệ khách sạn."
+    },
+    "unavailable": {
+      "title": "Chưa xác minh được",
+      "description": "Hệ thống xác minh đang không hoạt động nên chưa gửi được. Vui lòng thử lại sau hoặc liên hệ khách sạn."
     }
   }
 }

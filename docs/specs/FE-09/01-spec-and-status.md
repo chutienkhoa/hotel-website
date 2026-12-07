@@ -1,6 +1,6 @@
 # FE-09: bảo mật và vận hành phía Next.js — đặc tả gọn và trạng thái
 
-**Issue:** `hotel-website#10` (OPEN). **Phụ thuộc:** FE-07. **Cập nhật:** 2026-12-03 (STG-WEB-BUG-05, mục 7). **Trạng thái:** **chưa hoàn thành**: M1 (header an toàn, CSP) và M2 (đối chiếu Host) đã được PO chấp nhận kỹ thuật ngày 2026-12-03; phần còn lại ở mục 4 cần quyết định của PO hoặc hạ tầng. Danh sách gom mọi việc trước production: [production-readiness-checklist](../../deployment/production-readiness-checklist.md).
+**Issue:** `hotel-website#10` (OPEN). **Phụ thuộc:** FE-07. **Cập nhật:** 2026-12-07 (M4 chống bot, mục 8). **Trạng thái:** **chưa hoàn thành**: M1 (header an toàn, CSP) và M2 (đối chiếu Host) đã được PO chấp nhận kỹ thuật ngày 2026-12-03; M4 đã triển khai ở Local, **chờ PO nghiệm thu**; M5 và M8 chưa bắt đầu; phần còn lại ở mục 4 cần quyết định của PO hoặc hạ tầng. Danh sách gom mọi việc trước production: [production-readiness-checklist](../../deployment/production-readiness-checklist.md).
 
 Trước 2026-12-02 FE-09 chưa có thư mục đặc tả; việc đã có chỉ nằm rải rác ở FE-06 và FE-08 (origin, giới hạn body, địa chỉ khách, tần suất). Tài liệu này gom tiêu chí của Issue, ghi cái đã có, cái vừa làm và cái còn lại. Không lặp lại các cổng đã được nghiệm thu.
 
@@ -55,7 +55,7 @@ Theo quyết định của PO ngày 2026-12-01 (làm trong FE-09, sau khi triể
 
 | ID | Việc | Phụ thuộc | Ghi chú |
 | --- | --- | --- | --- |
-| F9-BOT | Chống bot cho tìm phòng, báo giá, submit, liên hệ (`hotel-system#154`) | Giữ làm điều kiện production (PO 2026-12-03); **PO chọn giải pháp** (dịch vụ bên thứ ba thì ảnh hưởng CSP và quyền riêng tư) và PMS | **Chặn production** theo `docs/security/README.md` |
+| F9-BOT | Chống bot cho tìm phòng, báo giá, submit, liên hệ (`hotel-system#154`) | PO chọn Cloudflare Turnstile cho **gửi đặt phòng và liên hệ** (2026-12-07, mục 8); tìm phòng và báo giá không thêm xác minh | M4 đã triển khai, chờ nghiệm thu và kiểm trên STAGING. `hotel-system#154` **vẫn mở** (mục 8.4); cổng production giữ nguyên |
 | F9-RL | Giới hạn tần suất của website là bộ đếm trong bộ nhớ của **một instance**; chưa có giới hạn phân tán | **Hoãn** (PO 2026-12-03) tới khi cần nhiều instance | V2A hiện một instance cho mỗi khách sạn |
 | F9-CON-1 | Giới hạn gửi lời nhắn liên hệ theo từng địa chỉ khách | địa chỉ khách tin cậy (OPS-2), có từ FE-06.1 | **Đã làm (WEB-FINAL-A3, 2026-12-07; PO duyệt số):** 2/phút và 5/giờ mỗi khách, giữ 5/phút cho cả instance và 20/giờ của PMS. Test đơn vị và E2E Chromium, WebKit. **Còn lại: kiểm trên STAGING với hai mạng thật** (thương mại, RL-09) |
 | F9-CON-2, 3 | Gia cố biểu mẫu liên hệ; nội dung đồng ý xử lý dữ liệu | Chuẩn bị để PO duyệt trước production (PO 2026-12-03); nội dung pháp lý | [roadmap mục 25, 26](../frontend/01-implementation-roadmap.md) |
@@ -144,3 +144,85 @@ Dockerfile đặt `HOSTNAME=0.0.0.0`, và `ALLOWED_HOSTS=customer.pmshotelvietna
 **Còn lại.**
 - Chưa chạy trên STAGING thật và chưa chạy WebKit.
 - Nếu một phiên bản Next.js sau gửi `Host` cho request nội bộ, hoặc đổi cách điền `X-Forwarded-Host`, ngoại lệ sẽ không còn khớp. Khi đó E2E STG-WEB-BUG-05 sẽ lỗi, nên cần chạy nó khi nâng Next.js.
+
+## 8. M3 và M4: chống bot (2026-12-07)
+
+### 8.1 Quyết định của PO (2026-12-07, sau báo cáo M3)
+
+| # | Quyết định |
+| --- | --- |
+| 1 | Nhà cung cấp: **Cloudflare Turnstile** |
+| 2 | **Next.js server** xác minh token; không đổi hợp đồng, mã hay CSDL của PMS |
+| 3 | Chỉ bảo vệ `POST /api/booking/submit` và `POST /api/contact` |
+| 4 | Không xác minh được thì **từ chối** (fail closed) |
+| 5 | Giữ nguyên ô bẫy, giới hạn tần suất, xác thực và kiểm tra nghiệp vụ |
+| 6 | **Hoãn** chấm điểm rủi ro, xác minh email, phân loại spam; không migration |
+| 7 | Widget đặt ngay trên nút gửi cuối, theo thiết kế đã duyệt |
+
+M3 chỉ là rà soát và chốt phạm vi, không đổi mã. Hai khoảng trống còn lại của M3 (chặn `/api/public/v1` từ ngoài, HSTS và log ở reverse proxy) thuộc M5, **chưa bắt đầu**.
+
+### 8.2 Thiết kế đã làm
+
+| Phần | Chi tiết |
+| --- | --- |
+| Kiểm ở server | `features/anti-bot/verify.ts` (`server-only`): gọi Siteverify, chỉ gửi bí mật và token (**không `remoteip`**), hạn chờ 5 giây, không tự gọi lại. Đạt khi `success`, `hostname` thuộc `ALLOWED_HOSTS` và đúng `action` |
+| `action` | `booking_submit`, `contact_inquiry`: token của biểu mẫu này không dùng được cho cửa kia |
+| Kết quả | `failed` (thiếu, sai, hết hạn, đã dùng, sai hostname hay action; HTTP 403) và `unavailable` (chưa cấu hình, quá hạn, nhà cung cấp lỗi, bí mật sai; HTTP 503). Cả hai **không gọi PMS** |
+| Cửa đặt phòng | Xác minh sau biên và giới hạn tần suất, **trước** sổ lần gửi: bị từ chối thì sổ, cookie, khóa chống trùng giữ nguyên. Trả `challenge` kèm `mayHaveBooked` nếu một lần gửi trước có thể đã đặt được. `attempt` và `status` (kể cả tự kiểm cọc) không xác minh |
+| Cửa liên hệ | Ô bẫy và kiểm trường → lượt xác minh (10/phút, 60/giờ mỗi khách; 120/phút cả instance) → xác minh → lượt gửi cũ (2/phút, 5/giờ; 5/phút instance). Xác minh hỏng không tốn lượt gửi |
+| Thân request | Thêm trường tùy chọn `turnstileToken` ở hai cửa; thiếu thì bị coi là `failed` |
+| Trình duyệt | `api.js` chỉ nạp ở bước Xem lại, màn "Gửi lại" và biểu mẫu Liên hệ. Nút gửi khóa tới khi có token; mỗi lần gửi một token mới. Rộng từ 300px dùng `flexible` (giữ chỗ 73px), hẹp hơn dùng `compact` (148px); ngôn ngữ theo trang |
+| Khi dịch vụ lỗi | Thông báo VI/EN kèm điện thoại, email khách sạn công bố trên PMS |
+| CSP | Thêm đúng `https://challenges.cloudflare.com` vào `script-src` và `frame-src`, cho mọi trang (chuyển trang client-side giữ CSP của tài liệu đầu tiên) |
+| Cấu hình | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` ([biến môi trường](../../development/environment-variables.md)). Ngoài loopback: thiếu hoặc là khóa thử thì website **không khởi động**. Không có công tắc tắt xác minh |
+| Log | Chỉ `{"event":"turnstile_unverified","reason":…}` cho lỗi cấu hình, nhà cung cấp hoặc sai hostname/action; không token, bí mật, địa chỉ hay dữ liệu khách |
+
+### 8.3 Giới hạn bảo mật
+
+- Turnstile làm tăng chi phí cho bot, không loại được người thật hoặc dịch vụ giải thử thách thuê ngoài.
+- Cloudflare ghi nhận token đã dùng theo kiểu nhất quán sau cùng: hai request dùng lại token sát nhau có thể cùng lọt. Đặt trùng vẫn bị chặn bởi sổ lần gửi, khóa idempotency và PMS (PMS-WEB-06); lời nhắn trùng bị chặn bởi `submissionId`.
+- PMS **không** kiểm token: ai có service key và đường tới PMS đều bỏ qua được. M5 đóng đường từ Internet.
+- Lượt gửi đặt phòng của cả instance (15/phút) vẫn đếm trước khi xác minh như trước M4, nên nhiều địa chỉ gửi rác có thể làm cạn lượt của phút đó.
+- Giới hạn mới (lượt xác minh liên hệ) cũng nằm trong bộ nhớ của một instance. Các con số này là đề xuất kỹ thuật, PO đổi được.
+- Cloudflare ngừng hoạt động hoặc bị chặn ở máy khách thì khách **không** đặt phòng và gửi lời nhắn được trên website; họ được chỉ sang điện thoại, email.
+
+### 8.4 `hotel-system#154`: đã làm gì, còn gì (Issue giữ mở)
+
+| Yêu cầu của #154 và đặc tả đề xuất (repo PMS, `docs/specs/PMS-0034-public-booking-abuse-prevention.md`) | Trạng thái |
+| --- | --- |
+| Turnstile, kiểm ở backend (success, hostname, action), từ chối token sai, hết hạn, đã dùng | **Đã làm ở server website**, không ở PMS như đề xuất (PO duyệt). Mã lỗi là của website, không phải `422 CHALLENGE_FAILED` |
+| Không khả dụng thì xử lý thế nào (Q3) | **Đã quyết và làm:** từ chối |
+| Replay cùng khóa không gọi lại Turnstile (AC-ABP-03) | **Khác:** mỗi `POST` gửi cần token mới; kiểm trạng thái thì không |
+| Khách không cần tài khoản; không CAPTCHA hình ảnh khi không cần | Giữ (chế độ Managed) |
+| Rate limit ba lớp (phút, 24 giờ, 7 ngày) theo email và phiên, policy cấu hình được | **Chưa làm**; chỉ có giới hạn sẵn có |
+| Phát hiện trùng theo email, phòng, ngày | **Hoãn** |
+| Chấm điểm rủi ro, `OBSERVE`/`ENFORCE`, xác minh email có điều kiện | **Hoãn** |
+| Nhân viên đánh dấu spam, audit, giám sát, cảnh báo, retention | **Hoãn** |
+| Xác minh cho `manage-booking/lookup` (Q11) | **Ngoài phạm vi M4**: chỉ gửi thư khi mã và email khớp, tối đa 5 liên kết mỗi đặt phòng mỗi ngày |
+| Biểu mẫu liên hệ | **Đã làm** (ngoài phạm vi ban đầu của #154) |
+
+Phần "Hoãn" và "Chưa làm" cần PO quyết riêng trước khi đóng #154 hoặc mở production.
+
+### 8.5 Quyền riêng tư (yêu cầu công bố)
+
+Ở bước Xem lại, màn Gửi lại và biểu mẫu Liên hệ, trình duyệt khách tải mã và khung của Cloudflare, nên Cloudflare nhận địa chỉ IP, thông tin trình duyệt và tín hiệu của thử thách. Chính sách quyền riêng tư công bố của khách sạn (VI, EN) **phải nêu** việc này trước production (cổng G-9). Tài liệu này không khẳng định đã đáp ứng quy định pháp lý nào.
+
+### 8.6 Kiểm thử
+
+| Kiểm (2026-12-07, Local) | Kết quả |
+| --- | --- |
+| Vitest toàn bộ | 2778 đạt (93 tệp) |
+| `tsc --noEmit`, `eslint --max-warnings 0 .` | đạt |
+| `scripts/deploy/test-deploy.sh` | 153 đạt, gồm thiếu khóa và dùng khóa thử |
+| Playwright Chromium và `node-checks`: `contact`, `csp`, `checkout`, `result`, `security`, `secret-leak`, `config-failure` | lượt đầu 143 đạt, 9 lỗi: 7 khẳng định "không request bên thứ ba" chưa tính `api.js`, 2 lỗi `429` dây chuyền do worker khởi động lại; sau khi sửa test, `result` đạt đủ |
+| Playwright `anti-bot` (mới), Chromium và WebKit | 18 đạt (VI/EN, 320/390/768/1440, lỗi và chặn script) |
+| Playwright WebKit: `contact`, `checkout` | đạt sau khi thêm token cho ca gọi thẳng `/api/contact` |
+| Playwright Chromium: ca chạm trang Liên hệ của `policy`, `navigation`, `loading`, `shell` | 18 đạt |
+| Widget và Siteverify **thật**, khóa thử, PMS giả lập, bản build production | `/contact`, `/en/contact` gửi `202`; đặt phòng `booked`; không lỗi console hay API; không tràn ngang ở 320 đến 1440 |
+| Instance riêng nối PMS cục bộ, khóa thử, chỉ mở trang | `/contact`, `/en/contact` ở 390 và 1440: widget xác minh xong, không lỗi |
+
+| Website của PO ở `:3000` (Chrome thật, PMS cục bộ, khóa thử), sau khi sửa cấu hình | `/contact` gửi `202`, thiếu token `403`; `/en/contact` và bước Xem lại VI, EN xác minh xong, nút gửi bật; không lỗi console hay API; không bấm đặt phòng |
+
+**Sự cố nghiệm thu Local (2026-12-07), không phải lỗi mã:** `.env.local` còn khóa thật của widget không khai `localhost` (khóa thử đã sửa trong editor chưa được ghi vào tệp). Widget báo "Không thể kết nối với trang web", Cloudflare trả `400`, `error-callback` nhận mã **`110200`** (tên miền không được phép). Sửa: đặt cặp khóa thử rồi khởi động lại `next start` (biến chỉ đọc lúc khởi động).
+
+**Chưa kiểm:** khóa thật của STAGING, hành vi thật khi Cloudflare ngừng hoặc khi thử thách bắt tương tác, thiết bị thật, toàn bộ E2E (cố ý không chạy).

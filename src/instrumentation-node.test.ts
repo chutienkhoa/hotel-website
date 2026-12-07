@@ -26,6 +26,8 @@ describe('validateConfigOnStartup', () => {
     vi.stubEnv('ALLOWED_HOSTS', 'hotel.test.invalid')
     vi.stubEnv('TRUSTED_CLIENT_IP_HEADER', 'x-client-ip')
     vi.stubEnv('BOOKING_ATTEMPT_SECRET', 'Vt6-Hq2Mx8-Ln4Rc9-Dw3Kp7-Zs1Bf5-Ey0-SECRET')
+    vi.stubEnv('TURNSTILE_SITE_KEY', 'unit-turnstile-site-key-01')
+    vi.stubEnv('TURNSTILE_SECRET_KEY', 'unit-turnstile-secret-key-7Qm2Vx9Lp4')
   }
 
   it('cấu hình hợp lệ: không thoát, không ghi lỗi', () => {

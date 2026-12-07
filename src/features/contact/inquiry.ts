@@ -37,6 +37,8 @@ export type InquiryPayload = InquiryValues & {
   locale: 'vi' | 'en'
   website: string
   elapsedMs: number
+  /** Token Turnstile dùng một lần (FE-09 M4): mỗi lần gửi một token mới. */
+  turnstileToken?: string
 }
 
 /**
@@ -47,6 +49,9 @@ export type InquiryOutcome =
   | { status: 'accepted' }
   | { status: 'invalid'; fields: InquiryField[] }
   | { status: 'blocked' }
+  /** Chống bot từ chối hoặc không xác minh được (FE-09 M4): lời nhắn KHÔNG được gửi đi. */
+  | { status: 'challenge-failed' }
+  | { status: 'challenge-unavailable' }
   | { status: 'limited' }
   | { status: 'unavailable' }
   | { status: 'conflict' }

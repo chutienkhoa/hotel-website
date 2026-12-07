@@ -73,6 +73,8 @@ export type ContactTemplate = {
     hotelName: string
     image?: HeroProps['image']
     contact: SiteView['contact']
+    /** Khóa công khai Turnstile (FE-09 M4); vắng khi website chưa cấu hình. */
+    turnstileSiteKey?: string
   }>
   /** Cấu hình site không đọc được: trạng thái gián đoạn bên trong vỏ. */
   Unavailable: ComponentType

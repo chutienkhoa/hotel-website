@@ -430,7 +430,17 @@
         "newQuoteUsed": "This quote has already been used. Get a new quote to book again.",
         "notBooked": "Your previous attempt did not create a booking. Get a new quote to try again.",
         "stayPast": "The check-in date has passed. Choose other dates and search again.",
-        "superseded": "This attempt was replaced by another one. Please check your details before sending."
+        "superseded": "This attempt was replaced by another one. Please check your details before sending.",
+        "challenge": {
+          "failed": {
+            "title": "Your booking was not sent",
+            "description": "The verification did not succeed. Your details are kept; please verify again and resend."
+          },
+          "unavailable": {
+            "title": "Your booking was not sent",
+            "description": "We cannot verify requests right now, so your booking was not sent. Your details are kept; please try again later or contact the hotel."
+          }
+        }
       },
       "states": {
         "closed": {
@@ -738,6 +748,14 @@
       "unknown": {
         "title": "We couldn't confirm your message",
         "description": "We couldn't confirm that your message was received. You can send it again; it won't create a second message."
+      },
+      "challenge-failed": {
+        "title": "Your message was not sent",
+        "description": "The verification did not succeed. Please verify again and resend."
+      },
+      "challenge-unavailable": {
+        "title": "Your message was not sent",
+        "description": "We cannot verify requests right now, so your message was not sent. Please try again later or contact the hotel."
       }
     },
     "direct": {
@@ -1176,6 +1194,19 @@
       "noDuplicate": "If you have already transferred, do not transfer again: the status updates once the hotel records your payment.",
       "check": "Check status",
       "retryAfter": "Try again in {seconds} s"
+    }
+  },
+  "antiBot": {
+    "waiting": "Complete the verification to send.",
+    "expired": "The verification expired. Verifying again.",
+    "retry": "Verify again",
+    "error": {
+      "title": "Verification did not succeed",
+      "description": "Please verify again. If it still fails, contact the hotel."
+    },
+    "unavailable": {
+      "title": "Verification is unavailable",
+      "description": "The verification service is not working, so nothing can be sent. Please try again later or contact the hotel."
     }
   }
 }

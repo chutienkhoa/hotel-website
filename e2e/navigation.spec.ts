@@ -5,6 +5,7 @@ import { MOCK_PMS_ORIGIN } from './support/env'
 import { stubMap } from './support/map'
 import { enqueue, resetMock, siteConfigScenario, useDemoData } from './support/mock-control'
 import type { MockRequest } from './support/mock-pms/server.mjs'
+import { stubTurnstile } from './support/turnstile'
 
 // Nhóm GN của FE-05: điều hướng client-side, không tải trước, đổi ngôn ngữ, Back/Forward, header lúc chờ
 // và trạng thái gián đoạn khi chuyển trang. Bản build production, PMS là mock.
@@ -23,6 +24,7 @@ const LOCALES = [
 
 test.beforeEach(async ({ context }) => {
   await stubMap(context)
+  await stubTurnstile(context)
 })
 test.afterEach(async ({ request }) => {
   await resetMock(request)

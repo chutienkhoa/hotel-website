@@ -56,7 +56,7 @@ Cấu hình đầy đủ (Caddyfile, Compose, `.env`) và cùng bộ điều ki�
 | Caddy, khối toàn cục | `trusted_proxies static <IP website>/32` |
 | Caddy, log | **bắt buộc** bỏ `request>headers` và địa chỉ khỏi log (nếu không, lỗi upstream ghi khóa dịch vụ PMS và địa chỉ khách); khối `log` có trong tệp mẫu |
 | Mạng Docker | `web` (IPv4): chỉ Caddy và website; website không có `ports:`; Caddy mang bí danh tên miền PMS trong `web` |
-| Website | `TRUSTED_CLIENT_IP_HEADER=x-client-ip`, `PMS_ORIGIN=https://<tên-miền-PMS>`, `CANONICAL_ORIGIN=https://<tên-miền-website>`, `ALLOWED_HOSTS`, `PMS_PUBLIC_SERVICE_KEY`, `BOOKING_ATTEMPT_SECRET` ([mục 2.3](#23-đặt-phòng-adr-034)) |
+| Website | `TRUSTED_CLIENT_IP_HEADER=x-client-ip`, `PMS_ORIGIN=https://<tên-miền-PMS>`, `CANONICAL_ORIGIN=https://<tên-miền-website>`, `ALLOWED_HOSTS`, `PMS_PUBLIC_SERVICE_KEY`, `BOOKING_ATTEMPT_SECRET` ([mục 2.3](#23-đặt-phòng-adr-034)), `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` ([mục 2.5](#25-chống-bot-turnstile-fe-09-m4)) |
 | PMS | `LOGIN_THROTTLE_TRUSTED_PROXIES=<IP Caddy mạng backend>/32,<IP website>/32` |
 
 Cấu hình phía website cần: **image website** (`Dockerfile` ở gốc repo, [mục 2.4](#24-image-website-stg-web-02)).
@@ -116,9 +116,21 @@ docker buildx build --platform linux/amd64 --load -t hotel-website:<tag> .
 ```
 
 - Build từ thư mục có `public/instance/` của đúng instance (ảnh không nằm trong Git). Thiếu `hero.json`, liên kết hỏng hay thiếu tệp được khai thì build thất bại; instance không có banner dùng `--build-arg INSTANCE_ASSETS=none`.
-- Không biến cấu hình hay secret nào cần lúc build. Container nhận sáu biến [cấu hình](../development/environment-variables.md) lúc chạy.
+- Không biến cấu hình hay secret nào cần lúc build. Container nhận các biến [cấu hình](../development/environment-variables.md) lúc chạy.
 - Chạy `node server.js` bằng người dùng `node`, cổng 3000; health check gọi `/api/health` (không gọi PMS).
 - Chi tiết và kết quả kiểm: [STG-WEB/03](../specs/STG-WEB/03-packaging.md). Deploy STAGING (đang bật Basic Auth) bằng `./deploy-production.sh --basic-auth` theo [runbook](staging-runbook.md). STAGING đã được triển khai và PO nghiệm thu hạ tầng ngày 2026-12-01; **production chưa có đích triển khai**.
+
+### 2.5 Chống bot Turnstile (FE-09 M4)
+
+| Điều kiện | Vì sao |
+| --- | --- |
+| Tạo widget Turnstile (chế độ **Managed**) cho đúng tên miền website của môi trường, trước khi triển khai bản có M4 | Hostname không khớp `ALLOWED_HOSTS` thì mọi lượt gửi bị từ chối |
+| Đặt `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` thật **trước khi** triển khai | Thiếu hoặc là khóa thử thì website ngoài localhost **không khởi động** |
+| Mạng của máy chủ website gọi ra được `https://challenges.cloudflare.com` | Không gọi được thì gửi đặt phòng và lời nhắn bị từ chối |
+| Chính sách quyền riêng tư công bố (VI, EN) nêu việc dùng Cloudflare Turnstile | Trình duyệt khách gọi bên thứ ba |
+| Sau triển khai, **tự gửi thử** một lời nhắn và (khi đặt phòng mở) một đặt phòng thử | Smoke test chỉ đọc, không phát hiện được khóa bí mật sai. Log website `turnstile_unverified` nêu lý do |
+
+Quay lui về bản trước M4 không cần bỏ hai biến (bản cũ bỏ qua). STAGING: [runbook](staging-runbook.md#turnstile-fe-09-m4).
 
 ## 3. Đưa vào phục vụ và theo dõi
 

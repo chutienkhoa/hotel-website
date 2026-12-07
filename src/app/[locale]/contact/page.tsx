@@ -5,6 +5,7 @@ import { metaDescription, publicPageMetadata } from '@/features/seo/metadata'
 import { heroImage } from '@/features/website-config/hero-images'
 import { loadSite } from '@/features/website-config/load-site'
 import { isAppLocale } from '@/i18n/messages'
+import { getServerConfig } from '@/lib/config/server'
 import { resolveTemplate } from '@/templates/registry'
 
 type Props = { params: Promise<{ locale: string }> }
@@ -55,6 +56,7 @@ export default async function Contact({ params }: Props) {
       hotelName={state.site.hotelName}
       image={heroImage('contact')}
       contact={state.site.contact}
+      turnstileSiteKey={getServerConfig().turnstile?.siteKey}
     />
   )
 }

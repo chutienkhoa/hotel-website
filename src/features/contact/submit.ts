@@ -1,4 +1,6 @@
 import 'server-only'
+import { CHALLENGE_ACTION } from '@/features/anti-bot/actions'
+import { verifyChallenge } from '@/features/anti-bot/verify'
 import { sendContactInquiry, type PmsFailure } from '@/lib/pms'
 import { isJson, readBody, sameSite } from '@/lib/request/guard'
 import { pmsContextFrom } from '@/lib/request/pms-context'
@@ -11,7 +13,7 @@ import {
   type InquiryOutcome,
   type InquiryPayload,
 } from './inquiry'
-import { takeContactSlot } from './rate-limit'
+import { takeContactSlot, takeContactVerifySlot } from './rate-limit'
 
 // `POST /api/contact` (ADR 030): kiểm tại biên, chống spam, rồi chuyển cho PMS. Không ghi thân, tên, email hay
 // nội dung vào log; mọi phản hồi `no-store`.
@@ -24,6 +26,8 @@ const STATUS: Record<InquiryOutcome['status'], number> = {
   accepted: 202,
   invalid: 400,
   blocked: 422,
+  'challenge-failed': 403,
+  'challenge-unavailable': 503,
   limited: 429,
   unavailable: 503,
   conflict: 409,
@@ -57,7 +61,10 @@ function parsePayload(text: string): InquiryPayload | undefined {
   }
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined
   const entries = new Map<string, unknown>(Object.entries(value))
-  if (entries.size !== KEYS.length || !KEYS.every((key) => entries.has(key))) return undefined
+  const token = entries.get('turnstileToken')
+  const expected = KEYS.length + (entries.has('turnstileToken') ? 1 : 0)
+  if (entries.size !== expected || !KEYS.every((key) => entries.has(key))) return undefined
+  if (token !== undefined && typeof token !== 'string') return undefined
   const string = (key: string) => {
     const item = entries.get(key)
     return typeof item === 'string' ? item : undefined
@@ -84,7 +91,17 @@ function parsePayload(text: string): InquiryPayload | undefined {
   ) {
     return undefined
   }
-  return { submissionId, locale, website, fullName, email, subject, message, elapsedMs }
+  return {
+    submissionId,
+    locale,
+    website,
+    fullName,
+    email,
+    subject,
+    message,
+    elapsedMs,
+    ...(token === undefined ? {} : { turnstileToken: token }),
+  }
 }
 
 function failureOutcome(failure: PmsFailure): InquiryOutcome {
@@ -123,6 +140,13 @@ export async function handleContactInquiry(request: Request): Promise<Response> 
   if (Object.keys(problems).length > 0 || !isContactSubject(subject)) {
     return answer({ status: 'invalid', fields: INQUIRY_FIELDS.filter((name) => problems[name]) })
   }
+  // Xác minh chống bot (FE-09 M4): có giới hạn lượt riêng; chỉ khi đạt mới lấy một lượt gửi.
+  const verifying = takeContactVerifySlot(request.headers)
+  if (!verifying.allowed) {
+    return answer({ status: 'limited' }, STATUS.limited, verifying.retryAfterSeconds)
+  }
+  const challenge = await verifyChallenge(payload.turnstileToken, CHALLENGE_ACTION.contactInquiry)
+  if (challenge !== 'passed') return answer({ status: `challenge-${challenge}` })
   const slot = takeContactSlot(request.headers)
   if (!slot.allowed) return answer({ status: 'limited' }, STATUS.limited, slot.retryAfterSeconds)
   const result = await sendContactInquiry(
