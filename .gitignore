@@ -42,3 +42,4 @@ blob-report/
 .idea/
 npm-debug.log*
 pnpm-debug.log*
+.VSCodeCounter/*
