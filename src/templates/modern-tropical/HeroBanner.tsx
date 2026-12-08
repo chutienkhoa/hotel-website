@@ -60,9 +60,9 @@ export function HeroBanner({
   overlap,
 }: HeroProps) {
   const longTitle = size === 'home' && [...title].length > LONG_HOME_TITLE
-  // Banner có ảnh: ảnh bắt đầu từ mép trên và header trong suốt nằm trên ảnh (ADR 027). Trang chủ luôn như
-  // vậy; trang khác chưa có ảnh thì giữ header nền kem.
-  const header = image || size === 'home' ? 'transparent' : 'solid'
+  // Banner có ảnh: ảnh bắt đầu từ mép trên, header chữ trắng nằm trên ảnh (ADR 027). Chưa có ảnh, kể cả trang
+  // chủ, thì giữ header nền kem để chữ đọc được.
+  const header = image ? 'transparent' : 'solid'
   return (
     <section
       className={`mt-hero mt-hero-${size}`}

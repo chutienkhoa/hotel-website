@@ -517,9 +517,19 @@ for (const { locale, messages, prefix } of [
           expect(message.x + message.width, where).toBeLessThanOrEqual(input.x + input.width + 1)
           boxes.push({ input, message })
         }
-        // Hai ô đứng cạnh nhau thì hai thông báo ngang hàng.
-        expect(Math.abs(boxes[0]!.message.y - boxes[1]!.message.y), path).toBeLessThanOrEqual(1)
-        expect(Math.abs(boxes[0]!.input.y - boxes[1]!.input.y), path).toBeLessThanOrEqual(1)
+        // Hai ô ngày luôn bằng nhau. Khung hẹp ở chi tiết phòng xếp dọc; còn lại đứng cạnh nhau, thông báo ngang hàng.
+        const [first, second] = [boxes[0]!, boxes[1]!]
+        const where = `${path} ${width}`
+        expect(Math.abs(first.input.width - second.input.width), where).toBeLessThanOrEqual(1)
+        expect(Math.abs(first.input.height - second.input.height), where).toBeLessThanOrEqual(1)
+        if (path.endsWith('/double-room') && width <= 390) {
+          expect(second.input.y, where).toBeGreaterThanOrEqual(
+            first.message.y + first.message.height,
+          )
+        } else {
+          expect(Math.abs(first.message.y - second.message.y), where).toBeLessThanOrEqual(1)
+          expect(Math.abs(first.input.y - second.input.y), where).toBeLessThanOrEqual(1)
+        }
         expect(await overflow(page), `${path} ${width}`).toBeLessThanOrEqual(0)
       }
     }
@@ -1580,7 +1590,7 @@ for (const { locale, messages, prefix } of [
     const showAll = stay.getByRole('button', { name: text.showAll })
     const showFewer = stay.getByRole('button', { name: text.showFewer })
 
-    // Chưa chọn ngày: hai vùng, cột phải khoảng một phần tư; tab nằm ngay dưới ảnh và giới thiệu.
+    // Chưa chọn ngày: hai vùng, cột phải rộng 390 (khoảng 30%); tab nằm ngay dưới ảnh và giới thiệu.
     const intro = await boxOf(page.locator('main h1').locator('..'))
     const photo = await boxOf(gallery)
     const start = await boxOf(tabs)
@@ -1590,8 +1600,7 @@ for (const { locale, messages, prefix } of [
     expect(start.y - below).toBeLessThanOrEqual(17)
     expect(start.x + start.width).toBeLessThanOrEqual(side.x - 23)
     expect(Math.round(start.width)).toBe(Math.round(intro.x + intro.width - photo.x))
-    expect(side.width / (side.x + side.width - photo.x)).toBeGreaterThan(0.23)
-    expect(side.width / (side.x + side.width - photo.x)).toBeLessThan(0.28)
+    expect(Math.round(side.width)).toBe(390)
     await expect(stay.getByRole('table')).toHaveCount(0)
 
     for (const nights of [1, 5, 10, 30]) {

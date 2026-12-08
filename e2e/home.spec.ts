@@ -574,7 +574,8 @@ test.describe('trang chủ', () => {
       }
     })
 
-    // Ranh giới lớp tối dưới header: không có bước nhảy độ sáng giữa hai hàng điểm ảnh liền nhau.
+    // Lớp tối của banner dưới header chuyển đều: không bước nhảy độ sáng giữa hai hàng điểm ảnh liền nhau. Mép dưới
+    // header là ranh giới có chủ ý của thanh phủ tối (PO 2026-12-08) nên dải đo bắt đầu ngay dưới nó.
     test(`ranh giới lớp tối dưới header chuyển đều ở ${width}px`, async ({
       page,
       request,
@@ -588,7 +589,7 @@ test.describe('trang chủ', () => {
       await page.addStyleTag({ content: `${WHITE_HERO} ${HIDE_HERO_TEXT}` })
       const copy = await page.locator('.mt-hero-copy').boundingBox()
       const header = (await page.locator('header').boundingBox())?.height ?? 0
-      const top = header - 16
+      const top = Math.ceil(header)
       const columns = [8, Math.floor(width / 3)]
       const strips = await readRegions(
         page,
@@ -623,9 +624,9 @@ test.describe('trang chủ', () => {
     expect(Math.round(dock?.y ?? 0)).toBe(412)
   })
 
-  // Header trên ảnh banner: một lớp trắng 15% làm mờ ảnh 1px, đúng trong khung header.
+  // Header trên ảnh banner ở đầu trang: một lớp đen 35% làm mờ ảnh 1px, đúng trong khung header.
   for (const width of [390, 1440]) {
-    test(`header trên banner có lớp phủ trắng nhẹ, mờ 1px ở ${width}px`, async ({ page }) => {
+    test(`header trên banner có lớp phủ tối, mờ 1px ở ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/')
       await expect(page.locator('.mt-hero h1')).toBeVisible()
@@ -646,7 +647,7 @@ test.describe('trang chủ', () => {
         }
       })
       expect(header).toEqual({
-        background: ['rgba(255, 255, 255, 0.15)', 'none'],
+        background: ['rgba(0, 0, 0, 0.35)', 'none'],
         blur: 'blur(1px)',
         effects: ['none', '0px', 'none', 'none'],
         below: ['none', 'none'],

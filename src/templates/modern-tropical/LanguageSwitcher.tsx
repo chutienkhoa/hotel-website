@@ -1,6 +1,7 @@
 'use client'
 
 import { Check, ChevronDown, Globe } from 'lucide-react'
+import Image from 'next/image'
 import NextLink from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
@@ -14,13 +15,32 @@ import { localeHref } from './navigation'
 type Variant = 'menu' | 'inline'
 type Props = {
   variant: Variant
+  /** Danh sách `inline` kèm quốc kỳ (menu mobile). Chân trang không kèm để giữ một hàng theo M03. */
+  flags?: boolean
   /** Khách đã chọn ngôn ngữ: nơi chứa bộ đổi ngôn ngữ tự đóng. */
   onSelect?: () => void
 }
 // Khi chỉ có hai ngôn ngữ, chân trang giữ đúng mockup: "EN | VI".
 const PAIR_ORDER: readonly AppLocale[] = ['en', 'vi']
+// Quốc kỳ đứng trước tên ngôn ngữ (yêu cầu PO 2026-12-08), tệp trong `public/images/modern-tropical/flags`.
+const FLAGS: Record<AppLocale, string> = { vi: 'vn', en: 'gb', ja: 'jp', 'zh-CN': 'cn', ko: 'kr' }
 
-function Switcher({ variant, onSelect, query }: Props & { query: string }) {
+/** Chỉ để trang trí: tên ngôn ngữ ngay sau là nhãn. Viền mảnh giữ rõ mép cờ nền trắng trên nền sáng. */
+function Flag({ locale }: { locale: AppLocale }) {
+  return (
+    <Image
+      src={`/images/modern-tropical/flags/${FLAGS[locale]}.svg`}
+      alt=""
+      width={24}
+      height={16}
+      // Tải sẵn để danh sách mở ra đã có cờ.
+      loading="eager"
+      className="h-4 w-6 shrink-0 rounded-[2px] ring-1 ring-black/15"
+    />
+  )
+}
+
+function Switcher({ variant, flags, onSelect, query }: Props & { query: string }) {
   const t = useTranslations('shell.language')
   const locale = useLocale()
   const pathname = usePathname()
@@ -74,7 +94,16 @@ function Switcher({ variant, onSelect, query }: Props & { query: string }) {
       aria-label={short ? LOCALES[target].name : undefined}
       className={className}
     >
-      {short ? LOCALES[target].short : LOCALES[target].name}
+      {short ? (
+        LOCALES[target].short
+      ) : variant === 'menu' || flags ? (
+        <span className="inline-flex items-center gap-2.5">
+          <Flag locale={target} />
+          {LOCALES[target].name}
+        </span>
+      ) : (
+        LOCALES[target].name
+      )}
       {mark && target === locale ? <Check aria-hidden className="size-4 shrink-0" /> : null}
     </NextLink>
   )
@@ -127,7 +156,7 @@ function Switcher({ variant, onSelect, query }: Props & { query: string }) {
         aria-controls={listId}
         aria-label={`${t('label')}: ${LOCALES[locale].name}`}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-2 text-[15px] text-heading"
+        className="mt-header-ink inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-2 text-[15px]"
       >
         <Globe aria-hidden className="size-5" strokeWidth={1.6} />
         {LOCALES[locale].short}
@@ -136,7 +165,7 @@ function Switcher({ variant, onSelect, query }: Props & { query: string }) {
       <ul
         id={listId}
         hidden={!open}
-        className="absolute right-0 z-30 mt-1 min-w-40 rounded-panel border border-border-soft bg-surface-card p-1 shadow-panel"
+        className="absolute right-0 z-30 mt-1 min-w-40 rounded-panel border border-border-soft bg-surface-card p-1 text-text shadow-panel"
       >
         {locales.map((target) => (
           <li key={target}>

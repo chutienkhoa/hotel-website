@@ -149,11 +149,21 @@ export function SearchForm({
         </span>
         <span className="block min-w-0 flex-1">
           <span
-            className={classNames('block leading-snug text-muted', bar ? 'text-[13px]' : 'text-xs')}
+            className={classNames(
+              'block leading-snug text-muted',
+              bar ? 'text-[13px]' : 'text-xs whitespace-nowrap',
+            )}
           >
             {label}
           </span>
-          <span className="flex items-center gap-1.5 text-[15px] font-semibold">{shown}</span>
+          <span
+            className={classNames(
+              'flex items-center gap-1.5 text-[15px] font-semibold',
+              !bar && 'whitespace-nowrap',
+            )}
+          >
+            {shown}
+          </span>
         </span>
       </>
     )
@@ -221,7 +231,10 @@ export function SearchForm({
       name,
       t(name),
       <CalendarDays className={icon} strokeWidth={1.6} />,
-      bar ? { cell: 'xl:flex-1', frame: 'md:border-r md:border-border-soft' } : {},
+      bar
+        ? { cell: 'xl:flex-1', frame: 'md:border-r md:border-border-soft' }
+        : // Hai ô cạnh nhau khi khung đủ rộng cho ngày trên một dòng; hẹp hơn thì xếp dọc.
+          { cell: 'col-span-2 @min-[22rem]:col-span-1' },
       dateValue(value[name]),
       <label className="block">
         <span className="block text-[13px] leading-snug text-muted">{t(name)}</span>
@@ -239,6 +252,7 @@ export function SearchForm({
   return (
     <div ref={anchor} className="relative min-w-0">
       <form
+        className={bar ? undefined : '@container'}
         method="get"
         action={action}
         noValidate={hydrated}
@@ -272,7 +286,7 @@ export function SearchForm({
             <User className={icon} strokeWidth={1.6} />,
             { cell: bar ? 'col-span-2 md:col-span-1 xl:flex-1' : 'col-span-2' },
             <>
-              <span className="min-w-0 truncate">
+              <span className={bar ? 'min-w-0 truncate' : undefined}>
                 {t('guestsValue', { adults: value.adults, children: value.children })}
               </span>
               <ChevronDown aria-hidden className="size-4 shrink-0 text-muted" />
@@ -310,7 +324,9 @@ export function SearchForm({
               classNames(
                 'min-h-[52px] cursor-pointer',
                 // `mt-px`: nút 52px nằm giữa hàng ô cao 54px.
-                bar ? 'col-span-2 md:col-span-3 xl:mt-px xl:w-[218px]' : 'col-span-2',
+                bar
+                  ? 'col-span-2 md:col-span-3 xl:mt-px xl:w-[218px]'
+                  : 'col-span-2 whitespace-nowrap',
               ),
             )}
           >

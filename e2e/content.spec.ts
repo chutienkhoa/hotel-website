@@ -561,9 +561,19 @@ test.describe('chữ và chiều cao banner (ADR 027)', () => {
         const { shade, ...header } = await effects(path)
         expect(header, path).toEqual(homeHeader)
         shades.push(shade)
-        // Header cuộn theo trang như trang chủ.
+        // Cuộn xuống: header ở nguyên đầu màn hình, đổi sang nền kem và chữ xanh đậm, chiều cao không đổi.
         await page.evaluate(() => window.scrollTo(0, 400))
-        expect((await box(page, 'header.mt-header')).y, path).toBeLessThan(0)
+        const bar = page.locator('header.mt-header')
+        await expect(bar).toHaveCSS('background-color', 'rgb(251, 247, 241)')
+        await expect(bar.locator('a').first()).toHaveCSS('color', 'rgb(23, 57, 31)')
+        expect(await box(page, 'header.mt-header'), path).toMatchObject({
+          y: 0,
+          height: homeHeader.height,
+        })
+        // Quay lại đầu trang: khôi phục chữ trắng trên banner.
+        await page.evaluate(() => window.scrollTo(0, 0))
+        await expect(bar).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.35)')
+        await expect(bar.locator('a').first()).toHaveCSS('color', 'rgb(255, 255, 255)')
       }
       // Lớp tối dưới header giống nhau giữa các trang con; trang chủ chuyển dài hơn (ADR 027).
       expect(shades.slice(1)).toEqual([shades[0], shades[0]])

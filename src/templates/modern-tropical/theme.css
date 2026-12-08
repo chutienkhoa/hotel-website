@@ -79,9 +79,13 @@
   --ds-home-shade-soft: rgb(3 15 13 / 0.32);
   --ds-home-shade-mid: rgb(3 15 13 / 0.21);
   --ds-home-shade-faint: rgb(3 15 13 / 0.08);
-  /* Lớp phủ của header nằm trên banner (PO 2026-11-30): trắng 15%, làm mờ rất nhẹ ảnh phía sau. */
-  --ds-header-overlay: rgba(255, 255, 255, 0.15);
+  /* Header trên banner ở đầu trang (PO 2026-12-08): đen 35%, chữ trắng, làm mờ rất nhẹ ảnh phía sau. */
+  --ds-header-overlay: rgb(0 0 0 / 0.35);
   --ds-header-blur: 1px;
+  --ds-header-line-hover-on-image: rgb(255 255 255 / 0.5);
+  --ds-header-transition: 280ms;
+  /* Chiều cao phần header che đầu màn hình: chỉ khác 0 ở trang có header cố định. */
+  --mt-header-offset: 0px;
   --ds-image-badge: rgb(3 15 13 / 0.62);
 
   --ds-radius-control: 8px;
@@ -144,6 +148,10 @@
   position: relative;
   z-index: 20;
   background: var(--ds-bg);
+  --mt-header-ink: var(--ds-heading);
+  --mt-header-line: var(--ds-primary);
+  --mt-header-line-hover: var(--ds-border-soft);
+  --mt-header-focus: var(--ds-focus);
 }
 
 /*
@@ -155,17 +163,61 @@
 }
 
 /*
- * Trang có banner ảnh, như trang chủ (ADR 027): ảnh bắt đầu từ mép trên, header nằm trên ảnh. Một lớp phủ
- * duy nhất cho mọi trang, đúng trong khung header: không gradient kéo xuống banner, bóng, quầng sáng hay
- * đường viền; chữ và nút giữ nguyên.
+ * Trang có banner ảnh (ADR 027, sửa đổi 2026-12-08): ảnh bắt đầu từ mép trên, header cố định ở đầu màn hình.
+ * Đã cuộn thì nền kem, chữ xanh đậm và đường phân cách.
  */
 .mt-shell:has([data-header='transparent']) .mt-header {
-  position: absolute;
+  position: fixed;
   inset-inline: 0;
   top: 0;
-  background-color: var(--ds-header-overlay);
+  box-shadow: inset 0 -1px 0 var(--ds-border-soft);
   -webkit-backdrop-filter: blur(var(--ds-header-blur));
   backdrop-filter: blur(var(--ds-header-blur));
+  --mt-header-ink: var(--ds-primary);
+}
+
+/*
+ * Ở đầu trang: một lớp phủ tối đúng trong khung header, chữ trắng; không gradient kéo xuống banner, bóng chữ,
+ * quầng sáng hay đường viền.
+ */
+.mt-shell:has([data-header='transparent']) .mt-header:not([data-scrolled]) {
+  background-color: var(--ds-header-overlay);
+  box-shadow: none;
+  --mt-header-ink: var(--ds-on-image);
+  --mt-header-line: var(--ds-on-image);
+  --mt-header-line-hover: var(--ds-header-line-hover-on-image);
+  --mt-header-focus: var(--ds-on-image);
+}
+
+/* Trình duyệt cuộn tới mục đang focus hay neo trong trang thì chừa chỗ cho header cố định. */
+.theme-modern-tropical:has([data-header='transparent']) {
+  --mt-header-offset: var(--ds-header-height);
+  scroll-padding-top: var(--ds-header-height);
+}
+
+/* Chữ và biểu tượng trên thanh header; hộp thoại menu và danh sách ngôn ngữ giữ chữ tối. */
+.mt-header-ink {
+  color: var(--mt-header-ink);
+}
+
+.mt-header-ink:focus-visible,
+.mt-header-action:focus-visible {
+  outline-color: var(--mt-header-focus);
+}
+
+/* `data-animate` chỉ có sau khi trang đã yên: đổi màu mượt khi cuộn, đổi ngay khi chuyển trang. */
+.mt-header[data-animate] {
+  transition:
+    background-color var(--ds-header-transition),
+    box-shadow var(--ds-header-transition);
+}
+
+.mt-header[data-animate] .mt-header-ink {
+  transition: color var(--ds-header-transition);
+}
+
+.mt-header[data-animate] .mt-header-link::after {
+  transition: background-color var(--ds-header-transition);
 }
 
 /* Khung cắt ảnh banner theo khai báo của instance: dọc ở mọi bề rộng, ngang chỉ ở mobile. */
@@ -273,7 +325,7 @@
   }
 }
 
-/* Lớp tối chỉ nằm DƯỚI vùng header để menu chữ tối trên header trong suốt giữ đúng như mockup. */
+/* Lớp tối sau chữ của banner chỉ nằm DƯỚI vùng header; header trên ảnh có lớp phủ riêng. */
 .mt-hero-shade {
   position: absolute;
   inset: 0;

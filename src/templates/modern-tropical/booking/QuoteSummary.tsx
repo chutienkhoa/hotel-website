@@ -232,7 +232,7 @@ export function QuoteSummary({
   // Khối không cao quá màn hình, phần chi tiết cuộn riêng. Phần ghim còn dính đáy màn hình khi khối chưa cuộn hết vào
   // khung nhìn (đầu trang, màn thấp).
   return (
-    <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
+    <div className="flex max-h-[calc(100dvh-2rem-var(--mt-header-offset))] flex-col">
       {/* Cuộn được nhưng không hiện thanh cuộn và không chừa chỗ cho nó, chỉ ở vùng này. */}
       <div
         data-quote-details

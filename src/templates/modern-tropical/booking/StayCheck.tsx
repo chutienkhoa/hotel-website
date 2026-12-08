@@ -85,7 +85,7 @@ export function StayCheck({
               <span>{t('results.stayPrice')}</span>
               <b className="text-[22px] break-all">{result.room.price}</b>
             </p>
-            <Button size="lg" className="mt-3 w-full" onClick={check.choose}>
+            <Button size="lg" className="mt-3 w-full whitespace-nowrap" onClick={check.choose}>
               {t('stayCheck.choose')}
               <ArrowRight aria-hidden className="size-5" />
             </Button>
@@ -96,7 +96,7 @@ export function StayCheck({
               <TriangleAlert aria-hidden className="size-5 shrink-0" />
               {t('results.soldOut')}
             </p>
-            <Button size="lg" className="mt-3 w-full" onClick={changeDates}>
+            <Button size="lg" className="mt-3 w-full whitespace-nowrap" onClick={changeDates}>
               {t('results.changeDates')}
             </Button>
           </>
@@ -120,7 +120,10 @@ export function StayCheck({
             )}
             <button
               type="button"
-              className={buttonClass({ size: 'lg' }, classNames('mt-3 w-full cursor-pointer'))}
+              className={buttonClass(
+                { size: 'lg' },
+                classNames('mt-3 w-full cursor-pointer whitespace-nowrap'),
+              )}
               disabled={seconds > 0}
               onClick={() => check.submit()}
             >
@@ -131,7 +134,10 @@ export function StayCheck({
       </div>
       <ContactHotelLink
         contact={contact}
-        className={buttonClass({ variant: 'secondary', size: 'lg' }, 'mt-3 w-full')}
+        className={buttonClass(
+          { variant: 'secondary', size: 'lg' },
+          'mt-3 w-full whitespace-nowrap',
+        )}
       />
     </section>
   )

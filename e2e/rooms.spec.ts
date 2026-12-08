@@ -70,7 +70,7 @@ for (const { locale, messages, prefix } of [
     const hasImage = await page.locator('main .mt-hero').getAttribute('data-has-image')
     await expect(page.locator('header.mt-header')).toHaveCSS(
       'position',
-      hasImage === 'true' ? 'absolute' : 'relative',
+      hasImage === 'true' ? 'fixed' : 'relative',
     )
 
     await page.locator(`main a[href="${prefix}/rooms/double-room"]`).click()
@@ -243,7 +243,7 @@ test('thông tin phòng đầy đủ: hai mô tả, diện tích, giường, hư
   expect(edges.count).toBe(4)
   expect(Math.abs(edges.gap)).toBeLessThanOrEqual(1)
 
-  // Header đặc có đường phân cách mà chiều cao không đổi; trang chủ (header trong suốt) không có.
+  // Header đặc có đường phân cách mà chiều cao không đổi; trang chủ ở đầu trang (header trên ảnh) không có.
   const header = page.locator('header.mt-header')
   await expect(header).toHaveCSS('box-shadow', 'rgb(232, 228, 222) 0px -1px 0px 0px inset')
   await expect(header).toHaveCSS('height', '76px')

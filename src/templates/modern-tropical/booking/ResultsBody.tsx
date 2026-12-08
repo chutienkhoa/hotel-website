@@ -307,8 +307,9 @@ export function ResultsBody({ start, extras, bookingMode, contact }: ResultsBody
                 tabIndex={-1}
                 aria-label={t('selection.title')}
                 className={classNames(
-                  'hidden scroll-mt-4 rounded-panel border border-border-soft bg-surface-card shadow-panel md:block xl:sticky xl:top-4 xl:col-start-1 xl:row-start-1',
-                  !pinned && 'p-5 xl:max-h-[calc(100dvh-2rem)] xl:overflow-y-auto',
+                  'hidden scroll-mt-4 rounded-panel border border-border-soft bg-surface-card shadow-panel md:block xl:sticky xl:top-[calc(var(--mt-header-offset)+1rem)] xl:col-start-1 xl:row-start-1',
+                  !pinned &&
+                    'p-5 xl:max-h-[calc(100dvh-2rem-var(--mt-header-offset))] xl:overflow-y-auto',
                 )}
               >
                 {content(result, pinned)}

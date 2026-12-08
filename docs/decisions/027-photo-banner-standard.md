@@ -46,3 +46,13 @@ Mọi trang có banner ảnh: Trang chủ, Phòng, Thư viện ảnh, Giới thi
 ## Sửa đổi 2026-12-01 — luồng đặt phòng không banner
 
 PO quyết ở "FE-07 — Design Gate 5 Final Handover": các trang của luồng đặt phòng (thông tin khách, xem lại, đang xử lý, kết quả, trạng thái lỗi) **không dùng banner ảnh**, giữ header nền kem. Chuẩn banner ở trên không đổi cho các trang khác, gồm "Đặt phòng của tôi". Vị trí ảnh `booking` của instance chưa được trang nào dùng.
+
+## Sửa đổi 2026-12-08 — header chữ trắng, cố định trên trang có banner
+
+Theo chỉ thị PO "UI UPDATE – Website Header White Navigation". **Chờ PO nghiệm thu.** Thay mục 4 (lớp phủ trắng 15%, chữ tối, header cuộn theo trang) cho mọi trang có ảnh banner. Mockup mới PO nhắc tới chưa có trong `docs/designs/mockups/`.
+
+1. Ở đầu trang: header phủ `rgb(0 0 0 / 0.35)`, làm mờ ảnh 1px; lockup, menu, bộ đổi ngôn ngữ, nút menu mobile và gạch chân mục đang mở màu trắng. Nút đặt phòng không đổi.
+2. Header cố định ở đầu màn hình. Đã cuộn (quá 8px): nền kem, chữ và gạch chân `#17391F`, đường phân cách 1px; đổi màu trong 280ms, chiều cao không đổi. Chuyển trang thì đổi ngay, không chuyển dần.
+3. Danh sách ngôn ngữ và menu mobile luôn nền sáng, chữ tối.
+4. Trang không có ảnh banner giữ header nền kem, chữ tối, cuộn theo trang như trước. **Trang chủ chưa có ảnh nay cũng dùng header này.**
+5. Ở trang header cố định, trình duyệt chừa chiều cao header khi cuộn tới mục đang focus; khung báo giá dính của trang Phòng nằm dưới header.

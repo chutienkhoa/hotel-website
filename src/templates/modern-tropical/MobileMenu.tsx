@@ -46,7 +46,7 @@ export function MobileMenu({
         aria-controls={dialogId}
         aria-label={t('menu.open')}
         onClick={show}
-        className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-heading xl:hidden"
+        className="mt-header-ink inline-flex size-11 shrink-0 items-center justify-center rounded-control xl:hidden"
       >
         <Menu aria-hidden className="size-6" />
       </button>
@@ -100,7 +100,7 @@ export function MobileMenu({
           </nav>
           <div className="mt-auto pt-8">
             <div className="flex justify-center md:hidden">
-              <LanguageSwitcher variant="inline" onSelect={close} />
+              <LanguageSwitcher variant="inline" flags onSelect={close} />
             </div>
             <BookingLink
               action={action}

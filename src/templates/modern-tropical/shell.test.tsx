@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fireEvent, screen, within } from '@testing-library/react'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SiteView } from '@/features/website-config/view-model'
@@ -194,6 +194,30 @@ describe('năm ngôn ngữ khi instance công bố đủ (WEB-I18N-01)', () => {
     for (const name of NAMES) expect(footer().getAllByRole('link', { name })[0]).toBeTruthy()
   })
 
+  it('quốc kỳ trang trí đứng trước tên ở danh sách header và menu mobile; nút mở và chân trang giữ nguyên', () => {
+    renderFive()
+    const toggle = header().getAllByRole('button', {
+      name: new RegExp(`^${shell.language.label}`),
+    })[0]!
+    expect(toggle.querySelector('img')).toBeNull()
+    const list = document.getElementById(toggle.getAttribute('aria-controls') ?? '')!
+    fireEvent.click(toggle)
+    const inList = within(list).getAllByRole('link')
+    fireEvent.click(screen.getByRole('button', { name: shell.menu.open }))
+    const dialog = screen.getByRole('dialog', { name: shell.menu.title })
+    for (const [index, code] of ['vn', 'gb', 'jp', 'cn', 'kr'].entries()) {
+      const name = NAMES[index]!
+      for (const link of [inList[index]!, within(dialog).getByRole('link', { name })]) {
+        const flag = link.querySelector('img')!
+        expect(flag.getAttribute('src')).toBe(`/images/modern-tropical/flags/${code}.svg`)
+        expect(flag.getAttribute('alt')).toBe('')
+        expect(flag.nextSibling?.textContent).toBe(name)
+      }
+      expect(existsSync(`public/images/modern-tropical/flags/${code}.svg`)).toBe(true)
+    }
+    expect(screen.getByRole('contentinfo').querySelector('a[hreflang] img')).toBeNull()
+  })
+
   it('mặc định chỉ mời vi và en', () => {
     renderShell()
     expect(footer().queryByRole('link', { name: '日本語' })).toBeNull()
@@ -243,11 +267,11 @@ describe('HeroBanner (K-20, U-4, ADR 027)', () => {
       .container.querySelector('section')
       ?.getAttribute('data-header')
 
-  it('header trong suốt trên mọi banner có ảnh và trên trang chủ; trang con chưa có ảnh giữ nền kem', () => {
+  it('header trên ảnh ở mọi banner có ảnh; chưa có ảnh thì giữ nền kem, kể cả trang chủ', () => {
     const image = { src: '/instance/hero/gallery.jpg' }
     expect(headerOf('home', image)).toBe('transparent')
-    expect(headerOf('home')).toBe('transparent')
     expect(headerOf('page', image)).toBe('transparent')
+    expect(headerOf('home')).toBe('solid')
     expect(headerOf('page')).toBe('solid')
   })
 
@@ -345,20 +369,51 @@ describe('header trong suốt trên ảnh (DV-14, V-10)', () => {
     expect(screen.getByRole('banner').querySelector('.mt-halo')).toBeNull()
   })
 
-  it('lớp phủ của header trên ảnh: trắng 15%, mờ 1px, đúng trong khung header', () => {
-    expect(css()).toContain('--ds-header-overlay:rgba(255,255,255,0.15);--ds-header-blur:1px;')
+  it('header trên ảnh cố định; ở đầu trang phủ đen 35% và chữ trắng, đúng trong khung header', () => {
+    expect(css()).toContain('--ds-header-overlay:rgb(000/0.35);--ds-header-blur:1px;')
     expect(css()).toContain(
-      ".mt-shell:has([data-header='transparent']).mt-header{position:absolute;inset-inline:0;top:0;background-color:var(--ds-header-overlay);-webkit-backdrop-filter:blur(var(--ds-header-blur));backdrop-filter:blur(var(--ds-header-blur));}",
+      ".mt-shell:has([data-header='transparent']).mt-header{position:fixed;inset-inline:0;top:0;",
+    )
+    expect(css()).toContain(
+      ".mt-shell:has([data-header='transparent']).mt-header:not([data-scrolled]){background-color:var(--ds-header-overlay);box-shadow:none;--mt-header-ink:var(--ds-on-image);--mt-header-line:var(--ds-on-image);",
     )
     // Không còn lớp nào kéo xuống banner hay nền riêng cho một trang.
     expect(css()).not.toMatch(/mt-header::before|header-scrim|header-wash\)/)
   })
 
   it('header đặc giữ nền kem và đường phân cách', () => {
-    expect(css()).toContain('.mt-header{position:relative;z-index:20;background:var(--ds-bg);}')
+    expect(css()).toContain(
+      '.mt-header{position:relative;z-index:20;background:var(--ds-bg);--mt-header-ink:var(--ds-heading);',
+    )
     expect(css()).toContain(
       ".mt-shell:not(:has([data-header='transparent'])).mt-header{box-shadow:inset0-1px0var(--ds-border-soft);}",
     )
+  })
+})
+
+describe('header theo vị trí cuộn', () => {
+  const scrollTo = (y: number) => {
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: y })
+    fireEvent.scroll(window)
+  }
+
+  it('đánh dấu khi đã rời đầu trang và bỏ đánh dấu khi quay lại', () => {
+    scrollTo(0)
+    renderShell()
+    const banner = screen.getByRole('banner')
+    expect(banner.hasAttribute('data-scrolled')).toBe(false)
+    scrollTo(200)
+    expect(banner.getAttribute('data-scrolled')).toBe('true')
+    scrollTo(0)
+    expect(banner.hasAttribute('data-scrolled')).toBe(false)
+  })
+
+  it('màu header chỉ áp cho thanh header: hộp thoại menu và danh sách ngôn ngữ giữ chữ tối', () => {
+    renderShell()
+    const banner = screen.getByRole('banner')
+    expect(banner.querySelectorAll('.mt-header-ink').length).toBeGreaterThan(0)
+    expect(banner.querySelector('dialog .mt-header-ink')).toBeNull()
+    expect(banner.querySelector('ul[id] .mt-header-ink')).toBeNull()
   })
 })
 

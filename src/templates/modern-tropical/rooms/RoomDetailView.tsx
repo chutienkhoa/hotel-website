@@ -136,7 +136,7 @@ export function RoomDetailView({
          * Desktop: vùng trái (ảnh, giới thiệu, tab) và cột đặt phòng độc lập. Cột đặt phòng trải hai hàng, hàng sau
          * co giãn, nên bảng giá dài không đẩy các tab xuống. Thứ tự trong tài liệu giữ cho tablet và mobile.
          */}
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,612fr)_minmax(0,330fr)_minmax(0,340fr)] xl:grid-rows-[auto_1fr] xl:items-start xl:gap-y-4">
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,612fr)_minmax(290px,330fr)_390px] xl:grid-rows-[auto_1fr] xl:items-start xl:gap-y-4">
           <RoomGallery key={room.slug} photos={room.photos} coverIndex={room.coverIndex} />
           <div className="min-w-0 xl:pt-1">
             <p className="text-[13px] font-semibold tracking-[0.18em] text-eyebrow uppercase">

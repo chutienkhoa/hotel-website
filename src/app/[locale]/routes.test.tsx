@@ -48,7 +48,7 @@ const content: HomeContent = {
 }
 
 describe('trang chủ (FE-04)', () => {
-  it('banner lấy tiêu đề từ nội dung công bố, header trong suốt', async () => {
+  it('banner lấy tiêu đề từ nội dung công bố; chưa có ảnh thì header nền kem', async () => {
     loadSite.mockResolvedValue(ready)
     loadHome.mockResolvedValue({ kind: 'ready', content })
     const page = await HomePage({ params })
@@ -57,7 +57,7 @@ describe('trang chủ (FE-04)', () => {
     if (!isValidElement<ComponentProps<typeof HomeView>>(page)) throw new Error('thiếu nội dung')
     const { container } = renderIntl(<HomeView {...page.props} rooms={null} />)
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Tiêu đề công bố')
-    expect(container.querySelector('section')?.getAttribute('data-header')).toBe('transparent')
+    expect(container.querySelector('section')?.getAttribute('data-header')).toBe('solid')
   })
 
   it.each([

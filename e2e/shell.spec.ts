@@ -308,7 +308,7 @@ test.describe('vỏ website trên bản build production', () => {
     }
   }
 
-  test('header theo màn hình: trong suốt trên banner, nền kem ở trang không banner', async ({
+  test('header theo màn hình: phủ tối chữ trắng trên banner, nền kem ở trang không banner', async ({
     page,
   }) => {
     for (const path of ['/', '/rooms', '/gallery', '/about', '/contact']) {
@@ -316,10 +316,14 @@ test.describe('vỏ website trên bản build production', () => {
       const hero = page.locator('main .mt-hero')
       await expect(hero).toBeVisible()
       test.skip((await hero.getAttribute('data-has-image')) !== 'true', 'máy không có ảnh banner')
-      await expect(page.locator('header.mt-header')).toHaveCSS('position', 'absolute')
+      await expect(page.locator('header.mt-header')).toHaveCSS('position', 'fixed')
       await expect(page.locator('header.mt-header')).toHaveCSS(
         'background-color',
-        'rgba(255, 255, 255, 0.15)',
+        'rgba(0, 0, 0, 0.35)',
+      )
+      await expect(page.locator('header.mt-header nav a').first()).toHaveCSS(
+        'color',
+        'rgb(255, 255, 255)',
       )
     }
     await page.goto('/privacy')

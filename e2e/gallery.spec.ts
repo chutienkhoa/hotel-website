@@ -63,7 +63,7 @@ for (const { locale, messages, path, first } of [
     const hasImage = await page.locator('main .mt-hero').getAttribute('data-has-image')
     await expect(page.locator('header.mt-header')).toHaveCSS(
       'position',
-      hasImage === 'true' ? 'absolute' : 'relative',
+      hasImage === 'true' ? 'fixed' : 'relative',
     )
     await expect(tiles(page).locator('img')).toHaveCount(12)
     await expect(tiles(page).locator('img').first()).toHaveAttribute('alt', first)

@@ -51,6 +51,8 @@ Tổng cập nhật: **8,75–12 ngày công kỹ thuật**, gồm M1; chưa g�
 
 Thứ tự: M1 xem lại → M2 → M3 → M4 → M5 → M6. Có thể chia công việc M3 UI message và M5 nội dung khi đã chốt glossary/contract, nhưng không tự chạy agent/phiên triển khai song song. M8 được giữ riêng; không sửa file của nhau. Không mở locale mới từng phần làm guest thấy trang booking hoặc email chưa hỗ trợ.
 
+**Thuộc phạm vi M4 (PO, 2026-12-08; không lập bug riêng).** Trên STAGING, các bước đặt phòng (chính sách hủy, điều kiện cọc) và Manage Booking hiện chính sách bằng tiếng Việt kèm cảnh báo ở mọi ngôn ngữ, kể cả khi bản dịch đã được duyệt: `features/booking/quote-view.ts` và `features/manage-booking/view.ts` đang đặt cố định `lang: 'vi'` vì báo giá chưa gửi `locale`. Nghiệm thu M4 phải gồm: sau khi duyệt, các màn này hiện bản dịch đúng ngôn ngữ; chưa duyệt thì giữ tiếng Việt kèm cảnh báo; Manage Booking của booking đã tạo vẫn theo văn bản khách đã chấp thuận.
+
 ## 3. Ma trận acceptance/test có trọng tâm
 
 Các mục dưới đây là **kế hoạch**, chưa chạy trong M1. Lệnh cụ thể lấy cấu hình thực tế tại milestone; không chạy full suite không lọc khi chưa được PO cho phép.

@@ -487,7 +487,7 @@ test.describe('header trong lúc chờ trang có banner', () => {
       // Trang đang mở (header đặc) rồi thẳng tới trang mới; không có khung chờ ở giữa.
       expect(seen).toHaveLength(2)
       expect(seen[0]).toMatch(/^previous relative /)
-      expect(seen[1]).toBe('page absolute rgba(255, 255, 255, 0.15)')
+      expect(seen[1]).toBe('page fixed rgba(0, 0, 0, 0.35)')
     })
   }
 })
