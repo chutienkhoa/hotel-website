@@ -1,6 +1,6 @@
 # ADR 026 — Thư viện ảnh khách sạn quản lý ở PMS và xuất bản cùng nội dung website
 
-**Trạng thái** — **Đã chốt** theo chỉ thị Product Owner ngày 2026-11-29 ("FE-05 Extension – Hotel Gallery Management via PMS Admin") và ba câu trả lời cùng ngày. **Thay** quyết định 1, 3, 4 của [ADR 020](020-hotel-gallery-from-instance-config.md) và quyết định 1–3 của [ADR 025](025-gallery-categories-and-room-photos.md). **Triển khai và dữ liệu demo cục bộ: chờ PO nghiệm thu.**
+**Trạng thái** — **Đã chốt** theo chỉ thị Product Owner ngày 2026-11-29 ("FE-05 Extension – Hotel Gallery Management via PMS Admin") và ba câu trả lời cùng ngày. **Thay** quyết định 1, 3, 4 của [ADR 020](020-hotel-gallery-from-instance-config.md) và quyết định 1–3 của [ADR 025](025-gallery-categories-and-room-photos.md). **PO ACCEPTED về giao diện, 2026-11-30** ([GOV-05/10](../specs/GOV-05/10-gate-3-acceptance-record.md)).
 
 ## Bối cảnh
 
@@ -23,3 +23,10 @@
 - `public/instance/gallery/` không còn được đọc; ảnh banner (`public/instance/hero/`) không đổi.
 - Sao lưu và khôi phục PMS phải gồm thư mục ảnh thư viện (mặc định nằm trong thư mục ảnh phòng đã được sao lưu).
 - Còn mở: trần 600/phút và bộ đếm chung do website chưa chuyển tiếp IP khách (FE-09) vẫn chặn phát hành; xem trước bản nháp (`/website-content/preview`) chưa gồm thư viện; quyền dùng ảnh phải được xác nhận trước production.
+
+## Sửa đổi 2026-12-01 — phần mở đầu Thư viện ảnh
+
+Chỉ thị PO ngày 2026-12-01 ("Gallery Page – UI/UX Enhancement", phương án C). Chờ PO nghiệm thu. Chỉ đổi phần mở đầu; banner, chip lọc, lưới ảnh, header, footer và hợp đồng không đổi.
+
+- Eyebrow, tiêu đề và mô tả căn giữa; tiêu đề Reddit Sans 600 (PO đổi từ Playfair Display 500 cùng ngày, sau khi xem), 42 px (tablet 36, mobile 30), giãn dòng 1,25, màu `#17391F`; mô tả 16 px giãn dòng 1,7, màu `#62665C`, tối đa 600 px; vạch đồng `#AC8B65` rộng 48 px, dày 2 px.
+- Chữ mới (VI "Một thoáng bình yên", EN "A Moment of Serenity") là chữ giao diện trong `messages/`, dùng chung cho mọi khách sạn và không chứa tên khách sạn. PMS chưa có trường cho phần mở đầu nên hiện giữ cơ chế này. PO chốt (2026-12-01) mở task riêng gồm PMS và website, **sau FE-07**, không cần migration; chữ này khi đó là mặc định: [B5-9](../specs/FE-05/11-pms-section-intro-proposal.md).

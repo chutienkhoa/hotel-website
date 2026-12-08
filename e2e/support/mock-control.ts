@@ -9,9 +9,13 @@ export async function resetMock(request: APIRequestContext): Promise<void> {
   await request.post(`${MOCK_PMS_ORIGIN}/__mock/reset`)
 }
 
-/** Bật dữ liệu trình diễn theo M01 cho tới lần `resetMock` kế tiếp. */
-export async function useDemoData(request: APIRequestContext): Promise<void> {
-  const response = await request.post(`${MOCK_PMS_ORIGIN}/__mock/demo`)
+/** Bật dữ liệu trình diễn theo M01 cho tới lần `resetMock` kế tiếp. `bookingOpen`: mở đặt phòng trực tuyến. */
+export async function useDemoData(
+  request: APIRequestContext,
+  { bookingOpen = false } = {},
+): Promise<void> {
+  const query = bookingOpen ? '?booking=open' : ''
+  const response = await request.post(`${MOCK_PMS_ORIGIN}/__mock/demo${query}`)
   if (!response.ok()) throw new Error(`Mock từ chối chế độ trình diễn: ${response.status()}`)
 }
 

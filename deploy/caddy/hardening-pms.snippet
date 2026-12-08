@@ -1,0 +1,29 @@
+# FE-09 M5, STAGING: hardening of the PMS sites. Installed as /opt/hotel-pms/caddy-sites/hardening-pms.snippet and imported
+# INSIDE the `pmshotelvietnam.com, www.pmshotelvietnam.com` block. Runbook: docs/deployment/staging-hardening-m5.md (website repo).
+# Not named *.caddy on purpose: the Caddyfile imports sites/*.caddy at the top level.
+# Two identical copies: hotel-website deploy/caddy/ and hotel-system scripts/deploy/caddy/. Change both.
+
+# Public website API: only the website container may call it, over `hotel-web`. `remote_ip` is the address of the TCP connection
+# and no header changes it. Do NOT use `client_ip`: for the website's calls that is the guest's address (trusted_proxies).
+# 172.19.0.10 is WEBSITE_INTERNAL_IP of /opt/hotel-website/.env. The PMS still requires its service key.
+@public_api_from_outside {
+	path /api/public/v1 /api/public/v1/*
+	not remote_ip 172.19.0.10/32
+}
+respond @public_api_from_outside 404
+
+# `/api;x/public/v1` would slip past the path matcher above. The PMS already refuses every path with ";" (Spring's default
+# firewall), so this changes no legitimate request.
+@matrix_path path_regexp ;
+respond @matrix_path 404
+
+# The PMS runs with forward-headers-strategy=framework, so it believes these. Caddy rewrites X-Forwarded-For, -Host and -Proto of an
+# untrusted client by itself, but passes the following through unchanged.
+request_header -Forwarded
+request_header -X-Forwarded-Port
+request_header -X-Forwarded-Prefix
+request_header -X-Forwarded-Ssl
+request_header -X-Real-IP
+
+# HSTS is deliberately NOT set here. The PMS sends `max-age=31536000 ; includeSubDomains` itself and the Product Owner keeps it
+# (2026-12-07). Answers that Caddy writes itself (this 404, a 502) carry none, as before M5.

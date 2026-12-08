@@ -19,13 +19,14 @@ const page: GalleryPage = {
   ],
   images: [photo(1, 'pool'), photo(2, 'rooms'), photo(3), photo(4, 'pool')],
 }
-const render = (gallery: GalleryPage) =>
+const render = (gallery: GalleryPage, locale: 'vi' | 'en' = 'vi') =>
   renderIntl(
     <GalleryView
       gallery={gallery}
       hotelName="Khách sạn A"
       contact={{ href: 'tel:+84900000000', external: true }}
     />,
+    locale,
   )
 const alts = () => screen.queryAllByRole('img').map((image) => image.getAttribute('alt'))
 
@@ -35,9 +36,20 @@ describe('thư viện ảnh Modern Tropical (M10)', () => {
     expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual([
       text.title,
     ])
-    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Một thoáng Khách sạn A')
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(text.heading)
     expect(alts()).toEqual(['Ảnh 1', 'Ảnh 2', 'Ảnh 3', 'Ảnh 4'])
     expect(container.querySelector('li a, li button')).toBeNull()
+  })
+
+  it.each(['vi', 'en'] as const)('phần mở đầu (%s): eyebrow, tiêu đề đậm 600, mô tả', (locale) => {
+    render(page, locale)
+    const intro = MESSAGES[locale].gallery
+    const section = within(screen.getByRole('region', { name: intro.heading }))
+    expect(section.getByText(intro.eyebrow).classList.contains('uppercase')).toBe(true)
+    const heading = section.getByRole('heading', { level: 2 })
+    expect(heading.classList).toContain('font-semibold')
+    expect(heading.classList).toContain('xl:text-[42px]')
+    expect(section.getByText(intro.lead).className).toContain('max-w-[600px]')
   })
 
   it('chip lọc tại chỗ, báo số ảnh; "Tất cả" trả lại đủ ảnh', () => {

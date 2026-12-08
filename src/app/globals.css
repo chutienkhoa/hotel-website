@@ -38,6 +38,12 @@
   --color-on-image: var(--ds-on-image);
   --color-on-image-eyebrow: var(--ds-on-image-eyebrow);
   --color-image-badge: var(--ds-image-badge);
+  --color-about-text: var(--ds-about-text);
+  --color-about-band: var(--ds-about-band);
+  --color-about-icon: var(--ds-about-icon-bg);
+  --color-about-divider: var(--ds-about-divider);
+  --color-gallery-text: var(--ds-gallery-text);
+  --color-accent-bronze: var(--ds-accent-bronze);
 
   --font-heading: var(--ds-font-heading);
   --font-body: var(--ds-font-body);

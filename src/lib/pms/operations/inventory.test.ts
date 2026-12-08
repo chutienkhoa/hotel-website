@@ -15,6 +15,7 @@ import {
   cancelManageBooking,
   createQuote,
   exchangeManageToken,
+  getBookingStatus,
   getGalleryImage,
   getManageBooking,
   getRoomType,
@@ -26,12 +27,14 @@ import {
   reconcileBooking,
   requestManageLink,
   searchAvailability,
+  sendContactInquiry,
   submitBooking,
   type PmsRequestContext,
 } from '../index'
 import { OPERATIONS, type OperationName } from './catalog'
+import { getLocalizationReadiness } from './localization-readiness'
 
-// Kiểm kê 15 operation: method, đường dẫn, query, đúng tập header, body, timeout, status (TP-F2-06, 09).
+// Kiểm kê 17 operation: method, đường dẫn, query, đúng tập header, body, timeout, status (TP-F2-06, 09).
 
 const KEY = 'inventory-idempotency-key-0001'
 const SESSION = 'inventory-manage-session-token-0001'
@@ -99,6 +102,14 @@ const INVENTORY: Expectation[] = [
     status: 200,
   },
   {
+    operation: 'getLocalizationReadiness',
+    run: (context) => getLocalizationReadiness(context),
+    method: 'GET',
+    path: '/localization-readiness',
+    timeout: 5_000,
+    status: 200,
+  },
+  {
     operation: 'getRoomTypeImage',
     run: (context) =>
       getRoomTypeImage({ slug: 'deluxe-room', imageId: IMAGE_ID, variant: 'card' }, context),
@@ -161,11 +172,29 @@ const INVENTORY: Expectation[] = [
     status: 200,
   },
   {
+    operation: 'getBookingStatus',
+    run: (context) => getBookingStatus(KEY, context),
+    method: 'GET',
+    path: '/bookings/status',
+    headers: { 'idempotency-key': KEY },
+    timeout: 10_000,
+    status: 200,
+  },
+  {
     operation: 'requestManageLink',
     run: (context) => requestManageLink(fixture('manage-lookup.request'), context),
     method: 'POST',
     path: '/manage-booking/lookup',
     body: fixture('manage-lookup.request'),
+    timeout: 10_000,
+    status: 202,
+  },
+  {
+    operation: 'sendContactInquiry',
+    run: (context) => sendContactInquiry(fixture('contact-inquiry.request'), context),
+    method: 'POST',
+    path: '/contact-inquiries',
+    body: fixture('contact-inquiry.request'),
     timeout: 10_000,
     status: 202,
   },
@@ -232,8 +261,8 @@ afterAll(async () => {
 })
 
 describe('kiểm kê operation', () => {
-  it('đúng 15 operation, bằng kiểm kê của hợp đồng', () => {
-    expect(Object.keys(OPERATIONS)).toHaveLength(15)
+  it('đúng 18 operation, bằng kiểm kê của hợp đồng', () => {
+    expect(Object.keys(OPERATIONS)).toHaveLength(18)
     expect(INVENTORY.map((item) => item.operation).sort()).toEqual(Object.keys(OPERATIONS).sort())
   })
 
@@ -246,6 +275,7 @@ describe('kiểm kê operation', () => {
       image: 15_000,
       reconcile: 10_000,
       manageBooking: 10_000,
+      contactInquiry: 10_000,
     })
   })
 

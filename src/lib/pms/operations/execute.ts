@@ -27,6 +27,7 @@ type RequestContract =
   | 'booking-submit-request'
   | 'manage-lookup-request'
   | 'manage-exchange-request'
+  | 'contact-inquiry-request'
 
 export type CallInput = {
   operation: OperationName

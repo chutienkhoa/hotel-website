@@ -1,6 +1,7 @@
 // Dữ liệu TRÌNH DIỄN cho mock PMS (FE-04, Q4-12): tương đương nội dung M01 để xem và so giao diện trên
 // localhost. Toàn bộ là dữ liệu giả lập; chỉ dùng cho dev, test, E2E, không vào bản build sản phẩm.
 // Ảnh phòng lấy từ ảnh đã tạo cho Modern Tropical và đi qua route ảnh như ảnh của PMS thật.
+import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -340,7 +341,7 @@ const demoGallery = (locale) => ({
   })),
 })
 
-// Trang Giới thiệu trình diễn (ADR 028): chữ theo M11, hai ảnh đã tạo cho M11.
+// Trang Giới thiệu trình diễn (ADR 028): chữ theo mockup about-v2, hai ảnh đã tạo cho M11.
 const ABOUT_PHOTOS = {
   story: ['a0000000-0000-4000-8000-000000000001', 'resort/pool-story.webp', 1713, 918],
   stay: ['a0000000-0000-4000-8000-000000000002', 'rooms/double-alternate.webp', 1625, 968],
@@ -349,27 +350,24 @@ const ABOUT_PHOTOS = {
 const ABOUT = {
   vi: {
     story: [
-      'Mái nhà ở Nha Trang',
-      'Sunset Nha Trang ra đời từ một mong muốn giản dị — tạo nên chốn nghỉ yên bình, thoải mái bên biển. Nơi du khách có thể sống chậm lại, hít thở làn gió biển và thấy mình thật sự như ở nhà.\n\nLấy cảm hứng từ vẻ đẹp biển, con người nồng hậu và nhịp sống thong thả của Nha Trang, chúng tôi tạo nên một chỗ nghỉ boutique kết hợp tiện nghi hiện đại với nét duyên tự nhiên.',
+      'Một mái nhà nhỏ bên biển Nha Trang',
+      'Sunset Nha Trang bắt đầu từ một mong muốn giản dị: tạo nên một nơi để bạn sống chậm lại, tận hưởng hơi thở của biển và cảm thấy bình yên như đang ở nhà.\n\nLấy cảm hứng từ vẻ đẹp biển, con người nồng hậu và nhịp sống thanh bình của Nha Trang, chúng tôi mang đến không gian lưu trú gần gũi, tinh tế và đầy cảm xúc.',
       'Hồ bơi bên khu nhà trắng giữa hàng dừa',
     ],
     features: [
+      ['Không gian riêng tư', 'Ấm cúng, thoải mái và phù hợp cho cặp đôi, gia đình và nhóm nhỏ.'],
       [
-        'Không gian lưu trú',
-        'Chỗ nghỉ boutique ấm cúng, riêng tư, phù hợp cho cặp đôi, gia đình và nhóm nhỏ.',
+        'Phong cách tinh tế',
+        'Thiết kế hiện đại, gần gũi thiên nhiên với không gian mở và gam màu thư giãn.',
       ],
       [
-        'Phong cách thiết kế',
-        'Thiết kế hiện đại, gần thiên nhiên với không gian mở, gam màu ấm và mảng xanh thư giãn.',
-      ],
-      [
-        'Trải nghiệm nghỉ dưỡng',
-        'Không chỉ là chỗ ngủ: sự hiếu khách chân thành, dịch vụ chu đáo và những khoảnh khắc đáng nhớ.',
+        'Hiếu khách chân thành',
+        'Sự tận tâm trong từng khoảnh khắc, để bạn luôn cảm thấy được chào đón.',
       ],
     ],
     stay: [
-      'Một kỳ nghỉ đáng nhớ',
-      'Tại Sunset Nha Trang, chúng tôi chăm chút từng điều nhỏ — phòng sạch sẽ, thoải mái, lời chào thân thiện, những gợi ý hữu ích về địa phương và không gian thư giãn để bạn tận hưởng thời gian ở Nha Trang.',
+      'Tận tâm trong từng chi tiết',
+      'Tại Sunset Nha Trang, chúng tôi chăm chút từng điều nhỏ — phòng sạch sẽ, thoải mái, đội ngũ thân thiện, những gợi ý hữu ích về địa phương và không gian thư giãn để bạn tận hưởng trọn vẹn kỳ nghỉ.',
       'Phòng ngủ sáng sủa với giường trắng, nhìn ra ban công và vườn cây',
     ],
     commitments: [
@@ -381,27 +379,18 @@ const ABOUT = {
   },
   en: {
     story: [
-      'A Home in Nha Trang',
-      "Sunset Nha Trang was born from a simple desire — to create a peaceful and comfortable retreat by the sea. A place where travelers can slow down, breathe in the ocean breeze, and feel truly at home.\n\nInspired by Nha Trang's coastal beauty, warm people and relaxed lifestyle, we created a boutique stay that combines modern comfort with natural charm.",
+      'A little home by the sea in Nha Trang',
+      'Sunset Nha Trang began with a simple wish: to create a place where you can slow down, breathe in the sea air and feel as calm as you do at home.\n\nInspired by the beauty of the coast, the warmth of the people and the unhurried rhythm of Nha Trang, we offer a stay that feels close to you, thoughtful and full of heart.',
       'Pool beside the white house among coconut palms',
     ],
     features: [
-      [
-        'The House',
-        'A boutique property with a cozy and private atmosphere, ideal for couples, families and small groups.',
-      ],
-      [
-        'The Design',
-        'A modern and natural design, with open spaces, warm colors and greenery that brings a sense of relaxation.',
-      ],
-      [
-        'The Experience',
-        'More than just a stay, we offer genuine hospitality, thoughtful services and memorable moments.',
-      ],
+      ['Private spaces', 'Cozy and comfortable, ideal for couples, families and small groups.'],
+      ['Refined style', 'Modern design close to nature, with open spaces and relaxing colors.'],
+      ['Genuine hospitality', 'Care in every moment, so you always feel welcome.'],
     ],
     stay: [
-      'A Stay to Remember',
-      'At Sunset Nha Trang, we care about the little things — a clean and comfortable room, a friendly welcome, helpful local tips and a relaxing space for you to enjoy your time in Nha Trang.',
+      'Care in every detail',
+      'At Sunset Nha Trang, we look after the little things — a clean and comfortable room, a friendly team, helpful local tips and a relaxing space, so you can enjoy every part of your stay.',
       'Bright bedroom with a white bed, opening onto a balcony and garden',
     ],
     commitments: [
@@ -559,12 +548,68 @@ function demoLocation(locale) {
   }
 }
 
-/** Byte WebP của ảnh website trình diễn (thư viện, Giới thiệu, Vị trí); `undefined` khi không có ảnh đó. */
+// Trang Liên hệ trình diễn (ADR 030): chữ và ảnh theo khung của M13, để đo và so với mockup. Hai cam kết của
+// mockup (thời hạn trả lời, hỗ trợ đổi đặt phòng) được thay bằng chữ trung tính: khách sạn phải tự xác nhận.
+const CONTACT_PHOTO = [
+  'a7000000-0000-4000-8000-000000000001',
+  'resort/pool-contact.webp',
+  1858,
+  846,
+]
+
+const CONTACT = {
+  vi: {
+    receptionHours: 'Hằng ngày, 08:00 – 22:00',
+    intro: [
+      'Giữ liên lạc cùng chúng tôi',
+      'Bạn có câu hỏi về đặt phòng, phòng nghỉ hay kỳ lưu trú tại Sunset House? Hãy liên hệ, đội ngũ của chúng tôi sẵn lòng hỗ trợ.',
+    ],
+    alt: 'Hồ bơi giữa hàng dừa trước biệt thự trắng',
+    features: [
+      ['Hỗ trợ thân thiện', 'Chúng tôi sẵn lòng giúp bạn'],
+      ['Phản hồi nhanh', 'Chúng tôi trả lời sớm nhất có thể'],
+      ['Hỗ trợ đặt phòng', 'Giải đáp câu hỏi về đặt phòng'],
+      ['Thông tin lưu trú', 'Phòng, tiện nghi và gợi ý địa phương'],
+    ],
+  },
+  en: {
+    receptionHours: 'Daily, 08:00 AM – 10:00 PM',
+    intro: [
+      'Let’s Stay in Touch',
+      'Have a question about your booking, room, or your stay at Sunset House? Feel free to contact us. Our team is happy to assist you.',
+    ],
+    alt: 'A pool among coconut palms beside a white villa',
+    features: [
+      ['Friendly Support', 'We’re happy to help you'],
+      ['Quick Response', 'We reply as soon as we can'],
+      ['Booking Assistance', 'Answers about your reservation'],
+      ['Stay Information', 'Room, facilities and local tips'],
+    ],
+  },
+}
+
+function demoContact(locale) {
+  const { intro, alt, features } = CONTACT[locale]
+  return {
+    intro: { title: intro[0], body: intro[1] },
+    image: aboutPhoto(CONTACT_PHOTO, alt),
+    features: features.map(([title, description], index) => ({
+      icon: ['HEADSET', 'BOLT', 'CALENDAR', 'INFO'][index],
+      title,
+      description,
+    })),
+    inquiryAvailable: true,
+  }
+}
+
+/** Byte WebP của ảnh website trình diễn (thư viện, Giới thiệu, Vị trí, Liên hệ); `undefined` khi không có ảnh đó. */
 export function demoGalleryImage(imageId) {
   const index = GALLERY_PHOTOS.findIndex((_, position) => galleryImageId(position) === imageId)
-  const page = [...Object.values(ABOUT_PHOTOS), ...Object.values(LOCATION_PHOTOS)].find(
-    ([id]) => id === imageId,
-  )
+  const page = [
+    ...Object.values(ABOUT_PHOTOS),
+    ...Object.values(LOCATION_PHOTOS),
+    CONTACT_PHOTO,
+  ].find(([id]) => id === imageId)
   const file = page ? page[1] : GALLERY_PHOTOS[index]?.[0]
   return file ? readFileSync(resolve(IMAGES, file)) : undefined
 }
@@ -582,6 +627,13 @@ export function demoBody(operation, slug, locale, include = []) {
       ...(include.includes('gallery') ? { gallery: demoGallery(locale) } : {}),
       ...(include.includes('about') ? { about: demoAbout(locale) } : {}),
       ...(include.includes('location') ? { location: demoLocation(locale) } : {}),
+      ...(include.includes('contact')
+        ? {
+            // Giờ lễ tân của M13 chỉ đi cùng trang Liên hệ: các trang đã nghiệm thu giữ dữ liệu cũ.
+            content: { ...body.content, receptionHours: CONTACT[locale].receptionHours },
+            contact: demoContact(locale),
+          }
+        : {}),
     })
   }
   if (operation === 'getSiteConfig') return JSON.stringify(SITE_CONFIG)
@@ -596,4 +648,91 @@ export function demoBody(operation, slug, locale, include = []) {
 export function demoImage(slug, imageId) {
   const room = ROOMS.find((item) => item.slug === slug && item.imageId === imageId)
   return room ? readFileSync(resolve(IMAGES, room.file)) : undefined
+}
+
+// Phòng trống và báo giá trình diễn (FE-06): giá khác theo đêm, đủ để kiểm tìm, chọn nhiều phòng và báo giá.
+// Đây là PMS GIẢ LẬP nên tự tính; website không tính giá.
+const NIGHT_RATES = { SGL: 800000, DBL: 1000000, FAM: 1500000 }
+const STOCK = { SGL: 3, DBL: 6, FAM: 2 }
+const DEMO_CANCELLATION = {
+  revision: 2,
+  freeCancellationHours: 24,
+  text: 'Hủy trước 24 giờ: miễn phí\nHủy muộn hơn: 50% tổng tiền phòng',
+}
+
+/** Đêm Thứ Sáu và Thứ Bảy đắt hơn 200.000. */
+function demoNights(code, from, to) {
+  const nights = []
+  for (let day = Date.parse(from); day < Date.parse(to); day += 86_400_000) {
+    const weekend = [5, 6].includes(new Date(day).getUTCDay())
+    nights.push({
+      date: new Date(day).toISOString().slice(0, 10),
+      rate: String(NIGHT_RATES[code] + (weekend ? 200000 : 0)),
+    })
+  }
+  return nights
+}
+
+const sum = (nights) => nights.reduce((total, night) => total + Number(night.rate), 0)
+
+export function demoAvailability(request) {
+  return {
+    currency: 'VND',
+    roomTypes: ROOMS.map((room) => {
+      const nightlyBreakdown = demoNights(
+        room.roomTypeCode,
+        request.checkInDate,
+        request.checkOutDate,
+      )
+      return {
+        roomTypeCode: room.roomTypeCode,
+        soldOut: false,
+        availableQuantity: STOCK[room.roomTypeCode],
+        maxSelectable: STOCK[room.roomTypeCode],
+        nightlyBreakdown,
+        subtotal: String(sum(nightlyBreakdown)),
+      }
+    }),
+  }
+}
+
+/** `undefined`: các phòng đã chọn không đủ chỗ. */
+export function demoQuote(request, now = Date.now()) {
+  const capacity = request.rooms.reduce(
+    (total, line) =>
+      total +
+      line.quantity *
+        (ROOMS.find((room) => room.roomTypeCode === line.roomTypeCode)?.capacity ?? 0),
+    0,
+  )
+  if (capacity < request.adults + request.children) return undefined
+  const rooms = request.rooms.map(({ roomTypeCode, quantity }) => ({
+    roomTypeCode,
+    quantity,
+    nightlyBreakdown: demoNights(roomTypeCode, request.checkInDate, request.checkOutDate),
+  }))
+  return {
+    quote: {
+      // Như PMS: mỗi báo giá một mã (website suy khóa chống đặt trùng từ mã này).
+      quoteId: randomUUID(),
+      currency: 'VND',
+      total: String(
+        rooms.reduce((total, line) => total + line.quantity * sum(line.nightlyBreakdown), 0),
+      ),
+      bookingMode: 'INSTANT',
+      cancellationPolicy: DEMO_CANCELLATION,
+      deposit: {
+        policyRevision: 1,
+        type: 'NONE',
+        required: false,
+        requiredAmount: '0',
+        currency: 'VND',
+        depositDeadlineHours: 24,
+        graceMinutes: 30,
+        text: 'Không yêu cầu đặt cọc.',
+      },
+      rooms,
+      expiresAt: new Date(now + 15 * 60_000).toISOString(),
+    },
+  }
 }

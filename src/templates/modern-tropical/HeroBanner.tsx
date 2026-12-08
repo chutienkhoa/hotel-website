@@ -1,3 +1,4 @@
+import type { AppLocale } from '@/i18n/locales'
 import Image from 'next/image'
 import type { CSSProperties } from 'react'
 
@@ -8,7 +9,7 @@ export type HeroProps = {
   /** Dòng trang trí nghiêng dưới mô tả (UI-01), giữ xuống dòng; vắng thì không dựng gì. */
   slogan?: string
   /** `vi` cho chữ đang là bản gốc vì thiếu bản dịch (UI-02). */
-  lang?: { title?: 'vi'; eyebrow?: 'vi'; description?: 'vi'; slogan?: 'vi' }
+  lang?: Partial<Record<'title' | 'eyebrow' | 'description' | 'slogan', AppLocale>>
   /** Ảnh cùng origin của instance; vắng thì banner nền sáng, chữ tối. */
   image?: {
     src: string

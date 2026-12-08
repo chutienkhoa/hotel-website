@@ -1,0 +1,16 @@
+Bank logos of the Bank Account page (PMS-WEB-03, bank selector, 2026-12-03)
+
+Files: <CODE>.png, one per bank of src/main/resources/vietqr/banks.json that can be chosen (napas247 = true). The file name is the stable
+directory code (never the display name). generic.svg is the project's own neutral bank icon, used for "Other bank (no QR code)" and for
+any logo that is missing or fails to load.
+
+Source: the logo published for each bank by the VietQR bank list (https://api.vietqr.io/v2/banks, field "logo", images on
+https://cdn.vietqr.io/img/), the same third-party list the bank directory itself comes from. Retrieved 2026-12-03 and matched to the
+directory by BIN (nine entries use a different code in the list: KBANK, MOMO, UBANK, BNP_HCM, BNP_HN, IBK_HCM, IBK_HN, NHB_HN, VIKKI).
+The images were not redrawn or recoloured: only the white margin around each logo was trimmed and the image scaled down (aspect ratio
+kept) to at most 120 x 64 px, then saved as PNG. They are served from this folder; the application never loads a logo from the
+network at run time.
+
+Usage restrictions: every logo is a trademark of its bank. No explicit licence for redistributing the images was found on the VietQR
+site; they are used only to identify the bank an administrator chooses. Confirmation of this use is an open point for the Product
+Owner (docs/specs/PMS-WEB-03/06-bank-selector-ui.md). Replace or remove a file if its owner asks.

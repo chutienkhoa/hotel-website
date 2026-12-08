@@ -10,6 +10,9 @@ const { getSiteConfig, connection } = vi.hoisted(() => ({
 }))
 vi.mock('@/lib/pms', () => ({ getSiteConfig }))
 vi.mock('next/server', () => ({ connection }))
+// Địa chỉ khách của request đang dựng trang: loader phải đưa nó vào mọi lời gọi PMS (AC-F6-21).
+const CONTEXT = vi.hoisted(() => ({ clientIp: '203.0.113.7' }))
+vi.mock('@/lib/request/pms-context', () => ({ pagePmsContext: async () => CONTEXT }))
 
 const fixture: SiteConfigLocalized = JSON.parse(
   readFileSync(
@@ -28,6 +31,7 @@ describe('toSiteView', () => {
       tagline: 'Nghỉ dưỡng gần biển',
       templateCode: 'modern-tropical',
       bookingEnabled: true,
+      bookingMode: 'INSTANT',
       contact: {
         phone: '+842838000000',
         email: 'hello@example.com',
@@ -84,7 +88,7 @@ describe('loadSite', () => {
       return { ok: true, data: fixture }
     })
     await expect(loadSite('en')).resolves.toMatchObject({ kind: 'ready' })
-    expect(getSiteConfig).toHaveBeenCalledWith('en')
+    expect(getSiteConfig).toHaveBeenCalledWith('en', CONTEXT)
     expect(order).toEqual(['connection', 'pms'])
   })
 
@@ -95,6 +99,28 @@ describe('loadSite', () => {
     })
     await expect(loadSite('vi')).resolves.toEqual({ kind: 'unavailable' })
   })
+
+  it.each(['ja', 'zh-CN', 'ko'] as const)(
+    '%s: hỏi adapter bằng locale của trang và giữ lang adapter đã đánh dấu',
+    async (locale) => {
+      getSiteConfig.mockResolvedValue({
+        ok: true,
+        data: {
+          ...fixture,
+          localization: {
+            locale,
+            fallbackFields: [],
+            fieldLocales: { 'cancellationPolicy.text': 'vi', tagline: 'en' },
+          },
+        },
+      })
+      await expect(loadSite(locale)).resolves.toMatchObject({
+        kind: 'ready',
+        site: { cancellationTextLang: 'vi', taglineLang: 'en' },
+      })
+      expect(getSiteConfig).toHaveBeenCalledExactlyOnceWith(locale, CONTEXT)
+    },
+  )
 
   it('tên khách sạn rỗng ⇒ tạm gián đoạn', async () => {
     getSiteConfig.mockResolvedValue({ ok: true, data: { ...fixture, hotelName: '' } })

@@ -1,7 +1,8 @@
 # FE-05 — Đặc tả nghiệp vụ và thiết kế trang (M0, hồ sơ Cổng 3)
 
 **Ngày:** 2026-11-29 · **Người soạn:** Claude Code · **Issue:** `hotel-website#6` (FE-05), cha `hotel-system#30` · **Phụ thuộc:** FE-04 (PO chấp nhận kèm hạn chế đã ghi), **Cổng 3 của GOV-05 (chưa chấp nhận)**
-**Trạng thái:** **M0, chờ PO quyết định** (Q5-01…Q5-16). Nhóm Rooms (P1, P2) **PO đã nghiệm thu** ngày 2026-11-29; chỗ khác đặc tả này ghi ở [05 mục 6, 7](05-tasks-and-readiness.md#6-nhóm-rooms-2026-11-29). Gallery (P3) đã triển khai, chờ nghiệm thu ([05 mục 8](05-tasks-and-readiness.md#8-nghiệm-thu-rooms-nhóm-gallery-2026-11-29)). Sáu trang còn lại chưa triển khai. Riêng nhóm điều hướng GN (BR5-12…15, Q5-17…Q5-20) đã được PO duyệt và triển khai ngày 2026-11-29, chờ review. Không mục nào khác trong tài liệu này là thiết kế đã duyệt, trừ nội dung dẫn chiếu quyết định đã có. Đặc tả viết theo **phương án đề xuất** của [bảng câu hỏi PO](06-reconciliation-and-open-questions.md#3-câu-hỏi-cần-po-quyết-định); PO chọn khác thì sửa đặc tả trước khi triển khai.
+**Trạng thái:** **M0, chờ PO quyết định** (Q5-01…Q5-16). Nhóm Rooms (P1, P2) **PO đã nghiệm thu** ngày 2026-11-29; chỗ khác đặc tả này ghi ở [05 mục 6, 7](05-tasks-and-readiness.md#6-nhóm-rooms-2026-11-29). Gallery (P3) đã triển khai, chờ nghiệm thu ([05 mục 8](05-tasks-and-readiness.md#8-nghiệm-thu-rooms-nhóm-gallery-2026-11-29)). Cập nhật 2026-11-30: Giới thiệu và Vị trí **PO đã nghiệm thu** ([05 mục 14](05-tasks-and-readiness.md#14-nghiệm-thu-vị-trí-và-đồng-bộ-staging-2026-11-30)); Liên hệ đang ở M0, đề xuất mới ở [08](08-contact-m0.md); ba trang chính sách chưa triển khai. Riêng nhóm điều hướng GN (BR5-12…15, Q5-17…Q5-20) đã được PO duyệt và triển khai ngày 2026-11-29, chờ review. Không mục nào khác trong tài liệu này là thiết kế đã duyệt, trừ nội dung dẫn chiếu quyết định đã có. Đặc tả viết theo **phương án đề xuất** của [bảng câu hỏi PO](06-reconciliation-and-open-questions.md#3-câu-hỏi-cần-po-quyết-định); PO chọn khác thì sửa đặc tả trước khi triển khai.
+**Cập nhật 2026-11-30 (hiện hành):** đủ 9 trang đã triển khai, Policies đã được PO nghiệm thu; kết quả từng tiêu chí AC-F5-01…21 và điều khoản đã được ADR sau thay: [10 mục 3](10-final-report.md#3-tiêu-chí-nghiệm-thu). Đoạn "Trạng thái" trên và phần thân là đặc tả M0.
 **Căn cứ mã:** `hotel-website` `develop` `734abea` (cây làm việc sạch khi soạn) · PMS (`hotel`, chỉ đọc) `develop-v2` `32091c75`.
 
 Bộ tài liệu: **01** (đặc tả, thiết kế trang) · [02](02-technical-design.md) (thiết kế kỹ thuật) · [03](03-api-integration.md) (API và dữ liệu) · [04](04-test-plan.md) (kiểm thử) · [05](05-tasks-and-readiness.md) (nhóm việc, độ sẵn sàng, hồ sơ Cổng 3) · [06](06-reconciliation-and-open-questions.md) (đối chiếu, sai khác, câu hỏi PO).
@@ -114,6 +115,8 @@ Thứ tự theo PMS. Cả hàng bấm được tới `/rooms/{slug}`; một liê
 
 Thứ tự theo M03: breadcrumb → [gallery | thông tin | khối kỳ lưu trú] → tab và ảnh rộng → "Explore More Rooms". Không banner.
 
+> **Thay đổi 2026-12-01 (PO):** hai vùng độc lập ở desktop, bỏ ảnh rộng cạnh tab, giá từng đêm hiện tối đa 5 đêm ([05 mục 19](05-tasks-and-readiness.md#19-điều-chỉnh-room-detail-2026-12-01)).
+
 | Khối | Dữ liệu | Quy tắc | Khi thiếu |
 | --- | --- | --- | --- |
 | Breadcrumb | "Trang chủ › Phòng › `name`" | | — |
@@ -182,22 +185,26 @@ Thay bản M0 ngày 2026-11-29 theo quyết định PO ngày 2026-11-30. Số đ
 
 **Responsive:** ≥ 1280 bố cục M12; 768–1279 bản đồ trên thẻ, thẻ đường đi một cột, địa điểm hai cột, ảnh dải cuối trên chữ; < 768 một cột, ảnh trên chữ.
 
-### P6 — Liên hệ `/contact` (M13; Q5-12)
+### P6 — Liên hệ `/contact` (M13; [ADR 030](../../decisions/030-pms-managed-contact-page.md))
+
+PO quyết 2026-11-30, thay đề xuất Q5-12 (`DV-40`): **có** form liên hệ và dải bốn mục, nội dung quản lý ở PMS. Phân tích: [08](08-contact-m0.md).
 
 | Khối | Dữ liệu | Khi thiếu |
 | --- | --- | --- |
-| Banner, breadcrumb | slot `contact` | nền sáng |
-| Cột trái: eyebrow, H2, câu dẫn trung tính | i18n (không nhắc "booking changes") | — |
-| Địa chỉ, điện thoại, email, giờ lễ tân | `contact.*`; `receptionHours` | dòng rỗng bị bỏ |
-| Ảnh cột trái ≈ 526 × 241 | slot `contact-side` | bỏ |
-| Cột phải: **thẻ hành động** thay form "Send Us an Inquiry" (`DV-40`) | tiêu đề i18n; nút "Gọi điện" (`tel:`), "Gửi email" (`mailto:`), "Chỉ đường" (`mapUrl`) | chỉ hiện nút có dữ liệu; không nút nào ⇒ bỏ thẻ, cột trái ở giữa |
-| Dải 4 cam kết | **Ẩn**: "trả lời trong 24 giờ", "hỗ trợ đổi đặt phòng" không được hỗ trợ (Q5-12) | — |
+| Banner, breadcrumb | slot `contact`; chữ i18n kèm `{hotel}` | nền sáng |
+| Cột trái: eyebrow, tiêu đề, đoạn | i18n; `contact.intro.*` | eyebrow làm tiêu đề mục |
+| Địa chỉ, điện thoại, email, giờ lễ tân | `site-config.contact.*`; `content.receptionHours`; địa chỉ liên kết `content.mapUrl` | bỏ dòng; không mặc định giờ |
+| Ảnh cột trái 526 : 241 | `contact.image` | bỏ |
+| Cột phải: form "Gửi lời nhắn" | khi `contact.inquiryAvailable`; gửi qua `POST /api/contact` tới email khách sạn | thẻ "Liên hệ trực tiếp" (gọi, email); không có cả hai thì bỏ cột |
+| Dải bốn mục hỗ trợ khách | `contact.features[]` | mục không chữ bị ẩn; không mục nào thì ẩn dải |
 
-Website không nhận hay lưu thông tin khách ở trang này. Thẻ phải cao theo nội dung, thấp hơn form của M13.
+Dữ liệu khách không vào URL, log, analytics hay bộ nhớ trình duyệt. Website không giữ lời nhắn; PMS giữ trong hàng đợi email và xóa nội dung 30 ngày sau khi dòng kết thúc.
 
-**Responsive:** < 1280 một cột: thông tin → thẻ hành động → ảnh.
+**Trạng thái:** đã tiếp nhận chỉ khi PMS đã lưu; lỗi trường; bị chặn; quá nhiều; không nhận được; chưa rõ (gửi lại không tạo lời nhắn thứ hai). **Responsive:** < 1280 một cột: thông tin → thẻ → ảnh; dải 2 × 2 ở 768–1279, một cột trên mobile.
 
 ### P7, P8, P9 — Chính sách (không có mockup, Q5-13)
+
+**Đã thay bởi [ADR 031](../../decisions/031-policy-pages.md)** (2026-11-30; tên trang, số đo, trạng thái: [09](09-policies-m0.md)). Phần dưới là đề xuất M0 cũ.
 
 Một mẫu trang văn bản dùng chung.
 
@@ -276,9 +283,7 @@ Thay chữ riêng của khách sạn trong mockup bằng chuỗi trung tính; `{
 | P5 banner | Tìm chúng tôi · Vị trí · Đường đến {hotel}. | Find Us · Location · Find your way to {hotel}. | M12 |
 | P5 thân | Vị trí · Tìm đến chúng tôi · Địa chỉ · Điện thoại · Email · Chỉ đường · Mở bản đồ | Our Location · Find Your Way to Us · Address · Phone · Email · Get Directions · Open map | dùng lại FE-04 |
 | P5 dải cuối | Sẵn sàng ghé thăm? · Lên kế hoạch chuyến đi · Mở bản đồ để xem đường đến {hotel}. | Ready to Visit? · Plan Your Trip · Open the map to find your way to {hotel}. | bỏ "Phu Quoc", "Google" |
-| P6 banner | Liên lạc · Liên hệ · Liên hệ với {hotel}. | Get in Touch · Contact · Get in touch with {hotel}. | M13 |
-| P6 thân | Liên hệ với chúng tôi · Giữ liên lạc · Bạn có câu hỏi về phòng hoặc kỳ nghỉ? Hãy liên hệ với chúng tôi. · Giờ lễ tân | Contact Us · Let's Stay in Touch · Questions about your room or your stay? Contact us. · Reception Hours | bỏ "booking" |
-| P6 thẻ | Liên hệ khách sạn · Gọi điện · Gửi email | Contact the Hotel · Call · Send email | thêm |
+| P6 | chuỗi giao diện: [08 mục 7](08-contact-m0.md#chuỗi-giao-diện-đề-xuất-ngoài-các-thông-báo-ở-55) | như cột trái | M13, ADR 030 |
 | P7–P9 H1 | Chính sách riêng tư · Điều khoản · Chính sách hủy | Privacy Policy · Terms · Cancellation Policy | khớp footer |
 | Rỗng | Khách sạn chưa công bố phòng. · Chưa có ảnh. · Khách sạn chưa công bố nội dung này. · Khách sạn chưa công bố điều khoản hủy. | No rooms are published yet. · No photos yet. · The hotel has not published this content yet. · The hotel has not published cancellation terms yet. | thêm |
 

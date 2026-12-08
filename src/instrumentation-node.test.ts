@@ -24,6 +24,10 @@ describe('validateConfigOnStartup', () => {
     vi.stubEnv('PMS_PUBLIC_SERVICE_KEY', KEY)
     vi.stubEnv('CANONICAL_ORIGIN', 'https://hotel.test.invalid')
     vi.stubEnv('ALLOWED_HOSTS', 'hotel.test.invalid')
+    vi.stubEnv('TRUSTED_CLIENT_IP_HEADER', 'x-client-ip')
+    vi.stubEnv('BOOKING_ATTEMPT_SECRET', 'Vt6-Hq2Mx8-Ln4Rc9-Dw3Kp7-Zs1Bf5-Ey0-SECRET')
+    vi.stubEnv('TURNSTILE_SITE_KEY', 'unit-turnstile-site-key-01')
+    vi.stubEnv('TURNSTILE_SECRET_KEY', 'unit-turnstile-secret-key-7Qm2Vx9Lp4')
   }
 
   it('cấu hình hợp lệ: không thoát, không ghi lỗi', () => {
@@ -43,6 +47,15 @@ describe('validateConfigOnStartup', () => {
     const logged = String(logError.mock.calls[0]?.[0])
     expect(logged).toContain('PMS_PUBLIC_SERVICE_KEY')
     expect(logged).not.toContain('SENTINEL-short-77aa')
+  })
+
+  it('production sau proxy thiếu TRUSTED_CLIENT_IP_HEADER: nêu tên biến và thoát mã 1 (AC-F6-26)', () => {
+    stubValid()
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('TRUSTED_CLIENT_IP_HEADER', '')
+    expect(() => validateConfigOnStartup()).toThrow(ConfigError)
+    expect(exit).toHaveBeenCalledWith(1)
+    expect(String(logError.mock.calls[0]?.[0])).toContain('TRUSTED_CLIENT_IP_HEADER')
   })
 
   it('ngoài production + cấu hình sai: ném lỗi để Next hiển thị, không thoát tiến trình', () => {

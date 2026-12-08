@@ -4,15 +4,20 @@ import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SiteView } from '@/features/website-config/view-model'
 import type { WebsiteContentLocalizedResponse } from '@/lib/pms'
-import { loadAbout, loadContentPaths, loadLocation } from './load-content'
+import { loadAbout, loadContact, loadContentPaths, loadLocation, loadPolicy } from './load-content'
 import { hasAboutContent, paragraphs, toAboutContent } from './view-model'
 
 const pms = vi.hoisted(() => ({
   getAboutContent: vi.fn(),
+  getContactContent: vi.fn(),
   getFullWebsiteContent: vi.fn(),
+  getLegalContent: vi.fn(),
   getLocationContent: vi.fn(),
 }))
 vi.mock('@/lib/pms', () => pms)
+// Địa chỉ khách của request đang dựng trang: loader phải đưa nó vào mọi lời gọi PMS (AC-F6-21).
+const CONTEXT = vi.hoisted(() => ({ clientIp: '203.0.113.7' }))
+vi.mock('@/lib/request/pms-context', () => ({ pagePmsContext: async () => CONTEXT }))
 const sites = vi.hoisted(() => ({ loadSite: vi.fn() }))
 vi.mock('@/features/website-config/load-site', () => sites)
 
@@ -38,6 +43,7 @@ const site: SiteView = {
   tagline: 'Khẩu hiệu',
   templateCode: 'modern-tropical',
   bookingEnabled: false,
+  bookingMode: 'INSTANT',
   contact: {},
 }
 
@@ -134,7 +140,7 @@ describe('loadAbout', () => {
   it('một lời gọi nội dung kèm trang Giới thiệu theo ngôn ngữ', async () => {
     pms.getAboutContent.mockResolvedValue(ok(english()))
     const state = await loadAbout(site, 'en')
-    expect(pms.getAboutContent.mock.calls).toEqual([['en']])
+    expect(pms.getAboutContent.mock.calls).toEqual([['en', CONTEXT]])
     expect(state.kind === 'ready' && state.content.story?.title?.text).toBe('A home by the sea')
   })
 
@@ -145,16 +151,53 @@ describe('loadAbout', () => {
 })
 
 describe('loadContentPaths (sitemap)', () => {
-  const full = (about = vietnamese().about) => ({
-    ...fixture('website-content.localized-vi.gallery'),
-    about,
-  })
+  // Hai văn bản pháp lý để trống: các ca dưới đây xét trang khác; trang chính sách có ca riêng.
+  const full = (about = vietnamese().about) => {
+    const base = fixture('website-content.localized-vi.gallery')
+    return { ...base, about, content: { ...base.content, privacyText: null, termsText: null } }
+  }
 
-  it('một lời gọi nội dung quyết định Thư viện ảnh, Giới thiệu và Vị trí', async () => {
+  it.each([
+    [
+      'cả hai văn bản và chính sách hủy',
+      'Riêng tư',
+      'Điều khoản',
+      'Hủy',
+      ['/privacy', '/terms', '/cancellation-policy'],
+    ],
+    ['chỉ khoảng trắng thì không vào', ' \n ', null, undefined, []],
+    ['chỉ điều khoản', null, 'Điều khoản', undefined, ['/terms']],
+    ['chỉ chính sách hủy', null, null, 'Hủy', ['/cancellation-policy']],
+  ] as const)(
+    'trang chính sách: %s',
+    async (_, privacyText, termsText, cancellationText, added) => {
+      const content = full()
+      pms.getFullWebsiteContent.mockResolvedValue(
+        ok({ ...content, content: { ...content.content, privacyText, termsText } }),
+      )
+      sites.loadSite.mockResolvedValue({ kind: 'ready', site: { ...site, cancellationText } })
+      const paths = await loadContentPaths('vi')
+      expect(paths.filter((path) => /privacy|terms|cancellation/.test(path))).toEqual(added)
+      expect(sites.loadSite).toHaveBeenCalledTimes(1)
+    },
+  )
+
+  it('một lời gọi nội dung quyết định Thư viện ảnh, Giới thiệu và Vị trí; site-config chỉ đọc một lần', async () => {
     pms.getFullWebsiteContent.mockResolvedValue(ok(full()))
+    sites.loadSite.mockResolvedValue({ kind: 'ready', site })
     expect(await loadContentPaths('vi')).toEqual(['/gallery', '/about', '/location'])
     expect(pms.getFullWebsiteContent).toHaveBeenCalledTimes(1)
-    expect(sites.loadSite).not.toHaveBeenCalled()
+    expect(sites.loadSite).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    ['địa chỉ', { address: '1 Đường Biển' }],
+    ['điện thoại', { phone: '+84900000000' }],
+    ['email', { email: 'stay@example.com' }],
+  ])('có %s: trang Liên hệ vào sitemap', async (_, contact) => {
+    pms.getFullWebsiteContent.mockResolvedValue(ok(full()))
+    sites.loadSite.mockResolvedValue({ kind: 'ready', site: { ...site, contact } })
+    expect(await loadContentPaths('vi')).toContain('/contact')
   })
 
   it.each([
@@ -172,7 +215,7 @@ describe('loadContentPaths (sitemap)', () => {
   })
 
   it.each([
-    ['có địa chỉ', { address: '1 Đường Biển' }, ['/gallery', '/location']],
+    ['có địa chỉ', { address: '1 Đường Biển' }, ['/gallery', '/location', '/contact']],
     ['không địa chỉ', {}, ['/gallery']],
   ])(
     'không có liên kết bản đồ, %s: địa chỉ quyết định trang Vị trí',
@@ -190,10 +233,109 @@ describe('loadContentPaths (sitemap)', () => {
     },
   )
 
-  it('nội dung không đọc được: không thêm đường dẫn nào', async () => {
+  it.each([
+    ['có chính sách hủy', { ...site, cancellationText: 'Hủy' }, ['/cancellation-policy']],
+    ['không chính sách hủy', site, []],
+  ])('nội dung không đọc được, %s: chỉ còn đường dẫn của site-config', async (_, view, paths) => {
     pms.getFullWebsiteContent.mockResolvedValue(failed)
-    expect(await loadContentPaths('vi')).toEqual([])
-    expect(sites.loadSite).not.toHaveBeenCalled()
+    sites.loadSite.mockResolvedValue({ kind: 'ready', site: view })
+    expect(await loadContentPaths('vi')).toEqual(paths)
+    expect(sites.loadSite).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('loadPolicy (ADR 031)', () => {
+  const legal = (privacyText: string | null, fallbackFields: string[] = []) => {
+    const base = fixture('website-content.localized-en')
+    return ok({
+      ...base,
+      localization: { locale: 'en' as const, fallbackFields },
+      content: { ...base.content, privacyText, termsText: 'Terms body' },
+    })
+  }
+
+  it('quyền riêng tư và điều khoản lấy đúng trường, một lời gọi, giữ xuống dòng', async () => {
+    pms.getLegalContent.mockResolvedValue(legal('\n Dòng một\nDòng hai \n'))
+    expect(await loadPolicy('privacy', site, 'en')).toEqual({
+      kind: 'ready',
+      text: { text: 'Dòng một\nDòng hai' },
+    })
+    expect(await loadPolicy('terms', site, 'en')).toEqual({
+      kind: 'ready',
+      text: { text: 'Terms body' },
+    })
+    expect(pms.getLegalContent.mock.calls).toEqual([
+      ['en', CONTEXT],
+      ['en', CONTEXT],
+    ])
+  })
+
+  it('bản gốc vì thiếu bản dịch mang lang của đúng trường', async () => {
+    pms.getLegalContent.mockResolvedValue(legal('Bản gốc', ['privacyText']))
+    expect(await loadPolicy('privacy', site, 'en')).toMatchObject({ text: { lang: 'vi' } })
+    const terms = await loadPolicy('terms', site, 'en')
+    expect(terms.kind === 'ready' && terms.text?.lang).toBeUndefined()
+  })
+
+  it.each(['ja', 'zh-CN', 'ko'] as const)(
+    '%s: hỏi bằng locale của trang; chữ là bản vi thì mang lang để hiện cảnh báo',
+    async (locale) => {
+      const read = legal('Bản gốc')
+      pms.getLegalContent.mockResolvedValue(
+        ok({ ...read.data, localization: { locale, fallbackFields: [], base: 'vi' } }),
+      )
+      expect(await loadPolicy('privacy', site, locale)).toEqual({
+        kind: 'ready',
+        text: { text: 'Bản gốc', lang: 'vi' },
+      })
+      expect(pms.getLegalContent.mock.calls).toEqual([[locale, CONTEXT]])
+    },
+  )
+
+  it.each([null, '', '  \n '])('chưa công bố: %j', async (value) => {
+    pms.getLegalContent.mockResolvedValue(legal(value))
+    expect(await loadPolicy('privacy', site, 'vi')).toEqual({ kind: 'ready', text: undefined })
+  })
+
+  it('đọc lỗi là gián đoạn, không phải chưa công bố', async () => {
+    pms.getLegalContent.mockResolvedValue(failed)
+    expect(await loadPolicy('terms', site, 'vi')).toEqual({ kind: 'unavailable' })
+  })
+
+  it('chính sách hủy lấy từ site-config, không gọi thêm; vắng là chưa công bố', async () => {
+    const withPolicy = {
+      ...site,
+      cancellationText: 'Hủy trước 24 giờ',
+      cancellationTextLang: 'vi' as const,
+    }
+    expect(await loadPolicy('cancellation', withPolicy, 'en')).toEqual({
+      kind: 'ready',
+      text: { text: 'Hủy trước 24 giờ', lang: 'vi' },
+    })
+    expect(await loadPolicy('cancellation', site, 'vi')).toEqual({
+      kind: 'ready',
+      text: undefined,
+    })
+    expect(pms.getLegalContent).not.toHaveBeenCalled()
+  })
+})
+
+describe('loadContact', () => {
+  it('một lời gọi nội dung kèm trang Liên hệ; giờ lễ tân và bản đồ lấy từ nội dung công bố', async () => {
+    pms.getContactContent.mockResolvedValue(ok(fixture('website-content.localized-en.contact')))
+    const state = await loadContact('en')
+    expect(pms.getContactContent.mock.calls).toEqual([['en', CONTEXT]])
+    expect(state.kind === 'ready' && state.content).toMatchObject({
+      intro: { title: { text: "Let's Stay in Touch" } },
+      receptionHours: { text: 'Reception open 24/7' },
+      mapUrl: 'https://maps.example/sunrise-boutique',
+      inquiryAvailable: true,
+    })
+  })
+
+  it('nội dung công bố không đọc được: gián đoạn, không có biểu mẫu', async () => {
+    pms.getContactContent.mockResolvedValue(failed)
+    expect(await loadContact('vi')).toEqual({ kind: 'unavailable' })
   })
 })
 
@@ -201,7 +343,7 @@ describe('loadLocation', () => {
   it('một lời gọi nội dung kèm trang Vị trí theo ngôn ngữ', async () => {
     pms.getLocationContent.mockResolvedValue(ok(fixture('website-content.localized-en.location')))
     const state = await loadLocation('en')
-    expect(pms.getLocationContent.mock.calls).toEqual([['en']])
+    expect(pms.getLocationContent.mock.calls).toEqual([['en', CONTEXT]])
     expect(state.kind === 'ready' && state.content.intro.title?.text).toBe(
       'In the heart of the bay',
     )

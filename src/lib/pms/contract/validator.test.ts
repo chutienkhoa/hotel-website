@@ -29,9 +29,13 @@ import {
 const PAYLOAD_CONTRACTS: ContractName[] = [
   'availability-search-request',
   'availability-search-response',
+  'booking-status-response',
   'booking-submit-request',
   'booking-submit-response',
+  'contact-inquiry-request',
+  'contact-inquiry-response',
   'error-envelope',
+  'localization-readiness-response',
   'manage-cancel-response',
   'manage-detail-response',
   'manage-exchange-request',
@@ -70,9 +74,9 @@ function quoteRequestWithCode(code: string) {
 }
 
 describe('bộ schema', () => {
-  it('TP-F2-10: import đúng và đủ 25 tệp canonical', () => {
+  it('TP-F2-10: import đúng và đủ 28 tệp canonical', () => {
     const files = schemaFileNames()
-    expect(files).toHaveLength(25)
+    expect(files).toHaveLength(29)
     expect(Object.keys(CONTRACT_SCHEMAS).sort()).toEqual(files)
     for (const [name, schema] of Object.entries(CONTRACT_SCHEMAS)) {
       expect(schema, name).toEqual(schemaDocument(name))
@@ -80,7 +84,7 @@ describe('bộ schema', () => {
     expect([...PAYLOAD_CONTRACTS, 'common'].sort()).toEqual(files)
   })
 
-  it('TP-F2-10: cả 25 schema compile bằng validator của adapter', () => {
+  it('TP-F2-10: cả 28 schema compile bằng validator của adapter', () => {
     for (const name of PAYLOAD_CONTRACTS) {
       expect(() => checkContract(name, null), name).not.toThrow()
     }
@@ -121,9 +125,9 @@ describe('fixture, negative control, corpus', () => {
   const rows = manifest()
   const controls = negativeControls()
 
-  it('manifest có 94 dòng, negative control có 115 mục, corpus có 26 mục', () => {
-    expect(rows).toHaveLength(94)
-    expect(controls).toHaveLength(115)
+  it('manifest có 141 dòng, negative control có 125 mục, corpus có 26 mục', () => {
+    expect(rows).toHaveLength(141)
+    expect(controls).toHaveLength(125)
     expect(roomTypeCodeCorpus()).toHaveLength(26)
   })
 
@@ -229,4 +233,50 @@ describe('mảnh schema dùng cho tham số', () => {
     'khóa idempotency %j bị từ chối',
     (key) => expect(isIdempotencyKey(key)).toBe(false),
   )
+})
+
+// PMS-WEB-03: `deposit.instruction.qr` chỉ có ở `bookings/status` và `manage-booking/detail`, và luôn tùy chọn.
+describe('mã QR của hướng dẫn chuyển khoản (PMS-WEB-03)', () => {
+  const QR = { format: 'VIETQR', payload: '000201010212SYNTHETIC6304ABCD' }
+  const status = (qr?: unknown) => {
+    const data = fixture('booking-status.confirmed.deposit-awaiting')
+    if (qr !== undefined) data.booking.deposit.instruction.qr = qr
+    return checkContract('booking-status-response', data)
+  }
+
+  it('bookings/status: có `qr` hay không đều hợp lệ (PMS cũ và mới)', () => {
+    expect(status().ok).toBe(true)
+    expect(status(QR).ok).toBe(true)
+    expect(
+      checkContract(
+        'booking-status-response',
+        fixture('booking-status.confirmed.deposit-awaiting-qr'),
+      ).ok,
+    ).toBe(true)
+    expect(
+      checkContract('booking-status-response', fixture('booking-status.confirmed.deposit-grace-qr'))
+        .ok,
+    ).toBe(true)
+  })
+
+  it.each([
+    null,
+    { format: 'VIETQR' },
+    { ...QR, extra: 1 },
+    { format: 'OTHER', payload: QR.payload },
+  ])('bookings/status: `qr` = %j không hợp lệ', (qr) => {
+    expect(status(qr).ok).toBe(false)
+  })
+
+  it('POST /bookings và reconcile (kể cả bản lưu để phát lại) không có `qr`', () => {
+    const submit = fixture('booking-submit.confirmed.deposit-awaiting')
+    submit.deposit.qr = QR
+    expect(checkContract('booking-submit-response', submit).ok).toBe(false)
+    const submitInstruction = fixture('booking-submit.confirmed.deposit-awaiting')
+    submitInstruction.deposit.instruction = { qr: QR }
+    expect(checkContract('booking-submit-response', submitInstruction).ok).toBe(false)
+    const reconcile = fixture('reconcile.succeeded.deposit')
+    reconcile.response.body.deposit.qr = QR
+    expect(checkContract('reconcile-response', reconcile).ok).toBe(false)
+  })
 })

@@ -1,0 +1,84 @@
+{
+  "type": "object",
+  "properties": {
+    "contentVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "locales": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/appLocale"
+          },
+          "pages": {
+            "type": "object",
+            "properties": {
+              "home": {
+                "type": "boolean"
+              },
+              "amenities": {
+                "type": "boolean"
+              },
+              "about": {
+                "type": "boolean"
+              },
+              "gallery": {
+                "type": "boolean"
+              },
+              "location": {
+                "type": "boolean"
+              },
+              "contact": {
+                "type": "boolean"
+              },
+              "terms": {
+                "type": "boolean"
+              },
+              "privacy": {
+                "type": "boolean"
+              },
+              "cancellationPolicy": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "home",
+              "amenities",
+              "about",
+              "gallery",
+              "location",
+              "contact",
+              "terms",
+              "privacy",
+              "cancellationPolicy"
+            ],
+            "additionalProperties": false
+          },
+          "rooms": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          }
+        },
+        "required": [
+          "locale",
+          "pages",
+          "rooms"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "contentVersion",
+    "locales"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.hotel.invalid/pms/public/v1/localization-readiness-response.schema.json",
+  "title": "localization-readiness-response"
+}

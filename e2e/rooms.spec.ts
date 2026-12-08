@@ -83,7 +83,9 @@ for (const { locale, messages, prefix } of [
     await expect(page.getByRole('tab')).toHaveCount(3)
     await expect(page.locator('main article')).toHaveCount(2)
     const stay = page.getByRole('region', { name: messages.rooms.stay.title })
-    await expect(stay.getByRole('button', { name: messages.rooms.stay.submit })).toBeDisabled()
+    // Dữ liệu trình diễn đóng đặt phòng: khối báo đóng, không có nút tìm.
+    await expect(stay).toContainText(messages.states.bookingClosed.title)
+    await expect(stay.getByRole('button', { name: messages.search.check })).toHaveCount(0)
     await expect(stay.getByRole('link', { name: messages.rooms.contactHotel })).toHaveAttribute(
       'href',
       /^tel:/,

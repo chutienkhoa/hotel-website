@@ -1,0 +1,47 @@
+# Hotel Website on the STAGING VPS: /opt/hotel-website/compose.yaml. Its own Compose project, separate from the PMS.
+# Installed by hand once (docs/deployment/staging-runbook.md); deploy-production.sh never rewrites it, it only changes the
+# WEBSITE_IMAGE line of .env. Values and secrets come from .env next to this file (deploy/.env.example).
+name: hotel-website
+
+services:
+  website:
+    image: ${WEBSITE_IMAGE:?set WEBSITE_IMAGE in .env}
+    # Exactly one instance: booking ledger and rate limits live in the memory of one process (ADR 034).
+    container_name: hotel-website
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    environment:
+      # Read by deploy-production.sh only: it refuses every other value.
+      HOTEL_DEPLOYMENT_ENVIRONMENT: STAGING
+      PMS_ORIGIN: https://pmshotelvietnam.com
+      PMS_PUBLIC_SERVICE_KEY: ${PMS_PUBLIC_SERVICE_KEY:?set PMS_PUBLIC_SERVICE_KEY in .env}
+      CANONICAL_ORIGIN: https://customer.pmshotelvietnam.com
+      ALLOWED_HOSTS: customer.pmshotelvietnam.com
+      TRUSTED_CLIENT_IP_HEADER: x-client-ip
+      BOOKING_ATTEMPT_SECRET: ${BOOKING_ATTEMPT_SECRET:?set BOOKING_ATTEMPT_SECRET in .env}
+      # Cloudflare Turnstile (FE-09 M4): real keys only; the website refuses to start with a test key here.
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:?set TURNSTILE_SITE_KEY in .env}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:?set TURNSTILE_SECRET_KEY in .env}
+      NODE_OPTIONS: --max-old-space-size=512
+    # No `ports:` key: only Caddy, over hotel-web, reaches the website. The website cannot reach the PMS app or database.
+    networks:
+      hotel-web:
+        ipv4_address: ${WEBSITE_INTERNAL_IP:?set WEBSITE_INTERNAL_IP in .env}
+    mem_limit: 768m
+    memswap_limit: 768m
+    cpus: 1.0
+    pids_limit: 256
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '5'
+
+networks:
+  # Created once by hand and shared with the PMS Caddy. Neither project creates or removes it.
+  hotel-web:
+    name: hotel-web
+    external: true

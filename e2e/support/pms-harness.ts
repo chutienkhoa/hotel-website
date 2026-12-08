@@ -8,11 +8,19 @@ import { startMockPms, type MockPms } from './mock-pms/server.mjs'
 /** Khóa tổng hợp; đóng vai chuỗi dò khi kiểm rò rỉ. Không phải khóa thật. */
 export const TEST_SERVICE_KEY = 'kqzv7-Wm3Xn9-Rt5Hp2-Ub8Ld4-Fy6Gc1-Sj0-PMS'
 
+export const TEST_TURNSTILE_SITE_KEY = 'unit-turnstile-site-key-01'
+export const TEST_TURNSTILE_SECRET_KEY = 'unit-turnstile-secret-key-7Qm2Vx9Lp4'
+
 export function pointWebsiteAt(pmsOrigin: string, serviceKey = TEST_SERVICE_KEY): void {
   vi.stubEnv('PMS_ORIGIN', pmsOrigin)
   vi.stubEnv('PMS_PUBLIC_SERVICE_KEY', serviceKey)
   vi.stubEnv('CANONICAL_ORIGIN', 'http://localhost:3000')
   vi.stubEnv('ALLOWED_HOSTS', 'localhost:3000')
+  vi.stubEnv('TRUSTED_CLIENT_IP_HEADER', '')
+  vi.stubEnv('BOOKING_ATTEMPT_SECRET', '')
+  // Cặp khóa tổng hợp (không phải khóa thử): Siteverify do test giả lập, kiểm đủ hostname và action.
+  vi.stubEnv('TURNSTILE_SITE_KEY', TEST_TURNSTILE_SITE_KEY)
+  vi.stubEnv('TURNSTILE_SECRET_KEY', TEST_TURNSTILE_SECRET_KEY)
   resetServerConfigForTests()
   resetEtagStoreForTests()
 }

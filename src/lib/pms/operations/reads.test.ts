@@ -13,12 +13,14 @@ import {
   type MockPms,
   type MockScenario,
 } from '../../../../e2e/support/mock-pms/server.mjs'
+import { disableContentCacheForTests } from '../etag-store'
 import {
   createQuote,
   getManageBooking,
   getRoomType,
   getRoomTypeImage,
   getSiteConfig,
+  getLegalContent,
   getWebsiteContent,
   getWebsiteContentPreview,
   listRoomTypes,
@@ -45,6 +47,9 @@ beforeEach(() => {
   captureLogs()
   mock.reset()
   pointWebsiteAt(mock.origin)
+  // Các ca dưới đây kiểm hỏi lại có điều kiện, nên coi bản lưu luôn đã hết hạn và không có bản cũ khi 429.
+  // Chính sách thật (60 giây, bản cũ có giới hạn) được kiểm ở `content-cache.test.ts`.
+  disableContentCacheForTests()
 })
 
 afterAll(async () => {
@@ -71,6 +76,12 @@ const PUBLISHED = [
 ] as const
 
 describe.each(PUBLISHED)('nội dung công bố: %s', (operation, read, name) => {
+  // Danh sách loại phòng của hợp đồng cũ không có `fallbackFields`; adapter thêm mảng rỗng.
+  const served = () => {
+    const body: { localization: object } = fixture(name)
+    return { ...body, localization: { fallbackFields: [], ...body.localization } }
+  }
+
   it('TP-F2-60: lần hai gửi If-None-Match, 304 trả thân đã lưu', async () => {
     const first = await read()
     const second = await read()
@@ -139,10 +150,10 @@ describe.each(PUBLISHED)('nội dung công bố: %s', (operation, read, name) =>
     Object.assign(first.data, { injected: true })
     const second = await read()
     if (!second.ok) throw new Error('phải đọc được')
-    expect(second.data).toEqual(fixture(name))
+    expect(second.data).toEqual(served())
     Object.assign(second.data, { injected: true })
     const third = await read()
-    expect(third.ok && third.data).toEqual(fixture(name))
+    expect(third.ok && third.data).toEqual(served())
   })
 })
 
@@ -171,6 +182,23 @@ describe('bản lưu theo từng tài nguyên', () => {
     })
   })
 
+  it('văn bản pháp lý: không include, bản lưu và ETag riêng với bản kèm thư viện (ADR 031)', async () => {
+    const first = await getLegalContent('vi')
+    await getWebsiteContent('vi')
+    const again = await getLegalContent('vi')
+    expect(mock.requests.map((request) => request.query)).toEqual([
+      { locale: 'vi' },
+      { locale: 'vi', include: 'gallery' },
+      { locale: 'vi' },
+    ])
+    expect(conditionalHeader(1)).toBeUndefined()
+    expect(conditionalHeader(2)).toBe(first.ok ? first.meta.etag : 'x')
+    expect(again).toMatchObject({
+      meta: { status: 304 },
+      data: fixture('website-content.localized-vi'),
+    })
+  })
+
   it('PMS cũ bỏ qua locale và trả hình dạng cũ ⇒ phản hồi sai, không dùng nửa vời', async () => {
     mock.enqueue('getSiteConfig', jsonResponse(fixture('site-config.ok')))
     expect(await getSiteConfig('vi')).toMatchObject({
@@ -186,7 +214,8 @@ describe('bản lưu theo từng tài nguyên', () => {
     mock.enqueue('getSiteConfig', jsonResponse(changed, { ETag: '"new"' }))
     const slow = getSiteConfig('vi')
     await vi.waitFor(() => expect(mock.requests).toHaveLength(2))
-    const fast = await getSiteConfig('vi')
+    // `bypassCache`: không dùng chung lời gọi đang chạy, nên hai lời gọi thật sự chạy song song.
+    const fast = await getSiteConfig('vi', { bypassCache: true })
     expect(fast.ok && fast.data.hotelName).toBe('Tên mới')
     const old = await slow
     expect(old).toMatchObject({ ok: true, meta: { status: 304 } })

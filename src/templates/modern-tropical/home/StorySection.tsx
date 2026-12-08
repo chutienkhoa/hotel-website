@@ -1,3 +1,4 @@
+import type { AppLocale } from '@/i18n/locales'
 import { ArrowRight } from 'lucide-react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
@@ -22,7 +23,7 @@ export function StorySection({
   amenities,
 }: {
   about?: string
-  aboutLang?: 'vi'
+  aboutLang?: AppLocale
   amenities: Amenity[]
 }) {
   const t = useTranslations('home.story')

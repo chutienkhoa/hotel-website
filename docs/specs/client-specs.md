@@ -63,7 +63,7 @@ Nguyên tắc:
 4. **Search / Select Rooms:** check-in, check-out, adults, children; kết quả giá và tồn phòng theo tiêu chí; quantity theo từng Room Type.
 5. **Guest Info → Review & Confirm → Booking Result:** thông tin liên hệ, tổng hợp chi tiết, giá từ PMS, chính sách, nút xác nhận theo booking mode.
 6. **Manage Booking** (`/manage-booking`, mục menu "My Booking"): yêu cầu truy cập bằng mã đặt phòng + email; xác thực bằng liên kết/token email; xem thông tin và hủy nếu đủ điều kiện.
-7. **Gallery, About, Location, Contact** là các trang riêng: Gallery dùng Hotel Gallery đã xuất bản ở PMS, lọc theo danh mục của khách sạn ([ADR 026](../decisions/026-pms-managed-hotel-gallery.md)); nội dung About và Location do khách sạn quản lý ở PMS ([ADR 028](../decisions/028-pms-managed-about-page.md), [ADR 029](../decisions/029-pms-managed-location-page.md)), Location có bản đồ nhúng Google; chỉ hiển thị nội dung đã công bố; ẩn section không có dữ liệu tùy chọn.
+7. **Gallery, About, Location, Contact** là các trang riêng: Gallery dùng Hotel Gallery đã xuất bản ở PMS, lọc theo danh mục của khách sạn ([ADR 026](../decisions/026-pms-managed-hotel-gallery.md)); nội dung About, Location và Contact do khách sạn quản lý ở PMS ([ADR 028](../decisions/028-pms-managed-about-page.md), [ADR 029](../decisions/029-pms-managed-location-page.md), [ADR 030](../decisions/030-pms-managed-contact-page.md)), Location có bản đồ nhúng Google; Contact có biểu mẫu gửi lời nhắn tới email khách sạn; chỉ hiển thị nội dung đã công bố; ẩn section không có dữ liệu tùy chọn.
 8. **Privacy / Terms / Cancellation Policy:** nội dung chính sách công bố theo cấu hình và yêu cầu pháp lý của khách sạn.
 
 ### 3.2 Modern Tropical

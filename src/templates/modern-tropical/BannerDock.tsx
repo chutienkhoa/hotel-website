@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { Skeleton } from '@/components/ui/Skeleton'
 import { CONTAINER } from './home/layout'
 
 /**
@@ -18,9 +17,4 @@ export function BannerDock({
       {children}
     </div>
   )
-}
-
-/** Chỗ của thanh tìm phòng trong khung chờ. */
-export function SearchBarSkeleton() {
-  return <Skeleton className="mx-auto h-40 w-full max-w-[1093px] rounded-panel md:h-32" />
 }

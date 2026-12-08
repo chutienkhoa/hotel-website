@@ -4,11 +4,13 @@
     "status": "EXPIRED",
     "checkInDate": "2026-09-30",
     "checkOutDate": "2026-10-03",
+    "timeZone": "Asia/Ho_Chi_Minh",
     "adults": 2,
     "children": 0,
     "guestName": "Nguyễn Văn A",
     "rooms": [
       {
+        "roomTypeCode": "DBL-SEA",
         "roomTypeName": "Deluxe Double",
         "quantity": 1
       }

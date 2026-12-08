@@ -5,6 +5,7 @@ import { MOCK_PMS_ORIGIN } from './support/env'
 import { stubMap } from './support/map'
 import { enqueue, resetMock, siteConfigScenario, useDemoData } from './support/mock-control'
 import type { MockRequest } from './support/mock-pms/server.mjs'
+import { stubTurnstile } from './support/turnstile'
 
 // Nhóm GN của FE-05: điều hướng client-side, không tải trước, đổi ngôn ngữ, Back/Forward, header lúc chờ
 // và trạng thái gián đoạn khi chuyển trang. Bản build production, PMS là mock.
@@ -23,6 +24,7 @@ const LOCALES = [
 
 test.beforeEach(async ({ context }) => {
   await stubMap(context)
+  await stubTurnstile(context)
 })
 test.afterEach(async ({ request }) => {
   await resetMock(request)
@@ -127,18 +129,15 @@ test.describe('chuyển trang client-side', () => {
       await footer.getByRole('link', { name: 'Sunrise Boutique Hotel' }).click()
       await expectClientNavigation(page, home)
 
-      // Nút của trang chưa dựng (404 trong vỏ).
-      await mainNav.locator(`a[href="${path('/contact')}"]`).click()
-      await page.locator('main').getByRole('link', { name: messages.states.viewRooms }).click()
-      await expectClientNavigation(page, path('/rooms'))
-      await mainNav.locator(`a[href="${path('/contact')}"]`).click()
-      await expectClientNavigation(page, path('/contact'))
-      await page.locator('main').getByRole('link', { name: messages.states.backHome }).click()
+      // Đặt phòng của tôi từ chân trang.
+      await footer.locator(`nav a[href="${path('/manage-booking')}"]`).click()
+      await expectClientNavigation(page, path('/manage-booking'))
+      await header.getByRole('link', { name: 'Sunrise Boutique Hotel' }).click()
       await expectClientNavigation(page, home)
 
-      // Nút đặt phòng khi đặt trực tuyến mở (fixture mặc định).
+      // Nút đặt phòng khi đặt trực tuyến mở (fixture mặc định) dẫn tới trang phòng.
       await header.getByRole('link', { name: messages.shell.cta.book, exact: true }).click()
-      await expectClientNavigation(page, path('/booking'))
+      await expectClientNavigation(page, path('/rooms'))
 
       expect(seen.documents).toEqual([])
       expect(seen.prefetches).toEqual([])
@@ -207,8 +206,13 @@ test.describe('không tải trước (PMS giới hạn tần suất)', () => {
     { path: '/about', limit: 2 },
     // Vị trí: cấu hình và nội dung.
     { path: '/location', limit: 2 },
-    // Trang chưa dựng: chỉ cấu hình của vỏ.
+    // Liên hệ: cấu hình và nội dung.
     { path: '/contact', limit: 2 },
+    // Quyền riêng tư: cấu hình và nội dung. Chính sách hủy: chỉ cấu hình.
+    { path: '/privacy', limit: 2 },
+    { path: '/cancellation-policy', limit: 1 },
+    // Quản lý đặt phòng: chỉ cấu hình. Hỏi phiên khi chưa có cookie không gọi PMS.
+    { path: '/manage-booking', limit: 1 },
   ]) {
     test(`mở ${path}, cuộn, rê chuột: không request tải trước`, async ({ page, request }) => {
       await page.setViewportSize(DESKTOP)
@@ -226,15 +230,15 @@ test.describe('không tải trước (PMS giới hạn tần suất)', () => {
     })
   }
 
-  test('một lần chuyển tới trang chưa dựng tốn tối đa một lời gọi PMS', async ({
+  test('một lần chuyển tới "Đặt phòng của tôi" tốn tối đa một lời gọi PMS', async ({
     page,
     request,
   }) => {
     await page.setViewportSize(DESKTOP)
-    await open(page, '/contact')
+    await open(page, '/booking')
     await resetMock(request)
-    await page.locator('footer a[href="/privacy"]').click()
-    await expect(page).toHaveURL(/\/privacy$/)
+    await page.locator('footer nav a[href="/manage-booking"]').click()
+    await expect(page).toHaveURL(/\/manage-booking$/)
     await page.waitForLoadState('networkidle')
     await page.waitForTimeout(800)
     expect((await pmsCalls(request)).map((call) => call.operation)).toEqual(['getSiteConfig'])
@@ -253,7 +257,7 @@ test.describe('đổi ngôn ngữ', () => {
     await markShell(page)
 
     await languageToggle(page, vi).click()
-    await page.locator('header').getByRole('link', { name: vi.shell.language.en }).click()
+    await page.locator('header').getByRole('link', { name: 'English' }).click()
     await expect(page).toHaveURL(/\/en\?adults=2$/)
     await expect(html(page)).toHaveAttribute('lang', 'en')
     await expect(html(page)).toHaveClass(/theme-modern-tropical/)
@@ -262,7 +266,7 @@ test.describe('đổi ngôn ngữ', () => {
     await expect(page.locator('header nav a').first()).toHaveText(en.shell.nav.home)
     await expect(languageToggle(page, en)).toHaveAttribute('aria-expanded', 'false')
 
-    const vietnamese = page.locator('footer').getByRole('link', { name: en.shell.language.vi })
+    const vietnamese = page.locator('footer').getByRole('link', { name: 'Tiếng Việt' })
     await expect(vietnamese).toHaveAttribute('href', '/?adults=2')
     await vietnamese.click()
     await expect(page).toHaveURL(/localhost:\d+\/\?adults=2$/)
@@ -310,7 +314,7 @@ test.describe('đổi ngôn ngữ', () => {
     const seen = watch(page)
     await markShell(page)
     await languageToggle(page, vi).click()
-    await page.locator('header').getByRole('link', { name: vi.shell.language.vi }).click()
+    await page.locator('header').getByRole('link', { name: 'Tiếng Việt' }).click()
     await expect(languageToggle(page, vi)).toHaveAttribute('aria-expanded', 'false')
     await expect(languageToggle(page, vi)).toBeFocused()
     await expectClientNavigation(page, '/')
@@ -325,7 +329,7 @@ test.describe('đổi ngôn ngữ', () => {
     const seen = watch(page)
     await markShell(page)
     await menuOpener(page, vi).click()
-    await page.getByRole('dialog').getByRole('link', { name: vi.shell.language.en }).click()
+    await page.getByRole('dialog').getByRole('link', { name: 'English' }).click()
     await expect(page).toHaveURL(/\/en$/)
     await expect(html(page)).toHaveAttribute('lang', 'en')
     await expect(page.locator('dialog[open]')).toHaveCount(0)
@@ -333,7 +337,7 @@ test.describe('đổi ngôn ngữ', () => {
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
 
     await menuOpener(page, en).click()
-    await page.getByRole('dialog').getByRole('link', { name: en.shell.language.en }).click()
+    await page.getByRole('dialog').getByRole('link', { name: 'English' }).click()
     await expect(page.locator('dialog[open]')).toHaveCount(0)
 
     await menuOpener(page, en).click()
@@ -419,13 +423,13 @@ test.describe('PMS lỗi trong lúc chuyển trang', () => {
   })
 
   test('mở trực tiếp đường dẫn không tồn tại vẫn trả HTTP 404', async ({ request }) => {
-    for (const path of ['/contact', '/en/khong-co-trang']) {
+    for (const path of ['/khong-co-trang', '/en/khong-co-trang']) {
       expect((await request.get(path)).status()).toBe(404)
     }
   })
 })
 
-test.describe('header lúc tải trang có banner', () => {
+test.describe('header trong lúc chờ trang có banner', () => {
   const cases = [MOBILE, DESKTOP].flatMap((size) =>
     (
       [
@@ -434,17 +438,18 @@ test.describe('header lúc tải trang có banner', () => {
         ['/gallery', 'getWebsiteContent'],
         ['/about', 'getWebsiteContent'],
         ['/location', 'getWebsiteContent'],
+        ['/contact', 'getWebsiteContent'],
       ] as const
     ).map(([target, slow]) => ({ size, target, slow })),
   )
   for (const { size, target, slow } of cases) {
-    test(`${target}: khung chờ và trang cùng kiểu header ở ${size.width}px`, async ({
+    test(`${target}: header giữ kiểu của trang đang mở tới khi trang mới hiện ở ${size.width}px`, async ({
       page,
       request,
     }) => {
       await page.setViewportSize(size)
       // Xuất phát từ trang không banner để chỉ ghi header của trang đích.
-      await open(page, '/contact')
+      await open(page, '/privacy')
       await enqueue(request, 'getSiteConfig', siteConfigScenario({}), 20)
       await enqueue(request, slow, { kind: 'delay', ms: 2000 }, 1)
       // Ghi lại mọi kiểu header trong suốt lượt chuyển trang.
@@ -453,11 +458,11 @@ test.describe('header lúc tải trang có banner', () => {
         Object.assign(window, { __headers: seen })
         const sample = () => {
           const header = document.querySelector('header.mt-header')
-          const loading = document.querySelector('main [aria-busy=true]')
           const hero = document.querySelector('.mt-hero')
-          if (header && (loading || hero)) {
+          if (header) {
             const style = getComputedStyle(header)
-            const state = hero ? 'page' : 'loading'
+            const loading = document.querySelector('main [aria-busy=true]')
+            const state = loading ? 'loading' : hero ? 'page' : 'previous'
             const key = `${state} ${style.position} ${style.backgroundColor}`
             if (!seen.includes(key)) seen.push(key)
           }
@@ -479,7 +484,10 @@ test.describe('header lúc tải trang có banner', () => {
       const seen = await page.evaluate(
         () => (window as unknown as { __headers: string[] }).__headers,
       )
-      expect(seen).toEqual(['loading absolute rgba(0, 0, 0, 0)', 'page absolute rgba(0, 0, 0, 0)'])
+      // Trang đang mở (header đặc) rồi thẳng tới trang mới; không có khung chờ ở giữa.
+      expect(seen).toHaveLength(2)
+      expect(seen[0]).toMatch(/^previous relative /)
+      expect(seen[1]).toBe('page absolute rgba(255, 255, 255, 0.15)')
     })
   }
 })

@@ -11,7 +11,15 @@ import { Lockup } from './Lockup'
 import { NAV_ITEMS, isActivePath } from './navigation'
 
 /** Menu cho tablet và mobile: hộp thoại phủ toàn màn (bổ sung đã duyệt, mockup chỉ có desktop). */
-export function MobileMenu({ hotelName, action }: { hotelName: string; action: BookingAction }) {
+export function MobileMenu({
+  hotelName,
+  action,
+  bookingBusy = false,
+}: {
+  hotelName: string
+  action: BookingAction
+  bookingBusy?: boolean
+}) {
   const t = useTranslations('shell')
   const pathname = usePathname()
   const ref = useRef<HTMLDialogElement>(null)
@@ -92,9 +100,15 @@ export function MobileMenu({ hotelName, action }: { hotelName: string; action: B
           </nav>
           <div className="mt-auto pt-8">
             <div className="flex justify-center md:hidden">
-              <LanguageSwitcher variant="inline" onSameLocale={close} />
+              <LanguageSwitcher variant="inline" onSelect={close} />
             </div>
-            <BookingLink action={action} size="lg" onClick={close} className="mt-3 w-full" />
+            <BookingLink
+              action={action}
+              size="lg"
+              onClick={close}
+              disabled={bookingBusy}
+              className="mt-3 w-full"
+            />
           </div>
         </div>
       </dialog>

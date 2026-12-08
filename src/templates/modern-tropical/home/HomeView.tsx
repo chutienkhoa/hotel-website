@@ -1,15 +1,24 @@
 import type { ReactNode } from 'react'
 import type { HomeContent } from '@/features/home/view-model'
+import type { BookingAction } from '@/features/website-config/view-model'
 import { BannerDock } from '../BannerDock'
+import { StandaloneSearch } from '../booking/StandaloneSearch'
 import { HeroBanner } from '../HeroBanner'
 import { GallerySection } from './GallerySection'
 import { HighlightsStrip } from './HighlightsStrip'
 import { LocationSection } from './LocationSection'
-import { SearchBar } from './SearchBar'
 import { StorySection } from './StorySection'
 
 /** Trang chủ theo M01: thứ tự mục cố định, mục không có dữ liệu thì tự ẩn. */
-export function HomeView({ content, rooms }: { content: HomeContent; rooms: ReactNode }) {
+export function HomeView({
+  content,
+  booking,
+  rooms,
+}: {
+  content: HomeContent
+  booking: BookingAction
+  rooms: ReactNode
+}) {
   return (
     <>
       <HeroBanner
@@ -28,7 +37,7 @@ export function HomeView({ content, rooms }: { content: HomeContent; rooms: Reac
         overlap
       />
       <BannerDock className="pb-6 xl:pb-8">
-        <SearchBar />
+        <StandaloneSearch booking={booking} />
       </BannerDock>
       <HighlightsStrip items={content.highlights} />
       {rooms}

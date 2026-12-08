@@ -1,6 +1,6 @@
 # ADR 029 — Trang Vị trí quản lý ở PMS, bản đồ nhúng Google
 
-**Trạng thái** — **Đã chốt** theo Product Owner ngày 2026-11-30 ("FE-05 Location – M0 Approval & Implementation": L1 A, L2 A, L3 A, L4 B, L5 A, L6 A, L7 A, L8 B, L9 A, L10 A, L11 B; câu hỏi ở [FE-05/07](../specs/FE-05/07-location-m0.md#9-câu-hỏi-cho-po)). **Đã triển khai; dữ liệu demo cục bộ đã xuất bản (v12), còn thiếu sáu ảnh địa danh; chờ PO nghiệm thu.** Thay đề xuất Q5-11 (`DV-39`): không còn bỏ "How to Get" và "Nearby Attractions".
+**Trạng thái** — **Đã chốt** theo Product Owner ngày 2026-11-30 ("FE-05 Location – M0 Approval & Implementation": L1 A, L2 A, L3 A, L4 B, L5 A, L6 A, L7 A, L8 B, L9 A, L10 A, L11 B; câu hỏi ở [FE-05/07](../specs/FE-05/07-location-m0.md#9-câu-hỏi-cho-po)). **Đã triển khai; PO ACCEPTED / COMPLETED ngày 2026-11-30** (Location và Location Management, nghiệm thu trên Local; [đồng bộ Staging và việc còn mở](../specs/FE-05/05-tasks-and-readiness.md#14-nghiệm-thu-vị-trí-và-đồng-bộ-staging-2026-11-30)). Thay đề xuất Q5-11 (`DV-39`): không còn bỏ "How to Get" và "Nearby Attractions".
 
 ## Nội dung
 

@@ -22,7 +22,7 @@ Mọi trang có banner ảnh: Trang chủ, Phòng, Thư viện ảnh, Giới thi
 
 ## Header
 
-4. Banner có ảnh bắt đầu từ mép trên; header trong suốt nằm trên ảnh, đúng như trang chủ: cùng gradient kem 14%, cùng đoạn chuyển lớp tối dưới header, cùng màu chữ, cuộn theo trang. `HeroBanner` tự quyết theo việc có ảnh; không có CSS header riêng cho trang. Trang con chưa có ảnh giữ header nền kem. Khung chờ khai cùng kiểu header (`PageBannerSkeleton`).
+4. Banner có ảnh bắt đầu từ mép trên; header nằm trên ảnh, đúng như trang chủ: cùng lớp phủ, cùng đoạn chuyển lớp tối dưới header, cùng màu chữ, cuộn theo trang. `HeroBanner` tự quyết theo việc có ảnh; không có CSS header riêng cho trang. Trang con chưa có ảnh giữ header nền kem. **Lớp phủ (PO 2026-11-30, thay gradient kem 14% và lớp sáng `headerWash`):** `rgba(255, 255, 255, 0.15)` và `backdrop-filter: blur(1px)` (PO giảm cùng ngày từ 25% và 2px), đúng trong khung header; không gradient kéo xuống banner, bóng, quầng sáng hay đường viền.
 
 ## Chiều cao trang con
 
@@ -39,6 +39,10 @@ Mọi trang có banner ảnh: Trang chủ, Phòng, Thư viện ảnh, Giới thi
 ## Giữ nguyên và còn mở
 
 - **PO nghiệm thu 2026-11-30:** giữ nguyên chữ, bố cục, chiều cao banner và lớp phủ hiện tại; không tăng lớp tối; giữ vị trí thanh tìm phòng ở mobile và tablet; header nền kem của trang chi tiết loại phòng giữ nguyên. Liên hệ và mọi trang có banner làm sau áp đúng chuẩn này, đồng nhất với Trang chủ, Phòng và Thư viện ảnh, nên **không bật `headerWash`**.
-- Ảnh nền, màu, nội dung hai ngôn ngữ và lớp tối của các trang con không đổi. Gradient header không tăng; chỗ tương phản chưa đạt AA phải báo PO trước khi đổi lớp tối hay gradient, **không ghi là đạt** ([FE-05/04 mục 9](../specs/FE-05/04-test-plan.md#9-kết-quả-chuẩn-banner-ảnh-2026-11-29)).
+- Ảnh nền, màu, nội dung hai ngôn ngữ và lớp tối của các trang con không đổi. Chỗ tương phản chưa đạt AA phải báo PO trước khi đổi lớp tối hay lớp phủ header, **không ghi là đạt** ([FE-05/04 mục 9](../specs/FE-05/04-test-plan.md#9-kết-quả-chuẩn-banner-ảnh-2026-11-29)).
 - Nét phông viết tay mảnh và x-height nhỏ nên chữ khó đọc hơn Reddit Sans ở cùng cỡ. Nội dung nhập toàn chữ hoa vẫn hiện chữ hoa.
-- `headerWash` của instance vẫn được đọc và tạo header khác trang chủ. Cấu hình cục bộ còn bật cho `contact` (chưa triển khai): bỏ khi triển khai trang Liên hệ.
+- Từ 2026-11-30 `headerWash` của instance vẫn được đọc nhưng không còn tác dụng lên header.
+
+## Sửa đổi 2026-12-01 — luồng đặt phòng không banner
+
+PO quyết ở "FE-07 — Design Gate 5 Final Handover": các trang của luồng đặt phòng (thông tin khách, xem lại, đang xử lý, kết quả, trạng thái lỗi) **không dùng banner ảnh**, giữ header nền kem. Chuẩn banner ở trên không đổi cho các trang khác, gồm "Đặt phòng của tôi". Vị trí ảnh `booking` của instance chưa được trang nào dùng.

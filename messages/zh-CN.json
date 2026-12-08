@@ -1,0 +1,1209 @@
+{
+  "shell": {
+    "skipToContent": "跳至主要内容",
+    "nav": {
+      "label": "主导航",
+      "home": "首页",
+      "rooms": "客房",
+      "gallery": "相册",
+      "about": "关于我们",
+      "location": "位置",
+      "contact": "联系我们",
+      "manageBooking": "我的预订"
+    },
+    "cta": {
+      "book": "立即预订",
+      "contactToBook": "联系我们预订"
+    },
+    "menu": {
+      "title": "菜单",
+      "open": "打开菜单",
+      "close": "关闭菜单"
+    },
+    "language": {
+      "label": "语言"
+    },
+    "footer": {
+      "navLabel": "页脚导航",
+      "policiesLabel": "政策",
+      "privacy": "隐私政策",
+      "terms": "条款",
+      "cancellation": "取消政策",
+      "copyright": "© {year} {hotelName} 版权所有"
+    }
+  },
+  "states": {
+    "loading": "加载中…",
+    "retry": "重试",
+    "backHome": "返回首页",
+    "viewRooms": "查看客房",
+    "unavailable": {
+      "title": "网站暂时无法访问",
+      "description": "请几分钟后重试。"
+    },
+    "error": {
+      "title": "出错了",
+      "description": "无法显示此页面，请重试。"
+    },
+    "notFound": {
+      "title": "未找到页面",
+      "description": "您访问的页面不存在或尚未开放。"
+    },
+    "bookingClosed": {
+      "title": "在线预订暂时关闭",
+      "description": "请联系酒店预订。"
+    }
+  },
+  "ui": {
+    "required": "必填",
+    "errorSummaryTitle": "请检查以下内容",
+    "guests": "{count, plural, other {#位客人}}",
+    "breadcrumb": "当前位置",
+    "close": "关闭",
+    "processing": "处理中…",
+    "imageUnavailable": "图片无法显示"
+  },
+  "booking": {
+    "status": {
+      "PENDING_APPROVAL": "待确认",
+      "CONFIRMED": "已确认",
+      "REJECTED": "已拒绝",
+      "CANCELLED": "已取消",
+      "EXPIRED": "已过期",
+      "CHECKED_IN": "已入住",
+      "CHECKED_OUT": "已退房",
+      "NO_SHOW": "未到店入住"
+    },
+    "results": {
+      "title": "查询结果",
+      "count": "{count, plural, other {#种房型}}",
+      "summary": "{nights} · {from} – {to} · {guests}",
+      "stayPrice": "整个入住期间，1间",
+      "averagePrice": "每晚均价",
+      "averageUnit": "每间客房",
+      "nightly": "每晚价格",
+      "capacity": "{count, plural, other {最多#人}}",
+      "available": "有房",
+      "soldOut": "所选日期已满房",
+      "details": "查看详情",
+      "quantity": "{room}数量",
+      "modeInstant": "预订即时确认",
+      "modeRequest": "预订申请需酒店审核",
+      "policy": "取消政策",
+      "changeDates": "更改日期",
+      "allSoldOut": {
+        "title": "所选日期所有房型均已满房",
+        "description": "请更改日期或联系酒店。"
+      },
+      "empty": {
+        "title": "所选日期暂无合适客房",
+        "description": "请更改日期或联系酒店。"
+      },
+      "unavailable": {
+        "description": "您的查询条件已保留。"
+      }
+    },
+    "limited": {
+      "title": "请求过多",
+      "description": "{seconds, plural, other {请在#秒后重试。}}",
+      "ready": "现在可以重试了。",
+      "retry": "{seconds, plural, other {#秒后重试}}"
+    },
+    "selection": {
+      "title": "您的选择",
+      "empty": "尚未选择客房。请为各房型选择数量。",
+      "line": "{room} × {quantity}",
+      "capacity": "{count, plural, other {每间最多#人}}",
+      "remove": "移除{room}",
+      "note": "总价由酒店计算，点击按钮后显示。",
+      "submit": "查看总价",
+      "loading": "正在获取报价…",
+      "selected": "{count, plural, other {已选#间}}",
+      "dropped": "之前选择的某项已不可用",
+      "stale": {
+        "title": "查询条件已更改",
+        "description": "请点击“查询客房”更新列表，然后再查看总价。"
+      }
+    },
+    "problems": {
+      "capacity": {
+        "title": "{count, plural, other {所选客房无法容纳#位客人}}",
+        "description": "请增加客房或更改入住人数。"
+      },
+      "minStay": "{limit, plural, other {酒店要求至少入住#晚}}",
+      "maxStay": "{limit, plural, other {每次预订最多可入住#晚}}",
+      "minLeadTime": "{limit, plural, other {须在入住时间前至少#小时预订}}",
+      "maxRooms": "{limit, plural, other {每次最多预订#间}}",
+      "changeStay": "请更改入住或退房日期。",
+      "fewerRooms": "请减少客房数量。",
+      "soldOut": {
+        "title": "{room}余房不足",
+        "unnamed": "所选的某个房型余房不足",
+        "description": "列表已刷新，请重新选择数量。"
+      },
+      "notPublished": {
+        "title": "之前选择的某项已不可用",
+        "description": "列表已刷新，请重新选择数量。"
+      },
+      "quoteFailed": {
+        "title": "暂时无法获取报价",
+        "description": "您的选择已保留。"
+      }
+    },
+    "quote": {
+      "title": "您的报价",
+      "perRoom": "单间价格",
+      "total": "总价",
+      "cancellation": "取消政策",
+      "cancellationLink": "查看取消政策",
+      "deposit": "预付款",
+      "noDeposit": "无需支付预付款。",
+      "depositDue": "{hours, plural, other {须在预订后#小时内支付预付款}}",
+      "transfer": "转账信息将在预订后提供。",
+      "request": "提交预订申请时暂无需支付预付款。酒店确认前不保留客房。",
+      "valid": "{minutes, plural, other {本报价有效期还剩<b>#分钟</b>。客房尚未保留。}}",
+      "ready": "报价已生成，总价{total}。",
+      "renew": "获取新报价",
+      "contact": "联系酒店",
+      "change": "更改选择",
+      "view": "查看报价",
+      "expired": {
+        "title": "报价已过期",
+        "description": "请获取新报价以继续。"
+      },
+      "priceUpdated": {
+        "title": "价格已更新",
+        "description": "报价与查询时的价格不同。客房列表已刷新。"
+      }
+    },
+    "stayCheck": {
+      "choose": "选择此房型",
+      "notListed": "暂时无法显示此房型的价格，请联系酒店",
+      "nightly": "每晚价格（1间）",
+      "showAll": "查看全部每晚价格",
+      "showFewer": "收起每晚价格",
+      "failed": {
+        "title": "暂时无法查询空房",
+        "description": "请重试。"
+      }
+    },
+    "checkout": {
+      "pageTitle": {
+        "booking": "预订客房",
+        "review": "核对预订信息",
+        "result": "预订结果"
+      },
+      "breadcrumb": "预订",
+      "stepsLabel": "预订步骤",
+      "steps": {
+        "guest": "住客信息",
+        "review": "核对",
+        "result": "结果"
+      },
+      "stepDone": "已完成",
+      "guest": {
+        "title": "预订人信息",
+        "description": "请填写您的信息，以便酒店与您联系。",
+        "fullName": "姓名",
+        "email": "电子邮箱",
+        "phone": "电话号码",
+        "notes": "特殊要求",
+        "optional": "选填",
+        "counter": "{count, number} / {max, number}",
+        "errors": {
+          "fullName": {
+            "required": "请输入姓名。",
+            "tooLong": "姓名最多{max, number}个字符。",
+            "invalid": "姓名中含有不允许的字符。"
+          },
+          "email": {
+            "required": "请输入电子邮箱。",
+            "tooLong": "电子邮箱最多{max, number}个字符。",
+            "invalid": "请输入有效的电子邮箱地址。"
+          },
+          "phone": {
+            "required": "请输入电话号码。",
+            "tooLong": "电话号码过长。",
+            "invalid": "请输入9至14位数字，开头可加+。"
+          },
+          "notes": {
+            "required": "请输入特殊要求。",
+            "tooLong": "特殊要求最多{max, number}个字符。",
+            "invalid": "特殊要求中含有不允许的字符。"
+          }
+        }
+      },
+      "summary": {
+        "title": "预订摘要",
+        "selectedTitle": "已选客房",
+        "checkIn": "入住",
+        "checkOut": "退房",
+        "nights": "晚数",
+        "guests": "人数",
+        "priceDetails": "价格明细",
+        "total": "合计",
+        "previousTotal": "上次报价的价格",
+        "cancellation": "取消政策",
+        "deposit": "预付款",
+        "viewDetails": "查看详情",
+        "depositAmount": "预付款金额：{amount}",
+        "expand": "展开预订摘要",
+        "collapse": "收起预订摘要",
+        "validityTitle": "报价有效期"
+      },
+      "review": {
+        "importantTitle": "重要提示",
+        "instantNotice": "本预订发送成功后即刻确认。",
+        "notHeld": "预订确认前不保留客房。",
+        "checkDetails": "预订前请仔细核对您的信息。",
+        "requestNotice": "这是一份预订申请。酒店确认前不保留客房。",
+        "consent": "我已阅读并同意酒店的<cancellation>《取消政策》</cancellation>、<terms>《预订条款》</terms>和<privacy>《隐私政策》</privacy>。",
+        "consentWithDeposit": "我已阅读并同意上述预付款条件，以及酒店的<cancellation>《取消政策》</cancellation>、<terms>《预订条款》</terms>和<privacy>《隐私政策》</privacy>。",
+        "consentChanged": "我已阅读并同意新的价格和条件，以及酒店的<cancellation>《取消政策》</cancellation>、<terms>《预订条款》</terms>和<privacy>《隐私政策》</privacy>。",
+        "consentChangedWithDeposit": "我已阅读并同意新的价格、预付款条件及各项新条件，以及酒店的<cancellation>《取消政策》</cancellation>、<terms>《预订条款》</terms>和<privacy>《隐私政策》</privacy>。",
+        "consentRequired": "请勾选同意框以继续。"
+      },
+      "actions": {
+        "start": "继续预订",
+        "continue": "下一步：核对",
+        "backToRooms": "返回选择客房",
+        "backToEdit": "返回修改",
+        "edit": "修改",
+        "submitInstant": "立即预订",
+        "submitRequest": "发送申请",
+        "newQuote": "获取新报价",
+        "newTerms": "查看新价格和条件",
+        "check": "重新查询",
+        "resend": "重新发送",
+        "retry": "重试",
+        "retryAfter": "{seconds, plural, other {#秒后重试}}",
+        "bookAnother": "再订一单",
+        "viewResult": "查看预订结果",
+        "contact": "联系酒店",
+        "manageBooking": "管理我的预订",
+        "home": "返回首页",
+        "viewRooms": "查看其他客房",
+        "selectRooms": "选择客房",
+        "copy": "复制{label}",
+        "copied": "已复制"
+      },
+      "processing": {
+        "sendingTitle": "正在发送预订…",
+        "sendingRequestTitle": "正在发送申请…",
+        "checkingTitle": "正在查询结果…",
+        "description": "我们正在将您的预订信息发送给酒店。",
+        "checkingDescription": "我们正在向酒店查询预订结果。",
+        "keepOpen": "请勿关闭本页面、返回上一页或重复发送，以免重复预订。",
+        "checkingKeep": "请稍候。",
+        "note": "结果一经返回，将立即显示在此处。"
+      },
+      "result": {
+        "confirmedTitle": "预订成功！",
+        "confirmedThanks": "感谢您预订{hotel}。",
+        "confirmedText": "您的预订已确认。",
+        "confirmedDepositText": "您的预订已确认。请按以下信息转账支付预付款。",
+        "cancelPendingTitle": "预订等待取消中",
+        "requestTitle": "预订申请已收到",
+        "requestBadge": "等待酒店确认",
+        "requestThanks": "感谢您向{hotel}提交预订申请。",
+        "requestNotice": "您的申请尚未确认，客房未保留。",
+        "nextTitle": "后续步骤",
+        "nextReview": "酒店将审核您的申请及房态。",
+        "nextConfirm": "只有在酒店确认后，您的预订才成立。",
+        "nextKeep": "请保存预订编号，如需帮助请联系酒店。",
+        "hotel": "酒店",
+        "reference": "预订编号",
+        "status": "状态",
+        "statusConfirmed": "已确认",
+        "statusAwaitingDeposit": "待支付预付款",
+        "statusDepositOverdue": "预付款已逾期",
+        "statusCancelPending": "等待取消",
+        "statusPendingApproval": "待确认",
+        "keepReference": "请保存好您的预订编号。",
+        "help": "如需帮助，请联系酒店。",
+        "deposit": {
+          "title": "预付款信息",
+          "none": "无需支付预付款。",
+          "unknown": "暂无预付款信息。请联系酒店确认。",
+          "amount": "预付款金额",
+          "deadlineLabel": "转账截止时间",
+          "deadline": "{deadline}之前（酒店时间）",
+          "timeZoneLabel": "酒店时区",
+          "graceEnds": "宽限期至{deadline}（酒店时间）",
+          "overdue": "转账期限已过。{deadline}（酒店时间）之前，酒店仍接收预付款。",
+          "cancelPending": "付款期限已过。我们正在核实您的付款状态。如您已转账，请勿再次转账。",
+          "autoCancel": "如宽限期结束前酒店仍未收到预付款，预订将自动取消。",
+          "transferTitle": "银行转账信息",
+          "bank": "银行",
+          "accountNumber": "账号",
+          "accountHolder": "账户户名",
+          "branch": "支行",
+          "transferReference": "转账附言",
+          "exactReference": "请务必准确填写转账附言：{reference}"
+        },
+        "unverified": {
+          "title": "当前状态未核实",
+          "text": "我们暂时无法从酒店获取此预订的最新状态。",
+          "badge": "未核实",
+          "doNotRebook": "请勿重复预订。请重新查询或联系酒店。"
+        }
+      },
+      "expired": {
+        "title": "报价已过期",
+        "description": "此报价已失效。请获取新报价以继续。",
+        "note": "价格、政策和房态可能已发生变化。",
+        "needTitle": "需要获取新报价",
+        "needDescription": "您填写的信息仍保留在本页面。",
+        "newTitle": "新报价已生成",
+        "newTotal": "新总价：{total}",
+        "oldTotal": "上次报价的价格：{total}",
+        "changed": "价格或条件与上次报价不同，请重新查看。"
+      },
+      "changes": {
+        "titlePrice": "价格已变更",
+        "titleMode": "预订确认方式已变更",
+        "titleCancellation": "取消政策已变更",
+        "titlePolicy": "政策或条款已变更",
+        "titleDeposit": "预付款条件已变更",
+        "titleMany": "价格和政策已变更",
+        "description": "价格或预订条件已更新。预订前请查看新信息并重新同意。",
+        "compareTitle": "变更对比",
+        "previous": "原信息",
+        "current": "新信息",
+        "newTotal": "新总价",
+        "mode": "确认方式",
+        "previousMode": "原确认方式",
+        "currentMode": "新确认方式",
+        "unchanged": "客房、入住日期和人数保持不变。",
+        "same": "无变化"
+      },
+      "unavailable": {
+        "titleSoldOut": "余房不足",
+        "titleNotPublished": "该房型已停止接受预订",
+        "titleCapacity": "客房无法容纳所有客人",
+        "titleStayRule": "不符合入住规定",
+        "titleOther": "未能完成预订",
+        "suggestionTitle": "建议您",
+        "suggestion": "请返回重新选择客房。如需帮助，请联系酒店。"
+      },
+      "refused": {
+        "quoteExpired": "报价已过期。",
+        "quoteInvalid": "该报价已无法使用。",
+        "priceChanged": "价格已变更。",
+        "priceChangedTotal": "价格已变更，新总价为{total}。",
+        "modeChanged": "预订确认方式已变更。",
+        "policyChanged": "取消政策、预订条款或隐私政策已变更，请查看新内容。",
+        "depositChanged": "预付款条件已变更，请查看新条件。",
+        "soldOut": "所选的某个房型余房不足。",
+        "soldOutRoom": "{room}余房不足。",
+        "notPublished": "所选的某个房型已不再接受在线预订。",
+        "capacity": "所选客房无法容纳您的入住人数。",
+        "other": "无法按此报价完成预订。",
+        "nothingBooked": "未生成任何预订。",
+        "badge": "未预订成功"
+      },
+      "recovery": {
+        "title": "暂时无法确定预订结果",
+        "badgeChecking": "查询中",
+        "doNotRebookTitle": "请勿重新预订",
+        "doNotRebook": "为避免重复预订，请点击“重新查询”或联系酒店。",
+        "doNotRebookLost": "为避免重复预订，请联系酒店。",
+        "nextTitle": "您可以这样做",
+        "nextCheck": "点击“重新查询”更新结果。",
+        "nextContact": "如仍无结果，请联系酒店。",
+        "nextNew": "只有在确定本次预订未生成后，才可重新预订。",
+        "reasons": {
+          "pending": "之前的一次预订尚无结果。",
+          "unknown": "发送时网络连接可能已中断。目前尚不清楚预订是否已生成。",
+          "retryable": "尚未记录到结果。您可以重新发送相同的信息，此操作不会生成第二笔预订。",
+          "retryableAfterReload": "尚未记录到结果，且本页面已不再保留您发送的信息。请几分钟后重新查询，或联系酒店。",
+          "exhausted": "无法再次发送。重新预订前，请先联系酒店。",
+          "lost": "本页面已无法查询此次预订。重新预订前，请先联系酒店。"
+        }
+      },
+      "notices": {
+        "previousBooked": "您刚刚在此浏览器上完成过预订。仅在需要另订一单时继续。",
+        "newQuoteExpired": "报价已过期。请获取新报价以继续。",
+        "newQuoteUsed": "此报价已使用过。如需再次预订，请获取新报价。",
+        "notBooked": "您上次的操作未生成预订。请获取新报价后重试。",
+        "stayPast": "入住日期已过。请选择其他日期并重新查询。",
+        "superseded": "本次操作已被另一次操作替代。发送前请核对您的信息。",
+        "challenge": {
+          "failed": {
+            "title": "预订未发送",
+            "description": "安全验证未通过。您的信息已保留，请重新验证后再次发送。"
+          },
+          "unavailable": {
+            "title": "预订未发送",
+            "description": "目前无法进行安全验证，因此您的预订未发送。您的信息已保留，请稍后重试或联系酒店。"
+          }
+        }
+      },
+      "states": {
+        "closed": {
+          "badge": "暂停预订",
+          "title": "在线预订已暂停",
+          "description": "酒店目前暂停接受在线预订。请稍后再来或联系酒店。"
+        },
+        "outage": {
+          "badge": "服务中断",
+          "title": "暂时无法使用",
+          "description": "操作未能完成。请几分钟后重试。",
+          "dataKept": "您填写的信息仍保留在本页面。",
+          "resultNote": "如果您刚刚发送过预订，请勿重复预订。请重试或联系酒店。"
+        },
+        "limited": {
+          "badge": "操作受限",
+          "title": "您的操作过于频繁",
+          "description": "请等待倒计时结束后重试。"
+        },
+        "noSelection": {
+          "badge": "未选择客房",
+          "title": "请先选择客房",
+          "description": "选择客房并查看价格后即可继续预订。"
+        },
+        "noResult": {
+          "badge": "暂无数据",
+          "title": "没有可显示的预订结果",
+          "description": "暂无可显示的预订。"
+        },
+        "support": {
+          "title": "需要帮助？",
+          "description": "如需预订方面的帮助，请联系酒店。",
+          "phone": "电话",
+          "email": "电子邮箱",
+          "hours": "服务时间"
+        }
+      },
+      "concluded": {
+        "usedTitle": "此报价已使用",
+        "notBookedTitle": "未生成任何预订",
+        "stayPastTitle": "入住日期已过"
+      }
+    }
+  },
+  "home": {
+    "highlights": {
+      "title": "特色亮点"
+    },
+    "rooms": {
+      "eyebrow": "我们的客房",
+      "title": "寻找您的理想住处",
+      "viewAll": "查看全部客房",
+      "viewDetails": "查看详情",
+      "error": "客房列表加载失败，请稍后重试。"
+    },
+    "story": {
+      "eyebrow": "不止于住宿",
+      "title": "简单的快乐，难忘的时光",
+      "cta": "了解我们的故事",
+      "amenities": "设施服务"
+    },
+    "gallery": {
+      "eyebrow": "相册",
+      "title": "四处看看",
+      "viewMore": "查看更多照片"
+    },
+    "location": {
+      "eyebrow": "我们的位置",
+      "title": "前来与我们相会",
+      "directions": "获取路线",
+      "newTab": "（在新标签页中打开）"
+    },
+    "unavailable": {
+      "title": "页面暂时无法访问",
+      "description": "请几分钟后重试。"
+    }
+  },
+  "content": {
+    "legalFallback": "暂无中文版本。下方显示的是越南语原文。"
+  },
+  "amenities": {
+    "label": "设施服务",
+    "wifi": "Wi-Fi",
+    "airConditioning": "空调",
+    "privateBathroom": "独立卫浴",
+    "breakfast": "早餐",
+    "balcony": "阳台",
+    "tv": "电视",
+    "minibar": "迷你吧",
+    "safe": "保险箱",
+    "hairDryer": "吹风机",
+    "bathtub": "浴缸",
+    "workDesk": "办公桌"
+  },
+  "rooms": {
+    "contactHotel": "联系酒店",
+    "catalog": {
+      "eyebrow": "我们的客房",
+      "title": "寻找您的客房",
+      "description": "在{hotel}选择适合您本次住宿的客房。",
+      "count": "{count, plural, other {#种房型}}",
+      "viewDetails": "查看详情",
+      "empty": {
+        "title": "酒店尚未发布客房",
+        "description": "请联系酒店了解更多信息。"
+      }
+    },
+    "detail": {
+      "eyebrow": "我们的客房",
+      "metaDescription": "{hotel}{room}详情。",
+      "occupancy": "可住人数",
+      "noPolicy": "酒店尚未发布取消条款。",
+      "tabs": {
+        "label": "客房详情",
+        "information": "客房信息",
+        "amenities": "设施",
+        "policies": "政策"
+      },
+      "bedType": "床型",
+      "size": "客房面积",
+      "view": "景观"
+    },
+    "gallery": {
+      "label": "客房照片",
+      "previous": "上一张",
+      "next": "下一张",
+      "position": "{number} / {total}",
+      "status": "第{number}张，共{total}张",
+      "select": "查看第{number}张照片，共{total}张"
+    },
+    "stay": {
+      "title": "查询您的入住日期",
+      "submit": "继续预订"
+    },
+    "more": {
+      "eyebrow": "您可能还喜欢",
+      "title": "探索更多客房",
+      "viewAll": "查看全部客房"
+    },
+    "area": "{area, number}平方米"
+  },
+  "gallery": {
+    "title": "相册",
+    "description": "{hotel}的照片。",
+    "eyebrow": "探索我们的空间",
+    "heading": "片刻宁静",
+    "lead": "透过每一帧画面，感受自然之美与静谧的度假空间。",
+    "all": "全部",
+    "filterLabel": "按类别筛选照片",
+    "count": "{count, plural, other {#张照片}}",
+    "empty": {
+      "title": "暂无照片",
+      "description": "请联系酒店了解更多信息。"
+    }
+  },
+  "about": {
+    "title": "关于{hotel}",
+    "eyebrow": "关于我们",
+    "description": "了解{hotel}。",
+    "story": {
+      "eyebrow": "我们的故事"
+    },
+    "stay": {
+      "eyebrow": "待客之道",
+      "cta": "浏览我们的客房"
+    },
+    "empty": {
+      "title": "酒店尚未发布此内容",
+      "description": "请联系酒店了解更多信息。"
+    },
+    "features": {
+      "eyebrow": "与众不同之处",
+      "title": "按您喜欢的方式享受假期",
+      "description": "在{hotel}，简单的点滴成就难忘的住宿体验。"
+    }
+  },
+  "location": {
+    "title": "位置",
+    "eyebrow": "如何找到我们",
+    "description": "轻松抵达{hotel}，开启您的假期。",
+    "intro": {
+      "eyebrow": "我们的位置"
+    },
+    "contact": {
+      "label": "联系方式",
+      "address": "地址",
+      "phone": "电话",
+      "email": "电子邮箱"
+    },
+    "directions": "获取路线",
+    "newTab": "（在新标签页中打开）",
+    "map": {
+      "title": "{hotel}位置地图",
+      "open": "打开地图",
+      "loading": "地图加载中…",
+      "failed": "地图加载失败。",
+      "external": "在 Google Maps 上查看位置。"
+    },
+    "routes": {
+      "eyebrow": "交通指南",
+      "title": "如何前往{hotel}",
+      "duration": "{minutes, plural, other {约#分钟}}",
+      "durationRange": "约{from}–{to}分钟",
+      "byRoad": "驾车"
+    },
+    "distance": "{distance}公里",
+    "attractions": {
+      "eyebrow": "周边景点",
+      "title": "探索{hotel}周边",
+      "all": "查看全部景点",
+      "less": "收起"
+    },
+    "closing": {
+      "eyebrow": "准备好来访了吗？"
+    },
+    "unavailable": {
+      "title": "暂时无法显示位置信息",
+      "description": "请几分钟后重试。"
+    }
+  },
+  "contact": {
+    "title": "联系我们",
+    "eyebrow": "保持联络",
+    "description": "我们乐意协助您在{hotel}规划一段美好的住宿之旅。",
+    "intro": {
+      "eyebrow": "联系我们"
+    },
+    "details": {
+      "address": "地址",
+      "phone": "电话",
+      "email": "电子邮箱",
+      "hours": "前台服务时间"
+    },
+    "form": {
+      "title": "给我们留言",
+      "description": "请填写下方表单，我们将尽快回复您。",
+      "fullName": "姓名",
+      "fullNamePlaceholder": "您的姓名",
+      "email": "电子邮箱",
+      "emailPlaceholder": "您的电子邮箱地址",
+      "subject": "主题",
+      "subjectPlaceholder": "请选择主题",
+      "message": "留言内容",
+      "messagePlaceholder": "请告诉我们您需要什么帮助…",
+      "submit": "发送留言",
+      "privacy": "您提交的信息仅用于回复本次咨询。",
+      "privacyLink": "阅读隐私政策（在新标签页中打开）",
+      "noscript": "浏览器已关闭 JavaScript，无法提交表单。请致电或发邮件给酒店。"
+    },
+    "subjects": {
+      "BOOKING": "预订",
+      "ROOMS": "客房与设施",
+      "EXISTING_BOOKING": "我已有的预订",
+      "DIRECTIONS": "交通路线与当地推荐",
+      "OTHER": "其他"
+    },
+    "errors": {
+      "fullName": {
+        "required": "请输入姓名。",
+        "length": "姓名最多{max}个字符。",
+        "format": "请检查您的姓名。"
+      },
+      "email": {
+        "required": "请输入电子邮箱地址。",
+        "length": "电子邮箱地址过长。",
+        "format": "请输入有效的电子邮箱地址，例如 name@example.com。"
+      },
+      "subject": {
+        "required": "请选择主题。",
+        "length": "请选择主题。",
+        "format": "请选择主题。"
+      },
+      "message": {
+        "required": "请输入留言内容。",
+        "length": "留言内容须为{min}至{max}个字符。",
+        "format": "请检查您的留言内容。"
+      }
+    },
+    "result": {
+      "accepted": {
+        "title": "我们已收到您的留言",
+        "description": "酒店将回复至您填写的电子邮箱。",
+        "again": "再发一条留言"
+      },
+      "invalid": {
+        "title": "留言未发送",
+        "description": "请检查您的信息后重新发送。"
+      },
+      "blocked": {
+        "title": "留言未发送",
+        "description": "请重试，或致电、发邮件给酒店。"
+      },
+      "conflict": {
+        "title": "留言未发送",
+        "description": "请再次点击发送。"
+      },
+      "limited": {
+        "title": "留言未发送",
+        "description": "目前留言过多。请几分钟后重试，或致电、发邮件给酒店。"
+      },
+      "unavailable": {
+        "title": "留言未发送",
+        "description": "表单暂时无法接收留言。请致电或发邮件给酒店。"
+      },
+      "unknown": {
+        "title": "无法确认留言状态",
+        "description": "无法确认酒店是否已收到您的留言。您可以再次发送，不会生成第二条留言。"
+      },
+      "challenge-failed": {
+        "title": "留言未发送",
+        "description": "安全验证未通过。请重新验证后再次发送。"
+      },
+      "challenge-unavailable": {
+        "title": "留言未发送",
+        "description": "目前无法进行安全验证，因此您的留言未发送。请稍后重试或联系酒店。"
+      }
+    },
+    "direct": {
+      "title": "直接联系我们",
+      "description": "致电或发邮件给酒店。",
+      "call": "致电",
+      "email": "发送邮件"
+    },
+    "support": {
+      "title": "宾客服务"
+    },
+    "unavailable": {
+      "title": "暂时无法显示联系页面内容",
+      "description": "请几分钟后重试。"
+    }
+  },
+  "policies": {
+    "eyebrow": "政策",
+    "privacy": {
+      "title": "隐私政策",
+      "description": "{hotel}隐私政策。"
+    },
+    "terms": {
+      "title": "条款和条件",
+      "description": "{hotel}条款和条件。"
+    },
+    "cancellation": {
+      "title": "取消政策",
+      "description": "{hotel}预订取消政策。",
+      "bookingNote": "本政策适用于新预订。已有预订以该预订记录的条款为准；如需确认，请联系酒店。"
+    },
+    "empty": {
+      "title": "酒店尚未发布此内容。",
+      "description": "请联系酒店了解更多信息。"
+    },
+    "others": "其他政策",
+    "help": "还有疑问？"
+  },
+  "search": {
+    "title": "查询客房",
+    "checkIn": "入住日期",
+    "checkOut": "退房日期",
+    "guests": "人数",
+    "selectDate": "选择日期",
+    "submit": "查询客房",
+    "check": "查看空房",
+    "searching": "查询中…",
+    "guestsValue": "{adults, plural, other {#位成人}}，{children, plural, other {#位儿童}}",
+    "adults": "成人",
+    "children": "儿童",
+    "range": "{min}至{max}",
+    "decrease": "减少{label}",
+    "increase": "增加{label}",
+    "pickerTitle": "选择日期",
+    "pickHint": "请先选择入住日期，再选择退房日期",
+    "previousMonth": "上个月",
+    "nextMonth": "下个月",
+    "monthCaption": "{year}年{month}月",
+    "nights": "{count, plural, other {#晚}}",
+    "chosen": "已选：{value}",
+    "clear": "清除",
+    "done": "完成",
+    "errors": {
+      "checkInRequired": "请选择入住日期。",
+      "checkInPast": "该入住日期已过，请选择其他日期。",
+      "checkInInvalid": "入住日期无效。",
+      "checkOutRequired": "请选择退房日期。",
+      "checkOutOrder": "退房日期须晚于入住日期。",
+      "checkOutTooLong": "每次预订最多{count}晚。",
+      "checkOutInvalid": "退房日期无效。",
+      "adults": "成人人数须为1至20位。",
+      "children": "儿童人数须为0至20位。"
+    }
+  },
+  "manageBooking": {
+    "pageTitle": {
+      "lookup": "管理预订",
+      "booking": "您的预订"
+    },
+    "hero": {
+      "eyebrow": "我的预订",
+      "title": "管理预订",
+      "description": "查看您的预订状态和详情。"
+    },
+    "lookup": {
+      "title": "查找您的预订",
+      "description": "输入预订编号和电子邮箱，获取查看预订的安全链接。",
+      "reference": "预订编号",
+      "referencePlaceholder": "例如：7K3M9Q2XDA",
+      "email": "预订时使用的邮箱",
+      "emailPlaceholder": "例如：guest@example.com",
+      "submit": "发送安全链接到邮箱",
+      "referenceHint": "预订编号共10个字符，可在您的预订邮件中找到。如没有编号，请联系酒店。",
+      "haveLink": "已收到邮件？打开邮件中的链接即可查看预订。",
+      "resume": "查看当前打开的预订",
+      "support": "需要帮助？请联系酒店。",
+      "noscript": "本页面需要 JavaScript。请启用后使用，或联系酒店。",
+      "errors": {
+        "reference": {
+          "required": "请输入预订编号。",
+          "invalid": "预订编号由10个字母和数字组成。",
+          "tooLong": "预订编号过长。"
+        },
+        "email": {
+          "required": "请输入电子邮箱。",
+          "invalid": "请检查邮箱格式。",
+          "tooLong": "电子邮箱过长。"
+        }
+      },
+      "problems": {
+        "limited": "操作过于频繁。请等待倒计时结束后重试。",
+        "unavailable": "操作未成功，请稍后重试。",
+        "unknown": "不确定您的请求是否已送达。重试前请先查看邮箱。"
+      }
+    },
+    "guide": {
+      "eyebrow": "预订状态",
+      "title": "了解您的预订状态",
+      "description": "常见预订状态及其含义。",
+      "cards": {
+        "PENDING_APPROVAL": "酒店已收到您的申请，尚未确认。",
+        "CONFIRMED": "您在{hotel}的预订已确认。",
+        "REJECTED": "您的预订申请未获接受。",
+        "CANCELLED": "预订已取消。",
+        "EXPIRED": "预订申请未在时限内获得确认，现已过期。"
+      }
+    },
+    "sent": {
+      "title": "请查看您的邮箱",
+      "description": "如果预订编号和邮箱与某笔预订相符，查看该预订的链接将发送至该邮箱。",
+      "notesTitle": "请注意",
+      "spam": "请同时查看垃圾邮件或推广邮件文件夹。",
+      "sender": "请仅打开{hotel}发送的邮件中的链接。",
+      "once": "链接仅可使用一次，且很快失效。",
+      "wait": "邮件可能需要几分钟才能送达。",
+      "emailLanguage": "该邮件目前以越南语发送。",
+      "back": "返回管理预订",
+      "missing": "没有收到邮件？请联系酒店寻求帮助。"
+    },
+    "link": {
+      "title": "验证访问",
+      "description": "您正在访问{hotel}的预订管理页面。请确认后查看您的预订。",
+      "safeTitle": "安全链接",
+      "safeText": "此链接仅可使用一次，且仅供您本人使用，请勿分享给他人。",
+      "sessionTitle": "临时访问会话",
+      "sessionText": "确认后，您可在最长20分钟内查看和管理预订。",
+      "ignoreTitle": "如果不是您本人发起的请求",
+      "ignoreText": "您可以直接关闭本页面。",
+      "confirm": "确认访问",
+      "opening": "正在打开…",
+      "home": "返回首页",
+      "support": "需要帮助？请联系酒店。"
+    },
+    "contact": {
+      "phone": "电话",
+      "email": "电子邮箱",
+      "page": "联系酒店"
+    },
+    "actions": {
+      "retry": "重试",
+      "retryAfter": "{seconds}秒后重试",
+      "newLink": "获取新链接",
+      "requestLink": "获取链接",
+      "refresh": "刷新",
+      "check": "重新查询",
+      "resend": "重新发送取消请求",
+      "cancel": "取消预订",
+      "viewRooms": "查看客房",
+      "close": "结束会话",
+      "closeNote": "结束您在此浏览器上的会话。",
+      "closeFailed": "未能结束会话，请重试。",
+      "loadOpen": "载入当前打开的预订"
+    },
+    "states": {
+      "loading": "正在载入您的预订…",
+      "invalid": {
+        "badge": "链接",
+        "title": "此链接无法使用",
+        "description": "请获取新链接。"
+      },
+      "unknown": {
+        "badge": "未确认",
+        "title": "未能打开您的预订",
+        "description": "请重新打开邮件中的链接，或获取新链接。"
+      },
+      "limited": {
+        "badge": "操作受限",
+        "title": "操作过于频繁",
+        "description": "请等待倒计时结束后重试。"
+      },
+      "unavailable": {
+        "badge": "服务中断",
+        "title": "操作未成功",
+        "description": "请稍后重试。"
+      },
+      "unverified": {
+        "badge": "未验证",
+        "title": "此浏览器尚未验证",
+        "description": "请获取链接以查看您的预订。"
+      },
+      "expired": {
+        "badge": "会话结束",
+        "title": "您的会话已结束",
+        "description": "请获取新链接。"
+      },
+      "closed": {
+        "badge": "已关闭",
+        "title": "会话已结束",
+        "description": "您在此浏览器上的会话已结束。"
+      },
+      "detailUnavailable": {
+        "badge": "服务中断",
+        "title": "暂时无法显示您的预订",
+        "description": "请稍后重试。"
+      },
+      "superseded": {
+        "badge": "预订已切换",
+        "title": "此浏览器当前打开的是另一笔预订",
+        "description": "未取消任何预订。"
+      }
+    },
+    "status": {
+      "request-waiting": {
+        "title": "申请等待确认",
+        "text": "酒店已收到您的申请，尚未确认。客房未保留。"
+      },
+      "request-overdue": {
+        "title": "申请已超过处理时限",
+        "text": "请联系酒店。客房未保留。"
+      },
+      "confirmed": {
+        "title": "预订已确认",
+        "text": "{hotel}已确认您的预订。"
+      },
+      "deposit-awaiting": {
+        "title": "预订已确认",
+        "text": "您的预订正在等待支付预付款。"
+      },
+      "deposit-grace": {
+        "title": "预订已确认",
+        "text": "预付款已逾期，目前处于宽限期内。"
+      },
+      "deposit-cancel-pending": {
+        "title": "预订等待取消中",
+        "text": "预付款接收期限已过。请联系酒店。"
+      },
+      "deposit-paid": {
+        "title": "预订已确认",
+        "text": "{hotel}已确认您的预订。"
+      },
+      "rejected": {
+        "title": "申请未获接受",
+        "text": "您的预订申请未获接受。"
+      },
+      "expired": {
+        "title": "申请已过期",
+        "text": "您的预订申请已过期。"
+      },
+      "cancelled": {
+        "title": "预订已取消",
+        "text": "此预订已取消。"
+      },
+      "cancelled-deposit-timeout": {
+        "title": "预订已取消",
+        "text": "由于酒店未在期限内确认收到全额预付款，此预订已取消。"
+      },
+      "checked-in": {
+        "title": "已入住",
+        "text": "您已办理入住。"
+      },
+      "checked-out": {
+        "title": "已退房",
+        "text": "您的住宿已结束。"
+      },
+      "no-show": {
+        "title": "未到店入住",
+        "text": "此预订已记录为未到店入住。"
+      },
+      "cancel-success": {
+        "title": "预订已取消",
+        "text": "您的预订已取消。请保存预订编号，以备联系酒店时使用。"
+      }
+    },
+    "detail": {
+      "crumb": "预订详情",
+      "title": "预订信息",
+      "subtitle": "查看和管理您的预订。",
+      "requestTitle": "预订申请信息",
+      "requestSubtitle": "您的预订申请详情。",
+      "switched": "此浏览器当前打开的是另一笔预订。",
+      "reference": "预订编号",
+      "requestReference": "申请编号",
+      "totalTitle": "应付总额",
+      "requestTotalTitle": "费用",
+      "total": "总价",
+      "notesTitle": "请注意",
+      "requestNote": "这是预订申请，并非已确认的预订。",
+      "requestChange": "如需更改或撤回申请，请联系酒店。",
+      "infoTitle": "预订详情",
+      "requestInfoTitle": "申请详情",
+      "guestName": "联系人",
+      "status": "状态",
+      "freeCancellationUntil": "免费取消截止时间",
+      "requestExpires": "申请处理期限",
+      "requestDecided": "酒店处理时间",
+      "time": "{time}（酒店时间，{zone}）",
+      "rooms": "客房",
+      "roomCount": "{count, plural, other {#间}}",
+      "viewRoom": "查看客房详情",
+      "stayTitle": "住宿信息",
+      "checkIn": "入住",
+      "checkOut": "退房",
+      "nights": "晚数",
+      "nightCount": "{count, plural, other {#晚}}",
+      "guests": "人数",
+      "adults": "{count, plural, other {#位成人}}",
+      "children": "{count, plural, other {#位儿童}}"
+    },
+    "deposit": {
+      "title": "付款信息",
+      "awaiting": {
+        "title": "待支付预付款",
+        "text": "请转账支付预付款，以保留您的预订。"
+      },
+      "grace": {
+        "title": "宽限期",
+        "text": "付款期限已过。目前处于宽限期内。"
+      },
+      "cancelPending": {
+        "title": "等待取消",
+        "text": "付款期限已过。我们正在核实您的付款状态。如您已转账，请勿再次转账。"
+      },
+      "paid": {
+        "title": "预付款已收到",
+        "text": "酒店已确认收到您的预付款。"
+      },
+      "cancelled": {
+        "title": "因预付款不足已取消",
+        "text": "请勿再转账。"
+      },
+      "refundPending": "{amount}退款正在处理中。",
+      "refundCompleted": "酒店已记录退款{amount}。",
+      "detailsTitle": "预付款明细",
+      "bookingTotal": "预订总额",
+      "required": "预付款",
+      "received": "已收到",
+      "outstanding": "待付",
+      "deadline": "付款截止时间",
+      "graceEnds": "宽限期截止",
+      "time": "{time}（酒店时间，{zone}）",
+      "noDeadline": "请联系酒店了解付款截止时间。",
+      "autoCancel": "如酒店未在期限内确认收到全额预付款，预订可能会被自动取消。",
+      "noTransfer": "请联系酒店获取转账说明。",
+      "transferTitle": "银行转账信息",
+      "bank": "银行",
+      "accountNumber": "账号",
+      "accountHolder": "账户户名",
+      "branch": "支行",
+      "transferReference": "转账附言"
+    },
+    "policy": {
+      "title": "取消政策",
+      "available": "可取消",
+      "availableText": "您可以按照您已同意的取消政策取消此预订。",
+      "unavailable": "此预订无法在线取消。请联系酒店。",
+      "show": "查看政策详情",
+      "hide": "收起政策",
+      "none": "请联系酒店了解此预订的取消条件。",
+      "viOnly": "您同意的政策仅提供越南语版本。"
+    },
+    "cancel": {
+      "title": "确认取消预订",
+      "question": "您确定要取消此预订吗？",
+      "reference": "预订编号",
+      "room": "客房",
+      "stay": "入住时间",
+      "stayValue": "{checkIn} – {checkOut}（{nights, plural, other {#晚}}）",
+      "total": "总价",
+      "warningTitle": "取消前请注意",
+      "policyApplies": "取消操作将按照此预订的取消政策执行。",
+      "transferWarning": "如果您已转账支付预付款，但酒店尚未确认收款，请在取消前联系酒店。",
+      "irreversible": "一旦取消，无法撤销。",
+      "policyTitle": "取消政策",
+      "policyNone": "请联系酒店了解此预订的取消条件。",
+      "back": "返回",
+      "confirm": "确认取消",
+      "busy": "正在取消…"
+    },
+    "outcome": {
+      "success": {
+        "title": "预订已取消",
+        "text": "您的预订已取消。请保存预订编号，以备联系酒店时使用。",
+        "sessionEnded": "您的会话已结束。如需再次查看预订，请获取新链接。"
+      },
+      "pending": {
+        "title": "取消请求正在处理中",
+        "text": "请稍后再次查询。"
+      },
+      "unknown": {
+        "title": "取消结果尚未确认",
+        "text": "暂时无法确定预订是否已取消。请重新查询。"
+      },
+      "refused": {
+        "title": "预订未取消",
+        "windowPassed": "免费取消期限已过。请联系酒店。",
+        "notAvailable": "此预订无法在线取消。请联系酒店。"
+      },
+      "limited": {
+        "title": "操作过于频繁",
+        "text": "本次取消请求未发送。请稍候再试。",
+        "wait": "请在{seconds}秒后重试。"
+      },
+      "unavailable": {
+        "title": "操作未成功",
+        "text": "请稍后重试。"
+      }
+    }
+  },
+  "payment": {
+    "vietQr": {
+      "title": "扫描 VietQR 码",
+      "amountLabel": "待付金额",
+      "imageLabel": "银行转账二维码，金额{amount}",
+      "verifyHolder": "确认付款前，请核对银行应用中显示的账户户名。",
+      "manualFallback": "二维码中的金额为最近一次更新时的待付金额。如无法扫描，请使用本页面的转账信息。",
+      "save": "保存二维码",
+      "saved": "二维码图片已保存。",
+      "saveFailed": "无法保存图片。请对二维码截屏，或使用本页面的转账信息。"
+    },
+    "depositWatch": {
+      "checking": "正在自动查询您的付款状态。",
+      "elsewhere": "另一个标签页正在自动查询您的付款状态。",
+      "manual": "点击“查询状态”更新您的付款状态。",
+      "ended": "已停止自动查询付款状态。",
+      "failed": "暂时无法查询您的付款状态。二维码已暂时隐藏；这并不表示您的付款失败。",
+      "noDuplicate": "如您已转账，请勿重复转账：酒店记录到款项后，状态将会更新。",
+      "check": "查询状态",
+      "retryAfter": "{seconds}秒后重试"
+    }
+  },
+  "antiBot": {
+    "waiting": "完成安全验证后即可发送。",
+    "expired": "安全验证已过期，正在重新验证。",
+    "retry": "重新验证",
+    "error": {
+      "title": "安全验证未通过",
+      "description": "请重新验证。如仍然失败，请联系酒店。"
+    },
+    "unavailable": {
+      "title": "安全验证不可用",
+      "description": "验证服务未正常运行，暂时无法发送。请稍后重试或联系酒店。"
+    }
+  }
+}

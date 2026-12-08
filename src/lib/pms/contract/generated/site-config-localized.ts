@@ -31,9 +31,24 @@ export interface SiteConfigLocalized {
         locale: 'en'
         fallbackFields: string[]
       }
+    | LocalizationV2
 }
 export interface CancellationPolicy {
   revision: number
   freeCancellationHours: 24 | 48 | 72
   text: string
+  /**
+   * WEB-I18N-01: the language of a legal text (the approved translation of the page language, else the Vietnamese original). Absent or null when there is no text.
+   */
+  textLocale?: 'vi' | 'en' | 'ja' | 'zh-CN' | 'ko' | null
+}
+/**
+ * WEB-I18N-01 (localizationVersion=2): the requested locale, the fields served in another language and the actual language of every non-empty text field.
+ */
+export interface LocalizationV2 {
+  locale: 'vi' | 'en' | 'ja' | 'zh-CN' | 'ko'
+  fallbackFields: string[]
+  fieldLocales: {
+    [k: string]: 'vi' | 'en' | 'ja' | 'zh-CN' | 'ko'
+  }
 }

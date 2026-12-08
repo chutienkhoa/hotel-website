@@ -70,6 +70,53 @@ const cases: Array<{ name: string; env: Record<string, string | undefined>; vari
       variables: ['CANONICAL_ORIGIN'],
     },
     {
+      name: 'website sau proxy thiếu TRUSTED_CLIENT_IP_HEADER',
+      env: {
+        ...VALID_CONFIG_ENV,
+        CANONICAL_ORIGIN: `https://${SENTINEL}.test.invalid`.toLowerCase(),
+        ALLOWED_HOSTS: `${SENTINEL}.test.invalid`,
+        TRUSTED_CLIENT_IP_HEADER: undefined,
+      },
+      variables: ['TRUSTED_CLIENT_IP_HEADER'],
+    },
+    {
+      name: 'website ngoài localhost thiếu BOOKING_ATTEMPT_SECRET',
+      env: {
+        ...VALID_CONFIG_ENV,
+        CANONICAL_ORIGIN: `https://${SENTINEL}.test.invalid`.toLowerCase(),
+        ALLOWED_HOSTS: `${SENTINEL}.test.invalid`,
+        BOOKING_ATTEMPT_SECRET: undefined,
+      },
+      variables: ['BOOKING_ATTEMPT_SECRET'],
+    },
+    {
+      name: 'website ngoài localhost thiếu khóa Turnstile',
+      env: {
+        ...VALID_CONFIG_ENV,
+        CANONICAL_ORIGIN: `https://${SENTINEL}.test.invalid`.toLowerCase(),
+        ALLOWED_HOSTS: `${SENTINEL}.test.invalid`,
+        TURNSTILE_SITE_KEY: undefined,
+        TURNSTILE_SECRET_KEY: undefined,
+      },
+      variables: ['TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY'],
+    },
+    {
+      name: 'website ngoài localhost dùng khóa thử Turnstile',
+      env: {
+        ...VALID_CONFIG_ENV,
+        CANONICAL_ORIGIN: `https://${SENTINEL}.test.invalid`.toLowerCase(),
+        ALLOWED_HOSTS: `${SENTINEL}.test.invalid`,
+        TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+        TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA',
+      },
+      variables: ['TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY'],
+    },
+    {
+      name: 'TRUSTED_CLIENT_IP_HEADER là header trình duyệt tự gửi được',
+      env: { ...VALID_CONFIG_ENV, TRUSTED_CLIENT_IP_HEADER: 'x-forwarded-for' },
+      variables: ['TRUSTED_CLIENT_IP_HEADER'],
+    },
+    {
       name: 'PMS_PUBLIC_SERVICE_KEY quá ngắn',
       env: { ...VALID_CONFIG_ENV, PMS_PUBLIC_SERVICE_KEY: `short-${SENTINEL}` },
       variables: ['PMS_PUBLIC_SERVICE_KEY'],
@@ -131,6 +178,11 @@ test.describe('khởi động với cấu hình sai (tiến trình thật)', () 
         NODE_ENV: 'production',
         NEXT_TELEMETRY_DISABLED: '1',
         ...VALID_CONFIG_ENV,
+        // FE-09 M2: `Host` phải nằm trong `ALLOWED_HOSTS` (khớp cả cổng), và danh sách phải chứa host của
+        // `CANONICAL_ORIGIN`. Server chạy ở cổng riêng của ca này, nên cả hai nêu đúng cổng đó; giữ cổng của server
+        // E2E chung thì request của ca này bị 400.
+        CANONICAL_ORIGIN: `http://localhost:${port}`,
+        ALLOWED_HOSTS: `localhost:${port}`,
       },
     })
     try {

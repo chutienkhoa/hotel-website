@@ -9,6 +9,7 @@ import {
   localizedPath,
   PRIVATE_PREFIXES,
   privateSources,
+  noReferrerSources,
 } from './public-routes'
 
 function configure(origin: string) {
@@ -16,6 +17,10 @@ function configure(origin: string) {
   vi.stubEnv('PMS_PUBLIC_SERVICE_KEY', 'kqzv7-Wm3Xn9-Rt5Hp2-Ub8Ld4-Fy6Gc1-Sj0-SEO')
   vi.stubEnv('CANONICAL_ORIGIN', origin)
   vi.stubEnv('ALLOWED_HOSTS', new URL(origin).host)
+  vi.stubEnv('TRUSTED_CLIENT_IP_HEADER', 'x-client-ip')
+  vi.stubEnv('BOOKING_ATTEMPT_SECRET', 'Vt6-Hq2Mx8-Ln4Rc9-Dw3Kp7-Zs1Bf5-Ey0-SECRET')
+  vi.stubEnv('TURNSTILE_SITE_KEY', 'unit-turnstile-site-key-01')
+  vi.stubEnv('TURNSTILE_SECRET_KEY', 'unit-turnstile-secret-key-7Qm2Vx9Lp4')
   resetServerConfigForTests()
 }
 
@@ -24,6 +29,7 @@ const content = vi.hoisted(() => ({ loadContentPaths: vi.fn() }))
 vi.mock('@/features/content/load-content', () => content)
 vi.mock('@/lib/pms', () => pms)
 vi.mock('next/server', () => ({ connection: vi.fn() }))
+vi.mock('@/lib/request/pms-context', () => ({ pagePmsContext: async () => ({}) }))
 
 afterEach(() => {
   vi.resetAllMocks()
@@ -49,7 +55,48 @@ describe('đường dẫn theo locale', () => {
         '/vi/manage-booking/:path*',
       ]),
     )
-    expect(privateSources()).toHaveLength(PRIVATE_PREFIXES.length * 3)
+    expect(privateSources()).toEqual(
+      expect.arrayContaining([
+        '/ja/booking/:path*',
+        '/zh-CN/manage-booking/:path*',
+        '/ko/booking/:path*',
+      ]),
+    )
+    expect(privateSources()).toHaveLength(PRIVATE_PREFIXES.length * 6)
+  })
+
+  it('chỉ quản lý đặt phòng gắn Referrer-Policy: no-referrer', () => {
+    expect(noReferrerSources()).toEqual([
+      '/manage-booking/:path*',
+      '/vi/manage-booking/:path*',
+      '/en/manage-booking/:path*',
+      '/ja/manage-booking/:path*',
+      '/zh-CN/manage-booking/:path*',
+      '/ko/manage-booking/:path*',
+    ])
+  })
+})
+
+describe('điều kiện SEO theo ngôn ngữ (D11)', () => {
+  const page = { path: '/rooms', title: 'T', siteName: 'S' }
+
+  it('vi và en: lập chỉ mục, hreflang chỉ gồm vi, en, x-default', () => {
+    for (const locale of ['vi', 'en'] as const) {
+      const metadata = publicPageMetadata({ ...page, locale })
+      expect(metadata.robots).toEqual({ index: true, follow: true })
+      expect(Object.keys(metadata.alternates?.languages ?? {})).toEqual(['vi', 'en', 'x-default'])
+    }
+  })
+
+  it.each([
+    ['ja', 'ja_JP'],
+    ['zh-CN', 'zh_CN'],
+    ['ko', 'ko_KR'],
+  ] as const)('%s: noindex, canonical của chính nó, không hreflang', (locale, openGraph) => {
+    const metadata = publicPageMetadata({ ...page, locale })
+    expect(metadata.robots).toEqual({ index: false, follow: true })
+    expect(metadata.alternates).toEqual({ canonical: `/${locale}/rooms` })
+    expect(metadata.openGraph).toMatchObject({ locale: openGraph, url: `/${locale}/rooms` })
   })
 })
 

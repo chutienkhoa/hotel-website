@@ -1,4 +1,5 @@
 import 'server-only'
+import type { BookingStatusResponse } from '../contract/generated/booking-status-response'
 import type { BookingSubmitRequest } from '../contract/generated/booking-submit-request'
 import type { BookingSubmitResponse } from '../contract/generated/booking-submit-response'
 import { isIdempotencyKey } from '../contract/validator'
@@ -10,8 +11,8 @@ import {
   type NextStep,
   type UnavailableReason,
 } from '../errors'
-import type { FieldProblem, PmsFailure, PmsRequestContext } from '../result'
-import { callJson } from './execute'
+import type { FieldProblem, PmsFailure, PmsRequestContext, PmsResult } from '../result'
+import { callJson, toResult } from './execute'
 
 type Confirmed = Extract<BookingSubmitResponse, { outcome: 'CONFIRMED' }>
 type RequiredDeposit = Extract<NonNullable<Confirmed['deposit']>, { required: true }>
@@ -25,7 +26,13 @@ export type DepositStatus =
   | ({ status: 'required' } & Omit<RequiredDeposit, 'required'>)
   | { status: 'unknown' }
 
-/** Vì sao CHẮC CHẮN chưa có booking nào được tạo; gửi lại phải dùng CÙNG khóa và cùng nội dung. */
+/**
+ * Vì sao lời gọi này không để lại kết quả; gửi lại phải dùng CÙNG khóa và cùng nội dung.
+ * Với submit (`rate-limited`, `configuration`, `payload-too-large`, `not-sent`): chính lần gửi đó không tới được
+ * nghiệp vụ; nó không nói gì về các lần gửi trước của cùng khóa.
+ * Với đối soát (`failed-retryable`, `not-found`): KHÔNG đủ để kết luận không có booking (khóa còn chạy lại được,
+ * hoặc đã bị dọn). Feature quyết định theo hạn báo giá và thời gian PMS giữ khóa (ADR 034).
+ */
 export type NotProcessedReason =
   | 'rate-limited'
   | 'configuration'
@@ -183,6 +190,26 @@ export async function submitBooking(
     outcome: 'unknown',
     failure: { kind: 'invalid-response', reason: 'status', status: outcome.meta.status },
   }
+}
+
+/** Đặt phòng HIỆN TẠI của một lần gửi. */
+export type CurrentBooking = Extract<BookingStatusResponse, { state: 'AVAILABLE' }>['booking']
+
+/**
+ * `GET /bookings/status` (PMS-WEB-04): đặt phòng hiện tại của lần gửi mang khóa này; khóa chỉ đi trong header.
+ * Đúng một request, chỉ đọc. `NOT_AVAILABLE` KHÔNG có nghĩa là không có đặt phòng.
+ */
+export async function getBookingStatus(
+  idempotencyKey: string,
+  context: PmsRequestContext = {},
+): Promise<PmsResult<BookingStatusResponse>> {
+  return toResult(
+    await callJson(
+      { operation: 'getBookingStatus', headers: { idempotencyKey } },
+      context,
+      'booking-status-response',
+    ),
+  )
 }
 
 /**

@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 import { fireEvent, screen, within } from '@testing-library/react'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SiteView } from '@/features/website-config/view-model'
+import { LOCALE_CODES } from '@/i18n/locales'
+import { PublishedLocalesProvider } from '@/i18n/published'
 import { setLocation } from '@/test/navigation-mock'
 import { MESSAGES, installDialogStub, renderIntl } from '@/test/render'
 import { HeroBanner } from './HeroBanner'
@@ -18,6 +20,7 @@ const SITE: SiteView = {
   tagline: 'Câu khẩu hiệu thử',
   templateCode: 'modern-tropical',
   bookingEnabled: true,
+  bookingMode: 'INSTANT',
   contact: { phone: '+842838000000' },
 }
 
@@ -73,14 +76,14 @@ describe('vỏ: header, nội dung, footer', () => {
     }
   })
 
-  it('nút đặt phòng mở trỏ tới /booking', () => {
+  it('nút đặt phòng mở trỏ tới trang phòng', () => {
     renderShell()
     expect(header().getAllByRole('link', { name: shell.cta.book })[0]?.getAttribute('href')).toBe(
-      '/booking',
+      '/rooms',
     )
   })
 
-  it('đặt trực tuyến đóng (DV-15): nút thành liên hệ, không còn đường tới /booking', () => {
+  it('đặt trực tuyến đóng (DV-15): nút thành liên hệ, không còn đường đặt phòng', () => {
     const { container } = renderShell({ ...SITE, bookingEnabled: false })
     expect(
       header().getAllByRole('link', { name: shell.cta.contactToBook })[0]?.getAttribute('href'),
@@ -111,8 +114,8 @@ describe('đổi ngôn ngữ', () => {
   it('giữ trang và tham số; tiếng Việt không tiền tố', () => {
     setLocation('/rooms', 'adults=2')
     renderShell()
-    const english = footer().getAllByRole('link', { name: shell.language.en })
-    const vietnamese = footer().getAllByRole('link', { name: shell.language.vi })
+    const english = footer().getAllByRole('link', { name: 'English' })
+    const vietnamese = footer().getAllByRole('link', { name: 'Tiếng Việt' })
     for (const link of english) {
       expect(link.getAttribute('href')).toBe('/en/rooms?adults=2')
       expect(link.getAttribute('hreflang')).toBe('en')
@@ -132,7 +135,7 @@ describe('đổi ngôn ngữ', () => {
     const list = document.getElementById(toggle.getAttribute('aria-controls') ?? '')
     if (!list) throw new Error('thiếu danh sách ngôn ngữ')
     fireEvent.click(toggle)
-    fireEvent.click(within(list).getByRole('link', { name: shell.language.vi }))
+    fireEvent.click(within(list).getByRole('link', { name: 'Tiếng Việt' }))
     expect(list.hidden).toBe(true)
     expect(document.activeElement).toBe(toggle)
   })
@@ -159,6 +162,44 @@ describe('đổi ngôn ngữ', () => {
   })
 })
 
+describe('năm ngôn ngữ khi instance công bố đủ (WEB-I18N-01)', () => {
+  const NAMES = ['Tiếng Việt', 'English', '日本語', '简体中文', '한국어']
+  const renderFive = () =>
+    renderIntl(
+      <PublishedLocalesProvider locales={LOCALE_CODES}>
+        <Shell site={SITE}>
+          <p>nội dung trang</p>
+        </Shell>
+      </PublishedLocalesProvider>,
+    )
+
+  it('header và footer liệt kê tên bản địa, đúng đường dẫn, đánh dấu ngôn ngữ đang dùng', () => {
+    setLocation('/rooms', 'adults=2')
+    renderFive()
+    const toggle = header().getAllByRole('button', {
+      name: new RegExp(`^${shell.language.label}`),
+    })[0]!
+    const list = document.getElementById(toggle.getAttribute('aria-controls') ?? '')!
+    fireEvent.click(toggle)
+    const links = within(list).getAllByRole('link')
+    expect(links.map((link) => link.textContent)).toEqual(NAMES)
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/rooms?adults=2',
+      '/en/rooms?adults=2',
+      '/ja/rooms?adults=2',
+      '/zh-CN/rooms?adults=2',
+      '/ko/rooms?adults=2',
+    ])
+    expect(links[0]!.getAttribute('aria-current')).toBe('true')
+    for (const name of NAMES) expect(footer().getAllByRole('link', { name })[0]).toBeTruthy()
+  })
+
+  it('mặc định chỉ mời vi và en', () => {
+    renderShell()
+    expect(footer().queryByRole('link', { name: '日本語' })).toBeNull()
+  })
+})
+
 describe('menu mobile', () => {
   it('mở hộp thoại có đủ mục và nút đặt phòng; chọn mục thì đóng', () => {
     renderShell()
@@ -177,16 +218,16 @@ describe('menu mobile', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('chọn lại ngôn ngữ đang dùng thì đóng; chọn ngôn ngữ khác thì chờ trang mới', () => {
-    renderShell()
-    fireEvent.click(screen.getByRole('button', { name: shell.menu.open }))
-    const dialog = screen.getByRole('dialog', { name: shell.menu.title })
-    // Trang mới dựng lại vỏ nên hộp thoại tự mất; trước đó giữ nguyên, không lộ trang cũ.
-    fireEvent.click(within(dialog).getByRole('link', { name: shell.language.en }))
-    expect(screen.queryByRole('dialog')).not.toBeNull()
-    fireEvent.click(within(dialog).getByRole('link', { name: shell.language.vi }))
-    expect(screen.queryByRole('dialog')).toBeNull()
-  })
+  it.each(['English', 'Tiếng Việt'])(
+    'chọn ngôn ngữ %s: hộp thoại đóng ngay, trang đang mở và spinner không bị che',
+    (language) => {
+      renderShell()
+      fireEvent.click(screen.getByRole('button', { name: shell.menu.open }))
+      const dialog = screen.getByRole('dialog', { name: shell.menu.title })
+      fireEvent.click(within(dialog).getByRole('link', { name: language }))
+      expect(screen.queryByRole('dialog')).toBeNull()
+    },
+  )
 
   it('nút đóng đóng hộp thoại', () => {
     renderShell()
@@ -304,21 +345,20 @@ describe('header trong suốt trên ảnh (DV-14, V-10)', () => {
     expect(screen.getByRole('banner').querySelector('.mt-halo')).toBeNull()
   })
 
-  it('gradient nền chỉ bật khi header trong suốt, có ảnh và không khai lớp sáng', () => {
+  it('lớp phủ của header trên ảnh: trắng 15%, mờ 1px, đúng trong khung header', () => {
+    expect(css()).toContain('--ds-header-overlay:rgba(255,255,255,0.15);--ds-header-blur:1px;')
     expect(css()).toContain(
-      ".mt-shell:has([data-header='transparent'][data-has-image='true']:not([data-header-wash='true'])).mt-header::before{",
+      ".mt-shell:has([data-header='transparent']).mt-header{position:absolute;inset-inline:0;top:0;background-color:var(--ds-header-overlay);-webkit-backdrop-filter:blur(var(--ds-header-blur));backdrop-filter:blur(var(--ds-header-blur));}",
     )
+    // Không còn lớp nào kéo xuống banner hay nền riêng cho một trang.
+    expect(css()).not.toMatch(/mt-header::before|header-scrim|header-wash\)/)
   })
 
-  it('lớp sáng sau header rất nhẹ (10–15%), tắt hẳn ở đáy, không làm nhòe ảnh', () => {
-    const alpha = (name: string) =>
-      Number(new RegExp(`--ds-header-${name}:rgb\\(251247241/([\\d.]+)\\);`).exec(css())?.[1])
-    expect(alpha('scrim')).toBeGreaterThanOrEqual(0.1)
-    expect(alpha('scrim')).toBeLessThanOrEqual(0.15)
-    expect(alpha('scrim-mid')).toBeLessThan(alpha('scrim'))
-    expect(alpha('scrim-faint')).toBeLessThan(alpha('scrim-mid'))
-    expect(alpha('scrim-none')).toBe(0)
-    expect(css()).not.toContain('backdrop-filter')
+  it('header đặc giữ nền kem và đường phân cách', () => {
+    expect(css()).toContain('.mt-header{position:relative;z-index:20;background:var(--ds-bg);}')
+    expect(css()).toContain(
+      ".mt-shell:not(:has([data-header='transparent'])).mt-header{box-shadow:inset0-1px0var(--ds-border-soft);}",
+    )
   })
 })
 

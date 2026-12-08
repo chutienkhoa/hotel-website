@@ -21,11 +21,7 @@
       "close": "Đóng menu"
     },
     "language": {
-      "label": "Ngôn ngữ",
-      "vi": "Tiếng Việt",
-      "en": "English",
-      "shortVi": "VI",
-      "shortEn": "EN"
+      "label": "Ngôn ngữ"
     },
     "footer": {
       "navLabel": "Liên kết chân trang",
@@ -77,19 +73,416 @@
       "CHECKED_IN": "Đã nhận phòng",
       "CHECKED_OUT": "Đã trả phòng",
       "NO_SHOW": "Không đến nhận phòng"
+    },
+    "results": {
+      "title": "Kết quả tìm phòng",
+      "count": "{count, plural, other {# loại phòng}}",
+      "summary": "{nights} · {from} – {to} · {guests}",
+      "stayPrice": "Cả kỳ, 1 phòng",
+      "averagePrice": "Giá trung bình / đêm",
+      "averageUnit": "Cho 1 phòng",
+      "nightly": "Giá từng đêm",
+      "capacity": "Tối đa {count} khách",
+      "available": "Còn phòng",
+      "soldOut": "Hết phòng cho ngày đã chọn",
+      "details": "Xem chi tiết",
+      "quantity": "Số lượng {room}",
+      "modeInstant": "Xác nhận ngay khi đặt",
+      "modeRequest": "Yêu cầu chờ khách sạn duyệt",
+      "policy": "Chính sách hủy",
+      "changeDates": "Đổi ngày",
+      "allSoldOut": {
+        "title": "Tất cả loại phòng đã hết cho ngày đã chọn",
+        "description": "Đổi ngày hoặc liên hệ khách sạn."
+      },
+      "empty": {
+        "title": "Chưa có phòng phù hợp cho ngày đã chọn",
+        "description": "Đổi ngày hoặc liên hệ khách sạn."
+      },
+      "unavailable": {
+        "description": "Tiêu chí của bạn vẫn được giữ."
+      }
+    },
+    "limited": {
+      "title": "Đang có nhiều yêu cầu",
+      "description": "Bạn có thể thử lại sau {seconds} giây.",
+      "ready": "Bạn có thể thử lại.",
+      "retry": "Thử lại sau {seconds} giây"
+    },
+    "selection": {
+      "title": "Lựa chọn của bạn",
+      "empty": "Chưa chọn phòng nào. Chọn số lượng ở từng loại phòng.",
+      "line": "{room} × {quantity}",
+      "capacity": "Tối đa {count} khách/phòng",
+      "remove": "Bỏ {room}",
+      "note": "Tổng giá do khách sạn tính, hiện sau khi bấm nút.",
+      "submit": "Xem tổng giá",
+      "loading": "Đang lấy báo giá…",
+      "selected": "{count, plural, other {# phòng đã chọn}}",
+      "dropped": "Một lựa chọn trước đó không còn phù hợp",
+      "stale": {
+        "title": "Tiêu chí đã đổi",
+        "description": "Bấm “Tìm phòng” để cập nhật danh sách trước khi xem tổng giá."
+      }
+    },
+    "problems": {
+      "capacity": {
+        "title": "Các phòng đã chọn không đủ chỗ cho {count} khách",
+        "description": "Thêm phòng hoặc đổi số khách."
+      },
+      "minStay": "Khách sạn yêu cầu ở tối thiểu {limit} đêm",
+      "maxStay": "Khách sạn nhận tối đa {limit} đêm cho một lần đặt",
+      "minLeadTime": "Cần đặt trước giờ nhận phòng ít nhất {limit} giờ",
+      "maxRooms": "Mỗi lần đặt tối đa {limit} phòng",
+      "changeStay": "Đổi ngày nhận hoặc trả phòng.",
+      "fewerRooms": "Giảm số phòng.",
+      "soldOut": {
+        "title": "{room} không còn đủ phòng",
+        "unnamed": "Một loại phòng đã chọn không còn đủ phòng",
+        "description": "Danh sách đã được làm mới. Chọn lại số lượng."
+      },
+      "notPublished": {
+        "title": "Một lựa chọn trước đó không còn phù hợp",
+        "description": "Danh sách đã được làm mới. Chọn lại số lượng."
+      },
+      "quoteFailed": {
+        "title": "Chưa lấy được báo giá",
+        "description": "Lựa chọn của bạn vẫn được giữ."
+      }
+    },
+    "quote": {
+      "title": "Báo giá của bạn",
+      "perRoom": "Giá cho một phòng",
+      "total": "Tổng tiền",
+      "cancellation": "Chính sách hủy",
+      "cancellationLink": "Xem trang Chính sách hủy",
+      "deposit": "Đặt cọc",
+      "noDeposit": "Không yêu cầu đặt cọc.",
+      "depositDue": "Cần đặt cọc trong {hours} giờ sau khi đặt",
+      "transfer": "Thông tin chuyển khoản chỉ có sau khi đặt.",
+      "request": "Yêu cầu đặt phòng chưa phải trả cọc. Phòng chưa được giữ cho tới khi khách sạn xác nhận.",
+      "valid": "Báo giá còn hiệu lực <b>{minutes} phút</b>. Phòng chưa được giữ.",
+      "ready": "Đã có báo giá. Tổng tiền {total}.",
+      "renew": "Lấy báo giá mới",
+      "contact": "Liên hệ khách sạn",
+      "change": "Đổi lựa chọn",
+      "view": "Xem báo giá",
+      "expired": {
+        "title": "Báo giá đã hết hạn",
+        "description": "Lấy báo giá mới để tiếp tục."
+      },
+      "priceUpdated": {
+        "title": "Giá đã cập nhật",
+        "description": "Giá trong báo giá khác giá lúc tìm. Danh sách phòng đã được làm mới."
+      }
+    },
+    "stayCheck": {
+      "choose": "Chọn phòng này",
+      "notListed": "Chưa xem được giá cho phòng này, vui lòng liên hệ khách sạn",
+      "nightly": "Giá từng đêm (1 phòng)",
+      "showAll": "Xem tất cả giá từng đêm",
+      "showFewer": "Thu gọn giá từng đêm",
+      "failed": {
+        "title": "Chưa xem được phòng trống",
+        "description": "Vui lòng thử lại."
+      }
+    },
+    "checkout": {
+      "pageTitle": {
+        "booking": "Đặt phòng",
+        "review": "Xem lại thông tin đặt phòng",
+        "result": "Kết quả đặt phòng"
+      },
+      "breadcrumb": "Đặt phòng",
+      "stepsLabel": "Các bước đặt phòng",
+      "steps": {
+        "guest": "Thông tin khách",
+        "review": "Xem lại",
+        "result": "Kết quả"
+      },
+      "stepDone": "Đã xong",
+      "guest": {
+        "title": "Thông tin người đặt phòng",
+        "description": "Vui lòng nhập thông tin để khách sạn liên hệ với bạn.",
+        "fullName": "Họ và tên",
+        "email": "Email",
+        "phone": "Số điện thoại",
+        "notes": "Yêu cầu đặc biệt",
+        "optional": "không bắt buộc",
+        "counter": "{count, number} / {max, number}",
+        "errors": {
+          "fullName": {
+            "required": "Nhập họ và tên.",
+            "tooLong": "Họ và tên tối đa {max, number} ký tự.",
+            "invalid": "Họ và tên có ký tự không hợp lệ."
+          },
+          "email": {
+            "required": "Nhập email.",
+            "tooLong": "Email tối đa {max, number} ký tự.",
+            "invalid": "Email chưa đúng định dạng."
+          },
+          "phone": {
+            "required": "Nhập số điện thoại.",
+            "tooLong": "Số điện thoại quá dài.",
+            "invalid": "Số điện thoại gồm 9 đến 14 chữ số, có thể bắt đầu bằng +."
+          },
+          "notes": {
+            "required": "Nhập yêu cầu đặc biệt.",
+            "tooLong": "Yêu cầu đặc biệt tối đa {max, number} ký tự.",
+            "invalid": "Yêu cầu đặc biệt có ký tự không hợp lệ."
+          }
+        }
+      },
+      "summary": {
+        "title": "Thông tin đặt phòng",
+        "selectedTitle": "Phòng đã chọn",
+        "checkIn": "Nhận phòng",
+        "checkOut": "Trả phòng",
+        "nights": "Số đêm",
+        "guests": "Số khách",
+        "priceDetails": "Chi tiết giá",
+        "total": "Tổng cộng",
+        "previousTotal": "Giá theo báo giá trước đó",
+        "cancellation": "Chính sách hủy",
+        "deposit": "Đặt cọc",
+        "viewDetails": "Xem chi tiết",
+        "depositAmount": "Số tiền đặt cọc: {amount}",
+        "expand": "Mở thông tin đặt phòng",
+        "collapse": "Thu gọn thông tin đặt phòng",
+        "validityTitle": "Thời hạn báo giá"
+      },
+      "review": {
+        "importantTitle": "Lưu ý quan trọng",
+        "instantNotice": "Đặt phòng này được xác nhận ngay khi gửi thành công.",
+        "notHeld": "Phòng chưa được giữ cho tới khi đặt phòng được xác nhận.",
+        "checkDetails": "Vui lòng kiểm tra kỹ thông tin trước khi đặt.",
+        "requestNotice": "Đây là yêu cầu đặt phòng. Phòng chưa được giữ cho tới khi khách sạn xác nhận.",
+        "consent": "Tôi đã đọc và đồng ý với <cancellation>Chính sách hủy</cancellation>, <terms>Điều khoản đặt phòng</terms> và <privacy>Quyền riêng tư</privacy> của khách sạn.",
+        "consentWithDeposit": "Tôi đã đọc và đồng ý với điều kiện đặt cọc ở trên, cùng <cancellation>Chính sách hủy</cancellation>, <terms>Điều khoản đặt phòng</terms> và <privacy>Quyền riêng tư</privacy> của khách sạn.",
+        "consentChanged": "Tôi đã đọc và đồng ý với giá và điều kiện mới, cùng <cancellation>Chính sách hủy</cancellation>, <terms>Điều khoản đặt phòng</terms> và <privacy>Quyền riêng tư</privacy> của khách sạn.",
+        "consentChangedWithDeposit": "Tôi đã đọc và đồng ý với giá, điều kiện đặt cọc và các điều kiện mới, cùng <cancellation>Chính sách hủy</cancellation>, <terms>Điều khoản đặt phòng</terms> và <privacy>Quyền riêng tư</privacy> của khách sạn.",
+        "consentRequired": "Chọn ô đồng ý để tiếp tục."
+      },
+      "actions": {
+        "start": "Tiếp tục đặt phòng",
+        "continue": "Tiếp tục xem lại",
+        "backToRooms": "Quay lại chọn phòng",
+        "backToEdit": "Quay lại chỉnh sửa",
+        "edit": "Chỉnh sửa",
+        "submitInstant": "Đặt phòng",
+        "submitRequest": "Gửi yêu cầu",
+        "newQuote": "Lấy báo giá mới",
+        "newTerms": "Xem giá và điều kiện mới",
+        "check": "Kiểm tra lại",
+        "resend": "Gửi lại",
+        "retry": "Thử lại",
+        "retryAfter": "Thử lại sau {seconds} giây",
+        "bookAnother": "Đặt thêm",
+        "viewResult": "Xem kết quả đặt phòng",
+        "contact": "Liên hệ khách sạn",
+        "manageBooking": "Xem đặt phòng của tôi",
+        "home": "Về trang chủ",
+        "viewRooms": "Xem phòng khác",
+        "selectRooms": "Chọn phòng",
+        "copy": "Sao chép {label}",
+        "copied": "Đã sao chép"
+      },
+      "processing": {
+        "sendingTitle": "Đang gửi đặt phòng…",
+        "sendingRequestTitle": "Đang gửi yêu cầu…",
+        "checkingTitle": "Đang kiểm tra kết quả…",
+        "description": "Chúng tôi đang gửi thông tin đặt phòng của bạn tới khách sạn.",
+        "checkingDescription": "Chúng tôi đang hỏi khách sạn về kết quả đặt phòng.",
+        "keepOpen": "Vui lòng không đóng trang, không bấm Quay lại và không gửi lại, để tránh đặt trùng.",
+        "checkingKeep": "Vui lòng chờ trong giây lát.",
+        "note": "Trang sẽ hiện kết quả ngay khi có."
+      },
+      "result": {
+        "confirmedTitle": "Đặt phòng thành công!",
+        "confirmedThanks": "Cảm ơn bạn đã đặt phòng tại {hotel}.",
+        "confirmedText": "Đặt phòng của bạn đã được xác nhận.",
+        "confirmedDepositText": "Đặt phòng của bạn đã được xác nhận. Vui lòng chuyển khoản đặt cọc theo thông tin bên dưới.",
+        "cancelPendingTitle": "Đặt phòng đang chờ hủy",
+        "requestTitle": "Đã tiếp nhận yêu cầu đặt phòng",
+        "requestBadge": "Chờ khách sạn xác nhận",
+        "requestThanks": "Cảm ơn bạn đã gửi yêu cầu đặt phòng tại {hotel}.",
+        "requestNotice": "Yêu cầu chưa được xác nhận và phòng chưa được giữ.",
+        "nextTitle": "Các bước tiếp theo",
+        "nextReview": "Khách sạn xem xét yêu cầu và tình trạng phòng.",
+        "nextConfirm": "Bạn chỉ có đặt phòng khi khách sạn đã xác nhận.",
+        "nextKeep": "Hãy lưu mã đặt phòng và liên hệ khách sạn nếu cần hỗ trợ.",
+        "hotel": "Khách sạn",
+        "reference": "Mã đặt phòng",
+        "status": "Trạng thái",
+        "statusConfirmed": "Đã xác nhận",
+        "statusAwaitingDeposit": "Chờ đặt cọc",
+        "statusDepositOverdue": "Quá hạn đặt cọc",
+        "statusCancelPending": "Chờ hủy",
+        "statusPendingApproval": "Chờ xác nhận",
+        "keepReference": "Hãy lưu lại mã đặt phòng của bạn.",
+        "help": "Nếu cần hỗ trợ, vui lòng liên hệ khách sạn.",
+        "deposit": {
+          "title": "Thông tin đặt cọc",
+          "none": "Không yêu cầu đặt cọc.",
+          "unknown": "Chưa có thông tin đặt cọc. Vui lòng liên hệ khách sạn để xác nhận.",
+          "amount": "Số tiền đặt cọc",
+          "deadlineLabel": "Hạn chuyển khoản",
+          "deadline": "Trước {deadline} (giờ khách sạn)",
+          "timeZoneLabel": "Múi giờ khách sạn",
+          "graceEnds": "Thời gian gia hạn đến {deadline} (giờ khách sạn)",
+          "overdue": "Đã quá hạn chuyển khoản. Khách sạn còn nhận tiền cọc đến {deadline} (giờ khách sạn).",
+          "cancelPending": "Đã hết thời hạn thanh toán. Hệ thống đang kiểm tra trạng thái thanh toán của bạn. Nếu bạn đã chuyển khoản, vui lòng không chuyển thêm tiền.",
+          "autoCancel": "Nếu khách sạn chưa nhận được tiền cọc trước khi hết thời gian gia hạn, đặt phòng sẽ tự hủy.",
+          "transferTitle": "Thông tin chuyển khoản",
+          "bank": "Ngân hàng",
+          "accountNumber": "Số tài khoản",
+          "accountHolder": "Chủ tài khoản",
+          "branch": "Chi nhánh",
+          "transferReference": "Nội dung chuyển khoản",
+          "exactReference": "Vui lòng ghi đúng nội dung chuyển khoản: {reference}"
+        },
+        "unverified": {
+          "title": "Chưa xác minh được trạng thái hiện tại",
+          "text": "Chúng tôi chưa lấy được trạng thái mới nhất của đặt phòng từ khách sạn.",
+          "badge": "Chưa xác minh",
+          "doNotRebook": "Vui lòng không đặt lại. Hãy kiểm tra lại hoặc liên hệ khách sạn."
+        }
+      },
+      "expired": {
+        "title": "Báo giá đã hết hạn",
+        "description": "Báo giá này không còn hiệu lực. Vui lòng lấy báo giá mới để tiếp tục.",
+        "note": "Giá, chính sách và tình trạng phòng có thể đã thay đổi.",
+        "needTitle": "Cần lấy báo giá mới",
+        "needDescription": "Thông tin bạn đã nhập vẫn được giữ trên trang này.",
+        "newTitle": "Đã có báo giá mới",
+        "newTotal": "Tổng mới: {total}",
+        "oldTotal": "Giá theo báo giá trước đó: {total}",
+        "changed": "Giá hoặc điều kiện đã khác báo giá trước. Vui lòng xem lại."
+      },
+      "changes": {
+        "titlePrice": "Giá đã thay đổi",
+        "titleMode": "Cách xác nhận đặt phòng đã thay đổi",
+        "titleCancellation": "Chính sách hủy đã thay đổi",
+        "titlePolicy": "Chính sách hoặc điều khoản đã thay đổi",
+        "titleDeposit": "Điều kiện đặt cọc đã thay đổi",
+        "titleMany": "Giá và chính sách đã thay đổi",
+        "description": "Giá hoặc điều kiện đặt phòng đã được cập nhật. Vui lòng xem thông tin mới và đồng ý lại trước khi đặt.",
+        "compareTitle": "So sánh thông tin",
+        "previous": "Thông tin trước đó",
+        "current": "Thông tin mới",
+        "newTotal": "Tổng mới",
+        "mode": "Cách xác nhận",
+        "previousMode": "Cách xác nhận trước đó",
+        "currentMode": "Cách xác nhận mới",
+        "unchanged": "Phòng, ngày lưu trú và số khách không thay đổi.",
+        "same": "Không thay đổi"
+      },
+      "unavailable": {
+        "titleSoldOut": "Loại phòng không còn đủ",
+        "titleNotPublished": "Loại phòng không còn nhận đặt",
+        "titleCapacity": "Không đủ chỗ cho số khách",
+        "titleStayRule": "Chưa đáp ứng quy định lưu trú",
+        "titleOther": "Chưa đặt được phòng",
+        "suggestionTitle": "Gợi ý tiếp theo",
+        "suggestion": "Vui lòng quay lại chọn phòng. Nếu cần hỗ trợ, hãy liên hệ khách sạn."
+      },
+      "refused": {
+        "quoteExpired": "Báo giá đã hết hạn.",
+        "quoteInvalid": "Báo giá không còn dùng được.",
+        "priceChanged": "Giá đã thay đổi.",
+        "priceChangedTotal": "Giá đã thay đổi. Tổng mới là {total}.",
+        "modeChanged": "Cách xác nhận đặt phòng đã thay đổi.",
+        "policyChanged": "Chính sách hủy, điều khoản đặt phòng hoặc chính sách quyền riêng tư đã thay đổi. Vui lòng xem lại nội dung mới.",
+        "depositChanged": "Điều kiện đặt cọc đã thay đổi. Vui lòng xem lại điều kiện mới.",
+        "soldOut": "Một loại phòng đã chọn không còn đủ phòng.",
+        "soldOutRoom": "{room} không còn đủ phòng.",
+        "notPublished": "Một loại phòng đã chọn không còn nhận đặt trực tuyến.",
+        "capacity": "Các phòng đã chọn không đủ chỗ cho số khách.",
+        "other": "Chưa đặt được phòng theo báo giá này.",
+        "nothingBooked": "Chưa có đặt phòng nào được tạo.",
+        "badge": "Chưa đặt được"
+      },
+      "recovery": {
+        "title": "Chưa xác định được kết quả đặt phòng",
+        "badgeChecking": "Đang kiểm tra",
+        "doNotRebookTitle": "Vui lòng không đặt phòng mới",
+        "doNotRebook": "Để tránh đặt trùng, hãy bấm “Kiểm tra lại” hoặc liên hệ khách sạn.",
+        "doNotRebookLost": "Để tránh đặt trùng, vui lòng liên hệ khách sạn.",
+        "nextTitle": "Bạn có thể làm gì?",
+        "nextCheck": "Bấm “Kiểm tra lại” để cập nhật kết quả.",
+        "nextContact": "Nếu vẫn chưa có kết quả, vui lòng liên hệ khách sạn.",
+        "nextNew": "Chỉ đặt phòng mới khi đã xác định lượt đặt này không được tạo.",
+        "reasons": {
+          "pending": "Một lượt đặt trước đó chưa có kết quả.",
+          "unknown": "Kết nối có thể đã gián đoạn khi gửi. Chưa biết đặt phòng đã được tạo hay chưa.",
+          "retryable": "Chưa ghi nhận được kết quả. Bạn có thể gửi lại đúng thông tin vừa gửi; thao tác này không tạo thêm đặt phòng khác.",
+          "retryableAfterReload": "Chưa ghi nhận được kết quả và trang không còn thông tin bạn đã gửi. Vui lòng chờ ít phút rồi kiểm tra lại, hoặc liên hệ khách sạn.",
+          "exhausted": "Không thể gửi lại thêm. Vui lòng liên hệ khách sạn trước khi đặt phòng mới.",
+          "lost": "Trang này không còn kiểm tra được lượt đặt. Vui lòng liên hệ khách sạn trước khi đặt phòng mới."
+        }
+      },
+      "notices": {
+        "previousBooked": "Bạn vừa đặt phòng trên trình duyệt này. Chỉ đặt thêm nếu bạn muốn có thêm một đặt phòng.",
+        "newQuoteExpired": "Báo giá đã hết hạn. Lấy báo giá mới để tiếp tục.",
+        "newQuoteUsed": "Báo giá này đã được dùng. Lấy báo giá mới để đặt tiếp.",
+        "notBooked": "Lượt đặt trước không tạo đặt phòng nào. Lấy báo giá mới để đặt lại.",
+        "stayPast": "Ngày nhận phòng đã qua. Chọn ngày khác và tìm lại.",
+        "superseded": "Lượt đặt này đã được thay bằng một lượt khác. Vui lòng kiểm tra thông tin trước khi gửi.",
+        "challenge": {
+          "failed": {
+            "title": "Chưa gửi đặt phòng",
+            "description": "Xác minh không thành công. Thông tin của bạn vẫn còn; vui lòng xác minh lại rồi gửi lại."
+          },
+          "unavailable": {
+            "title": "Chưa gửi đặt phòng",
+            "description": "Hiện không xác minh được nên yêu cầu chưa được gửi. Thông tin của bạn vẫn còn; vui lòng thử lại sau hoặc liên hệ khách sạn."
+          }
+        }
+      },
+      "states": {
+        "closed": {
+          "badge": "Tạm ngừng đặt phòng",
+          "title": "Tạm ngừng nhận đặt phòng trực tuyến",
+          "description": "Khách sạn đang tạm ngừng nhận đặt phòng trực tuyến. Vui lòng quay lại sau hoặc liên hệ khách sạn."
+        },
+        "outage": {
+          "badge": "Gián đoạn",
+          "title": "Tạm thời gián đoạn",
+          "description": "Chưa thực hiện được thao tác. Vui lòng thử lại sau ít phút.",
+          "dataKept": "Thông tin bạn đã nhập vẫn được giữ trên trang này.",
+          "resultNote": "Nếu bạn vừa gửi đặt phòng, đừng đặt lại. Hãy thử lại hoặc liên hệ khách sạn."
+        },
+        "limited": {
+          "badge": "Giới hạn thao tác",
+          "title": "Bạn đã thao tác quá nhiều",
+          "description": "Vui lòng chờ hết thời gian đếm rồi thử lại."
+        },
+        "noSelection": {
+          "badge": "Chưa chọn phòng",
+          "title": "Vui lòng chọn phòng trước",
+          "description": "Chọn phòng và xem giá để tiếp tục đặt phòng."
+        },
+        "noResult": {
+          "badge": "Chưa có dữ liệu",
+          "title": "Không có kết quả để hiển thị",
+          "description": "Chưa có lượt đặt phòng nào để hiển thị."
+        },
+        "support": {
+          "title": "Thông tin hỗ trợ",
+          "description": "Nếu cần hỗ trợ đặt phòng, vui lòng liên hệ khách sạn.",
+          "phone": "Điện thoại",
+          "email": "Email",
+          "hours": "Giờ hỗ trợ"
+        }
+      },
+      "concluded": {
+        "usedTitle": "Báo giá đã được dùng",
+        "notBookedTitle": "Chưa có đặt phòng nào được tạo",
+        "stayPastTitle": "Ngày nhận phòng đã qua"
+      }
     }
   },
   "home": {
-    "search": {
-      "title": "Tìm phòng",
-      "checkIn": "Ngày nhận phòng",
-      "checkOut": "Ngày trả phòng",
-      "guests": "Số khách",
-      "selectDate": "Chọn ngày",
-      "selectGuests": "Chọn số khách",
-      "submit": "Tìm phòng",
-      "unavailable": "Đặt phòng trực tuyến chưa khả dụng."
-    },
     "highlights": {
       "title": "Điểm nổi bật"
     },
@@ -189,9 +582,9 @@
   "gallery": {
     "title": "Thư viện ảnh",
     "description": "Hình ảnh tại {hotel}.",
-    "eyebrow": "Thư viện của chúng tôi",
-    "heading": "Một thoáng {hotel}",
-    "lead": "Không gian và khoảnh khắc tại {hotel}.",
+    "eyebrow": "Khám phá không gian",
+    "heading": "Một thoáng bình yên",
+    "lead": "Cảm nhận vẻ đẹp của thiên nhiên và không gian nghỉ dưỡng qua từng khung hình.",
     "all": "Tất cả",
     "filterLabel": "Lọc ảnh theo danh mục",
     "count": "{count, plural, other {# ảnh}}",
@@ -208,14 +601,17 @@
       "eyebrow": "Câu chuyện của chúng tôi"
     },
     "stay": {
-      "eyebrow": "Sự hiếu khách"
+      "eyebrow": "Sự hiếu khách",
+      "cta": "Khám phá phòng nghỉ"
     },
     "empty": {
       "title": "Khách sạn chưa công bố nội dung này",
       "description": "Vui lòng liên hệ khách sạn để biết thêm thông tin."
     },
     "features": {
-      "title": "Đặc trưng khách sạn"
+      "eyebrow": "Điều tạo nên sự khác biệt",
+      "title": "Tận hưởng kỳ nghỉ theo cách của bạn",
+      "description": "Những điều giản dị tạo nên trải nghiệm đáng nhớ tại {hotel}."
     }
   },
   "location": {
@@ -260,6 +656,554 @@
     "unavailable": {
       "title": "Chưa tải được thông tin vị trí",
       "description": "Vui lòng thử lại sau ít phút."
+    }
+  },
+  "contact": {
+    "title": "Liên hệ",
+    "eyebrow": "Liên lạc",
+    "description": "Chúng tôi sẵn sàng giúp bạn chuẩn bị kỳ nghỉ tuyệt vời tại {hotel}.",
+    "intro": {
+      "eyebrow": "Liên hệ với chúng tôi"
+    },
+    "details": {
+      "address": "Địa chỉ",
+      "phone": "Điện thoại",
+      "email": "Email",
+      "hours": "Giờ lễ tân"
+    },
+    "form": {
+      "title": "Gửi lời nhắn cho chúng tôi",
+      "description": "Điền thông tin bên dưới, chúng tôi sẽ phản hồi sớm nhất có thể.",
+      "fullName": "Họ và tên",
+      "fullNamePlaceholder": "Họ và tên của bạn",
+      "email": "Email",
+      "emailPlaceholder": "Địa chỉ email của bạn",
+      "subject": "Chủ đề",
+      "subjectPlaceholder": "Chọn chủ đề",
+      "message": "Nội dung",
+      "messagePlaceholder": "Bạn cần hỗ trợ điều gì?",
+      "submit": "Gửi lời nhắn",
+      "privacy": "Thông tin bạn gửi chỉ được dùng để phản hồi liên hệ này.",
+      "privacyLink": "Xem chính sách quyền riêng tư (mở tab mới)",
+      "noscript": "Trình duyệt đang tắt JavaScript nên chưa gửi được biểu mẫu. Vui lòng gọi hoặc gửi email cho khách sạn."
+    },
+    "subjects": {
+      "BOOKING": "Đặt phòng",
+      "ROOMS": "Phòng và tiện nghi",
+      "EXISTING_BOOKING": "Đặt phòng đã có",
+      "DIRECTIONS": "Đường đi và gợi ý địa phương",
+      "OTHER": "Khác"
+    },
+    "errors": {
+      "fullName": {
+        "required": "Nhập họ và tên.",
+        "length": "Họ và tên tối đa {max} ký tự.",
+        "format": "Họ và tên chưa hợp lệ."
+      },
+      "email": {
+        "required": "Nhập địa chỉ email.",
+        "length": "Địa chỉ email quá dài.",
+        "format": "Địa chỉ email chưa đúng, ví dụ ten@example.com."
+      },
+      "subject": {
+        "required": "Chọn chủ đề.",
+        "length": "Chọn chủ đề.",
+        "format": "Chọn chủ đề."
+      },
+      "message": {
+        "required": "Nhập nội dung.",
+        "length": "Nội dung cần từ {min} đến {max} ký tự.",
+        "format": "Nội dung chưa hợp lệ."
+      }
+    },
+    "result": {
+      "accepted": {
+        "title": "Đã nhận lời nhắn của bạn",
+        "description": "Khách sạn sẽ trả lời qua email bạn đã nhập.",
+        "again": "Gửi lời nhắn khác"
+      },
+      "invalid": {
+        "title": "Chưa gửi được lời nhắn",
+        "description": "Vui lòng kiểm tra lại thông tin rồi gửi lại."
+      },
+      "blocked": {
+        "title": "Chưa gửi được lời nhắn",
+        "description": "Vui lòng thử lại, hoặc gọi, gửi email cho khách sạn."
+      },
+      "conflict": {
+        "title": "Chưa gửi được lời nhắn",
+        "description": "Vui lòng bấm gửi lại."
+      },
+      "limited": {
+        "title": "Chưa gửi được lời nhắn",
+        "description": "Hiện nhận quá nhiều lời nhắn. Vui lòng thử lại sau ít phút, hoặc gọi, gửi email cho khách sạn."
+      },
+      "unavailable": {
+        "title": "Chưa gửi được lời nhắn",
+        "description": "Biểu mẫu tạm thời không nhận được lời nhắn. Vui lòng gọi hoặc gửi email cho khách sạn."
+      },
+      "unknown": {
+        "title": "Chưa xác nhận được lời nhắn",
+        "description": "Chưa xác nhận được khách sạn đã nhận lời nhắn. Bạn có thể bấm gửi lại; sẽ không tạo lời nhắn thứ hai."
+      },
+      "challenge-failed": {
+        "title": "Chưa gửi lời nhắn",
+        "description": "Xác minh không thành công. Vui lòng xác minh lại rồi gửi lại."
+      },
+      "challenge-unavailable": {
+        "title": "Chưa gửi lời nhắn",
+        "description": "Hiện không xác minh được nên lời nhắn chưa được gửi. Vui lòng thử lại sau hoặc liên hệ khách sạn."
+      }
+    },
+    "direct": {
+      "title": "Liên hệ trực tiếp",
+      "description": "Gọi điện hoặc gửi email cho khách sạn.",
+      "call": "Gọi điện",
+      "email": "Gửi email"
+    },
+    "support": {
+      "title": "Hỗ trợ khách hàng"
+    },
+    "unavailable": {
+      "title": "Chưa đọc được nội dung trang Liên hệ",
+      "description": "Vui lòng thử lại sau ít phút."
+    }
+  },
+  "policies": {
+    "eyebrow": "Chính sách",
+    "privacy": {
+      "title": "Chính sách quyền riêng tư",
+      "description": "Chính sách quyền riêng tư của {hotel}."
+    },
+    "terms": {
+      "title": "Điều khoản và điều kiện",
+      "description": "Điều khoản và điều kiện của {hotel}."
+    },
+    "cancellation": {
+      "title": "Chính sách hủy",
+      "description": "Chính sách hủy đặt phòng của {hotel}.",
+      "bookingNote": "Chính sách này áp dụng cho đặt phòng mới. Đặt phòng đã có theo điều khoản ghi nhận cho đặt phòng đó; vui lòng liên hệ khách sạn nếu cần xác nhận."
+    },
+    "empty": {
+      "title": "Khách sạn chưa công bố nội dung này.",
+      "description": "Vui lòng liên hệ khách sạn để biết thêm."
+    },
+    "others": "Chính sách khác",
+    "help": "Cần hỏi thêm?"
+  },
+  "search": {
+    "title": "Tìm phòng",
+    "checkIn": "Ngày nhận phòng",
+    "checkOut": "Ngày trả phòng",
+    "guests": "Số khách",
+    "selectDate": "Chọn ngày",
+    "submit": "Tìm phòng",
+    "check": "Xem phòng trống",
+    "searching": "Đang tìm phòng…",
+    "guestsValue": "{adults} người lớn, {children} trẻ em",
+    "adults": "Người lớn",
+    "children": "Trẻ em",
+    "range": "Từ {min} đến {max}",
+    "decrease": "Giảm {label}",
+    "increase": "Tăng {label}",
+    "pickerTitle": "Chọn ngày",
+    "pickHint": "Chọn ngày nhận phòng, rồi ngày trả phòng",
+    "previousMonth": "Tháng trước",
+    "nextMonth": "Tháng sau",
+    "monthCaption": "Tháng {month}, {year}",
+    "nights": "{count, plural, other {# đêm}}",
+    "chosen": "Đã chọn: {value}",
+    "clear": "Xóa",
+    "done": "Xong",
+    "errors": {
+      "checkInRequired": "Chọn ngày nhận phòng.",
+      "checkInPast": "Ngày nhận phòng đã qua. Chọn ngày khác.",
+      "checkInInvalid": "Ngày nhận phòng không hợp lệ.",
+      "checkOutRequired": "Chọn ngày trả phòng.",
+      "checkOutOrder": "Chọn ngày trả phòng sau ngày nhận phòng.",
+      "checkOutTooLong": "Một lần đặt tối đa {count} đêm.",
+      "checkOutInvalid": "Ngày trả phòng không hợp lệ.",
+      "adults": "Số người lớn từ 1 đến 20.",
+      "children": "Số trẻ em từ 0 đến 20."
+    }
+  },
+  "manageBooking": {
+    "pageTitle": {
+      "lookup": "Quản lý đặt phòng",
+      "booking": "Đặt phòng của bạn"
+    },
+    "hero": {
+      "eyebrow": "Đặt phòng của tôi",
+      "title": "Quản lý đặt phòng",
+      "description": "Xem trạng thái và chi tiết đặt phòng của bạn."
+    },
+    "lookup": {
+      "title": "Tìm đặt phòng của bạn",
+      "description": "Nhập mã đặt phòng và email để nhận liên kết xem đặt phòng.",
+      "reference": "Mã đặt phòng",
+      "referencePlaceholder": "VD: 7K3M9Q2XDA",
+      "email": "Email đặt phòng",
+      "emailPlaceholder": "VD: khach@example.com",
+      "submit": "Gửi liên kết xem đặt phòng",
+      "referenceHint": "Mã gồm 10 ký tự trong email về đặt phòng của bạn. Không có mã này, vui lòng liên hệ khách sạn.",
+      "haveLink": "Đã có email chứa liên kết? Hãy mở liên kết trong email để xem đặt phòng.",
+      "resume": "Xem đặt phòng đang mở",
+      "support": "Cần hỗ trợ? Liên hệ khách sạn.",
+      "noscript": "Trang này cần JavaScript. Vui lòng bật JavaScript hoặc liên hệ khách sạn.",
+      "errors": {
+        "reference": {
+          "required": "Nhập mã đặt phòng.",
+          "invalid": "Mã gồm 10 ký tự chữ và số.",
+          "tooLong": "Mã đặt phòng quá dài."
+        },
+        "email": {
+          "required": "Nhập email.",
+          "invalid": "Email chưa đúng dạng.",
+          "tooLong": "Email quá dài."
+        }
+      },
+      "problems": {
+        "limited": "Bạn thao tác quá nhanh. Vui lòng chờ hết thời gian đếm rồi thử lại.",
+        "unavailable": "Chưa thực hiện được lúc này. Vui lòng thử lại sau.",
+        "unknown": "Chưa chắc yêu cầu đã được nhận. Hãy kiểm tra email trước khi gửi lại."
+      }
+    },
+    "guide": {
+      "eyebrow": "Trạng thái đặt phòng",
+      "title": "Hiểu trạng thái đặt phòng",
+      "description": "Các trạng thái thường gặp và ý nghĩa.",
+      "cards": {
+        "PENDING_APPROVAL": "Khách sạn đã nhận yêu cầu của bạn và chưa xác nhận.",
+        "CONFIRMED": "Đặt phòng của bạn tại {hotel} đã được xác nhận.",
+        "REJECTED": "Yêu cầu đặt phòng không được chấp nhận.",
+        "CANCELLED": "Đặt phòng đã được hủy.",
+        "EXPIRED": "Yêu cầu đặt phòng không được xác nhận trong thời hạn và đã hết hạn."
+      }
+    },
+    "sent": {
+      "title": "Vui lòng kiểm tra email của bạn",
+      "description": "Nếu mã đặt phòng và email khớp với một đặt phòng, liên kết xem chi tiết đặt phòng sẽ được gửi tới email đó.",
+      "notesTitle": "Lưu ý",
+      "spam": "Vui lòng kiểm tra cả hộp thư rác hoặc Quảng cáo.",
+      "sender": "Chỉ mở liên kết từ email của {hotel}.",
+      "once": "Liên kết chỉ dùng một lần và sớm hết hạn.",
+      "wait": "Email có thể mất vài phút.",
+      "emailLanguage": "Email hiện được gửi bằng tiếng Việt.",
+      "back": "Quay lại trang Quản lý đặt phòng",
+      "missing": "Không nhận được email? Vui lòng liên hệ khách sạn để được hỗ trợ."
+    },
+    "link": {
+      "title": "Xác minh truy cập",
+      "description": "Bạn đang truy cập trang quản lý đặt phòng của {hotel}. Vui lòng xác nhận để xem thông tin đặt phòng của bạn.",
+      "safeTitle": "Liên kết an toàn",
+      "safeText": "Liên kết chỉ dùng được một lần và dành riêng cho bạn. Đừng chia sẻ với người khác.",
+      "sessionTitle": "Phiên truy cập tạm thời",
+      "sessionText": "Sau khi xác nhận, bạn có thể xem và quản lý đặt phòng trong tối đa 20 phút.",
+      "ignoreTitle": "Nếu bạn không thực hiện yêu cầu này",
+      "ignoreText": "Bạn có thể đóng trang này.",
+      "confirm": "Xác nhận truy cập",
+      "opening": "Đang mở…",
+      "home": "Quay lại trang chủ",
+      "support": "Cần hỗ trợ? Liên hệ khách sạn."
+    },
+    "contact": {
+      "phone": "Điện thoại",
+      "email": "Email",
+      "page": "Liên hệ khách sạn"
+    },
+    "actions": {
+      "retry": "Thử lại",
+      "retryAfter": "Thử lại sau {seconds} giây",
+      "newLink": "Xin liên kết mới",
+      "requestLink": "Yêu cầu liên kết",
+      "refresh": "Cập nhật",
+      "check": "Kiểm tra lại",
+      "resend": "Gửi lại yêu cầu hủy",
+      "cancel": "Hủy đặt phòng",
+      "viewRooms": "Xem phòng",
+      "close": "Đóng phiên truy cập",
+      "closeNote": "Đóng phiên trên trình duyệt này.",
+      "closeFailed": "Chưa đóng được phiên. Vui lòng thử lại.",
+      "loadOpen": "Tải đặt phòng đang mở"
+    },
+    "states": {
+      "loading": "Đang tải đặt phòng…",
+      "invalid": {
+        "badge": "Liên kết",
+        "title": "Liên kết này không dùng được",
+        "description": "Hãy yêu cầu liên kết mới."
+      },
+      "unknown": {
+        "badge": "Chưa rõ",
+        "title": "Chưa mở được đặt phòng",
+        "description": "Hãy mở lại liên kết trong email hoặc xin liên kết mới."
+      },
+      "limited": {
+        "badge": "Giới hạn thao tác",
+        "title": "Bạn thao tác quá nhanh",
+        "description": "Vui lòng chờ hết thời gian đếm rồi thử lại."
+      },
+      "unavailable": {
+        "badge": "Gián đoạn",
+        "title": "Chưa thực hiện được lúc này",
+        "description": "Vui lòng thử lại sau."
+      },
+      "unverified": {
+        "badge": "Chưa xác minh",
+        "title": "Chưa xác minh trên trình duyệt này",
+        "description": "Hãy yêu cầu liên kết để xem đặt phòng."
+      },
+      "expired": {
+        "badge": "Hết phiên",
+        "title": "Phiên xem đã hết",
+        "description": "Hãy yêu cầu liên kết mới."
+      },
+      "closed": {
+        "badge": "Đã đóng",
+        "title": "Đã đóng phiên",
+        "description": "Đã đóng phiên trên trình duyệt này."
+      },
+      "detailUnavailable": {
+        "badge": "Gián đoạn",
+        "title": "Chưa xem được đặt phòng lúc này",
+        "description": "Vui lòng thử lại sau."
+      },
+      "superseded": {
+        "badge": "Đã đổi đặt phòng",
+        "title": "Trình duyệt đang mở một đặt phòng khác",
+        "description": "Chưa hủy gì."
+      }
+    },
+    "status": {
+      "request-waiting": {
+        "title": "Yêu cầu đang chờ xác nhận",
+        "text": "Khách sạn đã nhận yêu cầu của bạn và chưa xác nhận. Phòng chưa được giữ."
+      },
+      "request-overdue": {
+        "title": "Yêu cầu đã quá thời hạn xử lý",
+        "text": "Vui lòng liên hệ khách sạn. Phòng chưa được giữ."
+      },
+      "confirmed": {
+        "title": "Đặt phòng đã xác nhận",
+        "text": "Đặt phòng của bạn đã được {hotel} xác nhận."
+      },
+      "deposit-awaiting": {
+        "title": "Đặt phòng đã xác nhận",
+        "text": "Đặt phòng đang chờ đặt cọc."
+      },
+      "deposit-grace": {
+        "title": "Đặt phòng đã xác nhận",
+        "text": "Đã quá hạn đặt cọc, đang trong thời gian gia hạn."
+      },
+      "deposit-cancel-pending": {
+        "title": "Đặt phòng đang chờ hủy",
+        "text": "Đã hết thời gian nhận tiền cọc. Vui lòng liên hệ khách sạn."
+      },
+      "deposit-paid": {
+        "title": "Đặt phòng đã xác nhận",
+        "text": "Đặt phòng của bạn đã được {hotel} xác nhận."
+      },
+      "rejected": {
+        "title": "Yêu cầu không được chấp nhận",
+        "text": "Yêu cầu đặt phòng không được chấp nhận."
+      },
+      "expired": {
+        "title": "Yêu cầu đã hết hạn",
+        "text": "Yêu cầu đặt phòng đã hết hạn."
+      },
+      "cancelled": {
+        "title": "Đặt phòng đã hủy",
+        "text": "Đặt phòng đã được hủy."
+      },
+      "cancelled-deposit-timeout": {
+        "title": "Đặt phòng đã hủy",
+        "text": "Đặt phòng đã bị hủy vì khách sạn chưa xác nhận đủ tiền cọc đúng hạn."
+      },
+      "checked-in": {
+        "title": "Đã nhận phòng",
+        "text": "Bạn đã nhận phòng."
+      },
+      "checked-out": {
+        "title": "Đã trả phòng",
+        "text": "Kỳ lưu trú đã kết thúc."
+      },
+      "no-show": {
+        "title": "Không đến nhận phòng",
+        "text": "Đặt phòng được ghi nhận là không đến nhận phòng."
+      },
+      "cancel-success": {
+        "title": "Đã hủy đặt phòng",
+        "text": "Khách sạn đã ghi nhận hủy đặt phòng của bạn. Hãy giữ mã đặt phòng nếu cần liên hệ."
+      }
+    },
+    "detail": {
+      "crumb": "Thông tin đặt phòng",
+      "title": "Thông tin đặt phòng",
+      "subtitle": "Quản lý và xem chi tiết đặt phòng của bạn.",
+      "requestTitle": "Thông tin yêu cầu đặt phòng",
+      "requestSubtitle": "Chi tiết yêu cầu đặt phòng của bạn.",
+      "switched": "Trình duyệt đang mở một đặt phòng khác.",
+      "reference": "Mã đặt phòng",
+      "requestReference": "Mã yêu cầu",
+      "totalTitle": "Tổng thanh toán",
+      "requestTotalTitle": "Chi phí",
+      "total": "Tổng tiền",
+      "notesTitle": "Lưu ý",
+      "requestNote": "Đây là yêu cầu đặt phòng, chưa phải đặt phòng đã xác nhận.",
+      "requestChange": "Cần thay đổi hoặc rút yêu cầu, vui lòng liên hệ khách sạn.",
+      "infoTitle": "Thông tin đặt phòng",
+      "requestInfoTitle": "Thông tin yêu cầu",
+      "guestName": "Người liên hệ",
+      "status": "Trạng thái",
+      "freeCancellationUntil": "Hủy miễn phí đến",
+      "requestExpires": "Hạn xử lý yêu cầu",
+      "requestDecided": "Khách sạn xử lý lúc",
+      "time": "{time} (giờ khách sạn, {zone})",
+      "rooms": "Phòng",
+      "roomCount": "{count, plural, other {# phòng}}",
+      "viewRoom": "Xem chi tiết phòng",
+      "stayTitle": "Thông tin lưu trú",
+      "checkIn": "Nhận phòng",
+      "checkOut": "Trả phòng",
+      "nights": "Số đêm",
+      "nightCount": "{count, plural, other {# đêm}}",
+      "guests": "Số khách",
+      "adults": "{count, plural, other {# người lớn}}",
+      "children": "{count, plural, other {# trẻ em}}"
+    },
+    "deposit": {
+      "title": "Thông tin thanh toán",
+      "awaiting": {
+        "title": "Chờ đặt cọc",
+        "text": "Vui lòng chuyển khoản tiền đặt cọc để giữ đặt phòng."
+      },
+      "grace": {
+        "title": "Đang gia hạn thanh toán",
+        "text": "Đã quá hạn thanh toán. Đang trong thời gian gia hạn."
+      },
+      "cancelPending": {
+        "title": "Chờ hủy",
+        "text": "Đã hết thời hạn thanh toán. Hệ thống đang kiểm tra trạng thái thanh toán của bạn. Nếu bạn đã chuyển khoản, vui lòng không chuyển thêm tiền."
+      },
+      "paid": {
+        "title": "Đã đặt cọc",
+        "text": "Khách sạn đã xác nhận nhận tiền cọc."
+      },
+      "cancelled": {
+        "title": "Đã hủy do thiếu cọc",
+        "text": "Không chuyển khoản thêm."
+      },
+      "refundPending": "Khoản hoàn {amount} đang được xử lý.",
+      "refundCompleted": "Khách sạn đã ghi nhận hoàn {amount}.",
+      "detailsTitle": "Chi tiết khoản cọc",
+      "bookingTotal": "Tổng tiền đặt phòng",
+      "required": "Tiền đặt cọc",
+      "received": "Đã nhận",
+      "outstanding": "Còn thiếu",
+      "deadline": "Hạn thanh toán",
+      "graceEnds": "Hết gia hạn",
+      "time": "{time} (giờ khách sạn, {zone})",
+      "noDeadline": "Vui lòng liên hệ khách sạn để biết hạn thanh toán.",
+      "autoCancel": "Nếu khách sạn chưa xác nhận đủ tiền cọc đúng hạn, đặt phòng có thể bị hủy tự động.",
+      "noTransfer": "Vui lòng liên hệ khách sạn để nhận hướng dẫn chuyển khoản.",
+      "transferTitle": "Thông tin chuyển khoản",
+      "bank": "Ngân hàng",
+      "accountNumber": "Số tài khoản",
+      "accountHolder": "Chủ tài khoản",
+      "branch": "Chi nhánh",
+      "transferReference": "Nội dung chuyển khoản"
+    },
+    "policy": {
+      "title": "Chính sách hủy đặt phòng",
+      "available": "Có thể hủy đặt phòng",
+      "availableText": "Bạn có thể hủy đặt phòng này theo chính sách hủy đã chấp nhận.",
+      "unavailable": "Đặt phòng này không hủy trực tuyến được. Vui lòng liên hệ khách sạn.",
+      "show": "Xem chi tiết chính sách",
+      "hide": "Ẩn chính sách",
+      "none": "Vui lòng liên hệ khách sạn về điều kiện hủy của đặt phòng này.",
+      "viOnly": "Chính sách đã chấp nhận chỉ có bản tiếng Việt."
+    },
+    "cancel": {
+      "title": "Xác nhận hủy đặt phòng",
+      "question": "Bạn có chắc chắn muốn hủy đặt phòng này không?",
+      "reference": "Mã đặt phòng",
+      "room": "Phòng",
+      "stay": "Thời gian lưu trú",
+      "stayValue": "{checkIn} – {checkOut} ({nights, plural, other {# đêm}})",
+      "total": "Tổng tiền",
+      "warningTitle": "Lưu ý khi hủy đặt phòng",
+      "policyApplies": "Việc hủy áp dụng theo chính sách hủy của đặt phòng này.",
+      "transferWarning": "Nếu quý khách đã chuyển khoản tiền đặt cọc nhưng khách sạn chưa xác nhận thanh toán, vui lòng liên hệ khách sạn trước khi hủy đặt phòng.",
+      "irreversible": "Sau khi hủy thành công, bạn không thể hoàn tác.",
+      "policyTitle": "Chính sách hủy",
+      "policyNone": "Vui lòng liên hệ khách sạn về điều kiện hủy của đặt phòng này.",
+      "back": "Quay lại",
+      "confirm": "Xác nhận hủy",
+      "busy": "Đang hủy…"
+    },
+    "outcome": {
+      "success": {
+        "title": "Đã hủy đặt phòng",
+        "text": "Khách sạn đã ghi nhận hủy đặt phòng của bạn. Hãy giữ mã đặt phòng nếu cần liên hệ.",
+        "sessionEnded": "Phiên xem đã hết. Hãy yêu cầu liên kết mới nếu cần xem lại."
+      },
+      "pending": {
+        "title": "Yêu cầu hủy đang được xử lý",
+        "text": "Hãy kiểm tra lại sau ít phút."
+      },
+      "unknown": {
+        "title": "Chưa xác định được kết quả hủy",
+        "text": "Chưa xác định được đặt phòng đã hủy hay chưa. Hãy kiểm tra lại."
+      },
+      "refused": {
+        "title": "Chưa hủy được đặt phòng",
+        "windowPassed": "Đã quá thời hạn hủy miễn phí. Vui lòng liên hệ khách sạn.",
+        "notAvailable": "Đặt phòng này không hủy trực tuyến được. Vui lòng liên hệ khách sạn."
+      },
+      "limited": {
+        "title": "Bạn thao tác quá nhanh",
+        "text": "Lần này chưa gửi được yêu cầu hủy. Vui lòng chờ rồi thử lại.",
+        "wait": "Thử lại sau {seconds} giây."
+      },
+      "unavailable": {
+        "title": "Chưa thực hiện được lúc này",
+        "text": "Vui lòng thử lại sau."
+      }
+    }
+  },
+  "payment": {
+    "vietQr": {
+      "title": "Quét mã VietQR",
+      "amountLabel": "Số tiền còn thiếu",
+      "imageLabel": "Mã QR chuyển khoản, số tiền {amount}",
+      "verifyHolder": "Trước khi xác nhận, hãy kiểm tra tên chủ tài khoản hiển thị trên ứng dụng ngân hàng.",
+      "manualFallback": "Mã chỉ cho số tiền còn thiếu tại lần cập nhật gần nhất. Nếu không quét được, hãy dùng thông tin chuyển khoản trên trang.",
+      "save": "Lưu ảnh QR",
+      "saved": "Đã lưu ảnh QR.",
+      "saveFailed": "Không lưu được ảnh. Hãy chụp màn hình mã QR hoặc dùng thông tin chuyển khoản trên trang."
+    },
+    "depositWatch": {
+      "checking": "Đang tự động kiểm tra trạng thái thanh toán.",
+      "elsewhere": "Trạng thái thanh toán đang được tự động kiểm tra ở một tab khác.",
+      "manual": "Bấm \"Kiểm tra trạng thái\" để cập nhật trạng thái thanh toán.",
+      "ended": "Đã dừng tự động kiểm tra trạng thái thanh toán.",
+      "failed": "Chưa kiểm tra được trạng thái thanh toán lúc này. Mã QR tạm ẩn; điều này không có nghĩa là thanh toán không thành công.",
+      "noDuplicate": "Nếu bạn đã chuyển khoản, đừng chuyển lại: trạng thái sẽ cập nhật khi khách sạn ghi nhận khoản tiền.",
+      "check": "Kiểm tra trạng thái",
+      "retryAfter": "Thử lại sau {seconds} giây"
+    }
+  },
+  "antiBot": {
+    "waiting": "Hoàn tất bước xác minh để gửi.",
+    "expired": "Phiên xác minh đã hết hạn, đang xác minh lại.",
+    "retry": "Xác minh lại",
+    "error": {
+      "title": "Xác minh chưa thành công",
+      "description": "Vui lòng xác minh lại. Nếu vẫn không được, hãy liên hệ khách sạn."
+    },
+    "unavailable": {
+      "title": "Chưa xác minh được",
+      "description": "Hệ thống xác minh đang không hoạt động nên chưa gửi được. Vui lòng thử lại sau hoặc liên hệ khách sạn."
     }
   }
 }

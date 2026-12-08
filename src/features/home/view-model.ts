@@ -1,5 +1,6 @@
 // View model công bố của trang chủ. Tệp thuần: không import lớp PMS; template chỉ nhận các kiểu này.
 
+import type { AppLocale } from '@/i18n/locales'
 import { fallbackLang, type Localization } from '@/features/localization/content'
 import type { RoomCardData } from '@/features/rooms/view-model'
 import type { GalleryImage } from '@/features/website-config/gallery-view'
@@ -15,18 +16,18 @@ export type RoomsState = { kind: 'ready'; rooms: RoomHighlight[] } | { kind: 'er
 export type Amenity = {
   icon: string
   title: string
-  titleLang?: 'vi'
+  titleLang?: AppLocale
   description?: string
-  descriptionLang?: 'vi'
+  descriptionLang?: AppLocale
 }
 
 /** Điểm nổi bật: tiêu đề, và icon cùng mô tả ngắn khi PMS đã cấu hình. `icon` là khóa của PMS. */
 export type Highlight = {
   text: string
-  lang?: 'vi'
+  lang?: AppLocale
   icon?: string
   description?: string
-  descriptionLang?: 'vi'
+  descriptionLang?: AppLocale
 }
 
 export type HeroPicture = {
@@ -40,19 +41,19 @@ export type HeroPicture = {
 export type HomeContent = {
   hero: {
     title: string
-    titleLang?: 'vi'
+    titleLang?: AppLocale
     eyebrow?: string
-    eyebrowLang?: 'vi'
+    eyebrowLang?: AppLocale
     description?: string
-    descriptionLang?: 'vi'
+    descriptionLang?: AppLocale
     /** Chữ viết tay dưới mô tả; giữ xuống dòng của người nhập (tối đa 2 dòng). */
     slogan?: string
-    sloganLang?: 'vi'
+    sloganLang?: AppLocale
     image?: HeroPicture
   }
   highlights: Highlight[]
   about?: string
-  aboutLang?: 'vi'
+  aboutLang?: AppLocale
   /** Tiện ích đang hiển thị, theo thứ tự cấu hình, tối đa `AMENITY_LIMIT`; rỗng thì lưới không được dựng. */
   amenities: Amenity[]
   gallery: HomeImage[]
@@ -94,7 +95,7 @@ export type HomeSources = {
   /** Ngôn ngữ của `content` và các trường đang dùng bản gốc. */
   localization: Localization
   tagline?: string
-  taglineLang?: 'vi'
+  taglineLang?: AppLocale
   address?: string
   heroImage?: HeroPicture
   locationImageSrc?: string

@@ -1,13 +1,13 @@
 import type { RoomsTemplate } from '../../types'
+import { ResultsView } from '../booking/ResultsView'
 import { HomeUnavailable } from '../home/HomeUnavailable'
-import { CatalogLoading } from './CatalogLoading'
 import { MoreRooms, MoreRoomsLoading } from './MoreRooms'
 import { RoomDetailView } from './RoomDetailView'
 import { RoomsCatalog } from './RoomsCatalog'
 
 export const rooms: RoomsTemplate = {
   Catalog: RoomsCatalog,
-  CatalogLoading,
+  Results: ResultsView,
   Detail: RoomDetailView,
   MoreRooms,
   MoreRoomsLoading,

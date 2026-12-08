@@ -7,6 +7,8 @@ Bộ tài liệu V2A dành cho website công khai của khách sạn. Đọc đ�
 | [Đặc tả client](specs/client-specs.md) | Xác định phạm vi, hành vi đặt phòng, trạng thái giao diện và tiêu chí nghiệm thu. |
 | [Baseline frontend đã duyệt](specs/frontend/00-approved-baseline.md) | Tra công nghệ đã duyệt, đề xuất và chưa quyết định, sai lệch đã xác nhận và câu hỏi PO. Mọi task frontend dẫn tới tài liệu này. |
 | [Lộ trình triển khai frontend](specs/frontend/01-implementation-roadmap.md) | Xem hiện trạng, mockup, độ sẵn sàng hợp đồng, backlog frontend và thứ tự task. |
+| [Website V1: đối chiếu và đóng băng phạm vi](specs/WEB-FINAL/01-gap-reconciliation-and-scope-freeze.md) | Trạng thái hiện hành của FE-01…FE-11, phát hiện lịch sử đã đóng, backlog P0/P1/P2 và gói việc A1…A8 (2026-12-07). Ưu tiên hơn các bảng trạng thái cũ trong lộ trình. |
+| [Website V1: closeout A8](specs/WEB-FINAL/02-website-v1-closeout.md) | Năm lớp trạng thái (phát triển, bằng chứng nghiệm thu, phê duyệt cuối của PO, STAGING, sẵn sàng thương mại), khoảng trống còn lại, đề xuất xử lý Issue, nhóm commit và thứ tự triển khai (2026-12-07). Chưa phải phê duyệt thương mại |
 | [Kiến trúc client](coding-rules/client-architecture.md) | Chọn vị trí đặt mã, xác định trách nhiệm của template và feature, thiết kế hợp đồng API và triển khai theo domain. |
 | [Quy tắc frontend](coding-rules/frontend.md) | Viết hoặc review mã Next.js, TypeScript và Tailwind CSS. |
 | [Thiết kế giao diện](designs/README.md) | Mockup được duyệt, ảnh tham khảo và quy tắc ảnh chụp khi kiểm tra. |

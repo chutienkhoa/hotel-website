@@ -1,0 +1,26 @@
+# Allow list: only what the image build needs enters the context. Everything else stays out by default,
+# including .env*, .git, node_modules, .next, test output, mockups, tooling and agent folders.
+*
+!.nvmrc
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!next.config.ts
+!tsconfig.json
+!postcss.config.mjs
+!src
+!messages
+# Includes public/instance (instance images of this deployment, not tracked by Git).
+!public
+!scripts/prepare-instance-assets.mjs
+# JSON Schemas imported by src/lib/pms: a build input.
+!docs/development/contracts
+
+# Never part of the context, also inside the allowed folders.
+**/.env*
+**/.DS_Store
+**/*.pem
+**/*.key
+**/*.test.ts
+**/*.test.tsx
+src/test

@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl'
 import { buttonClass } from '@/components/ui/Button'
 import { StateView } from '@/components/ui/StateView'
 
-/** Tạm gián đoạn: không có dữ liệu khách sạn nào, không bản cũ (PO-4). Tải lại là liên kết thường. */
+/** Tạm gián đoạn: không có dữ liệu khách sạn nào, không có bản lưu nào dùng được (STG-WEB-BUG-03). Tải lại là liên kết thường. */
 export function Unavailable() {
   const t = useTranslations('states')
   return (

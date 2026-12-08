@@ -6,6 +6,9 @@ import { loadGallery } from './load-gallery'
 
 const pms = vi.hoisted(() => ({ getWebsiteContent: vi.fn() }))
 vi.mock('@/lib/pms', () => pms)
+// Địa chỉ khách của request đang dựng trang: loader phải đưa nó vào mọi lời gọi PMS (AC-F6-21).
+const CONTEXT = vi.hoisted(() => ({ clientIp: '203.0.113.7' }))
+vi.mock('@/lib/request/pms-context', () => ({ pagePmsContext: async () => CONTEXT }))
 
 const published = () => fixture('website-content.localized-en.gallery')
 
@@ -81,7 +84,7 @@ describe('loadGallery', () => {
       kind: 'ready',
       gallery: { categories: [], images: [] },
     })
-    expect(pms.getWebsiteContent).toHaveBeenCalledWith('vi')
+    expect(pms.getWebsiteContent).toHaveBeenCalledWith('vi', CONTEXT)
   })
 
   it.each([

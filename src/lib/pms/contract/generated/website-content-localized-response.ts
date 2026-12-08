@@ -23,9 +23,11 @@ export interface WebsiteContentLocalizedResponse {
         locale: 'en'
         fallbackFields: string[]
       }
+    | LocalizationV2
   gallery?: PublishedGallery
   about?: PublishedAbout
   location?: PublishedLocation
+  contact?: PublishedContact
 }
 /**
  * UI-01..UI-03: the published presentation text in one language. Every field is always present.
@@ -127,6 +129,14 @@ export interface WebsiteContentPublishedLocalized {
    * UI-02: one entry per highlight, in the same order. Optional: added after the other fields, a PMS build without it sends none.
    */
   highlightDetails?: HighlightDetail[]
+  /**
+   * WEB-I18N-01: the language of a legal text (the approved translation of the page language, else the Vietnamese original). Absent or null when there is no text.
+   */
+  privacyTextLocale?: 'vi' | 'en' | 'ja' | 'zh-CN' | 'ko' | null
+  /**
+   * WEB-I18N-01: the language of a legal text (the approved translation of the page language, else the Vietnamese original). Absent or null when there is no text.
+   */
+  termsTextLocale?: 'vi' | 'en' | 'ja' | 'zh-CN' | 'ko' | null
 }
 /**
  * UI-03: one visible hotel amenity, in display order. icon is a key of an open list; a client shows a general icon for a key it does not know.
@@ -142,6 +152,16 @@ export interface HotelAmenity {
 export interface HighlightDetail {
   icon: string | null
   description: string | null
+}
+/**
+ * WEB-I18N-01 (localizationVersion=2): the requested locale, the fields served in another language and the actual language of every non-empty text field.
+ */
+export interface LocalizationV2 {
+  locale: 'vi' | 'en' | 'ja' | 'zh-CN' | 'ko'
+  fallbackFields: string[]
+  fieldLocales: {
+    [k: string]: 'vi' | 'en' | 'ja' | 'zh-CN' | 'ko'
+  }
 }
 /**
  * FE-05 (hotel-website ADR 026): the published hotel photo gallery in one language, both lists in display order. Only in the answer asked for with include=gallery. A category without a photo is listed too; the website leaves its filter out. PMS limits: 8 categories, 48 photos.
@@ -308,4 +328,30 @@ export interface LocationClosing {
   title: string | null
   body: string | null
   image: AboutPhoto | null
+}
+/**
+ * FE-05 (hotel-website ADR 030): the published Contact page in one language. Only in the answer asked for with include=contact. A text or photo that is not written is null; an unwritten support item is left out. The contact details come from site-config, the map link and the reception hours from content. inquiryAvailable is computed at read time: the publication switches the form on and the PMS can deliver a message.
+ */
+export interface PublishedContact {
+  intro: ContactIntro
+  image: AboutPhoto | null
+  /**
+   * @maxItems 4
+   */
+  features:
+    | []
+    | [ContactFeature]
+    | [ContactFeature, ContactFeature]
+    | [ContactFeature, ContactFeature, ContactFeature]
+    | [ContactFeature, ContactFeature, ContactFeature, ContactFeature]
+  inquiryAvailable: boolean
+}
+export interface ContactIntro {
+  title: string | null
+  body: string | null
+}
+export interface ContactFeature {
+  icon: string | null
+  title: string
+  description: string | null
 }

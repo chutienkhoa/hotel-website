@@ -1,0 +1,16 @@
+{
+  "error": {
+    "code": "INVALID_INPUT",
+    "message": "Dữ liệu không hợp lệ.",
+    "retryable": false,
+    "fields": [
+      {
+        "field": "Idempotency-Key",
+        "code": "REQUIRED",
+        "message": "Trường này là bắt buộc."
+      }
+    ],
+    "details": {}
+  },
+  "requestId": "req-9d2f0c"
+}

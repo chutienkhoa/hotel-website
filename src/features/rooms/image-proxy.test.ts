@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   captureLogs,
   pointWebsiteAt,
@@ -8,6 +8,7 @@ import {
 } from '../../../e2e/support/pms-harness'
 import { MOCK_IMAGE_BYTES, type MockPms } from '../../../e2e/support/mock-pms/server.mjs'
 import { serveRoomImage } from './image-proxy'
+import { resetServerConfigForTests } from '@/lib/config/server'
 import { roomImageUrl } from './image-url'
 
 // Route ảnh qua ADAPTER THẬT tới mock PMS (hợp đồng PMS 3.2).
@@ -152,6 +153,26 @@ describe('serveRoomImage', () => {
     const response = await get()
     expect(response.status).toBe(200)
     await expect(response.arrayBuffer()).rejects.toThrow()
+  })
+
+  it('sau proxy: yêu cầu ảnh trực tiếp mang địa chỉ khách; bộ tối ưu ảnh (không header) thì không, và không cảnh báo', async () => {
+    vi.stubEnv('TRUSTED_CLIENT_IP_HEADER', 'x-client-ip')
+    resetServerConfigForTests()
+    const logs = captureLogs()
+    const direct = await get('?v=2', {
+      headers: { 'x-client-ip': '2001:db8::9', 'x-forwarded-for': '198.51.100.1' },
+    })
+    await direct.arrayBuffer()
+    const optimized = await get('?v=3', { headers: { 'x-forwarded-for': '172.18.0.2' } })
+    await optimized.arrayBuffer()
+    expect(mock.requests.map((item) => item.headers['x-forwarded-for'])).toEqual([
+      '2001:db8::9',
+      undefined,
+    ])
+    expect(optimized.headers.get('cache-control')).toBe(IMMUTABLE)
+    const text = logs.map((line) => line.text).join('\n')
+    expect(text).not.toContain('client_ip_unavailable')
+    expect(text).not.toContain('2001:db8')
   })
 
   it('trình duyệt đã hủy ⇒ không gửi tới PMS', async () => {

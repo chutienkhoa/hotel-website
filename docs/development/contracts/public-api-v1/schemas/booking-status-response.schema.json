@@ -1,0 +1,337 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.hotel.invalid/pms/public/v1/booking-status-response.schema.json",
+  "title": "booking-status-response",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "state": {
+          "const": "NOT_AVAILABLE"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "state": {
+          "const": "AVAILABLE"
+        },
+        "booking": {
+          "type": "object",
+          "properties": {
+            "reservationReference": {
+              "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/reservationReference"
+            },
+            "status": {
+              "enum": [
+                "PENDING_APPROVAL",
+                "CONFIRMED",
+                "CANCELLED",
+                "REJECTED",
+                "EXPIRED",
+                "CHECKED_IN",
+                "CHECKED_OUT",
+                "NO_SHOW"
+              ]
+            },
+            "totalAmount": {
+              "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/money"
+            },
+            "currency": {
+              "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/currency"
+            },
+            "deposit": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "NO_TERMS",
+                        "ZERO_DEPOSIT",
+                        "CLOSED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "AWAITING_DEPOSIT",
+                        "GRACE",
+                        "CANCEL_PENDING"
+                      ]
+                    },
+                    "total": {
+                      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/money"
+                    },
+                    "required": {
+                      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/money"
+                    },
+                    "received": {
+                      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/money"
+                    },
+                    "outstanding": {
+                      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/money"
+                    },
+                    "depositDeadlineAt": {
+                      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/instant"
+                    },
+                    "graceEndsAt": {
+                      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/instant"
+                    },
+                    "timeZone": {
+                      "type": "string"
+                    },
+                    "instruction": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "transferReference": {
+                              "type": "string"
+                            },
+                            "recipient": {
+                              "type": "object",
+                              "properties": {
+                                "bankName": {
+                                  "type": "string"
+                                },
+                                "bankCode": {
+                                  "description": "Stable bank directory code of the frozen bank account revision (the code of src/main/resources/vietqr/banks.json whose bin equals the revision's bankBin). Optional and never null: omitted when the revision has no BIN (\"Other bank\") or the BIN is not in the directory. Identifies the bank for display only (logo); independent of VietQR availability.",
+                                  "type": "string",
+                                  "pattern": "^[A-Z][A-Z0-9_]{1,19}$"
+                                },
+                                "accountNumber": {
+                                  "type": "string"
+                                },
+                                "accountHolder": {
+                                  "type": "string"
+                                },
+                                "branch": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "bankName",
+                                "accountNumber",
+                                "accountHolder"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "qr": {
+                              "type": "object",
+                              "properties": {
+                                "format": {
+                                  "const": "VIETQR"
+                                },
+                                "payload": {
+                                  "type": "string",
+                                  "maxLength": 255,
+                                  "pattern": "^000201010212[\\x20-\\x7E]{1,230}6304[0-9A-F]{4}$"
+                                }
+                              },
+                              "required": [
+                                "format",
+                                "payload"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "transferReference",
+                            "recipient"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "cancellation": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "total",
+                    "required",
+                    "received",
+                    "outstanding",
+                    "depositDeadlineAt",
+                    "graceEndsAt",
+                    "timeZone",
+                    "instruction",
+                    "cancellation"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "DEPOSIT_PAID"
+                      ]
+                    },
+                    "total": {
+                      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/money"
+                    },
+                    "required": {
+                      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/money"
+                    },
+                    "received": {
+                      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/money"
+                    },
+                    "outstanding": {
+                      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/money"
+                    },
+                    "depositDeadlineAt": {
+                      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/instant"
+                    },
+                    "graceEndsAt": {
+                      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/instant"
+                    },
+                    "timeZone": {
+                      "type": "string"
+                    },
+                    "instruction": {
+                      "type": "null"
+                    },
+                    "cancellation": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "total",
+                    "required",
+                    "received",
+                    "outstanding",
+                    "depositDeadlineAt",
+                    "graceEndsAt",
+                    "timeZone",
+                    "instruction",
+                    "cancellation"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "CANCELLED_DEPOSIT_TIMEOUT"
+                      ]
+                    },
+                    "total": {
+                      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/money"
+                    },
+                    "required": {
+                      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/money"
+                    },
+                    "received": {
+                      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/money"
+                    },
+                    "outstanding": {
+                      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/money"
+                    },
+                    "depositDeadlineAt": {
+                      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/instant"
+                    },
+                    "graceEndsAt": {
+                      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/instant"
+                    },
+                    "timeZone": {
+                      "type": "string"
+                    },
+                    "instruction": {
+                      "type": "null"
+                    },
+                    "cancellation": {
+                      "type": "object",
+                      "properties": {
+                        "reason": {
+                          "const": "DEPOSIT_PAYMENT_TIMEOUT"
+                        },
+                        "refund": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "amount": {
+                                  "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/money"
+                                },
+                                "status": {
+                                  "enum": [
+                                    "PENDING",
+                                    "COMPLETED"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "amount",
+                                "status"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "reason",
+                        "refund"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "total",
+                    "required",
+                    "received",
+                    "outstanding",
+                    "depositDeadlineAt",
+                    "graceEndsAt",
+                    "timeZone",
+                    "instruction",
+                    "cancellation"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": [
+            "reservationReference",
+            "status",
+            "totalAmount",
+            "currency",
+            "deposit"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "state",
+        "booking"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

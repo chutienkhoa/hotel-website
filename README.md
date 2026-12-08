@@ -2,7 +2,7 @@
 
 Website công khai cho một khách sạn: xem thông tin, tìm phòng và đặt phòng trực tiếp (Issue #30 / PMS-0034, V2A). Next.js App Router, TypeScript và Tailwind CSS. Một instance phục vụ đúng một khách sạn.
 
-Repo hiện có **nền tảng kỹ thuật (FE-01)**, **lớp tích hợp PMS phía server (FE-02, đã nghiệm thu)** và **vỏ giao diện Modern Tropical (FE-03, chờ nghiệm thu)**: registry template, header, footer, banner, component dùng chung và các trạng thái. Chưa có trang nghiệp vụ hay đặt phòng; trang `/` mới gồm vỏ và banner tên khách sạn. Website cần PMS (hoặc mock) để đọc cấu hình, nếu không sẽ hiện trạng thái tạm gián đoạn. Tài liệu: [docs/README.md](docs/README.md). Quy trình làm việc và Git: [docs/development/workflow.md](docs/development/workflow.md).
+**Trạng thái (2026-12-07, WEB-FINAL-A8):** phát triển Website V1 hoàn thành trong phạm vi đóng băng: trang công khai VI/EN, Booking Engine (Instant, Request, cọc, VietQR), Manage Booking và liên hệ, nối PMS thật. Có bằng chứng nghiệm thu kỹ thuật và chức năng trên LOCAL; **phê duyệt cuối của PO ghi riêng**; **chưa triển khai mã mới lên STAGING** (Basic Auth giữ nguyên); **chưa sẵn sàng phát hành thương mại**, các cổng ở [checklist production](docs/deployment/production-readiness-checklist.md) còn mở. Chi tiết: [WEB-FINAL/02](docs/specs/WEB-FINAL/02-website-v1-closeout.md). Website cần PMS (hoặc mock) để đọc cấu hình, nếu không sẽ hiện trạng thái tạm gián đoạn. Tài liệu: [docs/README.md](docs/README.md). Quy trình làm việc và Git: [docs/development/workflow.md](docs/development/workflow.md).
 
 ## Yêu cầu
 
@@ -45,6 +45,10 @@ Next.js gửi telemetry ẩn danh theo mặc định. Đặt `NEXT_TELEMETRY_DIS
 
 Lần đầu chạy E2E: `pnpm exec playwright install chromium webkit`. Trên Linux cần thêm thư viện hệ thống (`pnpm exec playwright install-deps`); chưa kiểm chứng ở repo này.
 
+Image Docker: `docker buildx build --platform linux/amd64 --load -t hotel-website:local .` (cần `public/instance/` trên máy build; xem [hướng dẫn triển khai mục 2.4](docs/deployment/deployment-guide.md#24-image-website-stg-web-02)). Bản build dùng `output: 'standalone'` nên `pnpm start` in một cảnh báo của Next.js nhưng vẫn chạy.
+
+Deploy **STAGING** (đang bật Basic Auth): `./deploy-production.sh --basic-auth` ([runbook](docs/deployment/staging-runbook.md)); thử script trên máy: `scripts/deploy/test-deploy.sh`.
+
 ## Cấu hình
 
 Mọi biến chỉ đọc **phía server lúc chạy**, qua `src/lib/config/server.ts`. Không có biến `NEXT_PUBLIC_*`. Chi tiết, quy tắc và cách kiểm tra: [docs/development/environment-variables.md](docs/development/environment-variables.md).
@@ -55,6 +59,8 @@ Mọi biến chỉ đọc **phía server lúc chạy**, qua `src/lib/config/serv
 | `PMS_PUBLIC_SERVICE_KEY` | Khóa dịch vụ gửi tới PMS. **Bí mật**; ≥ 32 ký tự, không chứa mẫu giữ chỗ |
 | `CANONICAL_ORIGIN` | Origin công khai của website |
 | `ALLOWED_HOSTS` | Danh sách host được chấp nhận, phải chứa host của `CANONICAL_ORIGIN` |
+| `TRUSTED_CLIENT_IP_HEADER` | Header địa chỉ khách do reverse proxy ghi đè. Bắt buộc ngoài localhost; cục bộ để trống |
+| `BOOKING_ATTEMPT_SECRET` | Bí mật của bước đặt phòng (ADR 034). **Bí mật**; bắt buộc ngoài localhost; cục bộ để trống thì các cửa đặt phòng đóng |
 
 Chạy cục bộ: đặt `http://localhost:3000` cho `CANONICAL_ORIGIN`, `localhost:3000` cho `ALLOWED_HOSTS`. `.env.example` chỉ chứa giá trị mẫu; giá trị khóa mẫu cố ý không hợp lệ để buộc bạn thay bằng khóa thật. Không commit `.env*` (trừ `.env.example`).
 

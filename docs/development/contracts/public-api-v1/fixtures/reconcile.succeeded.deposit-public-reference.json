@@ -1,0 +1,28 @@
+{
+  "state": "SUCCEEDED",
+  "response": {
+    "httpStatus": 201,
+    "body": {
+      "outcome": "CONFIRMED",
+      "reservationReference": "7K3M9Q2XDA",
+      "totalAmount": "3300000",
+      "currency": "VND",
+      "deposit": {
+        "required": true,
+        "state": "AWAITING_DEPOSIT",
+        "requiredAmount": "990000",
+        "depositDeadlineAt": "2026-09-02T09:30:00Z",
+        "graceEndsAt": "2026-09-02T10:00:00Z",
+        "timeZone": "Asia/Ho_Chi_Minh",
+        "transferReference": "7K3M9Q2XDA",
+        "recipient": {
+          "bankName": "Ngân hàng Ví dụ",
+          "accountNumber": "0123456789",
+          "accountHolder": "Khách sạn Ví dụ",
+          "branch": "Chi nhánh Nha Trang"
+        },
+        "consequence": "AUTO_CANCEL_AFTER_GRACE"
+      }
+    }
+  }
+}

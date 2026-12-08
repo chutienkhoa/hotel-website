@@ -3,29 +3,31 @@ import { useTranslations } from 'next-intl'
 import { buttonClass } from '@/components/ui/Button'
 import { StateView } from '@/components/ui/StateView'
 import type { CatalogRoom } from '@/features/rooms/view-model'
-import type { ContactLink as Contact } from '@/features/website-config/view-model'
+import type { BookingAction, ContactLink as Contact } from '@/features/website-config/view-model'
 import { BannerDock } from '../BannerDock'
+import { StandaloneSearch } from '../booking/StandaloneSearch'
 import { HeroBanner, type HeroProps } from '../HeroBanner'
 import { CONTAINER } from '../home/layout'
-import { SearchBar } from '../home/SearchBar'
 import { RoomCard } from '../RoomCard'
 import { AmenityList, amenityFeatures } from './AmenityList'
 import { ContactHotelLink } from './ContactHotelLink'
 
 /**
  * Danh mục phòng: banner và thanh tìm phòng theo M02, thẻ phòng của trang chủ. Hợp đồng danh mục không có giá
- * nên thẻ không có giá, bộ lọc hay tình trạng phòng; thanh tìm phòng vô hiệu tới FE-06.
+ * nên thẻ không có giá, bộ lọc hay tình trạng phòng; giá chỉ hiện sau khi chọn ngày.
  */
 export function RoomsCatalog({
   rooms,
   hotelName,
   image,
   contact,
+  booking,
 }: {
   rooms: CatalogRoom[]
   hotelName: string
   image?: HeroProps['image']
   contact: Contact
+  booking: BookingAction
 }) {
   const t = useTranslations('rooms.catalog')
   return (
@@ -39,7 +41,7 @@ export function RoomsCatalog({
         overlap
       />
       <BannerDock>
-        <SearchBar />
+        <StandaloneSearch booking={booking} />
       </BannerDock>
       {rooms.length === 0 ? (
         <StateView

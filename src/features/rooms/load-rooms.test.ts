@@ -4,10 +4,13 @@ import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RoomTypeDetailLocalized, RoomTypeListLocalized } from '@/lib/pms'
 import { loadCatalog, loadMoreRooms, loadRoom } from './load-rooms'
-import { mainFeatures, toAmenities, widePhoto, type RoomDetail } from './view-model'
+import { mainFeatures, toAmenities, type RoomDetail } from './view-model'
 
 const pms = vi.hoisted(() => ({ listRoomTypes: vi.fn(), getRoomType: vi.fn() }))
 vi.mock('@/lib/pms', () => pms)
+// Địa chỉ khách của request đang dựng trang: loader phải đưa nó vào mọi lời gọi PMS (AC-F6-21).
+const CONTEXT = vi.hoisted(() => ({ clientIp: '203.0.113.7' }))
+vi.mock('@/lib/request/pms-context', () => ({ pagePmsContext: async () => CONTEXT }))
 
 const fixture = (name: string) =>
   JSON.parse(
@@ -74,7 +77,7 @@ describe('loadCatalog', () => {
     pms.listRoomTypes.mockResolvedValue(ok({ roomTypes: [5, 3, 1, 2, 4].map(listed) }))
     pms.getRoomType.mockResolvedValue(ok(detail))
     const state = await loadCatalog('en')
-    expect(pms.listRoomTypes).toHaveBeenCalledWith('en')
+    expect(pms.listRoomTypes).toHaveBeenCalledWith('en', CONTEXT)
     expect(pms.getRoomType).toHaveBeenCalledTimes(5)
     expect(state.kind === 'ready' && state.rooms.map((room) => room.slug)).toEqual(
       [5, 3, 1, 2, 4].map((n) => `phong-${n}`),
@@ -123,7 +126,6 @@ describe('loadRoom', () => {
       alt: 'Ảnh 2',
     })
     expect(state.room.shareImage).toBe(`${path}/anh-2?v=2&variant=hero`)
-    expect(widePhoto(state.room)?.id).toBe('anh-1')
     expect(JSON.stringify(state)).not.toContain('roomTypeCode')
   })
 
@@ -164,17 +166,15 @@ describe('loadRoom', () => {
     }
   })
 
-  it.each([
-    { gallery: [], wide: undefined },
-    { gallery: [image(1)], wide: undefined },
-    { gallery: [image(1), image(2)], wide: 'anh-2' },
-  ])('$gallery.length ảnh, không đánh dấu bìa ⇒ mở ở ảnh đầu', async ({ gallery, wide }) => {
-    pms.getRoomType.mockResolvedValue(ok(withGallery(gallery)))
-    const state = await loadRoom('deluxe-double', 'vi')
-    if (state.kind !== 'ready') throw new Error(state.kind)
-    expect(state.room.coverIndex).toBe(0)
-    expect(widePhoto(state.room)?.id).toBe(wide)
-  })
+  it.each([{ gallery: [] }, { gallery: [image(1)] }, { gallery: [image(1), image(2)] }])(
+    '$gallery.length ảnh, không đánh dấu bìa ⇒ mở ở ảnh đầu',
+    async ({ gallery }) => {
+      pms.getRoomType.mockResolvedValue(ok(withGallery(gallery)))
+      const state = await loadRoom('deluxe-double', 'vi')
+      if (state.kind !== 'ready') throw new Error(state.kind)
+      expect(state.room.coverIndex).toBe(0)
+    },
+  )
 
   it.each([
     [{ kind: 'pms-error', code: 'NOT_FOUND' }, 'not-found'],

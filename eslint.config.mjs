@@ -2,7 +2,41 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 import nextVitals from 'eslint-config-next/core-web-vitals'
 import nextTypescript from 'eslint-config-next/typescript'
 
-const serverOnlyModules = ['@/lib/config/server', '@/lib/pms', '@/lib/pms/*']
+const serverOnlyModules = [
+  '@/lib/config/server',
+  '@/lib/pms',
+  '@/lib/pms/*',
+  '@/lib/request/*',
+  '@/features/booking/limit',
+  '@/features/anti-bot/verify',
+  // Thân hai cửa đặt phòng và lần mở trang kết quả chỉ chạy ở server (FE-06).
+  '@/features/booking/api',
+  '@/features/booking/availability',
+  '@/features/booking/quote',
+  '@/features/booking/load-search',
+  '@/features/booking/page-start',
+  // Lần đặt phòng (FE-07): mật mã, cookie, sổ theo dõi, quy tắc khôi phục và ba cửa chỉ chạy ở server.
+  '@/features/booking/seal',
+  '@/features/booking/quote-token',
+  '@/features/booking/attempt-cookie',
+  '@/features/booking/ledger',
+  '@/features/booking/recovery',
+  '@/features/booking/result-view',
+  '@/features/booking/checkout-api',
+  '@/features/booking/attempt',
+  '@/features/booking/submit',
+  '@/features/booking/status',
+  // Quản lý đặt phòng (FE-08): phiên, view model, giới hạn và năm cửa chỉ chạy ở server.
+  '@/features/manage-booking/api',
+  '@/features/manage-booking/session',
+  '@/features/manage-booking/limit',
+  '@/features/manage-booking/view',
+  '@/features/manage-booking/lookup',
+  '@/features/manage-booking/exchange',
+  '@/features/manage-booking/detail',
+  '@/features/manage-booking/cancel',
+  '@/features/manage-booking/close',
+]
 
 export default defineConfig([
   ...nextVitals,

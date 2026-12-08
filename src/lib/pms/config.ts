@@ -20,10 +20,16 @@ export const TIMEOUT_MS = {
   image: 15_000,
   reconcile: 10_000,
   manageBooking: 10_000,
+  contactInquiry: 10_000,
 }
 
 /** Kết nối tới PMS. Nơi duy nhất của `lib/pms` đọc cấu hình; khóa dịch vụ không rời lớp transport. */
 export function getPmsConnection(): { origin: string; serviceKey: string } {
   const config = getServerConfig()
   return { origin: config.pmsOrigin, serviceKey: config.pmsServiceKey }
+}
+
+/** Hợp đồng nội dung đa ngôn ngữ đang dùng (WEB-I18N-01). */
+export function getLocalizationVersion(): 1 | 2 {
+  return getServerConfig().pmsLocalizationVersion
 }

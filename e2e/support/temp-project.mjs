@@ -32,12 +32,22 @@ export function gitStatus() {
   return execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' })
 }
 
+/**
+ * Như `.dockerignore` (`**\/*.test.ts`, `**\/*.test.tsx`, `src/test`): bản build production không chứa test. Test của
+ * dự án import cả JSON trong `docs/specs`, thứ không thuộc đầu vào build, nên giữ chúng lại làm bước kiểm kiểu của
+ * `next build` thất bại (TS2307) dù Docker build không bao giờ thấy các tệp đó.
+ */
+const isTestOnly = (source) => /\.test\.tsx?$/.test(source) || source === join(root, 'src', 'test')
+
 export function createTempProject() {
   const workdir = mkdtempSync(join(root, '.boundary-tmp-'))
   // Sao chép từng mục cấp cao nhất (không thể cpSync gốc repo vào thư mục con của chính nó).
   for (const entry of readdirSync(root)) {
     if (skip.has(entry) || entry.startsWith('.boundary-tmp-') || entry.startsWith('.env')) continue
-    cpSync(join(root, entry), join(workdir, entry), { recursive: true })
+    cpSync(join(root, entry), join(workdir, entry), {
+      recursive: true,
+      filter: (source) => !isTestOnly(source),
+    })
   }
   cpSync(join(root, BUILD_INPUT_FROM_DOCS), join(workdir, BUILD_INPUT_FROM_DOCS), {
     recursive: true,

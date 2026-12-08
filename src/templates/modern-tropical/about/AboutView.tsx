@@ -12,8 +12,8 @@ import { StayBand } from './StayBand'
 import { StoryBand } from './StoryBand'
 
 /**
- * Trang Giới thiệu theo M11: banner, câu chuyện, ba đặc trưng, dịch vụ và trải nghiệm, trích dẫn. Nội dung do
- * khách sạn quản lý ở PMS (ADR 028); phần thiếu dữ liệu thì ẩn.
+ * Trang Giới thiệu (mockup about-v2): banner, câu chuyện, đặc trưng, dịch vụ và trải nghiệm, trích dẫn. Nội dung
+ * do khách sạn quản lý ở PMS (ADR 028); phần thiếu dữ liệu thì ẩn.
  */
 export function AboutView({
   content,
@@ -39,7 +39,7 @@ export function AboutView({
       {hasAboutContent(content) ? (
         <>
           <StoryBand story={content.story} />
-          <FeatureColumns items={content.features} />
+          <FeatureColumns items={content.features} hotelName={hotelName} />
           <StayBand hospitality={content.hospitality} />
           <QuoteBand quote={content.quote} />
         </>

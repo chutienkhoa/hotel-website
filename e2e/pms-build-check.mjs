@@ -8,7 +8,7 @@
 import { spawn } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { createServer } from 'node:net'
-import { join } from 'node:path'
+import { join, sep } from 'node:path'
 import { MOCK_PREVIEW_TOKEN, startMockPms } from './support/mock-pms/server.mjs'
 import {
   build,
@@ -184,6 +184,11 @@ try {
     PMS_PUBLIC_SERVICE_KEY: SERVICE_KEY,
     CANONICAL_ORIGIN: `http://localhost:${port}`,
     ALLOWED_HOSTS: `localhost:${port}`,
+    // Kiểm tra này đo từng request tới PMS (khử trùng trong một lần render, `If-None-Match`, chuyển `X-Forwarded-For`,
+    // từ chối redirect, phân loại lỗi truyền tải). Bộ nhớ nội dung dùng chung (`etag-store.ts`, mặc định 60 giây) trả
+    // bản lưu mà không gọi PMS nên che hết các phép đo đó; tắt nó thì mỗi lần đọc hỏi PMS như lúc viết kiểm tra này.
+    // Hành vi của bộ nhớ nội dung có test riêng (`etag-store.test.ts`).
+    PMS_CONTENT_CACHE_TTL_SECONDS: '0',
   }
   const built = build(workdir, env)
   check(built.status === 0, `build production có route dùng adapter (exit=${built.status})`)
@@ -297,7 +302,22 @@ try {
   }
   check(containing(everything, SERVICE_KEY).length === 0, 'khóa dịch vụ không bị nhúng vào build')
   for (const needle of ['__mock', 'startMockPms', 'mock-pms']) {
-    check(containing(everything, needle).length === 0, `bản build không chứa mã mock (${needle})`)
+    // `.next/standalone` chép `package.json` của dự án; script `mock:pms` ở đó chỉ là tên lệnh, không phải mã mock.
+    const found = containing(
+      everything.filter((file) => !file.endsWith(`${sep}package.json`)),
+      needle,
+    )
+    check(
+      found.length === 0,
+      `bản build không chứa mã mock (${needle})${
+        found.length
+          ? `: ${found
+              .slice(0, 5)
+              .map((file) => file.replace(workdir, ''))
+              .join(', ')}`
+          : ''
+      }`,
+    )
   }
   for (const body of [text, rsc, ...htmlBodies]) {
     for (const [name, value] of Object.entries(SECRETS)) {

@@ -310,3 +310,21 @@ Nguyên tắc chung đã ghi ở [AGENTS.md](../../../AGENTS.md#điều-hướng
 - Sáu mục menu chưa có trang vẫn hiện "Không tìm thấy trang" và header đặc cho tới các nhóm sau; đây là nguyên nhân còn lại khiến click menu trông như đổi cả trang.
 
 **Chưa kiểm:** Firefox, thiết bị thật, trình đọc màn hình; `429` trên PMS thật; N-5 cho About, Location, Contact (trang chưa dựng). Giới hạn tần suất vẫn chặn phát hành (FE-09).
+
+## 12. Chuyển trang: giữ trang cũ và spinner (yêu cầu PO, 2026-11-30)
+
+**Yêu cầu:** khi chuyển trang nội bộ, giữ nguyên trang đang mở, chỉ thêm spinner giữa màn hình; thay trang khi trang mới sẵn sàng; không thanh tiến trình, không khung chờ, không màn trống; không thêm lời gọi PMS, không tải trước, giữ mã 404. Thay phương án thanh tiến trình và khung chờ cùng ngày (chưa nghiệm thu).
+
+**Cơ chế.** Router giữ trang cũ khi trang mới còn chờ dữ liệu, miễn là trang mới không mang theo ranh giới `<Suspense>` mới. `loading.tsx` và `<Suspense>` trong trang đều là ranh giới như vậy.
+
+| Phần | Cách làm | Mã |
+| --- | --- | --- |
+| Khung chờ cấp trang | Bỏ sáu `loading.tsx` và component khung chờ đi kèm. Đo trên bản build trước đó: khi mở trực tiếp, các khung này gần như không bao giờ hiện vì phản hồi chờ metadata, nên không mất gì ở lần tải đầu | — |
+| Khối chờ trong trang (mục phòng trang chủ, phòng khác) | Giữ khi **tải cả tài liệu** (`Sec-Fetch-Dest: document`); khi chuyển trang client-side, trang chờ đủ dữ liệu. Thứ tự và số lời gọi PMS không đổi | [document-load.ts](../../../src/features/navigation/document-load.ts), [trang chủ](../../../src/app/%5Blocale%5D/%28home%29/page.tsx), [trang phòng](../../../src/app/%5Blocale%5D/rooms/%5Bslug%5D/page.tsx) |
+| Trạng thái chờ | Bắt đầu ở `onRouterTransitionStart` (liên kết, `router.push`, Back/Forward), kết thúc khi router hiển thị URL mới. Bấm lại trang đang mở hoặc neo không tính; quay lại trang đang hiển thị là hủy; chuyển liên tiếp theo lần cuối; chốt an toàn 30 giây | [pending.ts](../../../src/features/navigation/pending.ts), [instrumentation-client.ts](../../../src/instrumentation-client.ts), [react.tsx](../../../src/features/navigation/react.tsx) |
+| Spinner | 36px, vòng 3px màu `--ds-primary`, 0,85 giây một vòng, giữa viewport; không chữ, nền hay lớp phủ; không chặn cuộn, bấm; giảm chuyển động thì đứng yên; `role="progressbar"` có nhãn | [NavigationSpinner](../../../src/templates/modern-tropical/NavigationSpinner.tsx), `theme.css` |
+| Đổi ngôn ngữ | Chọn xong, danh sách và menu mobile đóng ngay để không che trang cũ và spinner | [LanguageSwitcher](../../../src/templates/modern-tropical/LanguageSwitcher.tsx) |
+
+**Trang thêm sau** (chính sách, đặt phòng): không thêm `loading.tsx`. Mục cần stream khi mở trực tiếp thì theo mẫu `isDocumentLoad` ở trên.
+
+**Giới hạn:** ảnh của trang mới tải sau khi trang đã hiện; mở trực tiếp trang chờ PMS chậm thì trình duyệt chờ tới khi đủ dữ liệu như trước; trình duyệt không gửi `Sec-Fetch-Dest` (HTTP ngoài localhost) không có hai khối chờ trong trang; spinner không có khi cả vỏ là trạng thái tạm gián đoạn (chỉ tải lại tài liệu từ đó); mạng đứt lúc chuyển trang thì router tải cả tài liệu (hành vi của framework).

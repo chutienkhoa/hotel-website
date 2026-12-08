@@ -164,6 +164,7 @@ type PmsFailure =
 ## 8. Cache (T5, T9)
 
 - Mọi `fetch` `no-store`; không `revalidate`, không `use cache`.
+- **Đã đổi bởi STG-WEB-BUG-03 (PO, 2026-12-02), xem [STG-WEB/05](../STG-WEB/05-pms-call-reduction.md):** bản lưu còn tươi 60 giây (không hỏi PMS), hết hạn thì hỏi lại có điều kiện, request đồng thời dùng chung một lời gọi, `429` ⇒ không hỏi lại trong `Retry-After` và phục vụ bản cũ tối đa 5 phút. Các dòng sau là thiết kế gốc (PO-4); dòng nào mâu thuẫn thì bị thay.
 - Bốn đọc công bố (site-config, website-content, room-types, room-type): giữ trong bộ nhớ tiến trình `{etag, thân đã kiểm}`; **mỗi lần đọc đều hỏi PMS** với `If-None-Match`; `304` ⇒ trả bản sao của đúng bản đã gửi kèm ETag (chụp trước khi gửi, tránh đua). `200` không có `ETag` hoặc `NOT_FOUND` ⇒ bỏ bản lưu. Lỗi khác ⇒ **trả lỗi, không trả bản cũ**. Người gọi nhận bản sao, sửa không ảnh hưởng bản lưu.
 - Khử trùng trong một lần render bằng `cache()` của React, khóa theo `(tài nguyên, clientIp)`; lời gọi có `signal` đi thẳng. Đã đo trên bản build: 3 lời gọi mỗi loại trong một render ⇒ 1 request.
 - Mỗi lần hỏi lại, kể cả `304`, vẫn tính vào giới hạn tần suất PMS.

@@ -8,7 +8,7 @@ Tại thời điểm soạn, `docs/designs/{mockups,references,screenshots}` ch�
 
 - Thiết kế được duyệt: đúng [12 mockup `*-approved.png`](README.md#thiết-kế-được-duyệt). `PMS-0034-my-booking-detail-draft.png` là bản nháp, không dùng để triển khai.
 - Chỉ PO duyệt thiết kế mới hoặc sai khác đáng kể ([ADR 019](../decisions/019-website-visual-baseline-and-staged-mockup-gates.md), quyết định 7).
-- Chưa có mockup được duyệt, cần duyệt thiết kế trước khi triển khai: trang không tìm thấy, lỗi, tạm gián đoạn và trạng thái chung (cổng 1, [FE-03/06](../specs/FE-03/06-reconciliation-and-open-questions.md#2-thiết-kế-chờ-po-duyệt)); danh mục phòng và trang chính sách (cổng 3); Review, kết quả Instant và chưa rõ, đặt cọc (cổng 5); chi tiết đặt phòng và hủy (cổng 6, hiện chỉ có bản nháp).
+- Chưa có mockup được duyệt, cần duyệt thiết kế trước khi triển khai: trang không tìm thấy, lỗi, tạm gián đoạn và trạng thái chung (cổng 1, [FE-03/06](../specs/FE-03/06-reconciliation-and-open-questions.md#2-thiết-kế-chờ-po-duyệt)); danh mục phòng và trang chính sách (cổng 3); cổng 5 đã duyệt giao diện ngày 2026-12-01, chờ ký xác nhận cuối ([bản ghi](../specs/GOV-05/12-gate-5-acceptance-record.md)); chi tiết đặt phòng và hủy (cổng 6, hiện chỉ có bản nháp).
 
 ## 1. Website công khai (`hotel-website`, Modern Tropical – Bright & Fresh)
 

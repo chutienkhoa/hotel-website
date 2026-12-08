@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { loadAbout } from '@/features/content/load-content'
 import { hasAboutContent } from '@/features/content/view-model'
-import { metaDescription, publicPageMetadata } from '@/features/seo/metadata'
+import { pageMetadata } from '@/features/seo/eligibility'
+import { metaDescription } from '@/features/seo/metadata'
 import { heroImage } from '@/features/website-config/hero-images'
 import { loadSite } from '@/features/website-config/load-site'
 import { contactLink } from '@/features/website-config/view-model'
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { hotelName } = state.site
   return {
     title,
-    ...publicPageMetadata({
+    ...(await pageMetadata({
       locale,
       path: '/about',
       title,
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         t('about.description', { hotel: hotelName }),
       ),
       image: heroImage('about')?.src,
-    }),
+    })),
   }
 }
 

@@ -41,6 +41,8 @@ ADR 012 yêu cầu mockup được duyệt trước khi làm UI nhưng không n�
 ## Hệ quả
 
 - Cổng 1 được chấp nhận 2026-11-27 ([bản chấp nhận](../specs/GOV-05/07-gate-1-acceptance-record.md)).
+- Cổng 3 được chấp nhận 2026-11-30 ([bản chấp nhận](../specs/GOV-05/10-gate-3-acceptance-record.md)); không gồm điều kiện production.
+- Cổng 4 được chấp nhận 2026-12-01 cùng V6-01…V6-12 ([bản chấp nhận](../specs/GOV-05/11-gate-4-acceptance-record.md), [ADR 033](033-booking-search-and-quote.md)); cổng 5, 6 vẫn chờ.
 - Sửa đổi 2026-11-29 ([ADR 021](021-single-menu-font.md)): toàn template dùng phông của thanh menu; chữ serif trên mockup không còn là chuẩn.
 - Sửa đổi 2026-11-29 ([ADR 022](022-homepage-banner-header-and-overlay.md)): header trên ảnh banner dùng gradient kem 14%; lớp tối cục bộ sau chữ; tiêu đề dài.
 - Sửa đổi 2026-11-29 ([ADR 027](027-photo-banner-standard.md)): chữ banner ảnh dùng phông viết tay; header trên ảnh ở mọi trang có banner; các trang con chung một chiều cao banner; banner trang chủ thấp hơn, một lớp tối nhẹ.

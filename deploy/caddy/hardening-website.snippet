@@ -1,0 +1,48 @@
+# FE-09 M5, STAGING: hardening of the website site. Installed as /opt/hotel-pms/caddy-sites/hardening-website.snippet and imported
+# INSIDE the `customer.pmshotelvietnam.com` block of website.caddy. Runbook: docs/deployment/staging-hardening-m5.md (website repo).
+# Two identical copies: hotel-website deploy/caddy/ and hotel-system scripts/deploy/caddy/. Change both.
+
+# The website serves no public API of the PMS; this domain never forwards one.
+@public_api path /api/public/v1 /api/public/v1/*
+respond @public_api 404
+
+# The website reads only X-Client-IP, which website.caddy overwrites. These are removed so nothing behind Caddy ever sees them.
+request_header -Forwarded
+request_header -X-Forwarded-Port
+request_header -X-Forwarded-Prefix
+request_header -X-Forwarded-Ssl
+request_header -X-Real-IP
+
+# HSTS, short first step; no includeSubDomains, no preload. A browser that has visited https://pmshotelvietnam.com already
+# enforces HTTPS here for a year through that domain's includeSubDomains; this value does not shorten it.
+header Strict-Transport-Security "max-age=300"
+header >Strict-Transport-Security "max-age=300"
+
+# Access log of this site only, in the existing caddy_data volume. Kept: time, method, protocol, host, path without query,
+# status, duration, size, bytes read and the client address cut to /24 (IPv4) or /48 (IPv6). Removed: full address and port, every
+# request and response header (cookies, Authorization), TLS details and the Basic Auth user name. Bodies are never logged.
+# New file every day or at 10 MiB; at most 14 old files (gzip), none older than 14 days.
+log website_access {
+	output file /data/access-logs/website.log {
+		roll_size 10MiB
+		roll_interval 24h
+		roll_keep 14
+		roll_keep_for 336h
+	}
+	format filter {
+		wrap json
+		fields {
+			request>remote_ip delete
+			request>remote_port delete
+			request>client_ip ip_mask {
+				ipv4 24
+				ipv6 48
+			}
+			request>headers delete
+			request>tls delete
+			request>uri regexp \?.* ""
+			user_id delete
+			resp_headers delete
+		}
+	}
+}

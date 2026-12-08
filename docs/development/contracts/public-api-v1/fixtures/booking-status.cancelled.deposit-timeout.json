@@ -1,0 +1,24 @@
+{
+  "state": "AVAILABLE",
+  "booking": {
+    "reservationReference": "7K3M9Q2XDA",
+    "status": "CANCELLED",
+    "totalAmount": "3300000",
+    "currency": "VND",
+    "deposit": {
+      "state": "CANCELLED_DEPOSIT_TIMEOUT",
+      "total": "3300000",
+      "required": "990000",
+      "received": "0",
+      "outstanding": "0",
+      "depositDeadlineAt": "2026-09-01T10:00:00Z",
+      "graceEndsAt": "2026-09-01T10:30:00Z",
+      "timeZone": "Asia/Ho_Chi_Minh",
+      "instruction": null,
+      "cancellation": {
+        "reason": "DEPOSIT_PAYMENT_TIMEOUT",
+        "refund": null
+      }
+    }
+  }
+}

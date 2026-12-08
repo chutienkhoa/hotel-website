@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
-import { publicPageMetadata } from '@/features/seo/metadata'
+import { pageMetadata } from '@/features/seo/eligibility'
 import { heroImage } from '@/features/website-config/hero-images'
 import { loadGallery } from '@/features/website-config/load-gallery'
 import { loadSite } from '@/features/website-config/load-site'
@@ -23,14 +23,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { hotelName } = state.site
   return {
     title,
-    ...publicPageMetadata({
+    ...(await pageMetadata({
       locale,
       path: '/gallery',
       title,
       siteName: hotelName,
       description: t('gallery.description', { hotel: hotelName }),
       image: heroImage('gallery')?.src,
-    }),
+    })),
   }
 }
 

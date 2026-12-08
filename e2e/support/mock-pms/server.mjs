@@ -15,7 +15,7 @@ import { createServer } from 'node:http'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { Ajv2020 } from 'ajv/dist/2020.js'
-import { demoBody, demoGalleryImage, demoImage } from './demo-data.mjs'
+import { demoAvailability, demoBody, demoGalleryImage, demoImage, demoQuote } from './demo-data.mjs'
 
 const CONTRACT_DIR = resolve(
   import.meta.dirname,
@@ -24,7 +24,14 @@ const CONTRACT_DIR = resolve(
 const SCHEMA_BASE = 'https://schemas.hotel.invalid/pms/public/v1/'
 const BASE_PATH = '/api/public/v1'
 const MAX_BODY_BYTES = 65_536
-const INCLUDES = ['gallery', 'about', 'gallery,about', 'location', 'gallery,about,location']
+const INCLUDES = [
+  'gallery',
+  'about',
+  'gallery,about',
+  'location',
+  'gallery,about,location',
+  'contact',
+]
 export const MOCK_PREVIEW_TOKEN = 'mock-preview-token-0000000000'
 /** Byte tối thiểu có chữ ký RIFF/WEBP; không phải ảnh hiển thị được. */
 export const MOCK_IMAGE_BYTES = Buffer.from(
@@ -34,6 +41,7 @@ export const MOCK_IMAGE_BYTES = Buffer.from(
 
 const ROUTES = [
   { operation: 'getSiteConfig', method: 'GET', path: /^\/site-config$/ },
+  { operation: 'getLocalizationReadiness', method: 'GET', path: /^\/localization-readiness$/ },
   { operation: 'getWebsiteContentPreview', method: 'GET', path: /^\/website-content\/preview$/ },
   { operation: 'getWebsiteContent', method: 'GET', path: /^\/website-content$/ },
   {
@@ -47,11 +55,13 @@ const ROUTES = [
   { operation: 'searchAvailability', method: 'POST', path: /^\/availability\/search$/ },
   { operation: 'createQuote', method: 'POST', path: /^\/quotes$/ },
   { operation: 'reconcileBooking', method: 'GET', path: /^\/bookings\/reconcile$/ },
+  { operation: 'getBookingStatus', method: 'GET', path: /^\/bookings\/status$/ },
   { operation: 'submitBooking', method: 'POST', path: /^\/bookings$/ },
   { operation: 'requestManageLink', method: 'POST', path: /^\/manage-booking\/lookup$/ },
   { operation: 'exchangeManageToken', method: 'POST', path: /^\/manage-booking\/exchange$/ },
   { operation: 'getManageBooking', method: 'GET', path: /^\/manage-booking\/detail$/ },
   { operation: 'cancelManageBooking', method: 'POST', path: /^\/manage-booking\/cancel$/ },
+  { operation: 'sendContactInquiry', method: 'POST', path: /^\/contact-inquiries$/ },
 ]
 
 const REQUEST_SCHEMAS = {
@@ -60,9 +70,11 @@ const REQUEST_SCHEMAS = {
   submitBooking: 'booking-submit-request',
   requestManageLink: 'manage-lookup-request',
   exchangeManageToken: 'manage-exchange-request',
+  sendContactInquiry: 'contact-inquiry-request',
 }
 
 const DEFAULT_FIXTURES = {
+  getLocalizationReadiness: 'localization-readiness.ok',
   getSiteConfig: 'site-config.ok',
   getWebsiteContent: 'website-content.ok',
   getWebsiteContentPreview: 'website-content.preview',
@@ -74,6 +86,7 @@ const DEFAULT_FIXTURES = {
   exchangeManageToken: 'manage-exchange.ok',
   getManageBooking: 'manage-detail.cancellable',
   cancelManageBooking: 'manage-cancel.ok',
+  sendContactInquiry: 'contact-inquiry.accepted',
 }
 
 /** Fixture mặc định của các đọc nội dung khi website hỏi theo ngôn ngữ (`?locale=`, UI-02). */
@@ -83,6 +96,70 @@ const LOCALIZED_FIXTURES = {
   getWebsiteContentPreview: () => 'website-content.localized-preview',
   listRoomTypes: (locale) => `room-types.localized-${locale}`,
   getRoomType: (locale) => `room-type-detail.localized-${locale}`,
+}
+
+const APP_LOCALES = ['vi', 'en', 'ja', 'zh-CN', 'ko']
+/** Khóa chữ trình bày được "dịch" ở hợp đồng v2 của mock (không gồm tên khách sạn và văn bản pháp lý). */
+const TRANSLATED_KEYS = new Set([
+  'tagline',
+  'aboutText',
+  'heroTitle',
+  'heroEyebrow',
+  'heroSlogan',
+  'heroCtaLabel',
+  'receptionHours',
+  'name',
+  'description',
+  'detailDescription',
+  'bedType',
+  'view',
+  'altText',
+  'title',
+  'body',
+  'origin',
+  'highlights',
+  'commitments',
+])
+
+function translate(value, locale, key) {
+  if (typeof value === 'string') {
+    return TRANSLATED_KEYS.has(key) && value.trim() !== '' ? `[${locale}] ${value}` : value
+  }
+  if (Array.isArray(value)) return value.map((item) => translate(item, locale, key))
+  if (value === null || typeof value !== 'object') return value
+  return Object.fromEntries(
+    Object.entries(value).map(([name, item]) => [name, translate(item, locale, name)]),
+  )
+}
+
+/**
+ * Hợp đồng v2 của mock (`localizationVersion=2`), dựng từ thân theo ngôn ngữ của hợp đồng cũ: locale khác `vi`, `en`
+ * lấy thân `en` rồi gắn tiền tố `[locale]` vào chữ trình bày. Không có bản dịch pháp lý nào được duyệt: mọi văn bản
+ * pháp lý là bản `vi`.
+ */
+function versionTwo(operation, content, original, locale) {
+  const parsed = JSON.parse(content)
+  const body = ['vi', 'en'].includes(locale) ? parsed : translate(parsed, locale)
+  const vietnamese = JSON.parse(original)
+  const fieldLocales = Object.fromEntries(
+    (parsed.localization.fallbackFields ?? []).map((field) => [field, 'vi']),
+  )
+  if (operation === 'getSiteConfig' && body.cancellationPolicy) {
+    body.hotelName = parsed.hotelName
+    body.cancellationPolicy = { ...vietnamese.cancellationPolicy, textLocale: 'vi' }
+    fieldLocales['cancellationPolicy.text'] = 'vi'
+  }
+  if (operation === 'getWebsiteContent') {
+    for (const field of ['privacyText', 'termsText']) {
+      body.content[field] = vietnamese.content[field]
+      if (vietnamese.content[field]?.trim()) {
+        body.content[`${field}Locale`] = 'vi'
+        fieldLocales[field] = 'vi'
+      }
+    }
+  }
+  body.localization = { locale, fallbackFields: Object.keys(fieldLocales), fieldLocales }
+  return JSON.stringify(body)
 }
 
 /** Từ chối xác định mà PMS lưu cùng khóa (10 mã của submit, 3 mã của cancel). */
@@ -101,8 +178,14 @@ const STORED_REFUSALS = [
   'CANCELLATION_WINDOW_PASSED',
   'CANCELLATION_NOT_AVAILABLE',
 ]
-const CONDITIONAL = ['getSiteConfig', 'getWebsiteContent', 'listRoomTypes', 'getRoomType']
-const NOINDEX_PREFIXES = ['/website-content/preview', '/manage-booking']
+const CONDITIONAL = [
+  'getSiteConfig',
+  'getWebsiteContent',
+  'listRoomTypes',
+  'getRoomType',
+  'getLocalizationReadiness',
+]
+const NOINDEX_PREFIXES = ['/website-content/preview', '/manage-booking', '/contact-inquiries']
 
 function readJson(...segments) {
   return JSON.parse(readFileSync(join(CONTRACT_DIR, ...segments), 'utf8'))
@@ -137,14 +220,19 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
   const requests = []
   let queued = new Map()
   let idempotency = new Map()
+  let inquiries = new Map()
   let demoMode = demo
+  // Dữ liệu trình diễn mặc định đóng đặt phòng (Q4-07); ca thử đặt phòng mở rõ ràng.
+  let bookingOpen = false
   const openTimers = new Set()
 
   function reset() {
     requests.length = 0
     queued = new Map()
     idempotency = new Map()
+    inquiries = new Map()
     demoMode = demo
+    bookingOpen = false
   }
 
   /** Áp kịch bản cho `times` request kế tiếp của một operation. */
@@ -202,6 +290,70 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
     send(response, status, body, { ...retry, ...headers })
   }
 
+  /**
+   * `GET /bookings/status` (PMS-WEB-04) khi không có kịch bản: dựng "hiện tại" từ phản hồi submit đã lưu cùng khóa,
+   * như một PMS chưa ai đụng tới đặt phòng. Muốn trạng thái khác thì xếp kịch bản `current`.
+   */
+  function submittedBooking(key) {
+    const stored = idempotency.get(`submitBooking:${key}`)
+    if (!stored) return undefined
+    const original = fixture(stored.name)
+    return original.status < 300 ? JSON.parse(original.body) : undefined
+  }
+
+  function currentDeposit(submitted) {
+    const { deposit } = submitted
+    if (deposit === undefined) return { state: 'NO_TERMS' }
+    if (!deposit.required) return { state: 'ZERO_DEPOSIT' }
+    return {
+      state: deposit.state,
+      total: submitted.totalAmount,
+      required: deposit.requiredAmount,
+      received: '0',
+      outstanding: deposit.requiredAmount,
+      depositDeadlineAt: deposit.depositDeadlineAt,
+      graceEndsAt: deposit.graceEndsAt,
+      timeZone: deposit.timeZone,
+      instruction: {
+        transferReference: deposit.transferReference,
+        recipient: deposit.recipient,
+      },
+      cancellation: null,
+    }
+  }
+
+  /** `name`: fixture trạng thái cần trả, giữ mã đặt phòng của lần gửi. */
+  function sendCurrent(context, name) {
+    const { request, response } = context
+    const key = request.headers['idempotency-key']
+    if (key === undefined) return sendFixture(response, 'error.booking-status.missing-key')
+    if (!/^[A-Za-z0-9._~-]{16,64}$/.test(key)) {
+      return sendFixture(response, 'error.booking-status.malformed-key')
+    }
+    const submitted = submittedBooking(key)
+    if (!submitted) return sendFixture(response, 'booking-status.not-available')
+    let body
+    if (name !== undefined) {
+      body = JSON.parse(fixture(name).body)
+      if (body.booking) body.booking.reservationReference = submitted.reservationReference
+    } else if (submitted.outcome === 'PENDING_APPROVAL') {
+      body = JSON.parse(fixture('booking-status.pending-approval').body)
+      body.booking.reservationReference = submitted.reservationReference
+    } else {
+      body = {
+        state: 'AVAILABLE',
+        booking: {
+          reservationReference: submitted.reservationReference,
+          status: 'CONFIRMED',
+          totalAmount: submitted.totalAmount,
+          currency: submitted.currency,
+          deposit: currentDeposit(submitted),
+        },
+      }
+    }
+    return send(response, 200, JSON.stringify(body))
+  }
+
   /** Trả `true` khi kịch bản đã tự trả lời (hoặc cố ý phá kết nối). */
   function runScenario(scenario, context) {
     const { response, request } = context
@@ -228,6 +380,9 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
         return true
       case 'disconnect':
         request.socket.destroy()
+        return true
+      case 'current':
+        sendCurrent(context, scenario.fixture)
         return true
       case 'truncate':
         response.writeHead(scenario.status ?? 200, {
@@ -276,21 +431,25 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
     const fingerprint = createHash('sha256')
       .update(operation === 'cancelManageBooking' ? request.headers['x-manage-session'] : body)
       .digest('hex')
+    // `lost-response`: PMS xử lý và lưu như thường, rồi mất kết nối trước khi trả lời.
+    const lost = scenario?.kind === 'lost-response'
+    const reply = (name, headers) =>
+      lost ? request.socket.destroy() : sendFixture(response, name, headers)
     const stored = idempotency.get(slot)
     if (stored) {
       if (stored.fingerprint !== fingerprint) {
-        return sendFixture(response, 'error.idempotency-key-reused')
+        return reply('error.idempotency-key-reused')
       }
       const replay = contract.replayHeaders.get(stored.name) ?? { 'Idempotency-Replayed': 'true' }
-      return sendFixture(response, stored.name, replay)
+      return reply(stored.name, replay)
     }
-    const name = scenario?.kind === 'fixture' ? scenario.fixture : defaultName
+    const name = scenario?.fixture ?? defaultName
     const answer = fixture(name)
     // Như PMS: kết quả cuối (thành công hoặc từ chối xác định) được lưu; lỗi hạ tầng thì không.
     const final =
       answer.status < 300 || STORED_REFUSALS.includes(JSON.parse(answer.body).error.code)
     if (final) idempotency.set(slot, { fingerprint, name })
-    return sendFixture(response, name, scenario?.headers)
+    return reply(name, scenario?.headers)
   }
 
   function answer(context) {
@@ -311,6 +470,16 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
       }
       return answerIdempotent(context, 'manage-cancel.ok')
     }
+    // Như PMS: cùng `submissionId` và cùng nội dung chỉ là một lời nhắn; cùng `submissionId` với nội dung khác bị từ chối.
+    if (operation === 'sendContactInquiry') {
+      const { submissionId } = JSON.parse(body)
+      const stored = inquiries.get(submissionId)
+      if (stored !== undefined && stored !== body) {
+        return sendFixture(response, 'error.idempotency-key-reused')
+      }
+      inquiries.set(submissionId, body)
+      return sendFixture(response, 'contact-inquiry.accepted')
+    }
     if (operation === 'getManageBooking' && !request.headers['x-manage-session']) {
       return sendFixture(response, 'error.manage-token-invalid')
     }
@@ -320,6 +489,7 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
     ) {
       return sendFixture(response, 'error.not-found')
     }
+    if (operation === 'getBookingStatus') return sendCurrent(context)
     if (operation === 'reconcileBooking') {
       const key = url.searchParams.get('idempotencyKey') ?? ''
       if (!/^[A-Za-z0-9._~-]{16,64}$/.test(key)) {
@@ -360,18 +530,34 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
       })
     }
 
-    // Như PMS: không có `locale` thì trả hình dạng cũ; giá trị khác `vi`/`en` hoặc lặp lại là đầu vào sai.
+    if (demoMode && operation === 'searchAvailability') {
+      return send(response, 200, JSON.stringify(demoAvailability(JSON.parse(body))))
+    }
+    if (demoMode && operation === 'createQuote') {
+      const quote = demoQuote(JSON.parse(body))
+      return quote
+        ? send(response, 201, JSON.stringify(quote))
+        : sendFixture(response, 'error.capacity-exceeded')
+    }
+
+    // Như PMS: không có `locale` thì trả hình dạng cũ; giá trị khác `vi`/`en` hoặc lặp lại là đầu vào sai. Có
+    // `localizationVersion=2` thì nhận năm locale.
     let locale
-    if (LOCALIZED_FIXTURES[operation] && url.searchParams.has('locale')) {
+    let requested
+    const versions = url.searchParams.getAll('localizationVersion')
+    if (LOCALIZED_FIXTURES[operation] && (url.searchParams.has('locale') || versions.length > 0)) {
       const values = url.searchParams.getAll('locale')
-      if (values.length !== 1 || !['vi', 'en'].includes(values[0])) {
+      const v2 = versions.length === 1 && versions[0] === '2'
+      const accepted = v2 ? APP_LOCALES : ['vi', 'en']
+      if (values.length !== 1 || !accepted.includes(values[0]) || (versions.length > 0 && !v2)) {
         return sendFixture(response, 'error.invalid-input')
       }
-      locale = values[0]
+      if (v2) requested = values[0]
+      locale = values[0] === 'vi' ? 'vi' : 'en'
     }
     let name = locale ? LOCALIZED_FIXTURES[operation](locale) : DEFAULT_FIXTURES[operation]
-    // Như PMS: `include` chỉ có ở nội dung theo ngôn ngữ và thêm khối `gallery`, `about`, `location` (ADR 026,
-    // 028, 029).
+    // Như PMS: `include` chỉ có ở nội dung theo ngôn ngữ và thêm khối `gallery`, `about`, `location`, `contact`
+    // (ADR 026, 028, 029, 030).
     let include = []
     if (operation === 'getWebsiteContent' && url.searchParams.has('include')) {
       const values = url.searchParams.getAll('include')
@@ -381,15 +567,29 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
       include = values[0].split(',')
     }
     if (CONDITIONAL.includes(operation)) {
-      const demoContent = demoMode
-        ? demoBody(operation, context.match[1], locale, include)
-        : undefined
-      if (demoMode && demoContent === undefined) return sendFixture(response, 'error.not-found')
-      const { status, body: content } = demoMode
-        ? { status: 200, body: demoContent }
+      const demo = demoMode && operation !== 'getLocalizationReadiness'
+      const demoContent = demo ? demoBody(operation, context.match[1], locale, include) : undefined
+      if (demo && demoContent === undefined) return sendFixture(response, 'error.not-found')
+      const { status, body: legacy } = demo
+        ? {
+            status: 200,
+            body:
+              bookingOpen && operation === 'getSiteConfig'
+                ? JSON.stringify({ ...JSON.parse(demoContent), bookingEnabled: true })
+                : demoContent,
+          }
         : include.length > 0
           ? included(name, include)
           : fixture(name)
+      let content = legacy
+      if (requested) {
+        const original = demo
+          ? demoBody(operation, context.match[1], 'vi', include)
+          : include.length > 0
+            ? included(LOCALIZED_FIXTURES[operation]('vi'), include).body
+            : fixture(LOCALIZED_FIXTURES[operation]('vi')).body
+        content = versionTwo(operation, legacy, original, requested)
+      }
       const etag = etagOf(content)
       const headers = { 'Cache-Control': 'private, no-cache', ETag: etag }
       if (request.headers['if-none-match'] === etag) return send(response, 304, undefined, headers)
@@ -433,9 +633,9 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
     }
     context.respondNormally = () => answer({ ...context, scenario: undefined })
 
-    // Kịch bản `fixture` của submit/cancel đi qua kho idempotency để replay được.
+    // Kịch bản `fixture` và `lost-response` của submit/cancel đi qua kho idempotency để replay được.
     const idempotent = ['submitBooking', 'cancelManageBooking'].includes(route.operation)
-    if (scenario && !(idempotent && scenario.kind === 'fixture')) {
+    if (scenario && !(idempotent && ['fixture', 'lost-response'].includes(scenario.kind))) {
       return runScenario(scenario, context)
     }
 
@@ -465,6 +665,12 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
     }
     if (request.method === 'POST' && url.pathname === '/__mock/demo') {
       demoMode = true
+      bookingOpen = url.searchParams.get('booking') === 'open'
+      return send(response, 204)
+    }
+    // Bỏ kịch bản đang chờ, giữ nguyên kho idempotency (như PMS trả lời lại được).
+    if (request.method === 'POST' && url.pathname === '/__mock/scenarios/clear') {
+      queued = new Map()
       return send(response, 204)
     }
     if (request.method === 'POST' && url.pathname === '/__mock/scenarios') {

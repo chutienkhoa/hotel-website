@@ -23,3 +23,14 @@
 
 - PMS thêm migration `V102` (chỉ thêm cột `about_page`), khóa icon `HOUSE`, `DESIGN`, `HEART`.
 - Slot ảnh instance `about-story` thêm ở bản đầu trong ngày đã bỏ: ảnh trong thân trang đến từ PMS.
+
+## Sửa đổi 2026-12-01 — About Page UI/UX Enhancement
+
+Chỉ thị PO ngày 2026-12-01; mockup đã duyệt: [`about-v2-approved.png`](../designs/mockups/about-v2-approved.png) (SHA-256 `19e554e5a509bc1cc9f045c41a85b54f1c824fe7f9cf92f6ef10340305277911`). Chờ PO nghiệm thu. Thay quyết định 5 (phần bố cục thân trang theo M11 và cỡ chữ "Refine About Page Typography & Icons"); nội dung PMS, hợp đồng, header, footer, banner và trích dẫn cuối trang không đổi.
+
+1. **Phông.** Mọi chữ trong thân trang là Reddit Sans, đúng [ADR 021](021-single-menu-font.md); không có ngoại lệ phông mới. Bản đầu dùng Playfair Display cho tiêu đề mục; PO bỏ cùng ngày sau khi xem và phông đã được gỡ khỏi repo.
+2. **Chữ.** Tiêu đề mục đậm 600, 42 px (tablet 36, mobile 30), giãn dòng 1,25, màu `#17391F` (cùng kiểu với phần mở đầu [Thư viện ảnh](026-pms-managed-hotel-gallery.md#sửa-đổi-2026-12-01--phần-mở-đầu-thư-viện-ảnh)); tiêu đề đặc trưng 22 px; thân 16 px giãn dòng 1,75, màu `#52574F`; eyebrow 13 px, giãn chữ 2 px.
+3. **Câu chuyện.** Chữ : ảnh 40 : 60 từ 1280, căn giữa dọc, đoạn văn tối đa 480 px, vạch đồng dưới tiêu đề.
+4. **Đặc trưng.** Dải bo góc nền `#F0F0E5`, eyebrow, tiêu đề và một câu dẫn căn giữa; icon trong nền tròn xanh nhạt, vạch ngăn, không đổ bóng. Eyebrow, tiêu đề và câu dẫn là chữ giao diện VI/EN của website (câu dẫn chèn tên khách sạn từ PMS): PMS chưa có trường cho ba chữ này; task [B5-9](../specs/FE-05/11-pms-section-intro-proposal.md) (PO 2026-12-01, sau FE-07) sẽ cho khách sạn sửa, các chữ hiện tại làm mặc định.
+5. **Dịch vụ.** Ảnh và chữ chia đôi từ 1024, cam kết hai cột đọc theo cột, nút "Khám phá phòng nghỉ" / "Explore our rooms" sang danh mục phòng đúng ngôn ngữ.
+6. **Dải số liệu trong mockup chưa làm** (PO: không hardcode số minh họa, không thêm API hay migration). PMS công khai không có số phòng; khoảng cách biển chỉ là một điểm tham quan chữ tự do của trang Vị trí; giờ lễ tân đang trống; Wi-Fi chỉ là chữ trong điểm nổi bật trang chủ.

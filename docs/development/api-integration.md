@@ -14,6 +14,8 @@
 
 **Cập nhật 2026-11-27 (FE-02, đã được PO nghiệm thu; chưa commit):** adapter cho cả 14 operation đã triển khai ở `src/lib/pms` và là đường duy nhất website gọi PMS ([FE-02/03](../specs/FE-02/03-api-integration.md)). Đã đối chiếu với PMS **cục bộ** (`32091c75`, dữ liệu giả lập) cho đọc công bố, preview, ảnh, tìm phòng, báo giá và hợp đồng proxy tin cậy; đặt phòng, đối soát, Manage Booking và hủy mới kiểm với fixture và mock (PO chấp nhận phạm vi này cho FE-02). Câu "chưa kiểm với PMS thật" ở đoạn GOV-04 là hiện trạng trước FE-02; staging vẫn chưa kiểm.
 
+**Cập nhật 2026-12-01 (FE-08 M1, chưa commit):** bốn operation Manage Booking được dùng qua `POST /api/manage-booking/*` của website ([FE-08/02](../specs/FE-08/02-technical-design.md#3-cửa-api)); hợp đồng không đổi; chưa chạy với PMS thật.
+
 ## Chốt hợp đồng theo từng khả năng
 
 | Khả năng | Nội dung cần xác nhận với PMS | Bằng chứng trước khi nối |
@@ -24,6 +26,12 @@
 | Nhận và đối soát kết quả | Ánh xạ trạng thái PMS sang kết quả công khai, vòng đời Request và cơ chế đối soát hoặc retry được cấp quyền khi phản hồi thất lạc. | Mô phỏng PMS đã ghi nhưng website mất phản hồi. Đối chiếu trạng thái và số bản ghi tại PMS test. |
 
 Với mỗi khả năng, ghi phiên bản tài liệu hoặc revision hai bên đã thống nhất, method và path, cơ chế xác thực và quyền, schema request/response, các lỗi dự kiến và fixture đã lọc. Đối chiếu theo từng operation trên PMS test. Khi thiếu xác nhận, ghi rõ phần đang chờ và dùng fixture cho kiểm tra UI tương ứng. Trước khi đổi hợp đồng, xác định các bản website và PMS cần chạy cùng nhau trong lúc triển khai hoặc rollback.
+
+## Gửi đặt phòng và đối soát (FE-07)
+
+Hợp đồng giữa trình duyệt và website, ánh xạ kết quả PMS, ngữ nghĩa idempotency đã đối chiếu và việc còn phải kiểm với PMS thật: [FE-07/03](../specs/FE-07/03-api-integration.md), [ADR 034](../decisions/034-booking-submission-and-recovery.md). Điểm cần nhớ: `NOT_FOUND` hay `FAILED_RETRYABLE` của đối soát **không** đủ để kết luận không có đặt phòng; chỉ tạo khóa mới theo [quy tắc khôi phục](../specs/FE-07/02-technical-design.md#7-khôi-phục). Đã kiểm bằng PMS giả lập; **chưa** kiểm ghi với PMS thật.
+
+**2026-12-01 (PMS-WEB-04):** trạng thái trên trang kết quả sau khi tải lại hoặc đổi ngôn ngữ đọc từ `GET /bookings/status`, không lấy từ đối soát (đối soát trả phản hồi lưu lúc gửi): [FE-07/03 mục 9](../specs/FE-07/03-api-integration.md#9-trạng-thái-hiện-tại-pms-web-04).
 
 ## Ánh xạ từ PMS sang website
 

@@ -65,22 +65,42 @@ function raw(status: number, body: unknown, contentType = 'application/json'): M
 }
 
 describe('kết quả được tiếp nhận', () => {
-  it.each(['booking-submit.confirmed.deposit-awaiting', 'booking-submit.confirmed.deposit-grace'])(
-    'TP-F2-40: %s ⇒ confirmed, cọc required đủ trường',
-    async (name) => {
-      const body = fixture(name)
-      const { required, ...deposit } = body.deposit
-      expect(required).toBe(true)
-      expect(await fromFixture(name)).toEqual({
-        outcome: 'confirmed',
-        reservationReference: body.reservationReference,
-        totalAmount: body.totalAmount,
-        currency: body.currency,
-        deposit: { status: 'required', ...deposit },
-        replayed: false,
-      })
-    },
-  )
+  it.each([
+    'booking-submit.confirmed.deposit-awaiting',
+    'booking-submit.confirmed.deposit-grace',
+    // PMS-WEB-03: mã chuyển khoản mới 10 ký tự (bằng mã đặt phòng) và mã cũ 12 ký tự, đi qua nguyên văn.
+    'booking-submit.confirmed.deposit-awaiting-public-reference',
+    'booking-submit.confirmed.deposit-awaiting-legacy-reference',
+  ])('TP-F2-40: %s ⇒ confirmed, cọc required đủ trường', async (name) => {
+    const body = fixture(name)
+    const { required, ...deposit } = body.deposit
+    expect(required).toBe(true)
+    expect(await fromFixture(name)).toEqual({
+      outcome: 'confirmed',
+      reservationReference: body.reservationReference,
+      totalAmount: body.totalAmount,
+      currency: body.currency,
+      deposit: { status: 'required', ...deposit },
+      replayed: false,
+    })
+  })
+
+  it.each([
+    ['booking-submit.confirmed.deposit-awaiting-public-reference', '7K3M9Q2XDA'],
+    ['booking-submit.confirmed.deposit-awaiting-legacy-reference', '7K3M9Q2XDA4B'],
+  ])('PMS-WEB-03: %s phát lại (replay) giữ đúng mã chuyển khoản PMS lưu', async (name, code) => {
+    mock.enqueue('submitBooking', {
+      kind: 'raw',
+      status: 201,
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Replayed': 'true' },
+      body: JSON.stringify(fixture(name)),
+    })
+    expect(await submitBooking(request(), nextKey())).toMatchObject({
+      outcome: 'confirmed',
+      replayed: true,
+      deposit: { status: 'required', transferReference: code },
+    })
+  })
 
   it('TP-F2-41: deposit-none ⇒ not-required', async () => {
     expect(await fromFixture('booking-submit.confirmed.deposit-none')).toMatchObject({
@@ -321,6 +341,8 @@ describe('TP-F2-48: đối soát theo state', () => {
     ['reconcile.succeeded', 'confirmed'],
     ['reconcile.succeeded.pending-approval', 'request-received'],
     ['reconcile.succeeded.deposit', 'confirmed'],
+    ['reconcile.succeeded.deposit-public-reference', 'confirmed'],
+    ['reconcile.succeeded.deposit-legacy-reference', 'confirmed'],
   ])('%s ⇒ %s', async (name, outcome) => {
     expect(await reconcileWith(name)).toMatchObject({
       outcome,
@@ -328,9 +350,13 @@ describe('TP-F2-48: đối soát theo state', () => {
     })
   })
 
-  it('reconcile.succeeded.deposit mang đủ khối cọc', async () => {
-    const { required, ...deposit } = fixture('reconcile.succeeded.deposit').response.body.deposit
-    const result = await reconcileWith('reconcile.succeeded.deposit')
+  it.each([
+    'reconcile.succeeded.deposit',
+    'reconcile.succeeded.deposit-public-reference',
+    'reconcile.succeeded.deposit-legacy-reference',
+  ])('%s mang đủ khối cọc', async (name) => {
+    const { required, ...deposit } = fixture(name).response.body.deposit
+    const result = await reconcileWith(name)
     expect(result).toMatchObject({
       deposit: required ? { status: 'required', ...deposit } : { status: 'not-required' },
     })

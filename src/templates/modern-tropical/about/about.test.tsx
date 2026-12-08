@@ -2,7 +2,6 @@ import { screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { AboutContent } from '@/features/content/view-model'
 import { MESSAGES, renderIntl } from '@/test/render'
-import { AboutLoading } from './AboutLoading'
 import { AboutView } from './AboutView'
 
 vi.mock('next/navigation', async () => (await import('@/test/navigation-mock')).navigationModule)
@@ -28,7 +27,7 @@ const full: AboutContent = {
   },
   quote: { text: 'Khẩu hiệu' },
 }
-const render = (content: AboutContent) =>
+const render = (content: AboutContent, locale: 'vi' | 'en' = 'vi') =>
   renderIntl(
     <AboutView
       content={content}
@@ -36,11 +35,12 @@ const render = (content: AboutContent) =>
       image={{ src: '/instance/hero/about.webp' }}
       contact={{ href: 'tel:+84900000000', external: true }}
     />,
+    locale,
   )
 const headings = (level: number) =>
   screen.queryAllByRole('heading', { level }).map((heading) => heading.textContent)
 
-describe('trang Giới thiệu Modern Tropical (M11)', () => {
+describe('trang Giới thiệu Modern Tropical', () => {
   it('đủ dữ liệu: banner chuẩn, bốn dải theo thứ tự mockup, chữ của khách sạn', () => {
     const { container } = render(full)
     expect(headings(1)).toEqual(['Giới thiệu Khách sạn A'])
@@ -52,6 +52,16 @@ describe('trang Giới thiệu Modern Tropical (M11)', () => {
       text.features.title,
       'Một kỳ nghỉ đáng nhớ',
     ])
+    // Ba tiêu đề mục: phông chung, đậm 600, 42px từ desktop.
+    for (const heading of screen.getAllByRole('heading', { level: 2 })) {
+      expect(heading.classList).toContain('font-semibold')
+      expect(heading.classList).toContain('xl:text-[42px]')
+    }
+    const features = within(screen.getByRole('region', { name: text.features.title }))
+    expect(features.getByText(text.features.eyebrow)).toBeTruthy()
+    expect(
+      features.getByText(text.features.description.replace('{hotel}', 'Khách sạn A')),
+    ).toBeTruthy()
     expect(headings(3)).toEqual([
       'Không gian lưu trú',
       'Phong cách thiết kế',
@@ -76,10 +86,21 @@ describe('trang Giới thiệu Modern Tropical (M11)', () => {
     expect(container.querySelector('form')).toBeNull()
   })
 
+  it.each([
+    ['vi', '/rooms'],
+    ['en', '/en/rooms'],
+  ] as const)('nút phòng nghỉ (%s) sang danh mục phòng đúng ngôn ngữ', (locale, href) => {
+    render(full, locale)
+    const stay = within(screen.getByRole('region', { name: 'Một kỳ nghỉ đáng nhớ' }))
+    const cta = stay.getByRole('link', { name: MESSAGES[locale].about.stay.cta })
+    expect(cta.getAttribute('href')).toBe(href)
+  })
+
   it('dải thiếu dữ liệu thì ẩn, không chèn nội dung thay thế', () => {
     const { container } = render({ features: [], quote: { text: 'Khẩu hiệu' } })
     expect(headings(2)).toEqual([])
     expect(container.querySelector('ul')).toBeNull()
+    expect(screen.queryByRole('link', { name: text.stay.cta })).toBeNull()
     expect(container.querySelector('blockquote')).toBeTruthy()
     expect(screen.queryByText(text.empty.title)).toBeNull()
   })
@@ -97,13 +118,5 @@ describe('trang Giới thiệu Modern Tropical (M11)', () => {
     expect(headings(1)).toEqual(['Giới thiệu Khách sạn A'])
     expect(headings(2)).toEqual([text.empty.title])
     expect(screen.getByRole('link').getAttribute('href')).toBe('tel:+84900000000')
-  })
-
-  it.each([
-    [true, 'transparent'],
-    [false, 'solid'],
-  ])('khung chờ khai cùng kiểu header với trang (có ảnh: %s)', (hasImage, header) => {
-    const { container } = renderIntl(<AboutLoading hasImage={hasImage} />)
-    expect(container.querySelector('[data-header]')?.getAttribute('data-header')).toBe(header)
   })
 })

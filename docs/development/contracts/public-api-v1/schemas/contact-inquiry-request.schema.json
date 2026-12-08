@@ -1,0 +1,41 @@
+{
+  "type": "object",
+  "properties": {
+    "submissionId": {
+      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/uuid"
+    },
+    "locale": {
+      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/contentLocale"
+    },
+    "fullName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "email": {
+      "type": "string",
+      "pattern": "^[^@\\s]+@[^@\\s]+$",
+      "maxLength": 254
+    },
+    "subject": {
+      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/contactSubject"
+    },
+    "message": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 2000
+    }
+  },
+  "required": [
+    "submissionId",
+    "locale",
+    "fullName",
+    "email",
+    "subject",
+    "message"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.hotel.invalid/pms/public/v1/contact-inquiry-request.schema.json",
+  "title": "contact-inquiry-request"
+}

@@ -1,8 +1,10 @@
 import 'server-only'
 import { cache } from 'react'
+import { getLocalizationVersion } from '../config'
 import { checkContract, type ContractTypes } from '../contract/validator'
 import { readRevalidated } from '../etag-store'
-import type { ContentLocale, PmsRequestContext, PmsResult } from '../result'
+import type { PmsRequestContext, PmsResult } from '../result'
+import type { AppLocale } from '@/i18n/locales'
 import type { OperationName } from './catalog'
 import { callJson } from './execute'
 
@@ -13,9 +15,10 @@ type PublishedContract =
   | 'room-type-detail-localized'
 
 /**
- * Đọc nội dung công bố theo ngôn ngữ (`?locale=`), có `ETag`. Mỗi ngôn ngữ có bản lưu riêng nên `vi` và `en`
- * không bao giờ nhận thân của nhau. Trong một lần render, các lời gọi giống nhau (không kèm `signal`) dùng
- * chung một request nhờ `cache()` của React; đây là khử trùng lặp, không phải cache theo thời gian.
+ * Đọc nội dung công bố theo ngôn ngữ (`?locale=`, hợp đồng v2 thêm `localizationVersion=2`), có `ETag`, qua bộ nhớ của
+ * `etag-store.ts` (còn tươi 60 giây, hỏi lại có điều kiện khi hết hạn, bản cũ có giới hạn khi PMS trả `429`). Mỗi hợp
+ * đồng, ngôn ngữ và tham số `include` có bản lưu riêng nên ngôn ngữ này không bao giờ nhận thân của ngôn ngữ khác. Trong một lần render, các lời gọi giống nhau
+ * (không kèm `signal`) còn dùng chung một lời gọi nhờ `cache()` của React.
  */
 export function publishedRead<N extends PublishedContract>(
   operation: OperationName,
@@ -29,18 +32,20 @@ export function publishedRead<N extends PublishedContract>(
   }
 
   function read(
-    locale: ContentLocale,
+    locale: AppLocale,
     segment: string,
     context: PmsRequestContext,
   ): Promise<PmsResult<ContractTypes[N]>> {
+    const version = getLocalizationVersion()
+    const selector: Record<string, string> = version === 2 ? { localizationVersion: '2' } : {}
     return readRevalidated(
-      `${operation}:${locale}:${segment}`,
+      `${operation}:${version === 2 ? 'v2:' : ''}${locale}:${segment}`,
       (ifNoneMatch) =>
         callJson(
           {
             operation,
             ...pathOf(segment),
-            query: { locale, ...query },
+            query: { locale, ...selector, ...query },
             headers: ifNoneMatch === undefined ? {} : { ifNoneMatch },
             acceptNotModified: ifNoneMatch !== undefined,
           },
@@ -48,16 +53,22 @@ export function publishedRead<N extends PublishedContract>(
           contract,
         ),
       isStored,
+      {
+        clientIp: context.clientIp,
+        bypass: context.bypassCache === true,
+        // Lời gọi có tín hiệu hủy riêng không dùng chung lời gọi với request khác.
+        shared: context.signal === undefined,
+      },
     )
   }
 
   const deduplicated = cache(
-    (locale: ContentLocale, segment: string, clientIp: string | undefined) =>
-      read(locale, segment, { clientIp }),
+    (locale: AppLocale, segment: string, clientIp: string | undefined, bypassCache: boolean) =>
+      read(locale, segment, { clientIp, bypassCache }),
   )
 
-  return (locale: ContentLocale, segment: string, context: PmsRequestContext = {}) =>
+  return (locale: AppLocale, segment: string, context: PmsRequestContext = {}) =>
     context.signal
       ? read(locale, segment, context)
-      : deduplicated(locale, segment, context.clientIp)
+      : deduplicated(locale, segment, context.clientIp, context.bypassCache === true)
 }

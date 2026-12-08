@@ -49,6 +49,42 @@ const VIOLATIONS = [
     'lib/pms',
   ],
   [
+    'Client Component import ngữ cảnh địa chỉ khách',
+    "import { pagePmsContext } from '@/lib/request/pms-context'",
+    'pagePmsContext',
+    'lib/request',
+  ],
+  [
+    'Client Component import thân cửa báo giá',
+    "import { handleQuote } from '@/features/booking/quote'",
+    'handleQuote',
+    'features/booking',
+  ],
+  [
+    'Client Component import cửa gửi đặt phòng',
+    "import { handleSubmit } from '@/features/booking/submit'",
+    'handleSubmit',
+    'features/booking',
+  ],
+  [
+    'Client Component import mật mã của lần đặt phòng',
+    "import { idempotencyKeyFor } from '@/features/booking/seal'",
+    'idempotencyKeyFor',
+    'features/booking',
+  ],
+  [
+    'Client Component import phiên quản lý đặt phòng',
+    "import { sessionCookie } from '@/features/manage-booking/session'",
+    'sessionCookie',
+    'features/manage-booking',
+  ],
+  [
+    'Client Component import cửa đổi liên kết',
+    "import { handleExchange } from '@/features/manage-booking/exchange'",
+    'handleExchange',
+    'features/manage-booking',
+  ],
+  [
     'Client Component import thẳng operation của lib/pms',
     "import { createQuote } from '@/lib/pms/operations/quote'",
     'createQuote',

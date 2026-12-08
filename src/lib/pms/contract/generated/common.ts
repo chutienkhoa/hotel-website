@@ -51,6 +51,13 @@ export type ReservationReference = string
  */
 export type IdempotencyKey = string
 /**
+ * WEB-I18N-01: the language of a legal text (the approved translation of the page language, else the Vietnamese original). Absent or null when there is no text.
+ *
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "textLocale".
+ */
+export type TextLocale = 'vi' | 'en' | 'ja' | 'zh-CN' | 'ko' | null
+/**
  * A whole amount (no decimals) as a plain decimal string, for example a deposit in VND (numeric(19,0) in the PMS).
  *
  * This interface was referenced by `Common`'s JSON-Schema
@@ -58,7 +65,7 @@ export type IdempotencyKey = string
  */
 export type WholeAmount = string
 /**
- * The payment reference the guest writes in the bank transfer: Crockford base32, 12 characters, random, unique (BE-17 PublicBookingCodes.transferReference).
+ * The payment reference the guest writes in the bank transfer, Crockford base32. Since PMS-WEB-03 (PO decision 2026-12-03) a new booking uses its public reference (exactly 10 characters, equal to reservationReference); a booking made before keeps its random 12-character reference. Exactly 10 or 12 characters, never 11; unique; frozen with the deposit terms and never generated again.
  *
  * This interface was referenced by `Common`'s JSON-Schema
  * via the `definition` "depositTransferReference".
@@ -118,6 +125,19 @@ export type Localization =
       locale: 'en'
       fallbackFields: string[]
     }
+  | LocalizationV2
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "appLocale".
+ */
+export type AppLocale = 'vi' | 'en' | 'ja' | 'zh-CN' | 'ko'
+/**
+ * FE-05 (hotel-website ADR 030): what a message of the website Contact form is about.
+ *
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "contactSubject".
+ */
+export type ContactSubject = 'BOOKING' | 'ROOMS' | 'EXISTING_BOOKING' | 'DIRECTIONS' | 'OTHER'
 
 export interface Common {
   [k: string]: unknown
@@ -159,6 +179,7 @@ export interface CancellationPolicy {
   revision: number
   freeCancellationHours: 24 | 48 | 72
   text: string
+  textLocale?: TextLocale
 }
 export interface QuoteDeposit {
   policyRevision: number
@@ -207,6 +228,19 @@ export interface WebsiteContentDraft {
   privacyText: NullableText
   termsText: NullableText
   displayDomain: NullableText
+}
+/**
+ * WEB-I18N-01 (localizationVersion=2): the requested locale, the fields served in another language and the actual language of every non-empty text field.
+ *
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "localizationV2".
+ */
+export interface LocalizationV2 {
+  locale: AppLocale
+  fallbackFields: string[]
+  fieldLocales: {
+    [k: string]: AppLocale
+  }
 }
 /**
  * UI-03: one visible hotel amenity, in display order. icon is a key of an open list; a client shows a general icon for a key it does not know.
@@ -332,6 +366,8 @@ export interface WebsiteContentPublishedLocalized {
    * UI-02: one entry per highlight, in the same order. Optional: added after the other fields, a PMS build without it sends none.
    */
   highlightDetails?: HighlightDetail[]
+  privacyTextLocale?: TextLocale
+  termsTextLocale?: TextLocale
 }
 /**
  * UI-01..UI-03: the saved draft text in one language, shown by a preview.
@@ -652,4 +688,41 @@ export interface PublishedLocation {
         LocationAttraction,
       ]
   closing: LocationClosing
+}
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "contactIntro".
+ */
+export interface ContactIntro {
+  title: NullableText
+  body: NullableText
+}
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "contactFeature".
+ */
+export interface ContactFeature {
+  icon: string | null
+  title: string
+  description: NullableText
+}
+/**
+ * FE-05 (hotel-website ADR 030): the published Contact page in one language. Only in the answer asked for with include=contact. A text or photo that is not written is null; an unwritten support item is left out. The contact details come from site-config, the map link and the reception hours from content. inquiryAvailable is computed at read time: the publication switches the form on and the PMS can deliver a message.
+ *
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "publishedContact".
+ */
+export interface PublishedContact {
+  intro: ContactIntro
+  image: AboutPhoto | null
+  /**
+   * @maxItems 4
+   */
+  features:
+    | []
+    | [ContactFeature]
+    | [ContactFeature, ContactFeature]
+    | [ContactFeature, ContactFeature, ContactFeature]
+    | [ContactFeature, ContactFeature, ContactFeature, ContactFeature]
+  inquiryAvailable: boolean
 }

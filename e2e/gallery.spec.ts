@@ -239,3 +239,61 @@ for (const width of [320, 390, 768, 1280, 1440]) {
     expect(rows.gap).toBeLessThanOrEqual(2)
   })
 }
+
+// Phần mở đầu (PO 2026-12-01): căn giữa, tiêu đề Reddit Sans 600, vạch đồng 48px, mô tả tối đa 600px.
+for (const [width, size] of [
+  [390, 30],
+  [768, 36],
+  [1440, 42],
+] as const) {
+  test(`phần mở đầu ${width}px: chữ, màu và căn giữa ở VI và EN`, async ({ page, request }) => {
+    await useDemoData(request)
+    await page.setViewportSize({ width, height: 900 })
+    for (const [path, intro] of [
+      ['/gallery', vi.gallery],
+      ['/en/gallery', en.gallery],
+    ] as const) {
+      await page.goto(path)
+      await expect(tiles(page).first()).toBeVisible()
+      await page.evaluate(() => document.fonts.ready)
+      const section = page.locator('section[aria-labelledby="gallery-heading"]')
+      await expect(section.getByRole('heading', { level: 2 })).toHaveText(intro.heading)
+      const parts = await section.locator('> div:first-child > *').evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const style = getComputedStyle(node)
+          const box = node.getBoundingClientRect()
+          return {
+            text: node.textContent,
+            size: parseFloat(style.fontSize),
+            line: parseFloat(style.lineHeight),
+            weight: style.fontWeight,
+            family: style.fontFamily,
+            color: style.color,
+            background: style.backgroundColor,
+            spacing: style.letterSpacing,
+            width: box.width,
+            height: box.height,
+            offCentre: Math.abs(
+              box.left + box.width / 2 - document.documentElement.clientWidth / 2,
+            ),
+          }
+        }),
+      )
+      const [eyebrow, heading, rule, lead] = parts
+      expect(eyebrow).toMatchObject({ text: intro.eyebrow, size: 13, spacing: '2px' })
+      expect(heading).toMatchObject({ size, weight: '600', color: 'rgb(23, 57, 31)' })
+      expect(heading?.line).toBeCloseTo(size * 1.25, 1)
+      expect(heading?.family).toContain('bodyVietnamese')
+      expect(rule).toMatchObject({ width: 48, height: 2, background: 'rgb(172, 139, 101)' })
+      expect(lead).toMatchObject({ text: intro.lead, size: 16, color: 'rgb(98, 102, 92)' })
+      expect(lead?.line).toBeCloseTo(27.2, 1)
+      expect(lead?.family).toContain('bodyVietnamese')
+      expect(lead?.width).toBeLessThanOrEqual(600)
+      for (const part of parts) expect(part.offCentre, part.text ?? 'vạch').toBeLessThanOrEqual(1)
+      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(251, 247, 241)')
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+      ).toBeLessThanOrEqual(0)
+    }
+  })
+}

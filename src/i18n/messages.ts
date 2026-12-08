@@ -1,6 +1,7 @@
+import type { AppLocale } from './locales'
 import { routing } from './routing'
 
-export type AppLocale = (typeof routing.locales)[number]
+export type { AppLocale }
 
 export function isAppLocale(value: unknown): value is AppLocale {
   return typeof value === 'string' && (routing.locales as readonly string[]).includes(value)
@@ -31,10 +32,13 @@ export function resolveLocale(requested: string | undefined): AppLocale {
   return isAppLocale(requested) ? requested : routing.defaultLocale
 }
 
-/** Thông điệp của locale, với khóa thiếu được lấy từ locale mặc định. */
+/** Thông điệp của locale; khóa thiếu lấy từ tiếng Anh rồi tiếng Việt (PO-3). */
 export async function loadMessages(locale: AppLocale): Promise<MessageTree> {
-  const defaults: MessageTree = (await import('../../messages/vi.json')).default
-  if (locale === routing.defaultLocale) return defaults
-  const localized: MessageTree = (await import(`../../messages/${locale}.json`)).default
-  return mergeMessages(defaults, localized)
+  const read = async (code: AppLocale): Promise<MessageTree> =>
+    (await import(`../../messages/${code}.json`)).default
+  const chain: AppLocale[] = [...new Set<AppLocale>([routing.defaultLocale, 'en', locale])]
+  // `vi` chỉ cần chính nó: không phủ tiếng Anh lên ngôn ngữ mặc định.
+  const codes = locale === routing.defaultLocale ? [locale] : chain
+  const trees = await Promise.all(codes.map(read))
+  return trees.reduce(mergeMessages)
 }
