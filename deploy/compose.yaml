@@ -23,6 +23,9 @@ services:
       # Cloudflare Turnstile (FE-09 M4): real keys only; the website refuses to start with a test key here.
       TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:?set TURNSTILE_SITE_KEY in .env}
       TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:?set TURNSTILE_SECRET_KEY in .env}
+      # Multilingual (WEB-I18N-01), optional: empty means the defaults of the website, vi,en and PMS contract 1.
+      PUBLISHED_LOCALES: ${PUBLISHED_LOCALES:-}
+      PMS_LOCALIZATION_VERSION: ${PMS_LOCALIZATION_VERSION:-}
       NODE_OPTIONS: --max-old-space-size=512
     # No `ports:` key: only Caddy, over hotel-web, reaches the website. The website cannot reach the PMS app or database.
     networks:

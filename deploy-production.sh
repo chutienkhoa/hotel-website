@@ -190,7 +190,14 @@ for k in ("PMS_PUBLIC_SERVICE_KEY", "BOOKING_ATTEMPT_SECRET", "TURNSTILE_SITE_KE
 print("secrets_distinct=%d" % (env.get("PMS_PUBLIC_SERVICE_KEY") != env.get("BOOKING_ATTEMPT_SECRET")))
 import re
 test_key = re.compile("^[123]x0{19,}[A-Z]{2}$")
-print("turnstile_test=%d" % any(test_key.match(str(env.get(k) or "")) for k in ("TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY")))'
+print("turnstile_test=%d" % any(test_key.match(str(env.get(k) or "")) for k in ("TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY")))
+for k in ("PUBLISHED_LOCALES", "PMS_LOCALIZATION_VERSION"):
+    print("declared_%s=%d" % (k, k in env))
+    print("val_%s=%s" % (k, str(env.get(k) or "").strip()))
+entries = [e.strip() for e in str(env.get("PUBLISHED_LOCALES") or "").strip().split(",")]
+known = {"vi", "en", "ja", "zh-CN", "ko"}
+print("locales_valid=%d" % (entries == [""] or (set(entries) <= known and {"vi", "en"} <= set(entries))))'
+for k in PUBLISHED_LOCALES PMS_LOCALIZATION_VERSION; do echo "dotenv_$k=$(grep -cE "^$k=.+" .env || true)"; done
 named=$PROJECT
 if $RD container inspect "$PROJECT" </dev/null >/dev/null 2>&1; then
   named=$($RD container inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$PROJECT" </dev/null)
@@ -298,7 +305,7 @@ echo "state=$($RD inspect -f '{{.State.Status}}' "$cid" </dev/null)"
 echo "health=$($RD inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{end}}' "$cid" </dev/null)"
 echo "restarts=$($RD inspect -f '{{.RestartCount}}' "$cid" </dev/null)"
 echo "image_id=$($RD inspect -f '{{.Image}}' "$cid" </dev/null)"
-echo "config_errors=$($RD logs "$cid" 2>&1 </dev/null | grep -cE '(PMS_ORIGIN|PMS_PUBLIC_SERVICE_KEY|CANONICAL_ORIGIN|ALLOWED_HOSTS|TRUSTED_CLIENT_IP_HEADER|BOOKING_ATTEMPT_SECRET|TURNSTILE_SITE_KEY|TURNSTILE_SECRET_KEY) \(' || true)"
+echo "config_errors=$($RD logs "$cid" 2>&1 </dev/null | grep -cE '(PMS_ORIGIN|PMS_PUBLIC_SERVICE_KEY|CANONICAL_ORIGIN|ALLOWED_HOSTS|TRUSTED_CLIENT_IP_HEADER|BOOKING_ATTEMPT_SECRET|TURNSTILE_SITE_KEY|TURNSTILE_SECRET_KEY|PUBLISHED_LOCALES|PMS_LOCALIZATION_VERSION) \(' || true)"
 REMOTE
 )
 
@@ -325,7 +332,7 @@ for line in sys.stdin.buffer:
     sys.stdout.buffer.write(text.encode("utf-8"))' >"$B/failed-website.log"
 chmod 600 "$B/failed-website.log"
 echo "capture=$B/failed-website.log"
-grep -E '(PMS_ORIGIN|PMS_PUBLIC_SERVICE_KEY|CANONICAL_ORIGIN|ALLOWED_HOSTS|TRUSTED_CLIENT_IP_HEADER|BOOKING_ATTEMPT_SECRET|TURNSTILE_SITE_KEY|TURNSTILE_SECRET_KEY) \(' "$B/failed-website.log" | head -n 2 | cut -c1-300 | sed 's/^/cause=/' || true
+grep -E '(PMS_ORIGIN|PMS_PUBLIC_SERVICE_KEY|CANONICAL_ORIGIN|ALLOWED_HOSTS|TRUSTED_CLIENT_IP_HEADER|BOOKING_ATTEMPT_SECRET|TURNSTILE_SITE_KEY|TURNSTILE_SECRET_KEY|PUBLISHED_LOCALES|PMS_LOCALIZATION_VERSION) \(' "$B/failed-website.log" | head -n 2 | cut -c1-300 | sed 's/^/cause=/' || true
 REMOTE
 )
 
@@ -545,6 +552,20 @@ check_vps() {
     [ "$(kv "len_$name")" -ge 16 ] 2>/dev/null || blocker "$name is missing: install deploy/compose.yaml of this commit and set it in $REMOTE_DIR/.env (runbook, 'Turnstile')."
   done
   [ "$(kv turnstile_test)" = "0" ] || blocker "A Cloudflare TEST key is configured for Turnstile; STAGING needs the real widget keys."
+  # Multilingual settings are optional. A value written in .env must reach the website: compose.yaml on the VPS is never
+  # rewritten by this script, and a variable it does not declare is silently dropped.
+  for name in PUBLISHED_LOCALES PMS_LOCALIZATION_VERSION; do
+    if [ "$(kv "declared_$name")" != "1" ] && [ "$(kv "dotenv_$name")" != "0" ]; then
+      blocker "$name is set in $REMOTE_DIR/.env but compose.yaml does not pass it to the website: install deploy/compose.yaml of this commit (runbook, 'Multilingual')."
+    fi
+  done
+  [ "$(kv locales_valid)" = "1" ] || blocker "PUBLISHED_LOCALES must be a comma separated list of vi, en, ja, zh-CN, ko that contains vi and en (found '$(kv val_PUBLISHED_LOCALES)')."
+  case "$(kv val_PMS_LOCALIZATION_VERSION)" in ""|1|2) ;; *) blocker "PMS_LOCALIZATION_VERSION must be 1 or 2 (found '$(kv val_PMS_LOCALIZATION_VERSION)')." ;; esac
+  if [ "$stage" = "preflight" ]; then
+    local locales contract
+    locales="$(kv val_PUBLISHED_LOCALES)"; contract="$(kv val_PMS_LOCALIZATION_VERSION)"
+    info "Multilingual settings of the website: locales ${locales:-vi,en (default)}; PMS contract ${contract:-1 (default)}"
+  fi
   [ "$(kv services)" = "$SERVICE" ] || blocker "compose.yaml must define exactly one service '$SERVICE' (found '$(kv services)')."
   [ "$(kv container_name)" = "$PROJECT" ] || blocker "The service must set container_name: $PROJECT (single instance)."
   [ "$(kv ports)" = "0" ] || blocker "compose.yaml publishes a port for the website; remove the 'ports:' key."

@@ -128,6 +128,26 @@ awk -F= '/^TURNSTILE_/ { print $1, length($0) - length($1) - 1 }' .env
 5. Trên Mac: `./deploy-production.sh --dry-run --basic-auth`, rồi `./deploy-production.sh --basic-auth` (giữ Basic Auth).
 6. Sau deploy: mở `/contact` và `/en/contact`, chờ nút gửi bật (widget chỉ hiện khi Cloudflare cần khách thao tác), gửi một lời nhắn thử (thư STAGING về địa chỉ override). Bị từ chối thì xem `sudo docker compose logs website | grep turnstile_unverified`.
 
+### Đa ngôn ngữ (WEB-I18N-01)
+
+Hai biến không bí mật, tùy chọn, đặt trong `/opt/hotel-website/.env` ([quy tắc giá trị](../development/environment-variables.md)). Để trống hoặc không đặt thì website chỉ mời chọn `vi`, `en` và dùng hợp đồng PMS `1` như trước.
+
+| Biến | Giá trị để mở 5 ngôn ngữ |
+| --- | --- |
+| `PUBLISHED_LOCALES` | `vi,en,ja,zh-CN,ko` |
+| `PMS_LOCALIZATION_VERSION` | `2`, **chỉ khi PMS trên STAGING đã hỗ trợ** `localizationVersion=2`; trước khi lùi PMS phải đặt lại `1` |
+
+`compose.yaml` trên VPS phải khai hai biến này. Làm **một lần**: trên Mac, trong repo website ở đúng commit sẽ deploy:
+
+```bash
+ssh -i ~/.ssh/ovh_hotel_pms <user>@<vps> 'cd /opt/hotel-website && cp -p compose.yaml backups/compose.before-multilingual.yaml'
+scp -i ~/.ssh/ovh_hotel_pms deploy/compose.yaml <user>@<vps>:/opt/hotel-website/
+ssh -i ~/.ssh/ovh_hotel_pms <user>@<vps> 'cd /opt/hotel-website && sudo docker compose config --quiet && echo "compose OK"'
+./deploy-production.sh --basic-auth --dry-run
+```
+
+Chép tệp không tạo lại container. Dry-run in giá trị sẽ tới website; script chặn khi `.env` có biến mà `compose.yaml` không truyền, hoặc giá trị sai. Bản dịch nội dung khách sạn là dữ liệu của PMS STAGING: chưa nhập và Publish ở đó thì trang JA, ZH-CN, KO hiện tiếng Anh.
+
 ### 2.4 Phía PMS: Caddy, trusted proxy, link email
 
 Làm bước **A–G** của runbook repo PMS `docs/operations/website-staging-infrastructure.md` (giữ cả hai khóa deploy trong lúc làm, nhả ở cuối). Nó cài `/opt/hotel-pms/compose.override.yaml` và `/opt/hotel-pms/caddy-sites/website.caddy`, và tạo lại `caddy` rồi `app` (PMS gián đoạn ngắn). Website cần kết quả sau:
@@ -211,7 +231,7 @@ Hai chế độ giống nhau ở mọi phần còn lại: SSH, kiểm VPS, TLS v
 | Phase | Việc | Dừng khi |
 | --- | --- | --- |
 | A | Công cụ, ảnh instance, Git sạch, GHCR, khóa SSH | thiếu |
-| B | Đọc VPS: `amd64`, STAGING và đúng domain, biến và độ dài secret, không port, chỉ `hotel-web`, Caddy có alias, không khóa deploy (website, PMS), đĩa trống, một instance; site công khai đúng chế độ truy cập (tắt: `200` và `noindex, nofollow`; bật: `401`) | sai |
+| B | Đọc VPS: `amd64`, STAGING và đúng domain, biến và độ dài secret, biến đa ngôn ngữ tới được website và đúng giá trị, không port, chỉ `hotel-web`, Caddy có alias, không khóa deploy (website, PMS), đĩa trống, một instance; site công khai đúng chế độ truy cập (tắt: `200` và `noindex, nofollow`; bật: `401`) | sai |
 | C | `git archive` của `HEAD` + ảnh instance → build `linux/amd64`, tag `v<UTC>-<sha7>` | build lỗi |
 | D | Kiểm kiến trúc, non-root, không `.env`, có server và banner | sai |
 | E | Khóa trên VPS, kiểm lại, push, xác nhận package riêng tư | VPS đã đổi, push lỗi, package công khai |
@@ -261,6 +281,7 @@ Khi đã mở đặt phòng: đổi `BOOKING_ATTEMPT_SECRET` hoặc quay về b�
 | `with --basic-auth STAGING must answer 401` / `expected 401` | Chạy với `--basic-auth` nhưng site đang mở: bỏ `--basic-auth`, hoặc bật lại Basic Auth trong Caddy |
 | `without X-Robots-Tag 'noindex, nofollow'` | Site mở mà thiếu header chặn lập chỉ mục: sửa site Caddy trước khi deploy |
 | `Working tree is not clean` | Commit hoặc bỏ thay đổi |
+| `is set in ... .env but compose.yaml does not pass it` | `compose.yaml` trên VPS cũ hơn repo: mục "Đa ngôn ngữ" |
 | `deployment lock exists` | Đợi lượt đang chạy; chắc chắn không còn lượt nào mới `rmdir` thư mục khóa (xóa `info` trong đó trước) |
 | `could not pull and verify` | `sudo docker login ghcr.io` trên VPS |
 | `is PUBLIC` | Đổi package sang private trên GitHub, chạy lại |

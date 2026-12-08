@@ -95,6 +95,8 @@ TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA       # chỉ dùng đ�
 
 ## Image Docker (STG-WEB-02)
 
+Trên STAGING, [deploy/compose.yaml](../../deploy/compose.yaml) chỉ truyền vào container các biến nó khai trong `environment`; biến mới của website phải được thêm ở đó, không chỉ trong `.env`. `PUBLISHED_LOCALES` và `PMS_LOCALIZATION_VERSION` được khai dạng `${TÊN:-}`, nên không đặt thì website nhận chuỗi rỗng và dùng mặc định ([runbook](../deployment/staging-runbook.md#đa-ngôn-ngữ-web-i18n-01)).
+
 Các biến ở trên truyền vào container **lúc chạy**; build image không cần biến nào và không đọc tệp `.env*` (bị loại khỏi build context). Image đặt sẵn các biến của máy chủ, không phải cấu hình ứng dụng: `NODE_ENV=production`, `HOSTNAME=0.0.0.0` (thiếu thì Docker đặt bằng ID container và server chỉ nghe địa chỉ đó), `PORT=3000`, `NEXT_TELEMETRY_DISABLED=1`. `NODE_OPTIONS=--max-old-space-size=512` đặt ở Compose khi triển khai ([số đo](../specs/STG-WEB/03-packaging.md#4-giới-hạn-tài-nguyên)).
 
 ## Chưa cấu hình (thuộc task sau)

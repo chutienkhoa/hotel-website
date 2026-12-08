@@ -215,6 +215,29 @@ deploy --dry-run --first-deploy --image "$BASE_IMAGE"
 is "published port: blocked" "$RC" 2
 says "published port refused" "publishes a port"
 rm "$VPS/compose.override.yaml"
+deploy --dry-run --first-deploy --image "$BASE_IMAGE"
+is "no multilingual settings: accepted" "$RC" 0
+says "defaults reported" "locales vi,en \(default\); PMS contract 1 \(default\)"
+printf 'PUBLISHED_LOCALES=vi,en,ja,zh-CN,ko\nPMS_LOCALIZATION_VERSION=2\n' >>"$VPS/.env"
+deploy --dry-run --first-deploy --image "$BASE_IMAGE"
+is "multilingual settings passed: accepted" "$RC" 0
+says "multilingual settings reported" "locales vi,en,ja,zh-CN,ko; PMS contract 2"
+cp "$VPS/compose.yaml" "$T/compose.current"
+sed -i.bak -e '/PUBLISHED_LOCALES:/d' -e '/PMS_LOCALIZATION_VERSION:/d' "$VPS/compose.yaml"; rm "$VPS/compose.yaml.bak"
+deploy --dry-run --first-deploy --image "$BASE_IMAGE"
+is "old compose.yaml drops the settings: blocked" "$RC" 2
+says "dropped locales named" "PUBLISHED_LOCALES is set in .* but compose.yaml does not pass it"
+says "dropped contract version named" "PMS_LOCALIZATION_VERSION is set in .* but compose.yaml does not pass it"
+reset_env
+deploy --dry-run --first-deploy --image "$BASE_IMAGE"
+is "old compose.yaml without the settings: still accepted" "$RC" 0
+cp "$T/compose.current" "$VPS/compose.yaml"
+printf 'PUBLISHED_LOCALES=vi,ja\nPMS_LOCALIZATION_VERSION=3\n' >>"$VPS/.env"
+deploy --dry-run --first-deploy --image "$BASE_IMAGE"
+is "invalid multilingual settings: blocked" "$RC" 2
+says "invalid locale list named" "PUBLISHED_LOCALES must be a comma separated list"
+says "invalid contract version named" "PMS_LOCALIZATION_VERSION must be 1 or 2"
+reset_env
 mkdir "$T/vps/hotel-pms/.deploy.lock"
 deploy --first-deploy
 is "PMS lock: exit code 1" "$RC" 1
@@ -290,6 +313,7 @@ is "open mode never sent a password" "$(grep -c -- '--netrc-file' "$T/curl.log")
 says "banner check" "OK +instance banner"
 says "PMS outage is a warning, not a failure" "PMS integration is NOT verified"
 is "healthy" "$(website '{{.State.Health.Status}}')" healthy
+is "multilingual variables reach the container, empty by default" "$(website '{{range .Config.Env}}{{println .}}{{end}}' | grep -cE '^(PUBLISHED_LOCALES|PMS_LOCALIZATION_VERSION)=$')" 2
 is "WEBSITE_IMAGE is the running image" "$(env_image)" "$(website '{{.Config.Image}}')"
 is "other .env lines untouched" "$(grep -v '^WEBSITE_IMAGE=' "$VPS/.env")" "$others_before"
 is ".env mode kept" "$(stat -f '%Lp' "$VPS/.env" 2>/dev/null || stat -c '%a' "$VPS/.env")" 600
