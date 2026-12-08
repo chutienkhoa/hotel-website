@@ -95,6 +95,7 @@ export async function loadPolicy(
   if (!result.ok) return { kind: 'unavailable' }
   const { content, localization } = result.data
   const field = kind === 'privacy' ? 'privacyText' : 'termsText'
+  // Bản đã duyệt của ngôn ngữ trang, không thì nguyên bản tiếng Việt kèm `lang` để trang cảnh báo (PO-4, PO-5).
   return { kind: 'ready', text: policyText(content[field], fallbackLang(localization, field)) }
 }
 

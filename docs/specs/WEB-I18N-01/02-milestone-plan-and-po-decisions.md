@@ -33,6 +33,7 @@ Yêu cầu PO trước M2: xác định revision hiển thị/chấp thuận (6.
 | D09 | Alt text đa ngôn ngữ, fallback như nội dung thường |
 | D10 | Reddit Sans (VI/EN), Noto Sans JP/SC/KR theo locale, chỉ tải font cần dùng; switcher tên bản địa; cảnh báo pháp lý cạnh checkbox, luôn thấy; cho phép VI gốc kèm cảnh báo |
 | D11 | Chỉ index và khai báo hreflang cho phiên bản đủ điều kiện SEO |
+| M2-UI | Một màn hình 5 tab cho nội dung website và loại phòng; VI/EN chung nguồn với màn cũ; Claude dịch và điền JA/ZH-CN/KO trên LOCAL, nội dung thường ở Draft, pháp lý chưa duyệt |
 | D12 | FE-09 đã hoàn thành phạm vi phát triển; cho phép M2. Commercial gate và hạng mục NOT VERIFIED của FE-09 không coi là PASS |
 
 ## 2. Các milestone và dependency
@@ -43,7 +44,7 @@ Yêu cầu PO trước M2: xác định revision hiển thị/chấp thuận (6.
 | I18N-M2 (**triển khai local 2026-12-07, chờ review**) | PMS migration forward-only; `translations`, `legal_translation` và thao tác duyệt trên Admin; quote presentation, `guest_locale`, acceptance; resolver/provenance/readiness; API v2; kiểm binary cũ trên schema mới | PO cho phép; D12 xác nhận; Q1, Q3, Q4, D09; contract và DDL được review trước phần phụ thuộc | 2–3 ngày |
 | I18N-M3 | Website registry/routing/switcher, ba bộ UI, formatting/calendar, font CJK, SEO, schema adapter, cấu hình chế độ hợp đồng và danh sách locale công bố | Contract M2; D10, D11. Chưa công bố locale khi booking/email chưa đủ | 1,5–2 ngày |
 | I18N-M4 | Booking/recovery/manage/payment/contact/Turnstile năm locale; legal presentation, cảnh báo và đồng ý; giữ trạng thái khi đổi ngôn ngữ | M2 + lõi M3; PO duyệt vị trí cảnh báo cạnh ô đồng ý | 1,5–2 ngày |
-| I18N-M5 | 10 loại email guest × 5 locale; producers dùng stored locale; Manage/payment links theo locale; Admin template selector và staff contact pageLanguage | M2 lưu locale và constraints; reviewer cung cấp wording. Test pin/retry/legacy/fallback/bundled; không SMTP thật. | 1,5–2 ngày |
+| I18N-M5 ([đặc tả bổ sung 2026-12-08](08-m5-multilingual-email-spec.md)) | 10 loại email guest × 5 locale; producers dùng stored locale; Manage/payment links theo locale; màn Mẫu email 5 tab và staff contact pageLanguage | M2 lưu locale và constraints; M4 gửi locale ở báo giá (cần cho nghiệm thu hành trình); reviewer cung cấp wording. Test pin/retry/legacy/fallback/bundled; recipient override, không gửi khách thật. | 1,5–2 ngày |
 | I18N-M6 | Focused regression, diễn tập rollback, bàn giao chữ, PO nghiệm thu LOCAL; kế hoạch STAGING có gate riêng | M2–M5 đạt; UI, chuỗi cảnh báo/đồng ý và email được duyệt (bản dịch pháp lý thiếu không chặn, theo PO-4); Q2 trước cutover. STAGING chỉ theo chỉ thị riêng | 1,5–2 ngày |
 
 Tổng cập nhật: **8,75–12 ngày công kỹ thuật**, gồm M1; chưa gồm thời gian chờ PO, dịch/hiệu đính, nhập lượng lớn nội dung khách sạn hoặc deploy. Ước lượng issue 4–7,5 ngày là sơ bộ, không phải cam kết. Phần tăng do khoảng thiếu booking locale/email producers, pin/trigger VARCHAR(2), pháp lý theo revision và API tương thích schema chặt. Chưa đổi ước lượng sau cập nhật: bớt thay đổi ở submit và cookie, thêm bảng duyệt pháp lý và diễn tập rollback. Nếu PO thêm gate ở Q4 hoặc yêu cầu tên/địa chỉ đa ngôn ngữ, cần ước lượng lại.

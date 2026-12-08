@@ -16,6 +16,10 @@ vi.mock('next-intl/server', () => ({
     return createTranslator({ locale, messages: MESSAGES[locale], namespace: namespace as never })
   },
 }))
+// Metadata đọc cấu hình để biết locale nào được lập chỉ mục; hợp đồng cũ không gọi PMS.
+vi.mock('@/lib/config/server', () => ({
+  getServerConfig: () => ({ pmsLocalizationVersion: 1, publishedLocales: ['vi', 'en'] }),
+}))
 vi.mock('next/font/local', () => ({ default: () => ({ style: { fontFamily: 'stub' } }) }))
 vi.mock('next/navigation', async () => (await import('@/test/navigation-mock')).navigationModule)
 

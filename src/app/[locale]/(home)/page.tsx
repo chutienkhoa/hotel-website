@@ -3,7 +3,8 @@ import { Suspense, type ComponentType } from 'react'
 import { loadHome, loadRoomHighlights } from '@/features/home/load-home'
 import type { RoomsState } from '@/features/home/view-model'
 import { isDocumentLoad } from '@/features/navigation/document-load'
-import { metaDescription, publicPageMetadata } from '@/features/seo/metadata'
+import { pageMetadata } from '@/features/seo/eligibility'
+import { metaDescription } from '@/features/seo/metadata'
 import { loadSite } from '@/features/website-config/load-site'
 import { bookingAction } from '@/features/website-config/view-model'
 import { isAppLocale } from '@/i18n/messages'
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const home = await loadHome(state.site, locale)
   if (home.kind !== 'ready') return {}
   const { site } = state
-  return publicPageMetadata({
+  return pageMetadata({
     locale,
     path: '/',
     title: site.hotelName,

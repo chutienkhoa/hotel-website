@@ -1,0 +1,1209 @@
+{
+  "shell": {
+    "skipToContent": "本文へスキップ",
+    "nav": {
+      "label": "メインナビゲーション",
+      "home": "ホーム",
+      "rooms": "客室",
+      "gallery": "ギャラリー",
+      "about": "ホテル紹介",
+      "location": "アクセス",
+      "contact": "お問い合わせ",
+      "manageBooking": "予約の確認"
+    },
+    "cta": {
+      "book": "予約する",
+      "contactToBook": "予約のお問い合わせ"
+    },
+    "menu": {
+      "title": "メニュー",
+      "open": "メニューを開く",
+      "close": "メニューを閉じる"
+    },
+    "language": {
+      "label": "言語"
+    },
+    "footer": {
+      "navLabel": "フッターナビゲーション",
+      "policiesLabel": "各種ポリシー",
+      "privacy": "プライバシーポリシー",
+      "terms": "利用規約",
+      "cancellation": "キャンセルポリシー",
+      "copyright": "© {year} {hotelName}. 無断転載を禁じます。"
+    }
+  },
+  "states": {
+    "loading": "読み込み中…",
+    "retry": "もう一度試す",
+    "backHome": "ホームに戻る",
+    "viewRooms": "客室を見る",
+    "unavailable": {
+      "title": "ただいまウェブサイトをご利用いただけません",
+      "description": "数分後にもう一度お試しください。"
+    },
+    "error": {
+      "title": "エラーが発生しました",
+      "description": "このページを表示できませんでした。もう一度お試しください。"
+    },
+    "notFound": {
+      "title": "ページが見つかりません",
+      "description": "お探しのページは存在しないか、まだ公開されていません。"
+    },
+    "bookingClosed": {
+      "title": "オンライン予約は一時的に停止しています",
+      "description": "ご予約はホテルへお問い合わせください。"
+    }
+  },
+  "ui": {
+    "required": "必須",
+    "errorSummaryTitle": "次の項目をご確認ください",
+    "guests": "{count}名",
+    "breadcrumb": "パンくずリスト",
+    "close": "閉じる",
+    "processing": "処理中…",
+    "imageUnavailable": "画像を表示できません"
+  },
+  "booking": {
+    "status": {
+      "PENDING_APPROVAL": "確認待ち",
+      "CONFIRMED": "予約確定",
+      "REJECTED": "不承認",
+      "CANCELLED": "キャンセル済み",
+      "EXPIRED": "期限切れ",
+      "CHECKED_IN": "チェックイン済み",
+      "CHECKED_OUT": "チェックアウト済み",
+      "NO_SHOW": "不泊"
+    },
+    "results": {
+      "title": "検索結果",
+      "count": "{count}件の部屋タイプ",
+      "summary": "{nights} · {from} – {to} · {guests}",
+      "stayPrice": "全泊分・1室",
+      "averagePrice": "1泊あたりの平均料金",
+      "averageUnit": "1室あたり",
+      "nightly": "各泊の料金",
+      "capacity": "定員{count}名",
+      "available": "空室あり",
+      "soldOut": "選択した日程は満室です",
+      "details": "詳細を見る",
+      "quantity": "{room}の室数",
+      "modeInstant": "予約と同時に確定",
+      "modeRequest": "予約リクエスト（ホテルの承認が必要）",
+      "policy": "キャンセルポリシー",
+      "changeDates": "日程を変更",
+      "allSoldOut": {
+        "title": "選択した日程は、すべての部屋タイプが満室です",
+        "description": "日程を変更するか、ホテルへお問い合わせください。"
+      },
+      "empty": {
+        "title": "選択した日程に合う客室がありません",
+        "description": "日程を変更するか、ホテルへお問い合わせください。"
+      },
+      "unavailable": {
+        "description": "検索条件は保持されています。"
+      }
+    },
+    "limited": {
+      "title": "アクセスが集中しています",
+      "description": "{seconds}秒後にもう一度お試しいただけます。",
+      "ready": "もう一度お試しいただけます。",
+      "retry": "{seconds}秒後に再試行"
+    },
+    "selection": {
+      "title": "選択中の客室",
+      "empty": "客室が選択されていません。部屋タイプごとに室数をお選びください。",
+      "line": "{room} × {quantity}",
+      "capacity": "1室の定員{count}名",
+      "remove": "{room}を削除",
+      "note": "合計料金はホテルが計算します。ボタンを押すと表示されます。",
+      "submit": "合計料金を見る",
+      "loading": "お見積もりを取得中…",
+      "selected": "{count}室を選択中",
+      "dropped": "以前の選択内容はご利用いただけなくなりました",
+      "stale": {
+        "title": "検索条件が変更されました",
+        "description": "合計料金を見る前に、「空室を検索」を押して一覧を更新してください。"
+      }
+    },
+    "problems": {
+      "capacity": {
+        "title": "選択した客室では{count}名様がご宿泊いただけません",
+        "description": "客室を追加するか、人数を変更してください。"
+      },
+      "minStay": "当ホテルは{limit}泊以上のご予約を承ります",
+      "maxStay": "1回のご予約は最大{limit}泊までです",
+      "minLeadTime": "ご予約はチェックインの{limit}時間前までにお願いします",
+      "maxRooms": "1回のご予約は最大{limit}室までです",
+      "changeStay": "チェックイン日またはチェックアウト日を変更してください。",
+      "fewerRooms": "室数を減らしてください。",
+      "soldOut": {
+        "title": "{room}の空室が足りません",
+        "unnamed": "選択した部屋タイプの空室が足りません",
+        "description": "一覧を更新しました。室数を選び直してください。"
+      },
+      "notPublished": {
+        "title": "以前の選択内容はご利用いただけなくなりました",
+        "description": "一覧を更新しました。室数を選び直してください。"
+      },
+      "quoteFailed": {
+        "title": "お見積もりを取得できませんでした",
+        "description": "選択内容は保持されています。"
+      }
+    },
+    "quote": {
+      "title": "お見積もり",
+      "perRoom": "1室あたりの料金",
+      "total": "合計金額",
+      "cancellation": "キャンセルポリシー",
+      "cancellationLink": "キャンセルポリシーのページを見る",
+      "deposit": "予約金",
+      "noDeposit": "予約金は不要です。",
+      "depositDue": "ご予約後{hours}時間以内に予約金のお支払いが必要です",
+      "transfer": "振込先は、ご予約後にご案内します。",
+      "request": "予約リクエストの時点では、予約金のお支払いは不要です。ホテルが確定するまで、客室は確保されません。",
+      "valid": "このお見積もりの有効時間は残り<b>{minutes}分</b>です。客室はまだ確保されていません。",
+      "ready": "お見積もりができました。合計金額は{total}です。",
+      "renew": "再見積もりする",
+      "contact": "ホテルに問い合わせる",
+      "change": "選択を変更",
+      "view": "見積もりを見る",
+      "expired": {
+        "title": "お見積もりの有効期限が切れました",
+        "description": "続けるには、再度お見積もりを取得してください。"
+      },
+      "priceUpdated": {
+        "title": "料金が更新されました",
+        "description": "お見積もりの料金が検索時の料金と異なります。客室一覧を更新しました。"
+      }
+    },
+    "stayCheck": {
+      "choose": "この客室を選ぶ",
+      "notListed": "この客室の料金は表示できません。ホテルへお問い合わせください",
+      "nightly": "各泊の料金（1室）",
+      "showAll": "すべての泊の料金を見る",
+      "showFewer": "各泊の料金を折りたたむ",
+      "failed": {
+        "title": "空室状況を確認できませんでした",
+        "description": "もう一度お試しください。"
+      }
+    },
+    "checkout": {
+      "pageTitle": {
+        "booking": "ご予約",
+        "review": "予約内容の確認",
+        "result": "予約手続きの結果"
+      },
+      "breadcrumb": "ご予約",
+      "stepsLabel": "予約の手順",
+      "steps": {
+        "guest": "お客様情報",
+        "review": "内容確認",
+        "result": "結果"
+      },
+      "stepDone": "完了",
+      "guest": {
+        "title": "ご予約者様の情報",
+        "description": "ホテルからご連絡できるよう、お客様の情報をご入力ください。",
+        "fullName": "氏名",
+        "email": "メールアドレス",
+        "phone": "電話番号",
+        "notes": "特別なご要望",
+        "optional": "任意",
+        "counter": "{count, number} / {max, number}",
+        "errors": {
+          "fullName": {
+            "required": "氏名を入力してください。",
+            "tooLong": "氏名は{max, number}文字以内で入力してください。",
+            "invalid": "氏名に使用できない文字が含まれています。"
+          },
+          "email": {
+            "required": "メールアドレスを入力してください。",
+            "tooLong": "メールアドレスは{max, number}文字以内で入力してください。",
+            "invalid": "メールアドレスの形式が正しくありません。"
+          },
+          "phone": {
+            "required": "電話番号を入力してください。",
+            "tooLong": "電話番号が長すぎます。",
+            "invalid": "電話番号は9～14桁の数字で入力してください（先頭の+は使用できます）。"
+          },
+          "notes": {
+            "required": "特別なご要望を入力してください。",
+            "tooLong": "特別なご要望は{max, number}文字以内で入力してください。",
+            "invalid": "特別なご要望に使用できない文字が含まれています。"
+          }
+        }
+      },
+      "summary": {
+        "title": "予約内容",
+        "selectedTitle": "選択した客室",
+        "checkIn": "チェックイン",
+        "checkOut": "チェックアウト",
+        "nights": "泊数",
+        "guests": "人数",
+        "priceDetails": "料金の内訳",
+        "total": "合計",
+        "previousTotal": "前回のお見積もり料金",
+        "cancellation": "キャンセルポリシー",
+        "deposit": "予約金",
+        "viewDetails": "詳細を見る",
+        "depositAmount": "予約金額：{amount}",
+        "expand": "予約内容を表示",
+        "collapse": "予約内容を閉じる",
+        "validityTitle": "お見積もりの有効期限"
+      },
+      "review": {
+        "importantTitle": "ご注意ください",
+        "instantNotice": "このご予約は、送信が完了した時点で確定します。",
+        "notHeld": "予約が確定するまで、客室は確保されません。",
+        "checkDetails": "ご予約の前に、入力内容をよくご確認ください。",
+        "requestNotice": "これは予約リクエストです。ホテルが確定するまで、客室は確保されません。",
+        "consent": "ホテルの<cancellation>キャンセルポリシー</cancellation>、<terms>予約規約</terms>、<privacy>プライバシーポリシー</privacy>を読み、同意します。",
+        "consentWithDeposit": "上記の予約金の条件、およびホテルの<cancellation>キャンセルポリシー</cancellation>、<terms>予約規約</terms>、<privacy>プライバシーポリシー</privacy>を読み、同意します。",
+        "consentChanged": "新しい料金と条件、およびホテルの<cancellation>キャンセルポリシー</cancellation>、<terms>予約規約</terms>、<privacy>プライバシーポリシー</privacy>を読み、同意します。",
+        "consentChangedWithDeposit": "新しい料金、予約金の条件とその他の条件、およびホテルの<cancellation>キャンセルポリシー</cancellation>、<terms>予約規約</terms>、<privacy>プライバシーポリシー</privacy>を読み、同意します。",
+        "consentRequired": "続けるには、同意のチェックボックスにチェックを入れてください。"
+      },
+      "actions": {
+        "start": "予約手続きへ進む",
+        "continue": "内容確認へ進む",
+        "backToRooms": "客室の選択に戻る",
+        "backToEdit": "戻って修正する",
+        "edit": "修正する",
+        "submitInstant": "予約する",
+        "submitRequest": "リクエストを送信",
+        "newQuote": "再見積もりする",
+        "newTerms": "新しい料金と条件を見る",
+        "check": "再確認",
+        "resend": "再送信",
+        "retry": "もう一度試す",
+        "retryAfter": "{seconds}秒後に再試行",
+        "bookAnother": "別の予約をする",
+        "viewResult": "予約手続きの結果を見る",
+        "contact": "ホテルに問い合わせる",
+        "manageBooking": "予約の確認・管理",
+        "home": "ホームに戻る",
+        "viewRooms": "他の客室を見る",
+        "selectRooms": "客室を選ぶ",
+        "copy": "{label}をコピー",
+        "copied": "コピーしました"
+      },
+      "processing": {
+        "sendingTitle": "予約を送信しています…",
+        "sendingRequestTitle": "リクエストを送信しています…",
+        "checkingTitle": "結果を確認しています…",
+        "description": "お客様の予約内容をホテルへ送信しています。",
+        "checkingDescription": "予約手続きの結果をホテルに問い合わせています。",
+        "keepOpen": "二重予約を防ぐため、ページを閉じたり、「戻る」を押したり、再送信したりしないでください。",
+        "checkingKeep": "しばらくお待ちください。",
+        "note": "結果がわかり次第、このページに表示します。"
+      },
+      "result": {
+        "confirmedTitle": "ご予約が確定しました",
+        "confirmedThanks": "{hotel}をご予約いただき、ありがとうございます。",
+        "confirmedText": "お客様のご予約は確定しています。",
+        "confirmedDepositText": "お客様のご予約は確定しています。下記の振込先へ予約金をお振り込みください。",
+        "cancelPendingTitle": "ご予約はキャンセル処理待ちです",
+        "requestTitle": "予約リクエストを受け付けました",
+        "requestBadge": "ホテルの確認待ち",
+        "requestThanks": "{hotel}への予約リクエスト、ありがとうございます。",
+        "requestNotice": "リクエストはまだ確定しておらず、客室も確保されていません。",
+        "nextTitle": "今後の流れ",
+        "nextReview": "ホテルがリクエスト内容と空室状況を確認します。",
+        "nextConfirm": "ホテルが確定した時点で、はじめて予約成立となります。",
+        "nextKeep": "予約番号を保管し、お困りの際はホテルへお問い合わせください。",
+        "hotel": "ホテル",
+        "reference": "予約番号",
+        "status": "状況",
+        "statusConfirmed": "予約確定",
+        "statusAwaitingDeposit": "予約金の入金待ち",
+        "statusDepositOverdue": "予約金の支払期限超過",
+        "statusCancelPending": "キャンセル処理待ち",
+        "statusPendingApproval": "確認待ち",
+        "keepReference": "予約番号は大切に保管してください。",
+        "help": "お困りの際は、ホテルへお問い合わせください。",
+        "deposit": {
+          "title": "予約金のご案内",
+          "none": "予約金は不要です。",
+          "unknown": "予約金の情報がありません。ホテルへお問い合わせのうえご確認ください。",
+          "amount": "予約金額",
+          "deadlineLabel": "振込期限",
+          "deadline": "{deadline}まで（ホテル現地時間）",
+          "timeZoneLabel": "ホテルのタイムゾーン",
+          "graceEnds": "猶予期間は{deadline}まで（ホテル現地時間）",
+          "overdue": "振込期限を過ぎています。予約金は{deadline}（ホテル現地時間）まで受け付けます。",
+          "cancelPending": "支払期限が終了しました。お支払い状況を確認しています。すでにお振り込みの場合は、追加で送金しないでください。",
+          "autoCancel": "猶予期間の終了までにホテルが予約金を受け取れない場合、ご予約は自動的にキャンセルされます。",
+          "transferTitle": "銀行振込のご案内",
+          "bank": "銀行名",
+          "accountNumber": "口座番号",
+          "accountHolder": "口座名義",
+          "branch": "支店",
+          "transferReference": "振込内容",
+          "exactReference": "振込内容には、次のとおり正確にご入力ください：{reference}"
+        },
+        "unverified": {
+          "title": "現在の状況を確認できていません",
+          "text": "ご予約の最新状況をホテルから取得できていません。",
+          "badge": "未確認",
+          "doNotRebook": "もう一度予約しないでください。再確認するか、ホテルへお問い合わせください。"
+        }
+      },
+      "expired": {
+        "title": "お見積もりの有効期限が切れました",
+        "description": "このお見積もりは無効になりました。続けるには、再度お見積もりを取得してください。",
+        "note": "料金、ポリシー、空室状況が変わっている可能性があります。",
+        "needTitle": "再見積もりが必要です",
+        "needDescription": "ご入力いただいた内容は、このページに保持されています。",
+        "newTitle": "新しいお見積もりができました",
+        "newTotal": "新しい合計金額：{total}",
+        "oldTotal": "前回のお見積もり料金：{total}",
+        "changed": "料金または条件が前回のお見積もりと異なります。ご確認ください。"
+      },
+      "changes": {
+        "titlePrice": "料金が変更されました",
+        "titleMode": "予約の確定方法が変更されました",
+        "titleCancellation": "キャンセルポリシーが変更されました",
+        "titlePolicy": "ポリシーまたは規約が変更されました",
+        "titleDeposit": "予約金の条件が変更されました",
+        "titleMany": "料金とポリシーが変更されました",
+        "description": "料金または予約条件が更新されました。ご予約の前に新しい内容をご確認のうえ、改めて同意してください。",
+        "compareTitle": "変更内容の比較",
+        "previous": "変更前",
+        "current": "変更後",
+        "newTotal": "新しい合計金額",
+        "mode": "確定方法",
+        "previousMode": "変更前の確定方法",
+        "currentMode": "変更後の確定方法",
+        "unchanged": "客室、宿泊日、人数に変更はありません。",
+        "same": "変更なし"
+      },
+      "unavailable": {
+        "titleSoldOut": "空室が足りません",
+        "titleNotPublished": "この部屋タイプは予約受付を終了しました",
+        "titleCapacity": "ご利用人数に対して定員が不足しています",
+        "titleStayRule": "宿泊条件を満たしていません",
+        "titleOther": "予約できませんでした",
+        "suggestionTitle": "次の操作",
+        "suggestion": "客室の選択に戻ってください。お困りの際はホテルへお問い合わせください。"
+      },
+      "refused": {
+        "quoteExpired": "お見積もりの有効期限が切れました。",
+        "quoteInvalid": "このお見積もりはご利用いただけなくなりました。",
+        "priceChanged": "料金が変更されました。",
+        "priceChangedTotal": "料金が変更されました。新しい合計金額は{total}です。",
+        "modeChanged": "予約の確定方法が変更されました。",
+        "policyChanged": "キャンセルポリシー、予約規約、またはプライバシーポリシーが変更されました。新しい内容をご確認ください。",
+        "depositChanged": "予約金の条件が変更されました。新しい条件をご確認ください。",
+        "soldOut": "選択した部屋タイプの空室が足りません。",
+        "soldOutRoom": "{room}の空室が足りません。",
+        "notPublished": "選択した部屋タイプは、オンライン予約の受付を終了しました。",
+        "capacity": "選択した客室では、ご利用人数がご宿泊いただけません。",
+        "other": "このお見積もりでは予約できませんでした。",
+        "nothingBooked": "予約は作成されていません。",
+        "badge": "予約未完了"
+      },
+      "recovery": {
+        "title": "予約手続きの結果をまだ確認できていません",
+        "badgeChecking": "確認中",
+        "doNotRebookTitle": "新しい予約はしないでください",
+        "doNotRebook": "二重予約を防ぐため、「再確認」を押すか、ホテルへお問い合わせください。",
+        "doNotRebookLost": "二重予約を防ぐため、ホテルへお問い合わせください。",
+        "nextTitle": "お客様にしていただけること",
+        "nextCheck": "「再確認」を押して、結果を更新してください。",
+        "nextContact": "それでも結果がわからない場合は、ホテルへお問い合わせください。",
+        "nextNew": "今回の予約が作成されていないと確認できた場合にのみ、新しく予約してください。",
+        "reasons": {
+          "pending": "以前の予約手続きの結果がまだわかっていません。",
+          "unknown": "送信中に接続が切れた可能性があります。予約が作成されたかどうかは、まだわかりません。",
+          "retryable": "結果がまだ記録されていません。先ほどと同じ内容を再送信できます。再送信しても、予約が重複して作成されることはありません。",
+          "retryableAfterReload": "結果がまだ記録されておらず、このページには送信内容が残っていません。数分後に再確認するか、ホテルへお問い合わせください。",
+          "exhausted": "これ以上再送信できません。新しく予約する前に、ホテルへお問い合わせください。",
+          "lost": "このページでは予約手続きを確認できなくなりました。新しく予約する前に、ホテルへお問い合わせください。"
+        }
+      },
+      "notices": {
+        "previousBooked": "このブラウザで先ほど予約手続きをされています。追加の予約が必要な場合にのみ、お進みください。",
+        "newQuoteExpired": "お見積もりの有効期限が切れました。続けるには、再度お見積もりを取得してください。",
+        "newQuoteUsed": "このお見積もりは使用済みです。続けて予約するには、再度お見積もりを取得してください。",
+        "notBooked": "前回の手続きでは予約は作成されませんでした。もう一度予約するには、再度お見積もりを取得してください。",
+        "stayPast": "チェックイン日が過ぎています。別の日付を選んで、検索し直してください。",
+        "superseded": "この手続きは別の手続きに置き換えられました。送信する前に内容をご確認ください。",
+        "challenge": {
+          "failed": {
+            "title": "予約は送信されていません",
+            "description": "認証に失敗しました。入力内容は保持されています。もう一度認証してから送信してください。"
+          },
+          "unavailable": {
+            "title": "予約は送信されていません",
+            "description": "現在認証ができないため、予約は送信されていません。入力内容は保持されています。後ほどもう一度お試しいただくか、ホテルへお問い合わせください。"
+          }
+        }
+      },
+      "states": {
+        "closed": {
+          "badge": "予約受付停止中",
+          "title": "オンライン予約の受付を一時停止しています",
+          "description": "現在、オンライン予約の受付を一時停止しています。後ほどアクセスしていただくか、ホテルへお問い合わせください。"
+        },
+        "outage": {
+          "badge": "一時停止",
+          "title": "一時的にご利用いただけません",
+          "description": "操作を完了できませんでした。数分後にもう一度お試しください。",
+          "dataKept": "ご入力いただいた内容は、このページに保持されています。",
+          "resultNote": "予約を送信した直後の場合は、もう一度予約しないでください。再試行するか、ホテルへお問い合わせください。"
+        },
+        "limited": {
+          "badge": "操作制限",
+          "title": "操作の回数が多すぎます",
+          "description": "カウントダウンの終了後に、もう一度お試しください。"
+        },
+        "noSelection": {
+          "badge": "客室未選択",
+          "title": "先に客室をお選びください",
+          "description": "予約を続けるには、客室を選んで料金をご確認ください。"
+        },
+        "noResult": {
+          "badge": "情報なし",
+          "title": "表示できる結果がありません",
+          "description": "表示できる予約手続きはありません。"
+        },
+        "support": {
+          "title": "サポート窓口",
+          "description": "ご予約についてお困りの際は、ホテルへお問い合わせください。",
+          "phone": "電話番号",
+          "email": "メール",
+          "hours": "受付時間"
+        }
+      },
+      "concluded": {
+        "usedTitle": "このお見積もりは使用済みです",
+        "notBookedTitle": "予約は作成されていません",
+        "stayPastTitle": "チェックイン日が過ぎています"
+      }
+    }
+  },
+  "home": {
+    "highlights": {
+      "title": "おすすめポイント"
+    },
+    "rooms": {
+      "eyebrow": "客室のご案内",
+      "title": "お客様にぴったりの滞在を",
+      "viewAll": "すべての客室を見る",
+      "viewDetails": "詳細を見る",
+      "error": "客室情報を読み込めませんでした。後ほどもう一度お試しください。"
+    },
+    "story": {
+      "eyebrow": "泊まるだけではない時間",
+      "title": "ささやかな喜び、心に残るひととき",
+      "cta": "私たちの物語",
+      "amenities": "設備・サービス"
+    },
+    "gallery": {
+      "eyebrow": "ギャラリー",
+      "title": "館内をのぞいてみる",
+      "viewMore": "写真をもっと見る"
+    },
+    "location": {
+      "eyebrow": "アクセス",
+      "title": "当ホテルへの道のり",
+      "directions": "道順を調べる",
+      "newTab": "（新しいタブで開きます）"
+    },
+    "unavailable": {
+      "title": "ただいまこのページをご利用いただけません",
+      "description": "数分後にもう一度お試しください。"
+    }
+  },
+  "content": {
+    "legalFallback": "日本語版はまだご用意しておりません。以下にベトナム語の原文を表示しています。"
+  },
+  "amenities": {
+    "label": "設備・アメニティ",
+    "wifi": "Wi-Fi",
+    "airConditioning": "エアコン",
+    "privateBathroom": "専用バスルーム",
+    "breakfast": "朝食",
+    "balcony": "バルコニー",
+    "tv": "テレビ",
+    "minibar": "ミニバー",
+    "safe": "セーフティボックス",
+    "hairDryer": "ヘアドライヤー",
+    "bathtub": "バスタブ",
+    "workDesk": "ワークデスク"
+  },
+  "rooms": {
+    "contactHotel": "ホテルに問い合わせる",
+    "catalog": {
+      "eyebrow": "客室のご案内",
+      "title": "お部屋を探す",
+      "description": "{hotel}でのご滞在に合うお部屋をお選びください。",
+      "count": "{count}件の部屋タイプ",
+      "viewDetails": "詳細を見る",
+      "empty": {
+        "title": "公開中の客室はまだありません",
+        "description": "詳しくはホテルへお問い合わせください。"
+      }
+    },
+    "detail": {
+      "eyebrow": "客室のご案内",
+      "metaDescription": "{hotel}の{room}の詳細情報です。",
+      "occupancy": "定員",
+      "noPolicy": "キャンセル条件はまだ公開されていません。",
+      "tabs": {
+        "label": "客室の詳細",
+        "information": "客室情報",
+        "amenities": "設備",
+        "policies": "ポリシー"
+      },
+      "bedType": "ベッドタイプ",
+      "size": "客室の広さ",
+      "view": "眺望"
+    },
+    "gallery": {
+      "label": "客室の写真",
+      "previous": "前の写真",
+      "next": "次の写真",
+      "position": "{number} / {total}",
+      "status": "{total}枚中{number}枚目の写真",
+      "select": "{total}枚中{number}枚目の写真を表示"
+    },
+    "stay": {
+      "title": "ご滞在の確認",
+      "submit": "予約手続きへ進む"
+    },
+    "more": {
+      "eyebrow": "こちらもおすすめ",
+      "title": "他の客室を見る",
+      "viewAll": "すべての客室を見る"
+    },
+    "area": "{area, number}㎡"
+  },
+  "gallery": {
+    "title": "ギャラリー",
+    "description": "{hotel}の写真です。",
+    "eyebrow": "館内を巡る",
+    "heading": "やすらぎのひととき",
+    "lead": "一枚一枚の写真から、自然の美しさとくつろぎの空間を感じてください。",
+    "all": "すべて",
+    "filterLabel": "カテゴリーで写真を絞り込む",
+    "count": "{count}枚",
+    "empty": {
+      "title": "写真はまだありません",
+      "description": "詳しくはホテルへお問い合わせください。"
+    }
+  },
+  "about": {
+    "title": "{hotel}について",
+    "eyebrow": "私たちについて",
+    "description": "{hotel}をご紹介します。",
+    "story": {
+      "eyebrow": "私たちの物語"
+    },
+    "stay": {
+      "eyebrow": "おもてなし",
+      "cta": "客室を見る"
+    },
+    "empty": {
+      "title": "この内容はまだ公開されていません",
+      "description": "詳しくはホテルへお問い合わせください。"
+    },
+    "features": {
+      "eyebrow": "当ホテルならではの魅力",
+      "title": "思いのままのご滞在を",
+      "description": "{hotel}での思い出に残る時間をつくる、ささやかなこだわりです。"
+    }
+  },
+  "location": {
+    "title": "アクセス",
+    "eyebrow": "所在地のご案内",
+    "description": "{hotel}へのアクセスは簡単です。さあ、休日を始めましょう。",
+    "intro": {
+      "eyebrow": "当ホテルの所在地"
+    },
+    "contact": {
+      "label": "連絡先",
+      "address": "住所",
+      "phone": "電話番号",
+      "email": "メール"
+    },
+    "directions": "道順を調べる",
+    "newTab": "（新しいタブで開きます）",
+    "map": {
+      "title": "{hotel}の所在地を示す地図",
+      "open": "地図を開く",
+      "loading": "地図を読み込み中…",
+      "failed": "地図を読み込めませんでした。",
+      "external": "Google Mapsで場所を確認する"
+    },
+    "routes": {
+      "eyebrow": "交通案内",
+      "title": "{hotel}への行き方",
+      "duration": "約{minutes}分",
+      "durationRange": "約{from}～{to}分",
+      "byRoad": "車でのアクセス"
+    },
+    "distance": "{distance}km",
+    "attractions": {
+      "eyebrow": "周辺スポット",
+      "title": "{hotel}周辺を楽しむ",
+      "all": "すべてのスポットを見る",
+      "less": "閉じる"
+    },
+    "closing": {
+      "eyebrow": "お越しになりませんか？"
+    },
+    "unavailable": {
+      "title": "アクセス情報を読み込めませんでした",
+      "description": "数分後にもう一度お試しください。"
+    }
+  },
+  "contact": {
+    "title": "お問い合わせ",
+    "eyebrow": "ご連絡はこちら",
+    "description": "{hotel}で素敵なご滞在をお過ごしいただけるよう、お手伝いいたします。",
+    "intro": {
+      "eyebrow": "お問い合わせ先"
+    },
+    "details": {
+      "address": "住所",
+      "phone": "電話番号",
+      "email": "メール",
+      "hours": "フロント受付時間"
+    },
+    "form": {
+      "title": "メッセージを送る",
+      "description": "下記のフォームにご記入ください。できるだけ早くご返信いたします。",
+      "fullName": "氏名",
+      "fullNamePlaceholder": "お客様のお名前",
+      "email": "メールアドレス",
+      "emailPlaceholder": "お客様のメールアドレス",
+      "subject": "件名",
+      "subjectPlaceholder": "件名を選択",
+      "message": "お問い合わせ内容",
+      "messagePlaceholder": "ご用件をご記入ください",
+      "submit": "送信する",
+      "privacy": "ご入力いただいた情報は、このお問い合わせへの返信にのみ使用します。",
+      "privacyLink": "プライバシーポリシーを読む（新しいタブで開きます）",
+      "noscript": "JavaScriptが無効なため、フォームを送信できません。お電話またはメールでホテルへご連絡ください。"
+    },
+    "subjects": {
+      "BOOKING": "ご予約",
+      "ROOMS": "客室・設備",
+      "EXISTING_BOOKING": "予約済みの内容",
+      "DIRECTIONS": "アクセス・周辺情報",
+      "OTHER": "その他"
+    },
+    "errors": {
+      "fullName": {
+        "required": "氏名を入力してください。",
+        "length": "氏名は{max}文字以内で入力してください。",
+        "format": "氏名をご確認ください。"
+      },
+      "email": {
+        "required": "メールアドレスを入力してください。",
+        "length": "メールアドレスが長すぎます。",
+        "format": "正しいメールアドレスを入力してください（例：name@example.com）。"
+      },
+      "subject": {
+        "required": "件名を選択してください。",
+        "length": "件名を選択してください。",
+        "format": "件名を選択してください。"
+      },
+      "message": {
+        "required": "お問い合わせ内容を入力してください。",
+        "length": "お問い合わせ内容は{min}～{max}文字で入力してください。",
+        "format": "お問い合わせ内容をご確認ください。"
+      }
+    },
+    "result": {
+      "accepted": {
+        "title": "メッセージを受け付けました",
+        "description": "ご入力いただいたメールアドレス宛に、ホテルから返信いたします。",
+        "again": "別のメッセージを送る"
+      },
+      "invalid": {
+        "title": "メッセージを送信できませんでした",
+        "description": "入力内容をご確認のうえ、もう一度送信してください。"
+      },
+      "blocked": {
+        "title": "メッセージを送信できませんでした",
+        "description": "もう一度お試しいただくか、お電話またはメールでホテルへご連絡ください。"
+      },
+      "conflict": {
+        "title": "メッセージを送信できませんでした",
+        "description": "もう一度送信ボタンを押してください。"
+      },
+      "limited": {
+        "title": "メッセージを送信できませんでした",
+        "description": "現在、メッセージが集中しています。数分後にもう一度お試しいただくか、お電話またはメールでホテルへご連絡ください。"
+      },
+      "unavailable": {
+        "title": "メッセージを送信できませんでした",
+        "description": "現在、フォームではメッセージを受け付けられません。お電話またはメールでホテルへご連絡ください。"
+      },
+      "unknown": {
+        "title": "送信結果を確認できませんでした",
+        "description": "ホテルがメッセージを受け取ったかどうか、確認できていません。もう一度送信しても、メッセージが重複することはありません。"
+      },
+      "challenge-failed": {
+        "title": "メッセージは送信されていません",
+        "description": "認証に失敗しました。もう一度認証してから送信してください。"
+      },
+      "challenge-unavailable": {
+        "title": "メッセージは送信されていません",
+        "description": "現在認証ができないため、メッセージは送信されていません。後ほどもう一度お試しいただくか、ホテルへお問い合わせください。"
+      }
+    },
+    "direct": {
+      "title": "直接のお問い合わせ",
+      "description": "お電話またはメールでホテルへご連絡ください。",
+      "call": "電話する",
+      "email": "メールを送る"
+    },
+    "support": {
+      "title": "お客様サポート"
+    },
+    "unavailable": {
+      "title": "お問い合わせページの情報を読み込めませんでした",
+      "description": "数分後にもう一度お試しください。"
+    }
+  },
+  "policies": {
+    "eyebrow": "ポリシー",
+    "privacy": {
+      "title": "プライバシーポリシー",
+      "description": "{hotel}のプライバシーポリシーです。"
+    },
+    "terms": {
+      "title": "利用規約",
+      "description": "{hotel}の利用規約です。"
+    },
+    "cancellation": {
+      "title": "キャンセルポリシー",
+      "description": "{hotel}の予約キャンセルポリシーです。",
+      "bookingNote": "このポリシーは新規のご予約に適用されます。既存のご予約には、そのご予約に記録された条件が適用されます。確認が必要な場合はホテルへお問い合わせください。"
+    },
+    "empty": {
+      "title": "この内容はまだ公開されていません。",
+      "description": "詳しくはホテルへお問い合わせください。"
+    },
+    "others": "その他のポリシー",
+    "help": "ご不明な点はございますか？"
+  },
+  "search": {
+    "title": "空室検索",
+    "checkIn": "チェックイン日",
+    "checkOut": "チェックアウト日",
+    "guests": "人数",
+    "selectDate": "日付を選択",
+    "submit": "空室を検索",
+    "check": "空室を確認",
+    "searching": "検索中…",
+    "guestsValue": "大人{adults}名、子供{children}名",
+    "adults": "大人",
+    "children": "子供",
+    "range": "{min}～{max}名",
+    "decrease": "{label}を減らす",
+    "increase": "{label}を増やす",
+    "pickerTitle": "日付を選択",
+    "pickHint": "チェックイン日、チェックアウト日の順に選択してください",
+    "previousMonth": "前の月",
+    "nextMonth": "次の月",
+    "monthCaption": "{year}年{month}月",
+    "nights": "{count}泊",
+    "chosen": "選択中：{value}",
+    "clear": "クリア",
+    "done": "完了",
+    "errors": {
+      "checkInRequired": "チェックイン日を選択してください。",
+      "checkInPast": "チェックイン日が過ぎています。別の日付を選択してください。",
+      "checkInInvalid": "チェックイン日が正しくありません。",
+      "checkOutRequired": "チェックアウト日を選択してください。",
+      "checkOutOrder": "チェックイン日より後のチェックアウト日を選択してください。",
+      "checkOutTooLong": "1回のご予約は最大{count}泊までです。",
+      "checkOutInvalid": "チェックアウト日が正しくありません。",
+      "adults": "大人の人数は1～20名で指定してください。",
+      "children": "子供の人数は0～20名で指定してください。"
+    }
+  },
+  "manageBooking": {
+    "pageTitle": {
+      "lookup": "予約の確認・管理",
+      "booking": "お客様のご予約"
+    },
+    "hero": {
+      "eyebrow": "ご予約情報",
+      "title": "予約の確認・管理",
+      "description": "ご予約の状況と詳細をご確認いただけます。"
+    },
+    "lookup": {
+      "title": "ご予約を探す",
+      "description": "予約番号とメールアドレスを入力すると、予約確認用のリンクをお受け取りいただけます。",
+      "reference": "予約番号",
+      "referencePlaceholder": "例：7K3M9Q2XDA",
+      "email": "ご予約時のメールアドレス",
+      "emailPlaceholder": "例：guest@example.com",
+      "submit": "確認用リンクを送信",
+      "referenceHint": "予約番号は、ご予約に関するメールに記載された10文字のコードです。お持ちでない場合は、ホテルへお問い合わせください。",
+      "haveLink": "リンク付きのメールをお持ちですか？メール内のリンクを開くと、ご予約を確認できます。",
+      "resume": "開いている予約を表示",
+      "support": "お困りですか？ホテルへお問い合わせください。",
+      "noscript": "このページの利用にはJavaScriptが必要です。有効にするか、ホテルへお問い合わせください。",
+      "errors": {
+        "reference": {
+          "required": "予約番号を入力してください。",
+          "invalid": "予約番号は10文字の英数字です。",
+          "tooLong": "予約番号が長すぎます。"
+        },
+        "email": {
+          "required": "メールアドレスを入力してください。",
+          "invalid": "メールアドレスの形式をご確認ください。",
+          "tooLong": "メールアドレスが長すぎます。"
+        }
+      },
+      "problems": {
+        "limited": "操作が速すぎます。カウントダウンの終了後に、もう一度お試しください。",
+        "unavailable": "現在、処理できませんでした。後ほどもう一度お試しください。",
+        "unknown": "リクエストが届いたかどうか確認できません。再送信する前に、メールをご確認ください。"
+      }
+    },
+    "guide": {
+      "eyebrow": "予約状況",
+      "title": "予約状況の見方",
+      "description": "主な予約状況とその意味をご説明します。",
+      "cards": {
+        "PENDING_APPROVAL": "ホテルはリクエストを受け付けましたが、まだ確定していません。",
+        "CONFIRMED": "{hotel}のご予約は確定しています。",
+        "REJECTED": "予約リクエストは承認されませんでした。",
+        "CANCELLED": "ご予約はキャンセルされました。",
+        "EXPIRED": "予約リクエストは期限内に確定されず、失効しました。"
+      }
+    },
+    "sent": {
+      "title": "メールをご確認ください",
+      "description": "予約番号とメールアドレスがご予約と一致する場合、予約詳細を確認するためのリンクをそのメールアドレスに送信します。",
+      "notesTitle": "ご注意",
+      "spam": "迷惑メールフォルダやプロモーションフォルダもご確認ください。",
+      "sender": "{hotel}から届いたメールのリンクのみを開いてください。",
+      "once": "リンクは1回限り有効で、まもなく期限が切れます。",
+      "wait": "メールが届くまで数分かかることがあります。",
+      "emailLanguage": "現在、メールはベトナム語で送信されます。",
+      "back": "「予約の確認・管理」に戻る",
+      "missing": "メールが届きませんか？ホテルへお問い合わせください。"
+    },
+    "link": {
+      "title": "アクセスの確認",
+      "description": "{hotel}の予約確認・管理ページにアクセスしています。ご予約内容を表示するには、確認ボタンを押してください。",
+      "safeTitle": "安全なリンク",
+      "safeText": "このリンクは1回限り有効な、お客様専用のものです。他の方と共有しないでください。",
+      "sessionTitle": "一時的なセッション",
+      "sessionText": "確認後、最長20分間、ご予約の確認・管理ができます。",
+      "ignoreTitle": "お心当たりがない場合",
+      "ignoreText": "このページを閉じてください。",
+      "confirm": "確認して表示",
+      "opening": "開いています…",
+      "home": "ホームに戻る",
+      "support": "お困りですか？ホテルへお問い合わせください。"
+    },
+    "contact": {
+      "phone": "電話番号",
+      "email": "メール",
+      "page": "ホテルに問い合わせる"
+    },
+    "actions": {
+      "retry": "もう一度試す",
+      "retryAfter": "{seconds}秒後に再試行",
+      "newLink": "新しいリンクを取得",
+      "requestLink": "リンクを取得",
+      "refresh": "更新",
+      "check": "再確認",
+      "resend": "キャンセル依頼を再送信",
+      "cancel": "予約をキャンセル",
+      "viewRooms": "客室を見る",
+      "close": "セッションを終了",
+      "closeNote": "このブラウザでのセッションを終了します。",
+      "closeFailed": "セッションを終了できませんでした。もう一度お試しください。",
+      "loadOpen": "開いている予約を読み込む"
+    },
+    "states": {
+      "loading": "ご予約を読み込み中…",
+      "invalid": {
+        "badge": "リンク",
+        "title": "このリンクは使用できません",
+        "description": "新しいリンクを取得してください。"
+      },
+      "unknown": {
+        "badge": "不明",
+        "title": "ご予約を開けませんでした",
+        "description": "メールのリンクをもう一度開くか、新しいリンクを取得してください。"
+      },
+      "limited": {
+        "badge": "操作制限",
+        "title": "操作が速すぎます",
+        "description": "カウントダウンの終了後に、もう一度お試しください。"
+      },
+      "unavailable": {
+        "badge": "一時停止",
+        "title": "現在、処理できませんでした",
+        "description": "後ほどもう一度お試しください。"
+      },
+      "unverified": {
+        "badge": "未確認",
+        "title": "このブラウザではアクセスが確認されていません",
+        "description": "ご予約を表示するには、リンクを取得してください。"
+      },
+      "expired": {
+        "badge": "期限切れ",
+        "title": "セッションの有効期限が切れました",
+        "description": "新しいリンクを取得してください。"
+      },
+      "closed": {
+        "badge": "終了",
+        "title": "セッションを終了しました",
+        "description": "このブラウザでのセッションを終了しました。"
+      },
+      "detailUnavailable": {
+        "badge": "一時停止",
+        "title": "現在、ご予約を表示できません",
+        "description": "後ほどもう一度お試しください。"
+      },
+      "superseded": {
+        "badge": "予約の切り替え",
+        "title": "このブラウザでは別の予約が開かれています",
+        "description": "キャンセルは行われていません。"
+      }
+    },
+    "status": {
+      "request-waiting": {
+        "title": "予約リクエストは確認待ちです",
+        "text": "ホテルはリクエストを受け付けましたが、まだ確定していません。客室は確保されていません。"
+      },
+      "request-overdue": {
+        "title": "リクエストの回答期限を過ぎています",
+        "text": "ホテルへお問い合わせください。客室は確保されていません。"
+      },
+      "confirmed": {
+        "title": "ご予約は確定しています",
+        "text": "お客様のご予約は{hotel}により確定されました。"
+      },
+      "deposit-awaiting": {
+        "title": "ご予約は確定しています",
+        "text": "予約金の入金をお待ちしています。"
+      },
+      "deposit-grace": {
+        "title": "ご予約は確定しています",
+        "text": "予約金の支払期限を過ぎており、現在は猶予期間中です。"
+      },
+      "deposit-cancel-pending": {
+        "title": "ご予約はキャンセル処理待ちです",
+        "text": "予約金の受付期間が終了しました。ホテルへお問い合わせください。"
+      },
+      "deposit-paid": {
+        "title": "ご予約は確定しています",
+        "text": "お客様のご予約は{hotel}により確定されました。"
+      },
+      "rejected": {
+        "title": "リクエストは承認されませんでした",
+        "text": "予約リクエストは承認されませんでした。"
+      },
+      "expired": {
+        "title": "リクエストは失効しました",
+        "text": "予約リクエストの有効期限が切れました。"
+      },
+      "cancelled": {
+        "title": "ご予約はキャンセルされました",
+        "text": "このご予約はキャンセルされています。"
+      },
+      "cancelled-deposit-timeout": {
+        "title": "ご予約はキャンセルされました",
+        "text": "期限内に予約金全額の入金が確認されなかったため、このご予約はキャンセルされました。"
+      },
+      "checked-in": {
+        "title": "チェックイン済み",
+        "text": "チェックインが完了しています。"
+      },
+      "checked-out": {
+        "title": "チェックアウト済み",
+        "text": "ご滞在は終了しました。"
+      },
+      "no-show": {
+        "title": "不泊",
+        "text": "このご予約は不泊（ご来館なし）として記録されています。"
+      },
+      "cancel-success": {
+        "title": "予約をキャンセルしました",
+        "text": "ご予約のキャンセルを承りました。お問い合わせの際に必要となるため、予約番号は保管してください。"
+      }
+    },
+    "detail": {
+      "crumb": "予約詳細",
+      "title": "ご予約情報",
+      "subtitle": "ご予約内容の確認と管理ができます。",
+      "requestTitle": "予約リクエスト情報",
+      "requestSubtitle": "予約リクエストの詳細です。",
+      "switched": "このブラウザでは別の予約が開かれています。",
+      "reference": "予約番号",
+      "requestReference": "リクエスト番号",
+      "totalTitle": "お支払い合計",
+      "requestTotalTitle": "料金",
+      "total": "合計金額",
+      "notesTitle": "ご注意",
+      "requestNote": "これは予約リクエストであり、確定した予約ではありません。",
+      "requestChange": "リクエストの変更や取り下げは、ホテルへお問い合わせください。",
+      "infoTitle": "予約内容",
+      "requestInfoTitle": "リクエスト内容",
+      "guestName": "ご連絡担当者",
+      "status": "状況",
+      "freeCancellationUntil": "無料キャンセル期限",
+      "requestExpires": "回答期限",
+      "requestDecided": "ホテルの対応日時",
+      "time": "{time}（ホテル現地時間、{zone}）",
+      "rooms": "客室",
+      "roomCount": "{count}室",
+      "viewRoom": "客室の詳細を見る",
+      "stayTitle": "ご宿泊情報",
+      "checkIn": "チェックイン",
+      "checkOut": "チェックアウト",
+      "nights": "泊数",
+      "nightCount": "{count}泊",
+      "guests": "人数",
+      "adults": "大人{count}名",
+      "children": "子供{count}名"
+    },
+    "deposit": {
+      "title": "お支払い情報",
+      "awaiting": {
+        "title": "予約金の入金待ち",
+        "text": "ご予約を維持するため、予約金をお振り込みください。"
+      },
+      "grace": {
+        "title": "支払猶予期間中",
+        "text": "支払期限を過ぎています。現在は猶予期間中です。"
+      },
+      "cancelPending": {
+        "title": "キャンセル処理待ち",
+        "text": "支払期限が終了しました。お支払い状況を確認しています。すでにお振り込みの場合は、追加で送金しないでください。"
+      },
+      "paid": {
+        "title": "予約金受領済み",
+        "text": "ホテルは予約金の受領を確認しました。"
+      },
+      "cancelled": {
+        "title": "予約金不足のためキャンセル",
+        "text": "追加のお振り込みはしないでください。"
+      },
+      "refundPending": "{amount}の返金を手続き中です。",
+      "refundCompleted": "ホテルは{amount}の返金を記録しました。",
+      "detailsTitle": "予約金の内訳",
+      "bookingTotal": "予約の合計金額",
+      "required": "予約金",
+      "received": "受領済み",
+      "outstanding": "不足額",
+      "deadline": "支払期限",
+      "graceEnds": "猶予期間の終了",
+      "time": "{time}（ホテル現地時間、{zone}）",
+      "noDeadline": "支払期限はホテルへお問い合わせください。",
+      "autoCancel": "期限内にホテルが予約金全額の入金を確認できない場合、ご予約は自動的にキャンセルされることがあります。",
+      "noTransfer": "お振込方法はホテルへお問い合わせください。",
+      "transferTitle": "銀行振込のご案内",
+      "bank": "銀行名",
+      "accountNumber": "口座番号",
+      "accountHolder": "口座名義",
+      "branch": "支店",
+      "transferReference": "振込内容"
+    },
+    "policy": {
+      "title": "予約キャンセルポリシー",
+      "available": "キャンセルできます",
+      "availableText": "同意いただいたキャンセルポリシーに基づき、このご予約をキャンセルできます。",
+      "unavailable": "このご予約はオンラインではキャンセルできません。ホテルへお問い合わせください。",
+      "show": "ポリシーの詳細を見る",
+      "hide": "ポリシーを隠す",
+      "none": "このご予約のキャンセル条件は、ホテルへお問い合わせください。",
+      "viOnly": "同意いただいたポリシーは、ベトナム語版のみとなります。"
+    },
+    "cancel": {
+      "title": "キャンセルの確認",
+      "question": "このご予約をキャンセルしてもよろしいですか？",
+      "reference": "予約番号",
+      "room": "客室",
+      "stay": "宿泊期間",
+      "stayValue": "{checkIn} – {checkOut}（{nights}泊）",
+      "total": "合計金額",
+      "warningTitle": "キャンセル前のご注意",
+      "policyApplies": "キャンセルには、このご予約のキャンセルポリシーが適用されます。",
+      "transferWarning": "予約金をお振り込み済みで、ホテルによる入金確認がまだの場合は、キャンセルする前にホテルへご連絡ください。",
+      "irreversible": "キャンセルが完了すると、元に戻すことはできません。",
+      "policyTitle": "キャンセルポリシー",
+      "policyNone": "このご予約のキャンセル条件は、ホテルへお問い合わせください。",
+      "back": "戻る",
+      "confirm": "キャンセルを確定",
+      "busy": "キャンセル処理中…"
+    },
+    "outcome": {
+      "success": {
+        "title": "予約をキャンセルしました",
+        "text": "ご予約のキャンセルを承りました。お問い合わせの際に必要となるため、予約番号は保管してください。",
+        "sessionEnded": "セッションの有効期限が切れました。もう一度ご覧になる場合は、新しいリンクを取得してください。"
+      },
+      "pending": {
+        "title": "キャンセルのご依頼を処理中です",
+        "text": "数分後にもう一度ご確認ください。"
+      },
+      "unknown": {
+        "title": "キャンセルの結果をまだ確認できていません",
+        "text": "ご予約がキャンセルされたかどうか、まだ確認できていません。再確認してください。"
+      },
+      "refused": {
+        "title": "予約をキャンセルできませんでした",
+        "windowPassed": "無料キャンセル期限を過ぎています。ホテルへお問い合わせください。",
+        "notAvailable": "このご予約はオンラインではキャンセルできません。ホテルへお問い合わせください。"
+      },
+      "limited": {
+        "title": "操作が速すぎます",
+        "text": "今回のキャンセル依頼は送信されていません。しばらく待ってから、もう一度お試しください。",
+        "wait": "{seconds}秒後にもう一度お試しください。"
+      },
+      "unavailable": {
+        "title": "現在、処理できませんでした",
+        "text": "後ほどもう一度お試しください。"
+      }
+    }
+  },
+  "payment": {
+    "vietQr": {
+      "title": "VietQRコードを読み取る",
+      "amountLabel": "不足額",
+      "imageLabel": "銀行振込用QRコード、金額{amount}",
+      "verifyHolder": "送金を確定する前に、銀行アプリに表示される口座名義をご確認ください。",
+      "manualFallback": "このコードの金額は、最終更新時点の不足額です。読み取れない場合は、このページの振込先情報をご利用ください。",
+      "save": "QR画像を保存",
+      "saved": "QR画像を保存しました。",
+      "saveFailed": "画像を保存できませんでした。QRコードのスクリーンショットを撮るか、このページの振込先情報をご利用ください。"
+    },
+    "depositWatch": {
+      "checking": "お支払い状況を自動で確認しています。",
+      "elsewhere": "お支払い状況は、別のタブで自動確認しています。",
+      "manual": "「状況を確認」を押すと、お支払い状況が更新されます。",
+      "ended": "お支払い状況の自動確認を終了しました。",
+      "failed": "現在、お支払い状況を確認できませんでした。QRコードは一時的に非表示にしています。お支払いに失敗したという意味ではありません。",
+      "noDuplicate": "すでにお振り込みの場合は、再度送金しないでください。ホテルが入金を記録すると、状況が更新されます。",
+      "check": "状況を確認",
+      "retryAfter": "{seconds}秒後に再試行"
+    }
+  },
+  "antiBot": {
+    "waiting": "送信するには、認証を完了してください。",
+    "expired": "認証の有効期限が切れたため、再認証しています。",
+    "retry": "再認証する",
+    "error": {
+      "title": "認証に失敗しました",
+      "description": "もう一度認証してください。解決しない場合は、ホテルへお問い合わせください。"
+    },
+    "unavailable": {
+      "title": "認証を利用できません",
+      "description": "認証システムが停止しているため、送信できません。後ほどもう一度お試しいただくか、ホテルへお問い合わせください。"
+    }
+  }
+}

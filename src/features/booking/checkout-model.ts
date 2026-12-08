@@ -4,8 +4,9 @@
 import type { ChallengeRefusal } from '@/features/anti-bot/actions'
 import type { GuestDetails, GuestErrors } from './guest'
 import type { BookingMode, StayRule } from './view-model'
+import type { AppLocale } from '@/i18n/locales'
 
-export type Locale = 'vi' | 'en'
+export type Locale = AppLocale
 
 export type AttemptRequestBody = {
   /** Báo giá đã niêm phong do cửa báo giá trả (`QuoteView.token`). */

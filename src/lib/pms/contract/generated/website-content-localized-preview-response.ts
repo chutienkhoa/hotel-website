@@ -23,6 +23,7 @@ export interface WebsiteContentLocalizedPreviewResponse {
         locale: 'en'
         fallbackFields: string[]
       }
+    | LocalizationV2
 }
 /**
  * UI-01..UI-03: the saved draft text in one language, shown by a preview.
@@ -139,4 +140,14 @@ export interface HotelAmenity {
 export interface HighlightDetail {
   icon: string | null
   description: string | null
+}
+/**
+ * WEB-I18N-01 (localizationVersion=2): the requested locale, the fields served in another language and the actual language of every non-empty text field.
+ */
+export interface LocalizationV2 {
+  locale: 'vi' | 'en' | 'ja' | 'zh-CN' | 'ko'
+  fallbackFields: string[]
+  fieldLocales: {
+    [k: string]: 'vi' | 'en' | 'ja' | 'zh-CN' | 'ko'
+  }
 }

@@ -32,6 +32,7 @@ import {
   type PmsRequestContext,
 } from '../index'
 import { OPERATIONS, type OperationName } from './catalog'
+import { getLocalizationReadiness } from './localization-readiness'
 
 // Kiểm kê 17 operation: method, đường dẫn, query, đúng tập header, body, timeout, status (TP-F2-06, 09).
 
@@ -97,6 +98,14 @@ const INVENTORY: Expectation[] = [
     method: 'GET',
     path: '/room-types/deluxe-room',
     query: { locale: 'vi' },
+    timeout: 5_000,
+    status: 200,
+  },
+  {
+    operation: 'getLocalizationReadiness',
+    run: (context) => getLocalizationReadiness(context),
+    method: 'GET',
+    path: '/localization-readiness',
     timeout: 5_000,
     status: 200,
   },
@@ -252,8 +261,8 @@ afterAll(async () => {
 })
 
 describe('kiểm kê operation', () => {
-  it('đúng 17 operation, bằng kiểm kê của hợp đồng', () => {
-    expect(Object.keys(OPERATIONS)).toHaveLength(17)
+  it('đúng 18 operation, bằng kiểm kê của hợp đồng', () => {
+    expect(Object.keys(OPERATIONS)).toHaveLength(18)
     expect(INVENTORY.map((item) => item.operation).sort()).toEqual(Object.keys(OPERATIONS).sort())
   })
 

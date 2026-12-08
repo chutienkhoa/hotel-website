@@ -7,6 +7,7 @@ import { BookingHandoffProvider } from '@/features/booking/handoff'
 import { NavigationTracker } from '@/features/navigation/react'
 import { loadSite } from '@/features/website-config/load-site'
 import { isAppLocale } from '@/i18n/messages'
+import { PublishedLocalesProvider } from '@/i18n/published'
 import { getServerConfig } from '@/lib/config/server'
 import { resolveTemplate } from '@/templates/registry'
 import '../globals.css'
@@ -41,17 +42,28 @@ export default async function RootLayout({ children, params }: Props) {
   const state = await loadSite(locale)
   const template = resolveTemplate(state.kind === 'ready' ? state.site.templateCode : undefined)
   const { Shell, Unavailable } = template
+  const fonts = template.fonts(locale)
 
   return (
-    <html lang={locale} className={template.themeClassName} style={template.fontVariables}>
+    <html lang={locale} className={template.themeClassName} style={fonts.variables}>
       <body>
+        {/* Khai báo phông CJK chỉ có ở locale cần nó; React đưa thẻ vào `<head>`. */}
+        {fonts.stylesheet ? (
+          <link rel="stylesheet" href={fonts.stylesheet} precedence="default" />
+        ) : null}
         {/* Component client cần ngữ cảnh i18n; thông điệp UI tĩnh không chứa bí mật. */}
         <NextIntlClientProvider>
           <NavigationTracker />
-          {/* Báo giá đang dùng được giữ trong bộ nhớ trang để bước đặt phòng đọc (FE-07). */}
-          <BookingHandoffProvider locale={locale}>
-            {state.kind === 'ready' ? <Shell site={state.site}>{children}</Shell> : <Unavailable />}
-          </BookingHandoffProvider>
+          <PublishedLocalesProvider locales={getServerConfig().publishedLocales}>
+            {/* Báo giá đang dùng được giữ trong bộ nhớ trang để bước đặt phòng đọc (FE-07). */}
+            <BookingHandoffProvider locale={locale}>
+              {state.kind === 'ready' ? (
+                <Shell site={state.site}>{children}</Shell>
+              ) : (
+                <Unavailable />
+              )}
+            </BookingHandoffProvider>
+          </PublishedLocalesProvider>
         </NextIntlClientProvider>
       </body>
     </html>

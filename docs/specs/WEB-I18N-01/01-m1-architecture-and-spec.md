@@ -157,6 +157,7 @@ Một bảng mới chỉ chèn, `legal_translation`:
 | `entry_type` | APPROVED hoặc WITHDRAWN; rút bản dịch sai bằng dòng mới, dòng mới nhất của cùng khóa quyết định |
 
 - **Q3 đã chốt:** cả bốn loại văn bản khớp theo hash câu VI (`source_text_hash`). Bản dịch đã duyệt còn hiệu lực chừng nào câu VI và bản dịch không đổi, kể cả khi publish lại hoặc tạo revision mới có cùng câu chữ. Câu VI đổi thì phải duyệt lại.
+- Bản dịch có thể lưu **nháp** trước khi duyệt (lưu trong `translations` của bản nháp website, không bao giờ hiển thị như văn bản pháp lý).
 - Người duyệt: người có quyền `PUBLISH_WEBSITE` (PO hoặc quản trị khách sạn được phân quyền), một bước, bắt buộc tick xác nhận đã đối chiếu; có audit.
 - Bản EN đang nhập ở `policy_text_en`, `privacy_text_en`, `terms_text_en` **chưa có metadata duyệt**; nó chỉ được coi là đã duyệt khi có dòng trong bảng này khớp nguyên văn.
 - Migration **không chèn dòng nào**. Không seed, không dịch máy, không backfill trạng thái duyệt.

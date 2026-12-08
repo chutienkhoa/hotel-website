@@ -55,7 +55,14 @@ describe('đường dẫn theo locale', () => {
         '/vi/manage-booking/:path*',
       ]),
     )
-    expect(privateSources()).toHaveLength(PRIVATE_PREFIXES.length * 3)
+    expect(privateSources()).toEqual(
+      expect.arrayContaining([
+        '/ja/booking/:path*',
+        '/zh-CN/manage-booking/:path*',
+        '/ko/booking/:path*',
+      ]),
+    )
+    expect(privateSources()).toHaveLength(PRIVATE_PREFIXES.length * 6)
   })
 
   it('chỉ quản lý đặt phòng gắn Referrer-Policy: no-referrer', () => {
@@ -63,7 +70,33 @@ describe('đường dẫn theo locale', () => {
       '/manage-booking/:path*',
       '/vi/manage-booking/:path*',
       '/en/manage-booking/:path*',
+      '/ja/manage-booking/:path*',
+      '/zh-CN/manage-booking/:path*',
+      '/ko/manage-booking/:path*',
     ])
+  })
+})
+
+describe('điều kiện SEO theo ngôn ngữ (D11)', () => {
+  const page = { path: '/rooms', title: 'T', siteName: 'S' }
+
+  it('vi và en: lập chỉ mục, hreflang chỉ gồm vi, en, x-default', () => {
+    for (const locale of ['vi', 'en'] as const) {
+      const metadata = publicPageMetadata({ ...page, locale })
+      expect(metadata.robots).toEqual({ index: true, follow: true })
+      expect(Object.keys(metadata.alternates?.languages ?? {})).toEqual(['vi', 'en', 'x-default'])
+    }
+  })
+
+  it.each([
+    ['ja', 'ja_JP'],
+    ['zh-CN', 'zh_CN'],
+    ['ko', 'ko_KR'],
+  ] as const)('%s: noindex, canonical của chính nó, không hreflang', (locale, openGraph) => {
+    const metadata = publicPageMetadata({ ...page, locale })
+    expect(metadata.robots).toEqual({ index: false, follow: true })
+    expect(metadata.alternates).toEqual({ canonical: `/${locale}/rooms` })
+    expect(metadata.openGraph).toMatchObject({ locale: openGraph, url: `/${locale}/rooms` })
   })
 })
 

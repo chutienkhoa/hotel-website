@@ -913,3 +913,21 @@
 .mt-result-note {
   background: var(--ds-result-note-bg);
 }
+
+/*
+ * Chữ Nhật, Trung giản thể, Hàn (WEB-I18N-01): không siết chữ, giãn dòng tiêu đề thoáng hơn; tiếng Hàn xuống dòng ở
+ * khoảng trắng, tiếng Nhật không để dấu câu và chữ nhỏ đứng đầu dòng. Chỉ áp cho trang của ngôn ngữ đó.
+ */
+html:is(:lang(ja), :lang(zh-CN), :lang(ko)) {
+  --ds-heading-tracking: normal;
+  --ds-heading-leading: 1.35;
+}
+
+html:lang(ja) body {
+  line-break: strict;
+}
+
+html:lang(ko) body {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}

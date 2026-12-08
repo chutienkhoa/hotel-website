@@ -51,6 +51,13 @@ export type ReservationReference = string
  */
 export type IdempotencyKey = string
 /**
+ * WEB-I18N-01: the language of a legal text (the approved translation of the page language, else the Vietnamese original). Absent or null when there is no text.
+ *
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "textLocale".
+ */
+export type TextLocale = 'vi' | 'en' | 'ja' | 'zh-CN' | 'ko' | null
+/**
  * A whole amount (no decimals) as a plain decimal string, for example a deposit in VND (numeric(19,0) in the PMS).
  *
  * This interface was referenced by `Common`'s JSON-Schema
@@ -118,6 +125,12 @@ export type Localization =
       locale: 'en'
       fallbackFields: string[]
     }
+  | LocalizationV2
+/**
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "appLocale".
+ */
+export type AppLocale = 'vi' | 'en' | 'ja' | 'zh-CN' | 'ko'
 /**
  * FE-05 (hotel-website ADR 030): what a message of the website Contact form is about.
  *
@@ -166,6 +179,7 @@ export interface CancellationPolicy {
   revision: number
   freeCancellationHours: 24 | 48 | 72
   text: string
+  textLocale?: TextLocale
 }
 export interface QuoteDeposit {
   policyRevision: number
@@ -214,6 +228,19 @@ export interface WebsiteContentDraft {
   privacyText: NullableText
   termsText: NullableText
   displayDomain: NullableText
+}
+/**
+ * WEB-I18N-01 (localizationVersion=2): the requested locale, the fields served in another language and the actual language of every non-empty text field.
+ *
+ * This interface was referenced by `Common`'s JSON-Schema
+ * via the `definition` "localizationV2".
+ */
+export interface LocalizationV2 {
+  locale: AppLocale
+  fallbackFields: string[]
+  fieldLocales: {
+    [k: string]: AppLocale
+  }
 }
 /**
  * UI-03: one visible hotel amenity, in display order. icon is a key of an open list; a client shows a general icon for a key it does not know.
@@ -339,6 +366,8 @@ export interface WebsiteContentPublishedLocalized {
    * UI-02: one entry per highlight, in the same order. Optional: added after the other fields, a PMS build without it sends none.
    */
   highlightDetails?: HighlightDetail[]
+  privacyTextLocale?: TextLocale
+  termsTextLocale?: TextLocale
 }
 /**
  * UI-01..UI-03: the saved draft text in one language, shown by a preview.

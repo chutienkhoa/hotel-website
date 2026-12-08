@@ -5,6 +5,7 @@ import type { AttemptResponse, StatusResponse, SubmitResponse } from './checkout
 import { checkGuest, type GuestDetails } from './guest'
 import { bookingLimitedResponse, takeBookingSlot, type BookingOperation } from './limit'
 import { attemptSecretConfigured } from './seal'
+import { LOCALE_CODES, type AppLocale } from '@/i18n/locales'
 
 // Biên chung của `POST /api/booking/{attempt,submit,status}` (FE-07/02 mục 5): cùng origin, JSON, cỡ thân, bí mật
 // đã cấu hình, schema chặt, thông tin khách, rồi giới hạn tần suất — tất cả TRƯỚC khi gọi PMS. Không ghi thân vào
@@ -64,7 +65,7 @@ export async function acceptCheckout<T>(
   return slot.allowed ? parsed : { refusal: bookingLimitedResponse(slot.retryAfterSeconds) }
 }
 
-const locale = z.enum(['vi', 'en'])
+const locale = z.enum(LOCALE_CODES)
 const attemptId = z.string().regex(/^[A-Za-z0-9_-]{22}$/)
 
 const attemptBody = z.strictObject({
@@ -109,7 +110,7 @@ export const parseStatus = strict(statusBody, () => reply({ status: 'invalid' })
 
 export type CheckedSubmit = {
   attemptId: string
-  locale: 'vi' | 'en'
+  locale: AppLocale
   guest: GuestDetails
   turnstileToken?: string
 }

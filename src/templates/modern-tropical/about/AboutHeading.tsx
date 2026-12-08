@@ -1,3 +1,4 @@
+import type { AppLocale } from '@/i18n/locales'
 import { EDITORIAL_EYEBROW, EDITORIAL_TITLE } from '../editorial'
 
 /** Eyebrow và tiêu đề căn trái của dải câu chuyện và dải dịch vụ. Không có tiêu đề thì eyebrow là tiêu đề. */
@@ -10,7 +11,7 @@ export function AboutHeading({
   id: string
   eyebrow: string
   title?: string
-  titleLang?: 'vi'
+  titleLang?: AppLocale
 }) {
   const Eyebrow = title ? 'p' : 'h2'
   return (

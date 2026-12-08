@@ -20,6 +20,7 @@ import {
 import type { BookingProblem, OfferedRoom } from '../view-model'
 import { requestSearch } from './api'
 import { deadlineIn, secondsUntil, type Deadline } from './countdown'
+import type { AppLocale } from '@/i18n/locales'
 
 export type StayCheckState =
   | { phase: 'idle' }
@@ -32,7 +33,7 @@ export type StayCheckState =
 
 type State = { draft: StayCriteria; errors: CriteriaErrors; check: StayCheckState }
 
-export function useStayCheck(slug: string, locale: 'vi' | 'en') {
+export function useStayCheck(slug: string, locale: AppLocale) {
   const router = useRouter()
   const params = useSearchParams()
   const [state, setState] = useState<State>({

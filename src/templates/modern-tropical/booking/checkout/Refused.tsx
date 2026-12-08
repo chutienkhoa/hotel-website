@@ -23,7 +23,8 @@ type Reason = RefusalView['reason']
 const CHANGED = {
   'price-changed': 'changes.titlePrice',
   'mode-changed': 'changes.titleMode',
-  'policy-changed': 'changes.titleCancellation',
+  // Mã này của PMS còn dùng cho điều khoản và quyền riêng tư, không riêng chính sách hủy.
+  'policy-changed': 'changes.titlePolicy',
   'deposit-changed': 'changes.titleDeposit',
 } as const
 /** S7: báo giá không còn dùng được. */

@@ -1,0 +1,95 @@
+{
+  "contentVersion": 3,
+  "locales": [
+    {
+      "locale": "vi",
+      "pages": {
+        "home": true,
+        "amenities": true,
+        "about": true,
+        "gallery": true,
+        "location": true,
+        "contact": true,
+        "terms": true,
+        "privacy": true,
+        "cancellationPolicy": true
+      },
+      "rooms": {
+        "deluxe-double": true,
+        "family-suite": true
+      }
+    },
+    {
+      "locale": "en",
+      "pages": {
+        "home": true,
+        "amenities": true,
+        "about": true,
+        "gallery": true,
+        "location": true,
+        "contact": true,
+        "terms": true,
+        "privacy": true,
+        "cancellationPolicy": true
+      },
+      "rooms": {
+        "deluxe-double": true,
+        "family-suite": true
+      }
+    },
+    {
+      "locale": "ja",
+      "pages": {
+        "home": true,
+        "amenities": false,
+        "about": false,
+        "gallery": true,
+        "location": false,
+        "contact": false,
+        "terms": false,
+        "privacy": false,
+        "cancellationPolicy": false
+      },
+      "rooms": {
+        "deluxe-double": true,
+        "family-suite": true
+      }
+    },
+    {
+      "locale": "zh-CN",
+      "pages": {
+        "home": false,
+        "amenities": false,
+        "about": false,
+        "gallery": false,
+        "location": false,
+        "contact": false,
+        "terms": false,
+        "privacy": false,
+        "cancellationPolicy": false
+      },
+      "rooms": {
+        "deluxe-double": true,
+        "family-suite": false
+      }
+    },
+    {
+      "locale": "ko",
+      "pages": {
+        "home": false,
+        "amenities": false,
+        "about": false,
+        "gallery": false,
+        "location": false,
+        "contact": false,
+        "terms": false,
+        "privacy": false,
+        "cancellationPolicy": false
+      },
+      "rooms": {
+        "deluxe-double": false,
+        "family-suite": false
+      }
+    }
+  ]
+}

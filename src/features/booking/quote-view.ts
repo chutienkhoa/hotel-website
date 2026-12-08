@@ -1,48 +1,35 @@
 // Báo giá của PMS → view model. Giá, tổng, cọc và điều khoản lấy nguyên từ PMS (BR6-01).
 
-import type { QuoteResponse, RoomTypeListLocalized, SiteConfigLocalized } from '@/lib/pms'
+import type { QuoteResponse, RoomTypeListLocalized } from '@/lib/pms'
 import { nightRates } from './availability-view'
 import { formatMoney } from './money'
 import type { QuoteLine, QuoteView } from './view-model'
+import type { AppLocale } from '@/i18n/locales'
 
 type Listed = RoomTypeListLocalized['roomTypes'][number]
 
 /**
- * Chính sách hủy theo ngôn ngữ trang. Báo giá của PMS trả bản tiếng Việt; trang tiếng Anh dùng chữ của
- * `site-config` đọc theo `en` KHI cùng phiên bản và đã có bản dịch, không thì giữ bản Việt kèm `lang`.
+ * Chính sách hủy của bước đặt phòng. Báo giá chưa gửi `locale` cho PMS nên PMS ghi nhận khách xem bản tiếng Việt:
+ * trang ngôn ngữ khác hiện đúng bản đó kèm `lang` để cảnh báo (PO-4, PO-5). Bản dịch đã duyệt đi cùng báo giá là việc
+ * của M4.
  */
 function cancellationView(
   policy: QuoteResponse['quote']['cancellationPolicy'],
-  locale: 'vi' | 'en',
-  english: SiteConfigLocalized | undefined,
+  locale: AppLocale,
 ): QuoteView['cancellation'] {
-  const { revision } = policy
-  if (locale === 'vi') return { revision, text: policy.text }
-  const translated = english?.cancellationPolicy
-  if (
-    english &&
-    translated &&
-    translated.revision === revision &&
-    translated.text.trim() !== '' &&
-    !(english.localization.fallbackFields as readonly string[]).includes('cancellationPolicy.text')
-  ) {
-    return { revision, text: translated.text }
-  }
-  return { revision, text: policy.text, lang: 'vi' }
+  const { revision, text } = policy
+  return locale === 'vi' ? { revision, text } : { revision, text, lang: 'vi' }
 }
 
 export function toQuoteView({
   response,
   listed,
   locale,
-  english,
   now = Date.now(),
 }: {
   response: QuoteResponse
   listed: readonly Listed[]
-  locale: 'vi' | 'en'
-  /** `site-config` đọc theo `en`; chỉ cần ở trang tiếng Anh. */
-  english?: SiteConfigLocalized
+  locale: AppLocale
   now?: number
 }): QuoteView | undefined {
   const { quote } = response
@@ -66,7 +53,7 @@ export function toQuoteView({
     bookingMode: quote.bookingMode,
     lines,
     total: formatMoney(quote.total, quote.currency, locale),
-    cancellation: cancellationView(quote.cancellationPolicy, locale, english),
+    cancellation: cancellationView(quote.cancellationPolicy, locale),
     deposit: {
       policyRevision: deposit.policyRevision,
       // Chế độ yêu cầu không trình bày cọc như khoản phải trả (BR6-11).
@@ -78,7 +65,8 @@ export function toQuoteView({
           : undefined,
       deadlineHours: deposit.depositDeadlineHours,
       text: deposit.text.trim(),
-      lang: locale === 'en' && deposit.text.trim() !== '' ? 'vi' : undefined,
+      // PMS trả điều kiện cọc bằng tiếng Việt: mọi ngôn ngữ khác đều phải kèm cảnh báo.
+      lang: locale !== 'vi' && deposit.text.trim() !== '' ? 'vi' : undefined,
     },
   }
 }

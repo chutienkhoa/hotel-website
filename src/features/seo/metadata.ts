@@ -2,11 +2,10 @@
 // tuyệt đối, không bao giờ lấy từ header `Host`.
 
 import type { Metadata } from 'next'
-import { routing } from '../../i18n/routing'
+import { INDEXABLE_LOCALES, LOCALES, type AppLocale } from '../../i18n/locales'
 import { languageAlternates, localizedPath } from './public-routes'
 
 const DESCRIPTION_LIMIT = 160
-const OPEN_GRAPH_LOCALE = { vi: 'vi_VN', en: 'en_US' } as const
 
 /** Gộp khoảng trắng và cắt ở ranh giới từ; chuỗi không khoảng trắng thì cắt ở giới hạn. */
 export function metaDescription(...candidates: (string | undefined)[]): string | undefined {
@@ -21,7 +20,7 @@ export function metaDescription(...candidates: (string | undefined)[]): string |
 }
 
 export type PublicPage = {
-  locale: (typeof routing.locales)[number]
+  locale: AppLocale
   path: string
   title: string
   siteName: string
@@ -30,20 +29,29 @@ export type PublicPage = {
   image?: string
 }
 
-export function publicPageMetadata(page: PublicPage): Metadata {
+export function publicPageMetadata(
+  page: PublicPage,
+  /** Locale được lập chỉ mục của trang này (`eligibility.ts`). */
+  eligible: readonly AppLocale[] = INDEXABLE_LOCALES,
+): Metadata {
   const url = localizedPath(page.path, page.locale)
+  const indexable = eligible.includes(page.locale)
   return {
     description: page.description,
-    alternates: { canonical: url, languages: languageAlternates(page.path) },
+    // Phiên bản chưa đủ điều kiện vẫn tự là canonical, không khai và không được khai trong `hreflang`.
+    alternates: {
+      canonical: url,
+      ...(indexable ? { languages: languageAlternates(page.path, eligible) } : {}),
+    },
     openGraph: {
       type: 'website',
       siteName: page.siteName,
       title: page.title,
       description: page.description,
       url,
-      locale: OPEN_GRAPH_LOCALE[page.locale],
+      locale: LOCALES[page.locale].openGraph,
       ...(page.image ? { images: [{ url: page.image }] } : {}),
     },
-    robots: { index: true, follow: true },
+    robots: { index: indexable, follow: true },
   }
 }

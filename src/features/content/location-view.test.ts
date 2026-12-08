@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { WebsiteContentLocalizedResponse } from '@/lib/pms'
-import { safeMapEmbedUrl, toLocationContent } from './location-view'
+import { localizedMapEmbedUrl, safeMapEmbedUrl, toLocationContent } from './location-view'
 
 const fixture = (name: string): WebsiteContentLocalizedResponse =>
   JSON.parse(
@@ -98,6 +98,21 @@ describe('nội dung trang Vị trí (ADR 029)', () => {
         undefined,
       )
     }
+  })
+
+  it('bản đồ nhúng theo ngôn ngữ của trang, không theo ngôn ngữ lúc sao chép địa chỉ', () => {
+    const copied = `${EMBED}!5e0!3m2!1svi!2s!4v1700000000000!5m2!1svi!2svn`
+    for (const locale of ['vi', 'en', 'ja', 'zh-CN', 'ko'] as const) {
+      expect(localizedMapEmbedUrl(copied, locale)).toBe(
+        `${EMBED}!5e0!3m2!1s${locale}!2s!4v1700000000000!5m2!1s${locale}!2svn`,
+      )
+    }
+    expect(localizedMapEmbedUrl(copied.replaceAll('1svi', '1szh-CN'), 'ko')).toBe(
+      localizedMapEmbedUrl(copied, 'ko'),
+    )
+    // Không có đoạn ngôn ngữ thì giữ nguyên, kể cả đoạn `!3m2` mang kích thước khung và tên địa điểm.
+    const plain = `${EMBED}!3m2!1i1024!2i768!3m3!1m2!1s0x31%3A0x62!2sPanorama`
+    expect(localizedMapEmbedUrl(plain, 'ja')).toBe(plain)
   })
 
   it('chỉ nhận địa chỉ nhúng Google Maps đúng dạng', () => {

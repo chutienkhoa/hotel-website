@@ -4,7 +4,8 @@ import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { loadPolicy } from '@/features/content/load-content'
 import { POLICY_PATHS, type PolicyKind } from '@/features/content/policy'
-import { metaDescription, publicPageMetadata } from '@/features/seo/metadata'
+import { pageMetadata } from '@/features/seo/eligibility'
+import { metaDescription } from '@/features/seo/metadata'
 import { loadSite } from '@/features/website-config/load-site'
 import { isAppLocale } from '@/i18n/messages'
 import { resolveTemplate } from '@/templates/registry'
@@ -24,13 +25,13 @@ export async function policyMetadata(kind: PolicyKind, { params }: PolicyProps):
   const { hotelName } = state.site
   return {
     title,
-    ...publicPageMetadata({
+    ...(await pageMetadata({
       locale,
       path: POLICY_PATHS[kind],
       title,
       siteName: hotelName,
       description: metaDescription(t(`${kind}.description`, { hotel: hotelName })),
-    }),
+    })),
   }
 }
 

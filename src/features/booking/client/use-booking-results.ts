@@ -4,6 +4,7 @@
 // chọn nhiều phòng và báo giá. Mỗi thao tác hủy lượt trước và bỏ phản hồi cũ; không cache, không tự gọi lại.
 // Quay lại trang với tiêu chí và lựa chọn không đổi, báo giá còn hạn thì giữ báo giá (FE-07, D4).
 
+import type { AppLocale } from '@/i18n/locales'
 import { useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
@@ -36,7 +37,7 @@ import {
 } from './results'
 
 export type ResultsStart = {
-  locale: 'vi' | 'en'
+  locale: AppLocale
   /** Duy nhất cho mỗi lần server dựng trang: dùng để nhận ra trang phục hồi từ bộ đệm router. */
   renderId: string
   /** `false` khi đã biết đặt phòng đóng: không gọi tìm hay báo giá. */

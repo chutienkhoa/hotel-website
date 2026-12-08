@@ -222,7 +222,7 @@ function Detail({
   onAskCancel: () => void
 }) {
   const t = useTranslations('manageBooking')
-  const locale: Locale = useLocale() === 'en' ? 'en' : 'vi'
+  const locale: Locale = useLocale()
   const wait = useSecondsLeft(
     cancel.result?.kind === 'limited' ? cancel.result.deadline : undefined,
   )
@@ -351,7 +351,7 @@ function Detail({
 
 export function BookingView({ hotelName, contact }: BookingViewProps) {
   const t = useTranslations('manageBooking')
-  const locale: Locale = useLocale() === 'en' ? 'en' : 'vi'
+  const locale: Locale = useLocale()
   const router = useRouter()
   const { session, cancel } = useManage()
   const holding = useLinkToken()

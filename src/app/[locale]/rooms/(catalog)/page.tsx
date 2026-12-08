@@ -5,7 +5,7 @@ import { earliestCheckIn } from '@/features/booking/dates'
 import { loadResultsPage } from '@/features/booking/page-start'
 import { loadCatalog } from '@/features/rooms/load-rooms'
 import { localizedPath } from '@/features/seo/public-routes'
-import { publicPageMetadata } from '@/features/seo/metadata'
+import { pageMetadata } from '@/features/seo/eligibility'
 import { heroImage } from '@/features/website-config/hero-images'
 import { loadSite } from '@/features/website-config/load-site'
 import { bookingAction, contactLink } from '@/features/website-config/view-model'
@@ -37,14 +37,14 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const { hotelName } = state.site
   return {
     title,
-    ...publicPageMetadata({
+    ...(await pageMetadata({
       locale,
       path: '/rooms',
       title,
       siteName: hotelName,
       description: t('rooms.catalog.description', { hotel: hotelName }),
       image: heroImage('rooms')?.src,
-    }),
+    })),
   }
 }
 

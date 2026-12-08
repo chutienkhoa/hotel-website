@@ -25,7 +25,7 @@ export type LookupViewProps = {
 
 export function LookupView({ hotelName, contact, image }: LookupViewProps) {
   const t = useTranslations('manageBooking.hero')
-  const locale: Locale = useLocale() === 'en' ? 'en' : 'vi'
+  const locale: Locale = useLocale()
   const router = useRouter()
   const state = useManage()
   const holding = useLinkToken()

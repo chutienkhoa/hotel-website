@@ -1,4 +1,5 @@
 import localFont from 'next/font/local'
+import type { AppLocale } from '@/i18n/locales'
 
 // Phông đóng gói cục bộ (U-5): build và trình duyệt không gọi máy chủ phông bên ngoài. Nguồn và giấy phép:
 // ./fonts/README.md. Mỗi subset là một họ riêng giới hạn bằng `unicode-range`; `next/font` yêu cầu giá trị
@@ -109,13 +110,32 @@ const stack = (fonts: { style: { fontFamily: string } }[], generic: string) =>
 
 // Một phông cho cả template, là phông của thanh menu (ADR 021): tiêu đề và thân chỉ khác trọng lượng,
 // cỡ và giãn chữ (token trong `theme.css`).
-const sans = stack([bodyVietnamese, bodyLatinExt, bodyLatin], 'system-ui, sans-serif')
+const latin = [bodyVietnamese, bodyLatinExt, bodyLatin].map((font) => font.style.fontFamily)
+
+const sans = [...latin, 'system-ui, sans-serif'].join(', ')
 
 const script = stack([scriptVietnamese, scriptLatinExt, scriptLatin], 'cursive')
 
-/** Biến CSS đặt trên `<html>`. */
-export const fontVariables: Record<string, string> = {
-  '--ds-font-heading': sans,
-  '--ds-font-body': sans,
-  '--ds-font-script': script,
+// Tiếng Nhật, Trung giản thể, Hàn (WEB-I18N-01, D10): chữ Latin và số vẫn là Reddit Sans, ký tự CJK lấy từ Noto Sans
+// của đúng ngôn ngữ. Tệp cắt lát tự phục vụ từ `public/fonts/noto/` (nguồn và giấy phép ở README tại đó); trình duyệt
+// chỉ tải lát có ký tự cần vẽ. Phông viết tay không có ký tự CJK, và trộn nó với Noto trong cùng một câu (tên khách
+// sạn giữa chữ Hán) trông lệch, nên ở ba ngôn ngữ này các chỗ chữ viết tay dùng cùng phông với thân bài (đặc tả M1).
+const CJK: Partial<Record<AppLocale, { family: string; stylesheet: string }>> = {
+  ja: { family: "'MT Noto Sans JP'", stylesheet: '/fonts/noto/v1/ja.css' },
+  'zh-CN': { family: "'MT Noto Sans SC'", stylesheet: '/fonts/noto/v1/zh-CN.css' },
+  ko: { family: "'MT Noto Sans KR'", stylesheet: '/fonts/noto/v1/ko.css' },
+}
+
+/** Biến CSS đặt trên `<html>` của một ngôn ngữ. */
+export function fonts(locale: AppLocale) {
+  const cjk = CJK[locale]
+  const body = cjk ? [...latin, cjk.family, 'system-ui, sans-serif'].join(', ') : sans
+  return {
+    variables: {
+      '--ds-font-heading': body,
+      '--ds-font-body': body,
+      '--ds-font-script': cjk ? body : script,
+    },
+    stylesheet: cjk?.stylesheet,
+  }
 }

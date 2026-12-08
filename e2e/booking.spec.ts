@@ -267,11 +267,8 @@ for (const { locale, messages, prefix } of [
     if (locale === 'en') {
       await expect(panel(page)).toContainText(en.content.legalFallback)
     }
-    expect(await operations(request)).toEqual(
-      locale === 'vi'
-        ? ['createQuote', 'listRoomTypes']
-        : ['createQuote', 'getSiteConfig', 'listRoomTypes'],
-    )
+    // Mọi ngôn ngữ như nhau: báo giá không đọc thêm bản dịch chính sách chưa duyệt.
+    expect(await operations(request)).toEqual(['createQuote', 'listRoomTypes'])
 
     const html = await page.content()
     expect(html).not.toContain(SECRET_SENTINEL)

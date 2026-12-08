@@ -231,7 +231,7 @@ test.describe('giữ trang đang mở tới khi trang mới sẵn sàng', () => 
     await open(page, '/gallery')
     await enqueue(request, 'getSiteConfig', SLOW, 1)
     await menuOpener(page, vi).click()
-    await page.getByRole('dialog').getByRole('link', { name: vi.shell.language.en }).click()
+    await page.getByRole('dialog').getByRole('link', { name: 'English' }).click()
     await expect(page.locator('dialog[open]')).toHaveCount(0)
     await expect(spinner(page)).toBeVisible()
     await expect(page.locator('main h1')).toHaveText(vi.gallery.title)

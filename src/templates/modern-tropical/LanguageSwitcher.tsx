@@ -1,11 +1,13 @@
 'use client'
 
-import { ChevronDown, Globe } from 'lucide-react'
+import { Check, ChevronDown, Globe } from 'lucide-react'
 import NextLink from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { Suspense, useEffect, useId, useRef, useState } from 'react'
+import { LOCALE_CODES, LOCALES, type AppLocale } from '@/i18n/locales'
 import { usePathname } from '@/i18n/navigation'
+import { usePublishedLocales } from '@/i18n/published'
 import { routing } from '@/i18n/routing'
 import { localeHref } from './navigation'
 
@@ -15,14 +17,16 @@ type Props = {
   /** Khách đã chọn ngôn ngữ: nơi chứa bộ đổi ngôn ngữ tự đóng. */
   onSelect?: () => void
 }
-const LABELS = { vi: ['vi', 'shortVi'], en: ['en', 'shortEn'] } as const
-// Chân trang liệt kê theo thứ tự mockup: "EN | VI".
-const INLINE_ORDER = ['en', 'vi'] as const
+// Khi chỉ có hai ngôn ngữ, chân trang giữ đúng mockup: "EN | VI".
+const PAIR_ORDER: readonly AppLocale[] = ['en', 'vi']
 
 function Switcher({ variant, onSelect, query }: Props & { query: string }) {
   const t = useTranslations('shell.language')
   const locale = useLocale()
   const pathname = usePathname()
+  const published = usePublishedLocales()
+  // Mở trực tiếp một ngôn ngữ chưa công bố thì ngôn ngữ đó vẫn có trong danh sách để được đánh dấu.
+  const locales = LOCALE_CODES.filter((code) => code === locale || published.includes(code))
   const [open, setOpen] = useState(false)
   const listId = useId()
   const rootRef = useRef<HTMLDivElement>(null)
@@ -59,7 +63,7 @@ function Switcher({ variant, onSelect, query }: Props & { query: string }) {
   // `next/link` (chuyển trang client-side) với đường dẫn tự dựng, không dùng `Link locale=…` của next-intl:
   // cách đó ép tiền tố `/vi` rồi chuyển hướng. Đổi segment `[locale]` làm server dựng lại layout, nên
   // `<html lang>` và nội dung server đổi theo mà không tải lại tài liệu.
-  const link = (target: (typeof routing.locales)[number], short: boolean, className: string) => (
+  const link = (target: AppLocale, short: boolean, className: string, mark = false) => (
     <NextLink
       href={localeHref(pathname, target, routing.defaultLocale, query)}
       prefetch={false}
@@ -67,17 +71,18 @@ function Switcher({ variant, onSelect, query }: Props & { query: string }) {
       hrefLang={target}
       lang={target}
       aria-current={target === locale ? 'true' : undefined}
-      aria-label={short ? t(LABELS[target][0]) : undefined}
+      aria-label={short ? LOCALES[target].name : undefined}
       className={className}
     >
-      {t(LABELS[target][short ? 1 : 0])}
+      {short ? LOCALES[target].short : LOCALES[target].name}
+      {mark && target === locale ? <Check aria-hidden className="size-4 shrink-0" /> : null}
     </NextLink>
   )
 
-  if (variant === 'inline') {
+  if (variant === 'inline' && locales.length <= PAIR_ORDER.length) {
     return (
       <ul aria-label={t('label')} className="flex items-center">
-        {INLINE_ORDER.map((target, index) => (
+        {PAIR_ORDER.filter((code) => locales.includes(code)).map((target, index) => (
           <li key={target} className="flex items-center">
             {index > 0 ? <span aria-hidden className="h-4 w-px bg-current/30" /> : null}
             {link(
@@ -92,7 +97,27 @@ function Switcher({ variant, onSelect, query }: Props & { query: string }) {
     )
   }
 
-  const current = locale === 'en' ? 'en' : 'vi'
+  // Nhiều ngôn ngữ: tên bản địa đầy đủ, tự xuống dòng; ngôn ngữ đang dùng được gạch chân.
+  if (variant === 'inline') {
+    return (
+      // `md:pr-3` bù lề âm của chân trang (dành cho cặp chữ tắt có vùng bấm rộng hơn chữ).
+      <ul
+        aria-label={t('label')}
+        className="flex flex-wrap items-center justify-center gap-x-3 md:pr-3"
+      >
+        {locales.map((target) => (
+          <li key={target}>
+            {link(
+              target,
+              false,
+              'inline-flex min-h-11 min-w-11 items-center justify-center text-[15px] hover:underline hover:underline-offset-8 aria-[current=true]:font-semibold aria-[current=true]:underline aria-[current=true]:underline-offset-8',
+            )}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
   return (
     <div ref={rootRef} className="relative">
       <button
@@ -100,12 +125,12 @@ function Switcher({ variant, onSelect, query }: Props & { query: string }) {
         type="button"
         aria-expanded={open}
         aria-controls={listId}
-        aria-label={`${t('label')}: ${t(LABELS[current][0])}`}
+        aria-label={`${t('label')}: ${LOCALES[locale].name}`}
         onClick={() => setOpen((value) => !value)}
         className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-2 text-[15px] text-heading"
       >
         <Globe aria-hidden className="size-5" strokeWidth={1.6} />
-        {t(LABELS[current][1])}
+        {LOCALES[locale].short}
         <ChevronDown aria-hidden className="size-4" />
       </button>
       <ul
@@ -113,12 +138,13 @@ function Switcher({ variant, onSelect, query }: Props & { query: string }) {
         hidden={!open}
         className="absolute right-0 z-30 mt-1 min-w-40 rounded-panel border border-border-soft bg-surface-card p-1 shadow-panel"
       >
-        {routing.locales.map((target) => (
+        {locales.map((target) => (
           <li key={target}>
             {link(
               target,
               false,
-              'flex min-h-11 cursor-pointer items-center rounded-control px-3 hover:bg-note-bg aria-[current=true]:font-semibold',
+              'flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-control px-3 whitespace-nowrap hover:bg-note-bg aria-[current=true]:font-semibold',
+              true,
             )}
           </li>
         ))}

@@ -10,8 +10,8 @@ export type OperationDefinition = {
 }
 
 /**
- * Kiểm kê DUY NHẤT của 17 operation công khai (FE-02/03 mục 1; ảnh thư viện: ADR 026; liên hệ: ADR 030; trạng thái
- * đặt phòng: PMS-WEB-04).
+ * Kiểm kê DUY NHẤT của 18 operation công khai (FE-02/03 mục 1; ảnh thư viện: ADR 026; liên hệ: ADR 030; trạng thái
+ * đặt phòng: PMS-WEB-04; mức sẵn sàng đa ngôn ngữ: WEB-I18N-01).
  */
 export const OPERATIONS = {
   getSiteConfig: {
@@ -41,6 +41,12 @@ export const OPERATIONS = {
   getRoomType: {
     method: 'GET',
     path: '/room-types/{slug}',
+    successStatus: 200,
+    timeoutMs: TIMEOUT_MS.publishedRead,
+  },
+  getLocalizationReadiness: {
+    method: 'GET',
+    path: '/localization-readiness',
     successStatus: 200,
     timeoutMs: TIMEOUT_MS.publishedRead,
   },

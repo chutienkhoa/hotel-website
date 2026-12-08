@@ -1,3 +1,4 @@
+import type { AppLocale } from '@/i18n/locales'
 import type { ComponentType, ReactNode } from 'react'
 import type { ContactContent } from '@/features/contact/view-model'
 import type { ResultsStart } from '@/features/booking/client/use-booking-results'
@@ -20,7 +21,8 @@ import type { LookupViewProps } from './modern-tropical/manage-booking/LookupVie
 export type TemplateModule = {
   code: string
   themeClassName: string
-  fontVariables: Record<string, string>
+  /** Biến phông đặt trên `<html>` và tệp khai báo phông riêng của locale (nếu cần). */
+  fonts: (locale: AppLocale) => { variables: Record<string, string>; stylesheet?: string }
   Shell: ComponentType<{ site: SiteView; children: ReactNode }>
   HeroBanner: ComponentType<HeroProps>
   Unavailable: ComponentType

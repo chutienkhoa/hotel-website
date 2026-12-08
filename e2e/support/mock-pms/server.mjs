@@ -41,6 +41,7 @@ export const MOCK_IMAGE_BYTES = Buffer.from(
 
 const ROUTES = [
   { operation: 'getSiteConfig', method: 'GET', path: /^\/site-config$/ },
+  { operation: 'getLocalizationReadiness', method: 'GET', path: /^\/localization-readiness$/ },
   { operation: 'getWebsiteContentPreview', method: 'GET', path: /^\/website-content\/preview$/ },
   { operation: 'getWebsiteContent', method: 'GET', path: /^\/website-content$/ },
   {
@@ -73,6 +74,7 @@ const REQUEST_SCHEMAS = {
 }
 
 const DEFAULT_FIXTURES = {
+  getLocalizationReadiness: 'localization-readiness.ok',
   getSiteConfig: 'site-config.ok',
   getWebsiteContent: 'website-content.ok',
   getWebsiteContentPreview: 'website-content.preview',
@@ -96,6 +98,70 @@ const LOCALIZED_FIXTURES = {
   getRoomType: (locale) => `room-type-detail.localized-${locale}`,
 }
 
+const APP_LOCALES = ['vi', 'en', 'ja', 'zh-CN', 'ko']
+/** Khóa chữ trình bày được "dịch" ở hợp đồng v2 của mock (không gồm tên khách sạn và văn bản pháp lý). */
+const TRANSLATED_KEYS = new Set([
+  'tagline',
+  'aboutText',
+  'heroTitle',
+  'heroEyebrow',
+  'heroSlogan',
+  'heroCtaLabel',
+  'receptionHours',
+  'name',
+  'description',
+  'detailDescription',
+  'bedType',
+  'view',
+  'altText',
+  'title',
+  'body',
+  'origin',
+  'highlights',
+  'commitments',
+])
+
+function translate(value, locale, key) {
+  if (typeof value === 'string') {
+    return TRANSLATED_KEYS.has(key) && value.trim() !== '' ? `[${locale}] ${value}` : value
+  }
+  if (Array.isArray(value)) return value.map((item) => translate(item, locale, key))
+  if (value === null || typeof value !== 'object') return value
+  return Object.fromEntries(
+    Object.entries(value).map(([name, item]) => [name, translate(item, locale, name)]),
+  )
+}
+
+/**
+ * Hợp đồng v2 của mock (`localizationVersion=2`), dựng từ thân theo ngôn ngữ của hợp đồng cũ: locale khác `vi`, `en`
+ * lấy thân `en` rồi gắn tiền tố `[locale]` vào chữ trình bày. Không có bản dịch pháp lý nào được duyệt: mọi văn bản
+ * pháp lý là bản `vi`.
+ */
+function versionTwo(operation, content, original, locale) {
+  const parsed = JSON.parse(content)
+  const body = ['vi', 'en'].includes(locale) ? parsed : translate(parsed, locale)
+  const vietnamese = JSON.parse(original)
+  const fieldLocales = Object.fromEntries(
+    (parsed.localization.fallbackFields ?? []).map((field) => [field, 'vi']),
+  )
+  if (operation === 'getSiteConfig' && body.cancellationPolicy) {
+    body.hotelName = parsed.hotelName
+    body.cancellationPolicy = { ...vietnamese.cancellationPolicy, textLocale: 'vi' }
+    fieldLocales['cancellationPolicy.text'] = 'vi'
+  }
+  if (operation === 'getWebsiteContent') {
+    for (const field of ['privacyText', 'termsText']) {
+      body.content[field] = vietnamese.content[field]
+      if (vietnamese.content[field]?.trim()) {
+        body.content[`${field}Locale`] = 'vi'
+        fieldLocales[field] = 'vi'
+      }
+    }
+  }
+  body.localization = { locale, fallbackFields: Object.keys(fieldLocales), fieldLocales }
+  return JSON.stringify(body)
+}
+
 /** Từ chối xác định mà PMS lưu cùng khóa (10 mã của submit, 3 mã của cancel). */
 const STORED_REFUSALS = [
   'QUOTE_INVALID',
@@ -112,7 +178,13 @@ const STORED_REFUSALS = [
   'CANCELLATION_WINDOW_PASSED',
   'CANCELLATION_NOT_AVAILABLE',
 ]
-const CONDITIONAL = ['getSiteConfig', 'getWebsiteContent', 'listRoomTypes', 'getRoomType']
+const CONDITIONAL = [
+  'getSiteConfig',
+  'getWebsiteContent',
+  'listRoomTypes',
+  'getRoomType',
+  'getLocalizationReadiness',
+]
 const NOINDEX_PREFIXES = ['/website-content/preview', '/manage-booking', '/contact-inquiries']
 
 function readJson(...segments) {
@@ -468,14 +540,20 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
         : sendFixture(response, 'error.capacity-exceeded')
     }
 
-    // Như PMS: không có `locale` thì trả hình dạng cũ; giá trị khác `vi`/`en` hoặc lặp lại là đầu vào sai.
+    // Như PMS: không có `locale` thì trả hình dạng cũ; giá trị khác `vi`/`en` hoặc lặp lại là đầu vào sai. Có
+    // `localizationVersion=2` thì nhận năm locale.
     let locale
-    if (LOCALIZED_FIXTURES[operation] && url.searchParams.has('locale')) {
+    let requested
+    const versions = url.searchParams.getAll('localizationVersion')
+    if (LOCALIZED_FIXTURES[operation] && (url.searchParams.has('locale') || versions.length > 0)) {
       const values = url.searchParams.getAll('locale')
-      if (values.length !== 1 || !['vi', 'en'].includes(values[0])) {
+      const v2 = versions.length === 1 && versions[0] === '2'
+      const accepted = v2 ? APP_LOCALES : ['vi', 'en']
+      if (values.length !== 1 || !accepted.includes(values[0]) || (versions.length > 0 && !v2)) {
         return sendFixture(response, 'error.invalid-input')
       }
-      locale = values[0]
+      if (v2) requested = values[0]
+      locale = values[0] === 'vi' ? 'vi' : 'en'
     }
     let name = locale ? LOCALIZED_FIXTURES[operation](locale) : DEFAULT_FIXTURES[operation]
     // Như PMS: `include` chỉ có ở nội dung theo ngôn ngữ và thêm khối `gallery`, `about`, `location`, `contact`
@@ -489,11 +567,10 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
       include = values[0].split(',')
     }
     if (CONDITIONAL.includes(operation)) {
-      const demoContent = demoMode
-        ? demoBody(operation, context.match[1], locale, include)
-        : undefined
-      if (demoMode && demoContent === undefined) return sendFixture(response, 'error.not-found')
-      const { status, body: content } = demoMode
+      const demo = demoMode && operation !== 'getLocalizationReadiness'
+      const demoContent = demo ? demoBody(operation, context.match[1], locale, include) : undefined
+      if (demo && demoContent === undefined) return sendFixture(response, 'error.not-found')
+      const { status, body: legacy } = demo
         ? {
             status: 200,
             body:
@@ -504,6 +581,15 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
         : include.length > 0
           ? included(name, include)
           : fixture(name)
+      let content = legacy
+      if (requested) {
+        const original = demo
+          ? demoBody(operation, context.match[1], 'vi', include)
+          : include.length > 0
+            ? included(LOCALIZED_FIXTURES[operation]('vi'), include).body
+            : fixture(LOCALIZED_FIXTURES[operation]('vi')).body
+        content = versionTwo(operation, legacy, original, requested)
+      }
       const etag = etagOf(content)
       const headers = { 'Cache-Control': 'private, no-cache', ETag: etag }
       if (request.headers['if-none-match'] === etag) return send(response, 304, undefined, headers)

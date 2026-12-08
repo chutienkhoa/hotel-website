@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { connection } from 'next/server'
 import { loadContentPaths } from '@/features/content/load-content'
+import { loadEligibility } from '@/features/seo/eligibility'
 import { languageAlternates, localizedPath, PUBLIC_PATHS } from '@/features/seo/public-routes'
 import { routing } from '@/i18n/routing'
 import { getServerConfig } from '@/lib/config/server'
@@ -27,11 +28,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(await roomPaths()),
     ...(await loadContentPaths(routing.defaultLocale)),
   ]
+  const eligible = await loadEligibility()
   return paths.flatMap((path) => {
+    const locales = eligible(path)
     const languages = Object.fromEntries(
-      Object.entries(languageAlternates(path)).map(([lang, url]) => [lang, absolute(url)]),
+      Object.entries(languageAlternates(path, locales)).map(([lang, url]) => [lang, absolute(url)]),
     )
-    return routing.locales.map((locale) => ({
+    return locales.map((locale) => ({
       url: absolute(localizedPath(path, locale)),
       alternates: { languages },
     }))

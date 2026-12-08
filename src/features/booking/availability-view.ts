@@ -7,13 +7,14 @@ import type { AvailabilitySearchResponse, RoomTypeListLocalized } from '@/lib/pm
 import { MAX_QUANTITY } from './criteria'
 import { averagePerNight, formatMoney } from './money'
 import type { NightRate, OfferedRoom } from './view-model'
+import type { AppLocale } from '@/i18n/locales'
 
 type Listed = RoomTypeListLocalized['roomTypes'][number]
 
 export function nightRates(
   breakdown: readonly { date: string; rate: string }[],
   currency: 'VND' | 'USD',
-  locale: 'vi' | 'en',
+  locale: AppLocale,
 ): NightRate[] {
   return breakdown.map(({ date, rate }) => ({
     date,
@@ -25,7 +26,7 @@ export function nightRates(
 export function toOfferedRooms(
   availability: AvailabilitySearchResponse,
   listed: readonly Listed[],
-  locale: 'vi' | 'en',
+  locale: AppLocale,
 ): { rooms: OfferedRoom[]; matched: Listed[]; unmatched: number } {
   const byCode = new Map(listed.map((room) => [room.roomTypeCode, room]))
   const rooms: OfferedRoom[] = []

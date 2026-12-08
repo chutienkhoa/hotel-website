@@ -134,6 +134,9 @@
         },
         "text": {
           "type": "string"
+        },
+        "textLocale": {
+          "$ref": "#/$defs/textLocale"
         }
       },
       "required": [
@@ -588,6 +591,9 @@
             "fallbackFields"
           ],
           "additionalProperties": false
+        },
+        {
+          "$ref": "#/$defs/localizationV2"
         }
       ]
     },
@@ -696,6 +702,12 @@
           "items": {
             "$ref": "#/$defs/highlightDetail"
           }
+        },
+        "privacyTextLocale": {
+          "$ref": "#/$defs/textLocale"
+        },
+        "termsTextLocale": {
+          "$ref": "#/$defs/textLocale"
         }
       },
       "required": [
@@ -1337,6 +1349,54 @@
         "image",
         "features",
         "inquiryAvailable"
+      ],
+      "additionalProperties": false
+    },
+    "appLocale": {
+      "enum": [
+        "vi",
+        "en",
+        "ja",
+        "zh-CN",
+        "ko"
+      ]
+    },
+    "textLocale": {
+      "description": "WEB-I18N-01: the language of a legal text (the approved translation of the page language, else the Vietnamese original). Absent or null when there is no text.",
+      "enum": [
+        "vi",
+        "en",
+        "ja",
+        "zh-CN",
+        "ko",
+        null
+      ]
+    },
+    "localizationV2": {
+      "type": "object",
+      "description": "WEB-I18N-01 (localizationVersion=2): the requested locale, the fields served in another language and the actual language of every non-empty text field.",
+      "properties": {
+        "locale": {
+          "$ref": "#/$defs/appLocale"
+        },
+        "fallbackFields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "fieldLocales": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/appLocale"
+          }
+        }
+      },
+      "required": [
+        "locale",
+        "fallbackFields",
+        "fieldLocales"
       ],
       "additionalProperties": false
     }

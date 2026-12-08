@@ -2,8 +2,9 @@
 // phòng. Tệp thuần: chỉ có kiểu, dùng được ở client và server. Không trường nào ngoài dữ liệu công khai của PMS.
 
 import type { ManageDetailResponse } from '@/lib/pms'
+import type { AppLocale } from '@/i18n/locales'
 
-export type Locale = 'vi' | 'en'
+export type Locale = AppLocale
 
 export type ManageStatus = ManageDetailResponse['booking']['status']
 

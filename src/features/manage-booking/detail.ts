@@ -11,6 +11,7 @@ import { acceptManage, deliveryOf, limitRefusal, reply } from './api'
 import type { Locale } from './model'
 import { clearedSessionCookie, readSession } from './session'
 import { manageBookingView, type PublishedRoomTypes } from './view'
+import { LOCALE_CODES } from '@/i18n/locales'
 
 /**
  * `POST /api/manage-booking/detail`: đặt phòng của phiên trong cookie. Không có phiên thì không gọi PMS. Luôn đọc mới
@@ -32,7 +33,7 @@ async function publishedRoomTypes(
   return list.ok ? list.data.roomTypes : []
 }
 
-const body = z.strictObject({ locale: z.enum(['vi', 'en']), watch: z.boolean().optional() })
+const body = z.strictObject({ locale: z.enum(LOCALE_CODES), watch: z.boolean().optional() })
 
 const expired = () => reply({ status: 'expired' }, { cookie: clearedSessionCookie() })
 const none = () => reply({ status: 'none' }, { cookie: clearedSessionCookie() })
@@ -53,7 +54,8 @@ export async function handleDetail(request: Request): Promise<Response> {
   if (result.ok) {
     const { locale } = accepted.data
     // Lần tự kiểm tra cọc chỉ cần trạng thái: không gọi danh mục loại phòng (PERF-1C); màn giữ phần đó từ lần đọc đầy đủ.
-    const published = accepted.data.watch === true ? [] : await publishedRoomTypes(result.data, locale, context)
+    const published =
+      accepted.data.watch === true ? [] : await publishedRoomTypes(result.data, locale, context)
     const now = Date.now()
     return reply({
       status: 'ok',

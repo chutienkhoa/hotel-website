@@ -5,7 +5,8 @@ import { Suspense, type ComponentType } from 'react'
 import { isDocumentLoad } from '@/features/navigation/document-load'
 import { loadMoreRooms, loadRoom } from '@/features/rooms/load-rooms'
 import type { MoreRoom } from '@/features/rooms/view-model'
-import { metaDescription, publicPageMetadata } from '@/features/seo/metadata'
+import { pageMetadata } from '@/features/seo/eligibility'
+import { metaDescription } from '@/features/seo/metadata'
 import { loadSite } from '@/features/website-config/load-site'
 import { contactLink } from '@/features/website-config/view-model'
 import { isAppLocale } from '@/i18n/messages'
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: 'rooms.detail' })
   return {
     title: room.name,
-    ...publicPageMetadata({
+    ...(await pageMetadata({
       locale,
       path: `/rooms/${room.slug}`,
       title: room.name,
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         t('metaDescription', { room: room.name, hotel: hotelName }),
       ),
       image: room.shareImage,
-    }),
+    })),
   }
 }
 

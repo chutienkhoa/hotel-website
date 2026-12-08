@@ -10,6 +10,7 @@ import {
 } from './criteria'
 import { bookingLimitedResponse, takeBookingSlot, type BookingOperation } from './limit'
 import type { BookingProblem, QuoteResponse, SearchResponse } from './view-model'
+import { LOCALE_CODES } from '@/i18n/locales'
 
 // Biên chung của hai cửa `POST /api/booking/*` (FE-06/02 mục 7, 8): cùng origin, JSON, cỡ thân, schema chặt,
 // kiểm tiêu chí, rồi giới hạn tần suất — tất cả TRƯỚC khi gọi PMS. Không ghi thân vào log; mọi phản hồi `no-store`.
@@ -17,7 +18,7 @@ import type { BookingProblem, QuoteResponse, SearchResponse } from './view-model
 export const MAX_BODY_BYTES = 8 * 1024
 
 const stay = {
-  locale: z.enum(['vi', 'en']),
+  locale: z.enum(LOCALE_CODES),
   checkIn: z.string().max(10),
   checkOut: z.string().max(10),
   adults: z.number().int(),

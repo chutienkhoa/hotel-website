@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { loadContact } from '@/features/content/load-content'
-import { metaDescription, publicPageMetadata } from '@/features/seo/metadata'
+import { pageMetadata } from '@/features/seo/eligibility'
+import { metaDescription } from '@/features/seo/metadata'
 import { heroImage } from '@/features/website-config/hero-images'
 import { loadSite } from '@/features/website-config/load-site'
 import { isAppLocale } from '@/i18n/messages'
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (page.kind !== 'ready' || !reachable) return { title }
   return {
     title,
-    ...publicPageMetadata({
+    ...(await pageMetadata({
       locale,
       path: '/contact',
       title,
@@ -34,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         t('contact.description', { hotel: hotelName }),
       ),
       image: heroImage('contact')?.src,
-    }),
+    })),
   }
 }
 

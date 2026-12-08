@@ -1,19 +1,20 @@
 // View model công bố của các trang nội dung. Tệp thuần: chỉ import kiểu; template chỉ nhận các kiểu này.
 
+import type { AppLocale } from '@/i18n/locales'
 import { fallbackLang, type Localization } from '@/features/localization/content'
 import { galleryImageUrl, type GalleryImage } from '@/features/website-config/gallery-view'
 import type { WebsiteContentLocalizedResponse } from '@/lib/pms'
 
 /** `lang`: chữ đang là bản gốc tiếng Việt vì thiếu bản dịch (UI-02). */
-export type Text = { text: string; lang?: 'vi' }
+export type Text = { text: string; lang?: AppLocale }
 
 /** Một đặc trưng; `icon` là khóa của PMS, template tự chọn hình. */
 export type AboutFeature = {
   icon?: string
   title: string
-  titleLang?: 'vi'
+  titleLang?: AppLocale
   description?: string
-  descriptionLang?: 'vi'
+  descriptionLang?: AppLocale
 }
 
 /** Nội dung trang Giới thiệu do khách sạn quản lý ở PMS (ADR 028). Phần vắng thì trang không dựng. */
@@ -33,7 +34,7 @@ export type AboutSources = {
   about: PublishedAbout | undefined
   localization: Localization
   tagline?: string
-  taglineLang?: 'vi'
+  taglineLang?: AppLocale
 }
 
 export function toAboutContent(sources: AboutSources): AboutContent {

@@ -1,5 +1,5 @@
 import 'server-only'
-import { createQuote, getSiteConfig, listRoomTypes, type QuoteRequest } from '@/lib/pms'
+import { createQuote, listRoomTypes, type QuoteRequest } from '@/lib/pms'
 import { pmsContextFrom } from '@/lib/request/pms-context'
 import { acceptRequest, answer, quoteBody } from './api'
 import { toProblem } from './errors'
@@ -10,8 +10,7 @@ type Line = QuoteRequest['rooms'][number]
 
 /**
  * `POST /api/booking/quote`: mỗi lượt được nhận tạo MỘT báo giá ở PMS, chỉ theo thao tác của khách; không tự gọi
- * lại (PMS không có khóa chống trùng cho báo giá). `vi`: 2 lời gọi; `en`: thêm `site-config` để lấy chữ chính sách
- * hủy tiếng Anh.
+ * lại (PMS không có khóa chống trùng cho báo giá). 2 lời gọi ở mọi ngôn ngữ.
  */
 export async function handleQuote(request: Request): Promise<Response> {
   const accepted = await acceptRequest(request, quoteBody, 'quote')
@@ -31,14 +30,10 @@ export async function handleQuote(request: Request): Promise<Response> {
   const [first, ...rest] = lines
   if (!first) return answer({ status: 'invalid', fields: {} })
 
-  const [quote, english] = await Promise.all([
-    createQuote(
-      { checkInDate: checkIn, checkOutDate: checkOut, adults, children, rooms: [first, ...rest] },
-      context,
-    ),
-    // Chữ chính sách hủy đi cùng báo giá: luôn do PMS xác nhận, không lấy từ bộ nhớ nội dung (STG-WEB-BUG-03).
-    locale === 'en' ? getSiteConfig('en', { ...context, bypassCache: true }) : undefined,
-  ])
+  const quote = await createQuote(
+    { checkInDate: checkIn, checkOutDate: checkOut, adults, children, rooms: [first, ...rest] },
+    context,
+  )
   if (!quote.ok) {
     const codes = new Map(list.data.roomTypes.map((room) => [room.roomTypeCode, room.slug]))
     return answer(toProblem(quote.failure, (code) => codes.get(code)))
@@ -47,7 +42,6 @@ export async function handleQuote(request: Request): Promise<Response> {
     response: quote.data,
     listed: list.data.roomTypes,
     locale,
-    english: english?.ok ? english.data : undefined,
   })
   if (!view) return answer({ status: 'unavailable' })
   const token = sealQuote({

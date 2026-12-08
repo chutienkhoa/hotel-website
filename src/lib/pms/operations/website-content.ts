@@ -1,9 +1,19 @@
 import 'server-only'
+import type { AppLocale } from '@/i18n/locales'
+import { getLocalizationVersion } from '../config'
 import type { WebsiteContentLocalizedPreviewResponse } from '../contract/generated/website-content-localized-preview-response'
-import type { WebsiteContentLocalizedResponse } from '../contract/generated/website-content-localized-response'
+import type { WebsiteContentLocalizedResponse as ContentBody } from '../contract/generated/website-content-localized-response'
+import { localize, requestLocale, type Localized } from '../localization'
 import type { ContentLocale, PmsRequestContext, PmsResult } from '../result'
 import { callJson, toResult } from './execute'
 import { publishedRead } from './published'
+
+export type WebsiteContent = Localized<ContentBody>
+
+const legal = ({ content }: ContentBody) => [
+  { field: 'privacyText', text: content.privacyText, textLocale: content.privacyTextLocale },
+  { field: 'termsText', text: content.termsText, textLocale: content.termsTextLocale },
+]
 
 // `include` thêm phần nội dung vào cùng một lời gọi: thư viện ảnh (ADR 026), trang Giới thiệu (ADR 028), trang
 // Vị trí (ADR 029), trang Liên hệ (ADR 030). Mỗi tổ hợp có bản lưu `ETag` riêng (khóa theo giá trị `include`).
@@ -16,7 +26,11 @@ const published = (include: Include) => {
     () => ({}),
     { include },
   )
-  return (locale: ContentLocale, context?: PmsRequestContext) => read(locale, include, context)
+  return async (
+    locale: AppLocale,
+    context?: PmsRequestContext,
+  ): Promise<PmsResult<WebsiteContent>> =>
+    localize(await read(requestLocale(locale), include, context), locale, legal)
 }
 const readWithGallery = published('gallery')
 const readWithAbout = published('about')
@@ -34,52 +48,60 @@ const readText = publishedRead(
  * `pms-error` `NOT_FOUND`.
  */
 export function getWebsiteContent(
-  locale: ContentLocale,
+  locale: AppLocale,
   context?: PmsRequestContext,
-): Promise<PmsResult<WebsiteContentLocalizedResponse>> {
+): Promise<PmsResult<WebsiteContent>> {
   return readWithGallery(locale, context)
 }
 
 /**
- * Không `include`: bản đang công bố chỉ gồm các trường chữ, cho trang Quyền riêng tư và Điều khoản
- * (ADR 031). Bản lưu `ETag` riêng.
+ * Không `include`: bản đang công bố chỉ gồm các trường chữ, cho trang Quyền riêng tư và Điều khoản (ADR 031). Bản
+ * lưu `ETag` riêng. Hợp đồng cũ không có trạng thái duyệt bản dịch: luôn đọc nguyên bản `vi` (PO-5).
  */
-export function getLegalContent(
-  locale: ContentLocale,
+export async function getLegalContent(
+  locale: AppLocale,
   context: PmsRequestContext = {},
-): Promise<PmsResult<WebsiteContentLocalizedResponse>> {
-  return readText(locale, '', context)
+): Promise<PmsResult<WebsiteContent>> {
+  if (getLocalizationVersion() === 2) {
+    return localize(await readText(locale, '', context), locale, legal)
+  }
+  const result = await readText('vi', '', context)
+  if (!result.ok) return result
+  return {
+    ...result,
+    data: { ...result.data, localization: { locale, fallbackFields: [], base: 'vi' } },
+  }
 }
 
 /** `include=about`: bản đang công bố kèm nội dung trang Giới thiệu. */
 export function getAboutContent(
-  locale: ContentLocale,
+  locale: AppLocale,
   context?: PmsRequestContext,
-): Promise<PmsResult<WebsiteContentLocalizedResponse>> {
+): Promise<PmsResult<WebsiteContent>> {
   return readWithAbout(locale, context)
 }
 
 /** `include=location`: bản đang công bố kèm nội dung trang Vị trí. */
 export function getLocationContent(
-  locale: ContentLocale,
+  locale: AppLocale,
   context?: PmsRequestContext,
-): Promise<PmsResult<WebsiteContentLocalizedResponse>> {
+): Promise<PmsResult<WebsiteContent>> {
   return readWithLocation(locale, context)
 }
 
 /** `include=contact`: bản đang công bố kèm nội dung trang Liên hệ và việc biểu mẫu có nhận lời nhắn không. */
 export function getContactContent(
-  locale: ContentLocale,
+  locale: AppLocale,
   context?: PmsRequestContext,
-): Promise<PmsResult<WebsiteContentLocalizedResponse>> {
+): Promise<PmsResult<WebsiteContent>> {
   return readWithContact(locale, context)
 }
 
 /** `include=gallery,about,location`: một lời gọi cho nơi cần cả ba (sitemap). */
 export function getFullWebsiteContent(
-  locale: ContentLocale,
+  locale: AppLocale,
   context?: PmsRequestContext,
-): Promise<PmsResult<WebsiteContentLocalizedResponse>> {
+): Promise<PmsResult<WebsiteContent>> {
   return readWithAll(locale, context)
 }
 

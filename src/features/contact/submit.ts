@@ -14,6 +14,8 @@ import {
   type InquiryPayload,
 } from './inquiry'
 import { takeContactSlot, takeContactVerifySlot } from './rate-limit'
+import { contentLocale } from '@/i18n/locales'
+import { isAppLocale } from '@/i18n/messages'
 
 // `POST /api/contact` (ADR 030): kiểm tại biên, chống spam, rồi chuyển cho PMS. Không ghi thân, tên, email hay
 // nội dung vào log; mọi phản hồi `no-store`.
@@ -80,7 +82,7 @@ function parsePayload(text: string): InquiryPayload | undefined {
   if (
     submissionId === undefined ||
     !UUID.test(submissionId) ||
-    (locale !== 'vi' && locale !== 'en') ||
+    !isAppLocale(locale) ||
     website === undefined ||
     fullName === undefined ||
     email === undefined ||
@@ -152,7 +154,8 @@ export async function handleContactInquiry(request: Request): Promise<Response> 
   const result = await sendContactInquiry(
     {
       submissionId: payload.submissionId,
-      locale: payload.locale,
+      // PMS mới chỉ nhận `vi`, `en`; ngôn ngữ trang thật của ba locale mới được ghi nhận ở M4/M5.
+      locale: contentLocale(payload.locale),
       fullName: values.fullName,
       email: values.email,
       subject,

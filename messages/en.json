@@ -21,11 +21,7 @@
       "close": "Close menu"
     },
     "language": {
-      "label": "Language",
-      "vi": "Tiếng Việt",
-      "en": "English",
-      "shortVi": "VI",
-      "shortEn": "EN"
+      "label": "Language"
     },
     "footer": {
       "navLabel": "Footer navigation",
@@ -367,6 +363,7 @@
         "titlePrice": "The price has changed",
         "titleMode": "How bookings are confirmed has changed",
         "titleCancellation": "The cancellation policy has changed",
+        "titlePolicy": "Policies or terms have changed",
         "titleDeposit": "The deposit terms have changed",
         "titleMany": "Price and policies have changed",
         "description": "The price or booking terms have been updated. Please review the new information and agree again before booking.",
@@ -395,7 +392,7 @@
         "priceChanged": "The price has changed.",
         "priceChangedTotal": "The price has changed. The new total is {total}.",
         "modeChanged": "The way bookings are confirmed has changed.",
-        "policyChanged": "The cancellation policy has changed. Please review the new terms.",
+        "policyChanged": "The cancellation policy, booking terms or privacy policy has changed. Please review the new version.",
         "depositChanged": "The deposit terms have changed. Please review the new terms.",
         "soldOut": "A selected room type no longer has enough rooms.",
         "soldOutRoom": "Not enough {room} rooms left.",

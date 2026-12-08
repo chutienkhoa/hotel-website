@@ -2,7 +2,7 @@ import type { TemplateModule } from '../types'
 import { about } from './about'
 import { checkout } from './booking/checkout'
 import { contact } from './contact'
-import { fontVariables } from './fonts'
+import { fonts } from './fonts'
 import { gallery } from './gallery'
 import { HeroBanner } from './HeroBanner'
 import { home } from './home'
@@ -16,7 +16,7 @@ import { Unavailable } from './Unavailable'
 export const modernTropical: TemplateModule = {
   code: 'modern-tropical',
   themeClassName: 'theme-modern-tropical',
-  fontVariables,
+  fonts,
   Shell,
   HeroBanner,
   Unavailable,

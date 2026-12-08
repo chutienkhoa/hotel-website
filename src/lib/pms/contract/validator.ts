@@ -10,6 +10,7 @@ import type { BookingSubmitResponse } from './generated/booking-submit-response'
 import type { ContactInquiryRequest } from './generated/contact-inquiry-request'
 import type { ContactInquiryResponse } from './generated/contact-inquiry-response'
 import type { ErrorEnvelope } from './generated/error-envelope'
+import type { LocalizationReadinessResponse } from './generated/localization-readiness-response'
 import type { ManageCancelResponse } from './generated/manage-cancel-response'
 import type { ManageDetailResponse } from './generated/manage-detail-response'
 import type { ManageExchangeRequest } from './generated/manage-exchange-request'
@@ -41,6 +42,7 @@ export type ContractTypes = {
   'contact-inquiry-request': ContactInquiryRequest
   'contact-inquiry-response': ContactInquiryResponse
   'error-envelope': ErrorEnvelope
+  'localization-readiness-response': LocalizationReadinessResponse
   'manage-cancel-response': ManageCancelResponse
   'manage-detail-response': ManageDetailResponse
   'manage-exchange-request': ManageExchangeRequest

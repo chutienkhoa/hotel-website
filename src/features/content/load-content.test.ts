@@ -277,6 +277,21 @@ describe('loadPolicy (ADR 031)', () => {
     expect(terms.kind === 'ready' && terms.text?.lang).toBeUndefined()
   })
 
+  it.each(['ja', 'zh-CN', 'ko'] as const)(
+    '%s: hỏi bằng locale của trang; chữ là bản vi thì mang lang để hiện cảnh báo',
+    async (locale) => {
+      const read = legal('Bản gốc')
+      pms.getLegalContent.mockResolvedValue(
+        ok({ ...read.data, localization: { locale, fallbackFields: [], base: 'vi' } }),
+      )
+      expect(await loadPolicy('privacy', site, locale)).toEqual({
+        kind: 'ready',
+        text: { text: 'Bản gốc', lang: 'vi' },
+      })
+      expect(pms.getLegalContent.mock.calls).toEqual([[locale, CONTEXT]])
+    },
+  )
+
   it.each([null, '', '  \n '])('chưa công bố: %j', async (value) => {
     pms.getLegalContent.mockResolvedValue(legal(value))
     expect(await loadPolicy('privacy', site, 'vi')).toEqual({ kind: 'ready', text: undefined })

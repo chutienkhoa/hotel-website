@@ -40,6 +40,11 @@ const buildConfig = (development: boolean): NextConfig => ({
       // Header an toàn cho mọi đường dẫn, kể cả `/api` và `/media`. Đặt trước các quy tắc riêng để quy tắc sau
       // ghi đè (Referrer-Policy của trang quản lý đặt phòng).
       { source: '/:path*', headers: securityHeaders({ development }) },
+      // Phông CJK nằm trong thư mục có số phiên bản nên được giữ lâu; không đặt thì mỗi lát bị hỏi lại ở mỗi lần tải.
+      {
+        source: '/fonts/noto/v1/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
       ...privateSources().map((source) => ({
         source,
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],

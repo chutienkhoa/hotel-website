@@ -47,6 +47,7 @@ export interface RoomTypeDetailLocalized {
         locale: 'en'
         fallbackFields: string[]
       }
+    | LocalizationV2
 }
 export interface Image {
   imageId: string
@@ -56,4 +57,14 @@ export interface Image {
   contentVersion: number
   width: number
   height: number
+}
+/**
+ * WEB-I18N-01 (localizationVersion=2): the requested locale, the fields served in another language and the actual language of every non-empty text field.
+ */
+export interface LocalizationV2 {
+  locale: 'vi' | 'en' | 'ja' | 'zh-CN' | 'ko'
+  fallbackFields: string[]
+  fieldLocales: {
+    [k: string]: 'vi' | 'en' | 'ja' | 'zh-CN' | 'ko'
+  }
 }

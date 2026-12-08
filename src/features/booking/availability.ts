@@ -11,6 +11,7 @@ import { toOfferedRooms } from './availability-view'
 import type { StayCriteria } from './criteria'
 import { toProblem } from './errors'
 import type { BookingProblem, OfferedRoom, SearchResponse } from './view-model'
+import { type AppLocale } from '@/i18n/locales'
 
 type Listed = RoomTypeListLocalized['roomTypes'][number]
 
@@ -20,7 +21,7 @@ type Listed = RoomTypeListLocalized['roomTypes'][number]
  */
 export async function searchRooms(
   stay: StayCriteria,
-  locale: 'vi' | 'en',
+  locale: AppLocale,
   context: PmsRequestContext,
 ): Promise<{ problem: BookingProblem } | { rooms: OfferedRoom[]; matched: Listed[] }> {
   const [availability, list] = await Promise.all([

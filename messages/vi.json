@@ -21,11 +21,7 @@
       "close": "Đóng menu"
     },
     "language": {
-      "label": "Ngôn ngữ",
-      "vi": "Tiếng Việt",
-      "en": "English",
-      "shortVi": "VI",
-      "shortEn": "EN"
+      "label": "Ngôn ngữ"
     },
     "footer": {
       "navLabel": "Liên kết chân trang",
@@ -367,6 +363,7 @@
         "titlePrice": "Giá đã thay đổi",
         "titleMode": "Cách xác nhận đặt phòng đã thay đổi",
         "titleCancellation": "Chính sách hủy đã thay đổi",
+        "titlePolicy": "Chính sách hoặc điều khoản đã thay đổi",
         "titleDeposit": "Điều kiện đặt cọc đã thay đổi",
         "titleMany": "Giá và chính sách đã thay đổi",
         "description": "Giá hoặc điều kiện đặt phòng đã được cập nhật. Vui lòng xem thông tin mới và đồng ý lại trước khi đặt.",
@@ -395,7 +392,7 @@
         "priceChanged": "Giá đã thay đổi.",
         "priceChangedTotal": "Giá đã thay đổi. Tổng mới là {total}.",
         "modeChanged": "Cách xác nhận đặt phòng đã thay đổi.",
-        "policyChanged": "Chính sách hủy đã thay đổi. Vui lòng xem lại điều khoản mới.",
+        "policyChanged": "Chính sách hủy, điều khoản đặt phòng hoặc chính sách quyền riêng tư đã thay đổi. Vui lòng xem lại nội dung mới.",
         "depositChanged": "Điều kiện đặt cọc đã thay đổi. Vui lòng xem lại điều kiện mới.",
         "soldOut": "Một loại phòng đã chọn không còn đủ phòng.",
         "soldOutRoom": "{room} không còn đủ phòng.",

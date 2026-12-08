@@ -123,7 +123,8 @@ for (const { locale, messages, prefix } of LOCALES) {
         item.field ? ['getSiteConfig', 'getWebsiteContent'] : ['getSiteConfig'],
       )
       for (const call of read.filter((entry) => entry.operation === 'getWebsiteContent')) {
-        expect(call.query).toEqual({ locale })
+        // Hợp đồng cũ không có trạng thái duyệt: văn bản pháp lý luôn đọc nguyên bản `vi`.
+        expect(call.query).toEqual({ locale: 'vi' })
       }
       expect(await page.context().cookies()).toEqual([])
       expect(errors).toEqual([])

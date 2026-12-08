@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import type { PmsFailure, QuoteResponse, SiteConfigLocalized } from '@/lib/pms'
+import type { PmsFailure, QuoteResponse } from '@/lib/pms'
 import { toOfferedRooms } from './availability-view'
 import { toProblem } from './errors'
 import { averagePerNight, formatMoney } from './money'
+import type { AppLocale } from '@/i18n/locales'
 import { toQuoteView } from './quote-view'
 import { pricesDiffer, pruneSelection } from './client/results'
 import { toHandoff } from './handoff'
@@ -196,21 +197,8 @@ const quote = (over: Partial<QuoteResponse['quote']> = {}): QuoteResponse => ({
   },
 })
 
-const english = (over: object = {}) =>
-  ({
-    cancellationPolicy: { revision: 3, freeCancellationHours: 24, text: 'English policy' },
-    localization: { locale: 'en', fallbackFields: [] },
-    ...over,
-  }) as unknown as SiteConfigLocalized
-
-const view = (response: QuoteResponse, locale: 'vi' | 'en' = 'vi', site?: SiteConfigLocalized) =>
-  toQuoteView({
-    response,
-    listed,
-    locale,
-    english: site,
-    now: Date.parse('2026-12-01T00:00:00.500Z'),
-  })!
+const view = (response: QuoteResponse, locale: AppLocale = 'vi') =>
+  toQuoteView({ response, listed, locale, now: Date.parse('2026-12-01T00:00:00.500Z') })!
 
 describe('báo giá (TP6-07)', () => {
   it('tổng, cọc, phiên bản và giá đêm đúng PMS; không lộ mã loại phòng', () => {
@@ -239,33 +227,14 @@ describe('báo giá (TP6-07)', () => {
     expect(view(quote({ expiresAt: '2026-11-30T00:00:00Z' })).secondsLeft).toBe(0)
   })
 
-  it('tiếng Anh dùng bản dịch đúng phiên bản; khác phiên bản hay chưa dịch thì giữ bản Việt kèm lang', () => {
-    expect(view(quote(), 'en', english()).cancellation).toEqual({
-      revision: 3,
-      text: 'English policy',
-    })
-    const vietnamese = { revision: 3, text: 'Chính sách Việt', lang: 'vi' }
-    expect(view(quote(), 'en').cancellation).toEqual(vietnamese)
-    expect(
-      view(
-        quote(),
-        'en',
-        english({
-          cancellationPolicy: { revision: 4, freeCancellationHours: 24, text: 'Newer' },
-        }),
-      ).cancellation,
-    ).toEqual(vietnamese)
-    expect(
-      view(
-        quote(),
-        'en',
-        english({
-          localization: { locale: 'en', fallbackFields: ['cancellationPolicy.text'] },
-        }),
-      ).cancellation,
-    ).toEqual(vietnamese)
-    expect(view(quote(), 'en', english()).deposit.lang).toBe('vi')
-  })
+  it.each(['en', 'ja', 'zh-CN', 'ko'] as const)(
+    '%s: chính sách hủy và điều kiện cọc là nguyên bản Việt, đều mang lang để cảnh báo',
+    (locale) => {
+      const result = view(quote(), locale)
+      expect(result.cancellation).toEqual({ revision: 3, text: 'Chính sách Việt', lang: 'vi' })
+      expect(result.deposit.lang).toBe('vi')
+    },
+  )
 
   it('dòng không ghép được tên phòng thì không dựng báo giá', () => {
     expect(

@@ -28,3 +28,8 @@ export function getPmsConnection(): { origin: string; serviceKey: string } {
   const config = getServerConfig()
   return { origin: config.pmsOrigin, serviceKey: config.pmsServiceKey }
 }
+
+/** Hợp đồng nội dung đa ngôn ngữ đang dùng (WEB-I18N-01). */
+export function getLocalizationVersion(): 1 | 2 {
+  return getServerConfig().pmsLocalizationVersion
+}

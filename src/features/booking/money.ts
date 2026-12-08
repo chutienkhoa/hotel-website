@@ -1,13 +1,16 @@
+import { LOCALES, type AppLocale } from '@/i18n/locales'
+
 // Định dạng tiền từ CHUỖI thập phân của PMS (không qua `number`, không cộng, nhân hay làm tròn giá). Chỉ dùng ở
 // server để mọi trình duyệt thấy cùng một chuỗi. Ngoại lệ duy nhất là giá trung bình đêm ở thẻ phòng (chỉ hiển thị).
 
 const formatters = new Map<string, Intl.NumberFormat>()
 
-export function formatMoney(amount: string, currency: 'VND' | 'USD', locale: 'vi' | 'en'): string {
+/** Locale chỉ đổi cách viết; đơn vị tiền luôn là của PMS. */
+export function formatMoney(amount: string, currency: 'VND' | 'USD', locale: AppLocale): string {
   const key = `${locale}|${currency}`
   let formatter = formatters.get(key)
   if (!formatter) {
-    formatter = new Intl.NumberFormat(locale === 'vi' ? 'vi-VN' : 'en-US', {
+    formatter = new Intl.NumberFormat(LOCALES[locale].intl, {
       style: 'currency',
       currency,
       // VND thường không có phần lẻ; nếu PMS trả phần lẻ thì hiện đúng, không làm tròn.

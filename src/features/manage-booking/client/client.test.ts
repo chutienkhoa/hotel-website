@@ -37,6 +37,9 @@ describe('giữ token', () => {
     '/manage-booking',
     '/en/manage-booking',
     '/vi/manage-booking',
+    '/ja/manage-booking',
+    '/zh-CN/manage-booking',
+    '/ko/manage-booking/booking',
     '/manage-booking/',
     '/manage-booking/booking',
   ])('%s: gỡ khỏi địa chỉ, giữ query, không gọi mạng, không ghi bộ nhớ lưu bền', (path) => {

@@ -1,3 +1,4 @@
+import type { AppLocale } from '@/i18n/locales'
 import { ArrowRight, User } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
@@ -24,8 +25,8 @@ export function RoomCard({
 }: {
   name: string
   /** `vi`: chữ đang là bản gốc vì thiếu bản dịch (UI-02). */
-  nameLang?: 'vi'
-  descriptionLang?: 'vi'
+  nameLang?: AppLocale
+  descriptionLang?: AppLocale
   href: string
   capacity: number
   image?: { src: string; alt: string }

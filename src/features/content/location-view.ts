@@ -2,6 +2,7 @@
 // client chỉ nhận các kiểu này. Địa chỉ, điện thoại, email lấy từ `site-config`, không nằm ở đây.
 
 import { safeMapUrl } from '@/features/home/view-model'
+import type { AppLocale } from '@/i18n/locales'
 import { fallbackLang, type Localization } from '@/features/localization/content'
 import { galleryImageUrl, type GalleryImage } from '@/features/website-config/gallery-view'
 import type { WebsiteContentLocalizedResponse } from '@/lib/pms'
@@ -53,6 +54,14 @@ export function safeMapEmbedUrl(value: string | null | undefined): string | unde
   if (!value || value.length > EMBED_LIMIT || !value.startsWith(EMBED_PREFIX)) return undefined
   const parameter = value.slice(EMBED_PREFIX.length)
   return /^[^&#\s<>"'\\]+$/.test(parameter) ? value : undefined
+}
+
+/**
+ * Địa chỉ nhúng đóng cứng ngôn ngữ của bản đồ (`!3m2!1svi!2s…`) theo ngôn ngữ Google Maps lúc khách sạn sao chép, nên
+ * thay hai đoạn đó bằng ngôn ngữ của trang. Phần còn lại giữ nguyên; địa chỉ không có đoạn này thì không đổi.
+ */
+export function localizedMapEmbedUrl(url: string, locale: AppLocale): string {
+  return url.replace(/(![35]m2!1s)[A-Za-z]{2}(?:-[A-Za-z]{2})?(?=!2s)/g, `$1${locale}`)
 }
 
 export type LocationSources = {
@@ -118,12 +127,14 @@ export function toLocationContent(sources: LocationSources): LocationContent {
     image: image(location.closing.image, 'location.closing.image.altText'),
   }
 
+  const embed = safeMapEmbedUrl(location?.mapEmbedUrl)
+
   return {
     intro: {
       title: text(location?.intro.title, 'location.intro.title'),
       body: text(location?.intro.body, 'location.intro.body'),
     },
-    mapEmbedUrl: safeMapEmbedUrl(location?.mapEmbedUrl),
+    mapEmbedUrl: embed && localizedMapEmbedUrl(embed, localization.locale),
     directionsUrl: safeMapUrl(mapUrl),
     routes,
     attractions,

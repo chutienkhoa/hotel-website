@@ -35,6 +35,7 @@ const PAYLOAD_CONTRACTS: ContractName[] = [
   'contact-inquiry-request',
   'contact-inquiry-response',
   'error-envelope',
+  'localization-readiness-response',
   'manage-cancel-response',
   'manage-detail-response',
   'manage-exchange-request',
@@ -75,7 +76,7 @@ function quoteRequestWithCode(code: string) {
 describe('bộ schema', () => {
   it('TP-F2-10: import đúng và đủ 28 tệp canonical', () => {
     const files = schemaFileNames()
-    expect(files).toHaveLength(28)
+    expect(files).toHaveLength(29)
     expect(Object.keys(CONTRACT_SCHEMAS).sort()).toEqual(files)
     for (const [name, schema] of Object.entries(CONTRACT_SCHEMAS)) {
       expect(schema, name).toEqual(schemaDocument(name))
@@ -124,8 +125,8 @@ describe('fixture, negative control, corpus', () => {
   const rows = manifest()
   const controls = negativeControls()
 
-  it('manifest có 136 dòng, negative control có 125 mục, corpus có 26 mục', () => {
-    expect(rows).toHaveLength(136)
+  it('manifest có 141 dòng, negative control có 125 mục, corpus có 26 mục', () => {
+    expect(rows).toHaveLength(141)
     expect(controls).toHaveLength(125)
     expect(roomTypeCodeCorpus()).toHaveLength(26)
   })

@@ -1,11 +1,13 @@
 // View model công bố mà template và UI dùng. Tệp thuần: không import lớp PMS, dùng được ở client.
 
+import type { AppLocale } from '@/i18n/locales'
+
 export type SiteView = {
   hotelName: string
   /** Vắng khi PMS chưa cấu hình (chuỗi rỗng). */
   tagline?: string
   /** `vi` khi `tagline` đang là bản gốc vì chưa có bản dịch cho ngôn ngữ trang. */
-  taglineLang?: 'vi'
+  taglineLang?: AppLocale
   templateCode: string
   bookingEnabled: boolean
   /** Chế độ đặt đang áp dụng; chế độ chốt theo báo giá. */
@@ -13,7 +15,7 @@ export type SiteView = {
   contact: { phone?: string; email?: string; address?: string }
   /** Văn bản chính sách hủy đang áp dụng; vắng khi khách sạn chưa công bố (không có nghĩa là miễn phí). */
   cancellationText?: string
-  cancellationTextLang?: 'vi'
+  cancellationTextLang?: AppLocale
 }
 
 export type BookingAction =

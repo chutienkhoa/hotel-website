@@ -245,3 +245,13 @@ Mô tả hành vi: `hotel-system/docs/specs/PMS-WEB-05/01-api-contract.md` (hợ
 - Thay schema `manage-detail-response` (thêm đúng một thuộc tính, cùng `$id`), cập nhật 9 fixture `manage-detail.*`, thêm `manage-detail.room-type-code-unavailable` và một dòng cuối `manifest.json` (119 dòng), chép từng byte từ `src/test/resources/contracts/public-api-v1/pms-web-05/`.
 - Schema mới vẫn nhận phản hồi cũ: website đi trước, PMS sau. Không thêm negative control; website kiểm `null`, chuỗi rỗng và giá trị sai mẫu ở test adapter.
 - **Việc của phía PMS:** đồng bộ lại bản sao `canonical/` và bỏ thư mục mở rộng.
+
+## Nội dung đa ngôn ngữ `localizationVersion=2` (WEB-I18N-01 M3B, 2026-12-08)
+
+Đối chiếu với [tài liệu M2](../../../specs/WEB-I18N-01/03-m2-implementation-and-api-contract.md), schema trong `hotel-system` (`web-i18n-01/`) và phản hồi PMS LOCAL. Các schema `*-localized` nhận cả hai hợp đồng:
+
+- `common.schema.json`: thêm `appLocale`, `textLocale`, `localizationV2`; `localization` nhận thêm nhánh v2; `cancellationPolicy` và nội dung công bố nhận `textLocale`, `privacyTextLocale`, `termsTextLocale` (tùy chọn). Điều kiện "văn bản pháp lý có chữ thì phải có ngôn ngữ" do adapter kiểm.
+- Schema mới `localization-readiness-response` cho `GET /localization-readiness`.
+- Fixture v2 (dữ liệu giả): `site-config.v2-ja`, `website-content.v2-ja`, `room-types.v2-ko`, `room-type-detail.v2-ja`, `localization-readiness.ok`.
+- Quote, Manage Booking và preview v2 chưa đưa vào (M4).
+

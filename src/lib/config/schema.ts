@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { LOCALE_CODES, REQUIRED_LOCALES, type AppLocale } from '../../i18n/locales'
 
 /**
  * Cấu hình khởi động của website (FE-01, đặc tả 02 mục 7). Module thuần: không đọc môi trường, không
@@ -18,6 +19,8 @@ export const CONFIG_VARIABLES = [
   'PMS_CONTENT_CACHE_TTL_SECONDS',
   'TURNSTILE_SITE_KEY',
   'TURNSTILE_SECRET_KEY',
+  'PUBLISHED_LOCALES',
+  'PMS_LOCALIZATION_VERSION',
 ] as const
 
 export type ConfigVariable = (typeof CONFIG_VARIABLES)[number]
@@ -53,6 +56,16 @@ export type ServerConfig = {
    * không xác minh được. `testing`: cặp khóa thử công khai của Cloudflare, chỉ được phép trên loopback.
    */
   turnstile?: { siteKey: string; secretKey: string; testing: boolean }
+  /**
+   * Ngôn ngữ website mời khách chọn (WEB-I18N-01), theo thứ tự của registry. Vắng: chỉ `vi`, `en`. Route của mọi locale
+   * vẫn tồn tại; locale chưa công bố chỉ không được mời chọn.
+   */
+  publishedLocales: readonly AppLocale[]
+  /**
+   * Hợp đồng nội dung đa ngôn ngữ dùng với PMS (WEB-I18N-01). `1` (mặc định): chỉ hỏi `vi`, `en`, văn bản pháp lý là
+   * bản VI. `2`: hỏi đúng ngôn ngữ trang (`localizationVersion=2`), cần PMS đã hỗ trợ.
+   */
+  pmsLocalizationVersion: 1 | 2
 }
 
 export type ParseResult = { ok: true; config: ServerConfig } | { ok: false; issues: ConfigIssue[] }
@@ -82,6 +95,8 @@ const RULES = {
     'không được là khóa thử của Cloudflare khi CANONICAL_ORIGIN không phải localhost, 127.0.0.1 hoặc [::1]',
   turnstileMixed: 'hai khóa Turnstile phải cùng là khóa thật hoặc cùng là khóa thử',
   turnstileDistinct: 'phải khác TURNSTILE_SITE_KEY',
+  localizationVersion: 'phải là 1 hoặc 2',
+  publishedLocales: `phải là danh sách phân cách bằng dấu phẩy trong ${LOCALE_CODES.join(', ')} và gồm ${REQUIRED_LOCALES.join(', ')}`,
 } as const
 
 // Phản chiếu quy tắc của PMS cho PMS_PUBLIC_SERVICE_KEY (hotel-system BE-22, 02-configuration-reference).
@@ -198,6 +213,36 @@ const turnstileKeySchema = z
     }
   })
 
+const listOf = (value: string) => value.split(',').map((entry) => entry.trim())
+
+// Tùy chọn: vắng hoặc chỉ khoảng trắng là hai locale đang phục vụ. Phân biệt hoa thường (`zh-CN`).
+const publishedLocalesSchema = z
+  .string()
+  .optional()
+  .transform((value) => value?.trim() || undefined)
+  .superRefine((value, ctx) => {
+    if (value === undefined) return
+    const entries: readonly string[] = listOf(value)
+    const known: readonly string[] = LOCALE_CODES
+    if (
+      !entries.every((entry) => known.includes(entry)) ||
+      !REQUIRED_LOCALES.every((locale) => entries.includes(locale))
+    ) {
+      ctx.addIssue({ code: 'custom', message: RULES.publishedLocales })
+    }
+  })
+
+// Tùy chọn: vắng hoặc chỉ khoảng trắng là hợp đồng cũ.
+const localizationVersionSchema = z
+  .string()
+  .optional()
+  .transform((value) => value?.trim() || undefined)
+  .superRefine((value, ctx) => {
+    if (value !== undefined && value !== '1' && value !== '2') {
+      ctx.addIssue({ code: 'custom', message: RULES.localizationVersion })
+    }
+  })
+
 const envSchema = z.object({
   PMS_ORIGIN: originSchema,
   PMS_PUBLIC_SERVICE_KEY: keySchema,
@@ -208,6 +253,8 @@ const envSchema = z.object({
   PMS_CONTENT_CACHE_TTL_SECONDS: cacheTtlSchema,
   TURNSTILE_SITE_KEY: turnstileKeySchema,
   TURNSTILE_SECRET_KEY: turnstileKeySchema,
+  PUBLISHED_LOCALES: publishedLocalesSchema,
+  PMS_LOCALIZATION_VERSION: localizationVersionSchema,
 })
 
 function isConfigVariable(value: unknown): value is ConfigVariable {
@@ -279,6 +326,11 @@ export function parseServerConfig(
           ? DEFAULT_CONTENT_CACHE_TTL_SECONDS
           : Number(parsed.data.PMS_CONTENT_CACHE_TTL_SECONDS),
       ...(turnstile === undefined ? {} : { turnstile }),
+      publishedLocales:
+        parsed.data.PUBLISHED_LOCALES === undefined
+          ? REQUIRED_LOCALES
+          : LOCALE_CODES.filter((code) => listOf(parsed.data.PUBLISHED_LOCALES!).includes(code)),
+      pmsLocalizationVersion: parsed.data.PMS_LOCALIZATION_VERSION === '2' ? 2 : 1,
     },
   }
 }

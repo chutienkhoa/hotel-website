@@ -43,6 +43,8 @@ describe('parseServerConfig: cấu hình hợp lệ', () => {
         bookingAttemptSecret: ATTEMPT_SECRET,
         contentCacheTtlSeconds: 60,
         turnstile: { siteKey: SITE_KEY, secretKey: TURNSTILE_SECRET, testing: false },
+        publishedLocales: ['vi', 'en'],
+        pmsLocalizationVersion: 1,
       },
     })
   })
@@ -67,9 +69,12 @@ describe('parseServerConfig: cấu hình hợp lệ', () => {
 })
 
 // Biến tùy chọn có mặc định: thiếu hoặc rỗng không phải lỗi (xem 'bộ nhớ nội dung' bên dưới).
-const REQUIRED_VARIABLES = CONFIG_VARIABLES.filter(
-  (name) => name !== 'PMS_CONTENT_CACHE_TTL_SECONDS',
-)
+const OPTIONAL: readonly string[] = [
+  'PMS_CONTENT_CACHE_TTL_SECONDS',
+  'PUBLISHED_LOCALES',
+  'PMS_LOCALIZATION_VERSION',
+]
+const REQUIRED_VARIABLES = CONFIG_VARIABLES.filter((name) => !OPTIONAL.includes(name))
 
 describe('parseServerConfig: biến thiếu hoặc rỗng', () => {
   it.each(REQUIRED_VARIABLES)('thiếu %s thì nêu đúng tên biến đó', (name) => {
@@ -92,6 +97,8 @@ describe('parseServerConfig: biến thiếu hoặc rỗng', () => {
         PMS_CONTENT_CACHE_TTL_SECONDS: '601',
         TURNSTILE_SITE_KEY: 'bad key',
         TURNSTILE_SECRET_KEY: 'bad key',
+        PUBLISHED_LOCALES: 'vi',
+        PMS_LOCALIZATION_VERSION: '3',
       })
         .map((i) => i.variable)
         .sort(),
@@ -225,6 +232,8 @@ describe('không rò giá trị đầu vào', () => {
       PMS_CONTENT_CACHE_TTL_SECONDS: `${secretish}`,
       TURNSTILE_SITE_KEY: `bad ${secretish}`,
       TURNSTILE_SECRET_KEY: `bad ${secretish}`,
+      PUBLISHED_LOCALES: `${secretish}`,
+      PMS_LOCALIZATION_VERSION: `${secretish}`,
     }
     const issues = issuesOf(bad)
     const text = `${formatConfigIssues(issues)} ${JSON.stringify(issues)}`
@@ -232,6 +241,45 @@ describe('không rò giá trị đầu vào', () => {
     expect(text).not.toContain(secretish)
     expect(text).not.toContain('token=')
     for (const name of CONFIG_VARIABLES) expect(text).toContain(name)
+  })
+})
+
+describe('PUBLISHED_LOCALES (WEB-I18N-01)', () => {
+  const published = (value: string | undefined) => {
+    const result = parseServerConfig({ ...valid, PUBLISHED_LOCALES: value })
+    return result.ok ? result.config.publishedLocales : undefined
+  }
+
+  it('vắng hoặc rỗng thì chỉ công bố vi và en', () => {
+    expect(published(undefined)).toEqual(['vi', 'en'])
+    expect(published('  ')).toEqual(['vi', 'en'])
+  })
+
+  it('nhận đủ năm locale, trả theo thứ tự của registry và bỏ mục lặp', () => {
+    expect(published(' ko, zh-CN ,en,vi,ja,ko ')).toEqual(['vi', 'en', 'ja', 'zh-CN', 'ko'])
+  })
+
+  it.each(['ja', 'vi,ja', 'vi,en,zh-cn', 'vi,en,fr', 'vi,en,'])('từ chối "%s"', (value) => {
+    expect(issuesOf({ ...valid, PUBLISHED_LOCALES: value }).map((i) => i.variable)).toEqual([
+      'PUBLISHED_LOCALES',
+    ])
+  })
+})
+
+describe('PMS_LOCALIZATION_VERSION (WEB-I18N-01)', () => {
+  const version = (value: string | undefined) => {
+    const result = parseServerConfig({ ...valid, PMS_LOCALIZATION_VERSION: value })
+    return result.ok ? result.config.pmsLocalizationVersion : undefined
+  }
+
+  it('vắng hoặc rỗng là hợp đồng cũ', () => {
+    expect([undefined, ' ', '1', ' 2 '].map(version)).toEqual([1, 1, 1, 2])
+  })
+
+  it.each(['0', '3', 'v2', '2.0'])('từ chối "%s"', (value) => {
+    expect(issuesOf({ ...valid, PMS_LOCALIZATION_VERSION: value }).map((i) => i.variable)).toEqual([
+      'PMS_LOCALIZATION_VERSION',
+    ])
   })
 })
 

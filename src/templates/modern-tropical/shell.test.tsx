@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 import { fireEvent, screen, within } from '@testing-library/react'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SiteView } from '@/features/website-config/view-model'
+import { LOCALE_CODES } from '@/i18n/locales'
+import { PublishedLocalesProvider } from '@/i18n/published'
 import { setLocation } from '@/test/navigation-mock'
 import { MESSAGES, installDialogStub, renderIntl } from '@/test/render'
 import { HeroBanner } from './HeroBanner'
@@ -112,8 +114,8 @@ describe('đổi ngôn ngữ', () => {
   it('giữ trang và tham số; tiếng Việt không tiền tố', () => {
     setLocation('/rooms', 'adults=2')
     renderShell()
-    const english = footer().getAllByRole('link', { name: shell.language.en })
-    const vietnamese = footer().getAllByRole('link', { name: shell.language.vi })
+    const english = footer().getAllByRole('link', { name: 'English' })
+    const vietnamese = footer().getAllByRole('link', { name: 'Tiếng Việt' })
     for (const link of english) {
       expect(link.getAttribute('href')).toBe('/en/rooms?adults=2')
       expect(link.getAttribute('hreflang')).toBe('en')
@@ -133,7 +135,7 @@ describe('đổi ngôn ngữ', () => {
     const list = document.getElementById(toggle.getAttribute('aria-controls') ?? '')
     if (!list) throw new Error('thiếu danh sách ngôn ngữ')
     fireEvent.click(toggle)
-    fireEvent.click(within(list).getByRole('link', { name: shell.language.vi }))
+    fireEvent.click(within(list).getByRole('link', { name: 'Tiếng Việt' }))
     expect(list.hidden).toBe(true)
     expect(document.activeElement).toBe(toggle)
   })
@@ -160,6 +162,44 @@ describe('đổi ngôn ngữ', () => {
   })
 })
 
+describe('năm ngôn ngữ khi instance công bố đủ (WEB-I18N-01)', () => {
+  const NAMES = ['Tiếng Việt', 'English', '日本語', '简体中文', '한국어']
+  const renderFive = () =>
+    renderIntl(
+      <PublishedLocalesProvider locales={LOCALE_CODES}>
+        <Shell site={SITE}>
+          <p>nội dung trang</p>
+        </Shell>
+      </PublishedLocalesProvider>,
+    )
+
+  it('header và footer liệt kê tên bản địa, đúng đường dẫn, đánh dấu ngôn ngữ đang dùng', () => {
+    setLocation('/rooms', 'adults=2')
+    renderFive()
+    const toggle = header().getAllByRole('button', {
+      name: new RegExp(`^${shell.language.label}`),
+    })[0]!
+    const list = document.getElementById(toggle.getAttribute('aria-controls') ?? '')!
+    fireEvent.click(toggle)
+    const links = within(list).getAllByRole('link')
+    expect(links.map((link) => link.textContent)).toEqual(NAMES)
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/rooms?adults=2',
+      '/en/rooms?adults=2',
+      '/ja/rooms?adults=2',
+      '/zh-CN/rooms?adults=2',
+      '/ko/rooms?adults=2',
+    ])
+    expect(links[0]!.getAttribute('aria-current')).toBe('true')
+    for (const name of NAMES) expect(footer().getAllByRole('link', { name })[0]).toBeTruthy()
+  })
+
+  it('mặc định chỉ mời vi và en', () => {
+    renderShell()
+    expect(footer().queryByRole('link', { name: '日本語' })).toBeNull()
+  })
+})
+
 describe('menu mobile', () => {
   it('mở hộp thoại có đủ mục và nút đặt phòng; chọn mục thì đóng', () => {
     renderShell()
@@ -178,7 +218,7 @@ describe('menu mobile', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it.each([shell.language.en, shell.language.vi])(
+  it.each(['English', 'Tiếng Việt'])(
     'chọn ngôn ngữ %s: hộp thoại đóng ngay, trang đang mở và spinner không bị che',
     (language) => {
       renderShell()

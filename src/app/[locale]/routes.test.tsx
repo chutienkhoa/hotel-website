@@ -19,6 +19,10 @@ const { loadSite, loadHome, loadRoomHighlights, isDocumentLoad } = vi.hoisted(()
 vi.mock('@/features/navigation/document-load', () => ({ isDocumentLoad }))
 vi.mock('@/features/website-config/load-site', () => ({ loadSite }))
 vi.mock('@/features/home/load-home', () => ({ loadHome, loadRoomHighlights }))
+// Metadata đọc cấu hình để biết locale nào được lập chỉ mục; hợp đồng cũ không gọi PMS.
+vi.mock('@/lib/config/server', () => ({
+  getServerConfig: () => ({ pmsLocalizationVersion: 1, publishedLocales: ['vi', 'en'] }),
+}))
 vi.mock('next/font/local', () => ({ default: () => ({ style: { fontFamily: 'stub' } }) }))
 vi.mock('next/navigation', async () => (await import('@/test/navigation-mock')).navigationModule)
 

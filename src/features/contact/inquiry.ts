@@ -1,6 +1,8 @@
 // Quy tắc của lời nhắn liên hệ (ADR 030). Tệp thuần: form phía trình duyệt và Route Handler dùng chung; PMS kiểm
 // lần cuối với cùng giới hạn.
 
+import type { AppLocale } from '@/i18n/locales'
+
 export const CONTACT_SUBJECTS = [
   'BOOKING',
   'ROOMS',
@@ -34,7 +36,7 @@ export type InquiryProblems = Partial<Record<InquiryField, InquiryProblem>>
 /** Thân `POST /api/contact`. `website` là ô bẫy bot, người thật để trống. */
 export type InquiryPayload = InquiryValues & {
   submissionId: string
-  locale: 'vi' | 'en'
+  locale: AppLocale
   website: string
   elapsedMs: number
   /** Token Turnstile dùng một lần (FE-09 M4): mỗi lần gửi một token mới. */

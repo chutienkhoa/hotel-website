@@ -174,7 +174,11 @@ describe('TTL 60 giây', () => {
     if (!first.ok) throw new Error('phải đọc được')
     Object.assign(first.data, { injected: true })
     const second = await listRoomTypes('vi')
-    expect(second.ok && second.data).toEqual(fixture('room-types.localized-vi'))
+    const stored: object = fixture('room-types.localized-vi')
+    expect(second.ok && second.data).toEqual({
+      ...stored,
+      localization: { locale: 'vi', fallbackFields: [] },
+    })
   })
 })
 

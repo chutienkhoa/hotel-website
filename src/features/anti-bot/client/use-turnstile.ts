@@ -3,6 +3,8 @@
 // Một widget Turnstile gắn với một biểu mẫu (FE-09 M4). Token chỉ ở bộ nhớ trang, dùng một lần: sau mỗi lần gửi gọi
 // `reset`, hoặc để widget được gỡ rồi dựng lại.
 
+import { LOCALES } from '@/i18n/locales'
+import { isAppLocale } from '@/i18n/messages'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ChallengeAction } from '../actions'
 import { loadTurnstile, type TurnstileApi } from './load-script'
@@ -54,7 +56,8 @@ export function useTurnstile({
       const id = api.render(container, {
         sitekey: siteKey,
         action,
-        language,
+        // Mã ngôn ngữ của Cloudflare khác mã của website ở `zh-CN`.
+        language: isAppLocale(language) ? LOCALES[language].turnstile : language,
         theme: 'light',
         appearance: 'interaction-only',
         size: compact ? 'compact' : 'flexible',

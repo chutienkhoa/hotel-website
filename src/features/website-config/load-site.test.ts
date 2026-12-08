@@ -100,6 +100,28 @@ describe('loadSite', () => {
     await expect(loadSite('vi')).resolves.toEqual({ kind: 'unavailable' })
   })
 
+  it.each(['ja', 'zh-CN', 'ko'] as const)(
+    '%s: hỏi adapter bằng locale của trang và giữ lang adapter đã đánh dấu',
+    async (locale) => {
+      getSiteConfig.mockResolvedValue({
+        ok: true,
+        data: {
+          ...fixture,
+          localization: {
+            locale,
+            fallbackFields: [],
+            fieldLocales: { 'cancellationPolicy.text': 'vi', tagline: 'en' },
+          },
+        },
+      })
+      await expect(loadSite(locale)).resolves.toMatchObject({
+        kind: 'ready',
+        site: { cancellationTextLang: 'vi', taglineLang: 'en' },
+      })
+      expect(getSiteConfig).toHaveBeenCalledExactlyOnceWith(locale, CONTEXT)
+    },
+  )
+
   it('tên khách sạn rỗng ⇒ tạm gián đoạn', async () => {
     getSiteConfig.mockResolvedValue({ ok: true, data: { ...fixture, hotelName: '' } })
     await expect(loadSite('vi')).resolves.toEqual({ kind: 'unavailable' })

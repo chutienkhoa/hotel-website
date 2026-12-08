@@ -257,7 +257,7 @@ test.describe('đổi ngôn ngữ', () => {
     await markShell(page)
 
     await languageToggle(page, vi).click()
-    await page.locator('header').getByRole('link', { name: vi.shell.language.en }).click()
+    await page.locator('header').getByRole('link', { name: 'English' }).click()
     await expect(page).toHaveURL(/\/en\?adults=2$/)
     await expect(html(page)).toHaveAttribute('lang', 'en')
     await expect(html(page)).toHaveClass(/theme-modern-tropical/)
@@ -266,7 +266,7 @@ test.describe('đổi ngôn ngữ', () => {
     await expect(page.locator('header nav a').first()).toHaveText(en.shell.nav.home)
     await expect(languageToggle(page, en)).toHaveAttribute('aria-expanded', 'false')
 
-    const vietnamese = page.locator('footer').getByRole('link', { name: en.shell.language.vi })
+    const vietnamese = page.locator('footer').getByRole('link', { name: 'Tiếng Việt' })
     await expect(vietnamese).toHaveAttribute('href', '/?adults=2')
     await vietnamese.click()
     await expect(page).toHaveURL(/localhost:\d+\/\?adults=2$/)
@@ -314,7 +314,7 @@ test.describe('đổi ngôn ngữ', () => {
     const seen = watch(page)
     await markShell(page)
     await languageToggle(page, vi).click()
-    await page.locator('header').getByRole('link', { name: vi.shell.language.vi }).click()
+    await page.locator('header').getByRole('link', { name: 'Tiếng Việt' }).click()
     await expect(languageToggle(page, vi)).toHaveAttribute('aria-expanded', 'false')
     await expect(languageToggle(page, vi)).toBeFocused()
     await expectClientNavigation(page, '/')
@@ -329,7 +329,7 @@ test.describe('đổi ngôn ngữ', () => {
     const seen = watch(page)
     await markShell(page)
     await menuOpener(page, vi).click()
-    await page.getByRole('dialog').getByRole('link', { name: vi.shell.language.en }).click()
+    await page.getByRole('dialog').getByRole('link', { name: 'English' }).click()
     await expect(page).toHaveURL(/\/en$/)
     await expect(html(page)).toHaveAttribute('lang', 'en')
     await expect(page.locator('dialog[open]')).toHaveCount(0)
@@ -337,7 +337,7 @@ test.describe('đổi ngôn ngữ', () => {
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
 
     await menuOpener(page, en).click()
-    await page.getByRole('dialog').getByRole('link', { name: en.shell.language.en }).click()
+    await page.getByRole('dialog').getByRole('link', { name: 'English' }).click()
     await expect(page.locator('dialog[open]')).toHaveCount(0)
 
     await menuOpener(page, en).click()

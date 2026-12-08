@@ -1,3 +1,4 @@
+import type { AppLocale } from '@/i18n/locales'
 import type { ReactNode } from 'react'
 
 // Cỡ tiêu đề theo từng mục của M01; `about` theo M11.
@@ -28,7 +29,7 @@ export function SectionHeading({
   eyebrow: string
   /** Vắng thì eyebrow là tiêu đề của mục. */
   title?: string
-  titleLang?: 'vi'
+  titleLang?: AppLocale
   size: keyof typeof SIZES
   /** `strong`: eyebrow đậm hơn cho nền dải đậm và nền ảnh, để đạt 4,5:1. */
   tone?: 'eyebrow' | 'strong'

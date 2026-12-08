@@ -20,7 +20,7 @@ export function CheckEmail({ hotelName, contact }: { hotelName: string; contact:
     t('once'),
     t('wait'),
     // Email của PMS hiện chỉ có tiếng Việt (P2).
-    ...(locale === 'en' ? [t('emailLanguage')] : []),
+    ...(locale !== 'vi' ? [t('emailLanguage')] : []),
   ]
   return (
     <CenteredPage>

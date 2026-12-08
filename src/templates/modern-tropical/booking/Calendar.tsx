@@ -6,11 +6,16 @@
 import { useTranslations } from 'next-intl'
 import { DayPicker, type ClassNames } from 'react-day-picker'
 import { enGB } from 'react-day-picker/locale/en-GB'
+import { ja } from 'react-day-picker/locale/ja'
+import { ko } from 'react-day-picker/locale/ko'
 import { vi } from 'react-day-picker/locale/vi'
+import { zhCN } from 'react-day-picker/locale/zh-CN'
 import { isDayDisabled, type DateField } from '@/features/booking/pick'
+import type { AppLocale } from '@/i18n/locales'
 import { toDate, toIsoDay } from './date-value'
 
 const VI_WEEKDAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']
+const CALENDAR_LOCALES = { vi, en: enGB, ja, 'zh-CN': zhCN, ko }
 
 const DAY =
   'flex h-11 w-full items-center justify-center rounded-control text-sm cursor-pointer hover:bg-note-bg ' +
@@ -48,7 +53,7 @@ export default function Calendar({
   stacked,
   onPick,
 }: {
-  locale: 'vi' | 'en'
+  locale: AppLocale
   checkIn: string
   checkOut: string
   active: DateField
@@ -66,7 +71,7 @@ export default function Calendar({
     <DayPicker
       mode="range"
       autoFocus
-      locale={locale === 'vi' ? vi : enGB}
+      locale={CALENDAR_LOCALES[locale]}
       lang={locale}
       weekStartsOn={1}
       hideNavigation
@@ -96,17 +101,20 @@ export default function Calendar({
         stayEnd: `${END} [&>button]:rounded-l-none`,
         stayBetween: BETWEEN,
       }}
+      // Tên tháng của thư viện chỉ dùng cho tiếng Anh; locale khác theo bản dịch để đúng thứ tự năm, tháng.
       formatters={
-        locale === 'vi'
-          ? {
+        locale === 'en'
+          ? undefined
+          : {
               formatCaption: (date) =>
                 t('monthCaption', {
                   month: String(date.getMonth() + 1),
                   year: String(date.getFullYear()),
                 }),
-              formatWeekdayName: (date) => VI_WEEKDAYS[date.getDay()]!,
+              ...(locale === 'vi'
+                ? { formatWeekdayName: (date: Date) => VI_WEEKDAYS[date.getDay()]! }
+                : {}),
             }
-          : undefined
       }
     />
   )

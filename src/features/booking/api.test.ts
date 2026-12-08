@@ -170,11 +170,14 @@ describe('báo giá', () => {
     expect(JSON.parse(sent.body).rooms).toEqual([{ roomTypeCode: 'DBL', quantity: 1 }])
   })
 
-  it('tiếng Anh: thêm site-config để lấy chữ chính sách hủy', async () => {
-    const response = await quote({ ...basket, locale: 'en' })
-    expect(response.status).toBe(200)
-    expect(operations().sort()).toEqual(['createQuote', 'getSiteConfig', 'listRoomTypes'])
-  })
+  it.each(['en', 'ja'])(
+    '%s: cùng hai lời gọi; không lấy bản dịch chính sách chưa duyệt',
+    async (locale) => {
+      const response = await quote({ ...basket, locale })
+      expect(response.status).toBe(200)
+      expect(operations().sort()).toEqual(['createQuote', 'listRoomTypes'])
+    },
+  )
 
   it('slug không còn công bố: không tạo báo giá', async () => {
     const response = await quote({ ...basket, rooms: [{ slug: 'gone', quantity: 1 }] })

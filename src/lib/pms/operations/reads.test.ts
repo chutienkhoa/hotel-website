@@ -76,6 +76,12 @@ const PUBLISHED = [
 ] as const
 
 describe.each(PUBLISHED)('nội dung công bố: %s', (operation, read, name) => {
+  // Danh sách loại phòng của hợp đồng cũ không có `fallbackFields`; adapter thêm mảng rỗng.
+  const served = () => {
+    const body: { localization: object } = fixture(name)
+    return { ...body, localization: { fallbackFields: [], ...body.localization } }
+  }
+
   it('TP-F2-60: lần hai gửi If-None-Match, 304 trả thân đã lưu', async () => {
     const first = await read()
     const second = await read()
@@ -144,10 +150,10 @@ describe.each(PUBLISHED)('nội dung công bố: %s', (operation, read, name) =>
     Object.assign(first.data, { injected: true })
     const second = await read()
     if (!second.ok) throw new Error('phải đọc được')
-    expect(second.data).toEqual(fixture(name))
+    expect(second.data).toEqual(served())
     Object.assign(second.data, { injected: true })
     const third = await read()
-    expect(third.ok && third.data).toEqual(fixture(name))
+    expect(third.ok && third.data).toEqual(served())
   })
 })
 

@@ -1,14 +1,15 @@
 // View model công bố của thư viện ảnh khách sạn (ADR 026). Tệp thuần: chỉ import kiểu; template và component
 // client chỉ nhận các kiểu này.
 
+import type { AppLocale } from '@/i18n/locales'
 import { fallbackLang, type Localization } from '@/features/localization/content'
 import type { WebsiteContentLocalizedResponse } from '@/lib/pms'
 
-export type GalleryImage = { src: string; alt: string; lang?: 'vi' }
+export type GalleryImage = { src: string; alt: string; lang?: AppLocale }
 
 export type GalleryPhoto = GalleryImage & { category?: string }
 
-export type GalleryCategory = { id: string; label: string; lang?: 'vi' }
+export type GalleryCategory = { id: string; label: string; lang?: AppLocale }
 
 /** `categories`: chỉ danh mục đang có ảnh, theo thứ tự của PMS; rỗng thì trang không có hàng chip. */
 export type GalleryPage = { categories: GalleryCategory[]; images: GalleryPhoto[] }

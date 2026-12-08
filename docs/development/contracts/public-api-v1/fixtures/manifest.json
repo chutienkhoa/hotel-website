@@ -690,5 +690,30 @@
     "fixture": "fixtures/booking-status.confirmed.deposit-awaiting-qr-public-reference.json",
     "schema": "schemas/booking-status-response.schema.json",
     "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/site-config.v2-ja.json",
+    "schema": "schemas/site-config-localized.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/website-content.v2-ja.json",
+    "schema": "schemas/website-content-localized-response.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/room-types.v2-ko.json",
+    "schema": "schemas/room-type-list-localized.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/room-type-detail.v2-ja.json",
+    "schema": "schemas/room-type-detail-localized.schema.json",
+    "httpStatus": 200
+  },
+  {
+    "fixture": "fixtures/localization-readiness.ok.json",
+    "schema": "schemas/localization-readiness-response.schema.json",
+    "httpStatus": 200
   }
 ]

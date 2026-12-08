@@ -3,10 +3,13 @@
 // trước khi React và bộ định tuyến chạy) và chỉ giữ trong BỘ NHỚ của trang. Mở trang không dùng liên kết: chỉ
 // `openLink`, do khách chủ động bấm, mới đổi token lấy phiên. Token không ra khỏi tệp này.
 
+import { LOCALE_CODES } from '../../../i18n/locales'
 import type { ExchangeResponse } from '../model'
 import { exchangeLink } from './api'
 
-const MANAGE_PATH = /^(?:\/(?:vi|en))?\/manage-booking(?:\/booking)?\/?$/
+const MANAGE_PATH = new RegExp(
+  `^(?:/(?:${LOCALE_CODES.join('|')}))?/manage-booking(?:/booking)?/?$`,
+)
 
 type Target = Pick<Window, 'location' | 'history'>
 

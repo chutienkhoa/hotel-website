@@ -1,0 +1,1209 @@
+{
+  "shell": {
+    "skipToContent": "본문으로 바로가기",
+    "nav": {
+      "label": "주 메뉴",
+      "home": "홈",
+      "rooms": "객실",
+      "gallery": "갤러리",
+      "about": "소개",
+      "location": "위치",
+      "contact": "문의",
+      "manageBooking": "내 예약"
+    },
+    "cta": {
+      "book": "예약하기",
+      "contactToBook": "예약 문의"
+    },
+    "menu": {
+      "title": "메뉴",
+      "open": "메뉴 열기",
+      "close": "메뉴 닫기"
+    },
+    "language": {
+      "label": "언어"
+    },
+    "footer": {
+      "navLabel": "하단 메뉴",
+      "policiesLabel": "정책",
+      "privacy": "개인정보 처리방침",
+      "terms": "이용 약관",
+      "cancellation": "취소 규정",
+      "copyright": "© {year} {hotelName}. 모든 권리 보유."
+    }
+  },
+  "states": {
+    "loading": "불러오는 중…",
+    "retry": "다시 시도",
+    "backHome": "홈으로 돌아가기",
+    "viewRooms": "객실 보기",
+    "unavailable": {
+      "title": "웹사이트를 일시적으로 이용할 수 없습니다",
+      "description": "몇 분 후에 다시 시도해 주세요."
+    },
+    "error": {
+      "title": "문제가 발생했습니다",
+      "description": "이 페이지를 표시할 수 없습니다. 다시 시도해 주세요."
+    },
+    "notFound": {
+      "title": "페이지를 찾을 수 없습니다",
+      "description": "찾으시는 페이지가 없거나 아직 공개되지 않았습니다."
+    },
+    "bookingClosed": {
+      "title": "온라인 예약이 일시 중단되었습니다",
+      "description": "예약은 호텔에 문의해 주세요."
+    }
+  },
+  "ui": {
+    "required": "필수",
+    "errorSummaryTitle": "다음 항목을 확인해 주세요",
+    "guests": "{count, plural, other {#명}}",
+    "breadcrumb": "현재 위치 경로",
+    "close": "닫기",
+    "processing": "처리 중…",
+    "imageUnavailable": "이미지를 표시할 수 없습니다"
+  },
+  "booking": {
+    "status": {
+      "PENDING_APPROVAL": "확정 대기",
+      "CONFIRMED": "예약 확정",
+      "REJECTED": "거절됨",
+      "CANCELLED": "취소됨",
+      "EXPIRED": "만료됨",
+      "CHECKED_IN": "체크인 완료",
+      "CHECKED_OUT": "체크아웃 완료",
+      "NO_SHOW": "노쇼"
+    },
+    "results": {
+      "title": "객실 검색 결과",
+      "count": "{count, plural, other {객실 유형 #개}}",
+      "summary": "{nights} · {from} – {to} · {guests}",
+      "stayPrice": "전체 숙박, 객실 1개",
+      "averagePrice": "1박 평균 요금",
+      "averageUnit": "객실 1개 기준",
+      "nightly": "날짜별 요금",
+      "capacity": "최대 {count}명",
+      "available": "예약 가능",
+      "soldOut": "선택한 날짜는 매진",
+      "details": "상세 보기",
+      "quantity": "{room} 객실 수",
+      "modeInstant": "예약 즉시 확정",
+      "modeRequest": "호텔 승인이 필요한 예약 요청",
+      "policy": "취소 규정",
+      "changeDates": "날짜 변경",
+      "allSoldOut": {
+        "title": "선택한 날짜에는 모든 객실 유형이 매진되었습니다",
+        "description": "날짜를 변경하거나 호텔에 문의해 주세요."
+      },
+      "empty": {
+        "title": "선택한 날짜에 맞는 객실이 없습니다",
+        "description": "날짜를 변경하거나 호텔에 문의해 주세요."
+      },
+      "unavailable": {
+        "description": "검색 조건은 그대로 유지됩니다."
+      }
+    },
+    "limited": {
+      "title": "요청이 너무 많습니다",
+      "description": "{seconds}초 후에 다시 시도해 주세요.",
+      "ready": "다시 시도할 수 있습니다.",
+      "retry": "{seconds}초 후 다시 시도"
+    },
+    "selection": {
+      "title": "선택한 객실",
+      "empty": "아직 선택한 객실이 없습니다. 객실 유형별로 수량을 선택해 주세요.",
+      "line": "{room} × {quantity}",
+      "capacity": "객실당 최대 {count}명",
+      "remove": "{room} 삭제",
+      "note": "총액은 호텔에서 계산합니다. 버튼을 누르면 확인할 수 있습니다.",
+      "submit": "총액 확인",
+      "loading": "견적을 불러오는 중…",
+      "selected": "{count, plural, other {객실 #개 선택}}",
+      "dropped": "이전에 선택한 항목 중 이용할 수 없는 것이 있습니다",
+      "stale": {
+        "title": "검색 조건이 변경되었습니다",
+        "description": "총액을 확인하기 전에 “객실 검색”을 눌러 목록을 업데이트해 주세요."
+      }
+    },
+    "problems": {
+      "capacity": {
+        "title": "선택한 객실에는 {count}명이 모두 숙박할 수 없습니다",
+        "description": "객실을 추가하거나 인원을 변경해 주세요."
+      },
+      "minStay": "이 호텔은 최소 {limit}박부터 예약할 수 있습니다",
+      "maxStay": "한 번에 최대 {limit}박까지 예약할 수 있습니다",
+      "minLeadTime": "체크인 시간 최소 {limit}시간 전에 예약해야 합니다",
+      "maxRooms": "한 번에 객실 {limit}개까지 예약할 수 있습니다",
+      "changeStay": "체크인 또는 체크아웃 날짜를 변경해 주세요.",
+      "fewerRooms": "객실 수를 줄여 주세요.",
+      "soldOut": {
+        "title": "{room} 객실이 부족합니다",
+        "unnamed": "선택한 객실 유형 중 남은 객실이 부족한 것이 있습니다",
+        "description": "목록을 새로 불러왔습니다. 수량을 다시 선택해 주세요."
+      },
+      "notPublished": {
+        "title": "이전에 선택한 항목 중 이용할 수 없는 것이 있습니다",
+        "description": "목록을 새로 불러왔습니다. 수량을 다시 선택해 주세요."
+      },
+      "quoteFailed": {
+        "title": "견적을 불러오지 못했습니다",
+        "description": "선택하신 내용은 그대로 유지됩니다."
+      }
+    },
+    "quote": {
+      "title": "예약 견적",
+      "perRoom": "객실 1개당 요금",
+      "total": "총액",
+      "cancellation": "취소 규정",
+      "cancellationLink": "취소 규정 보기",
+      "deposit": "예약금",
+      "noDeposit": "예약금이 필요 없습니다.",
+      "depositDue": "예약 후 {hours}시간 이내에 예약금을 납부해야 합니다",
+      "transfer": "계좌 이체 정보는 예약 후에 안내됩니다.",
+      "request": "예약 요청 단계에서는 예약금을 내지 않습니다. 호텔이 확정하기 전까지 객실은 확보되지 않습니다.",
+      "valid": "이 견적은 앞으로 <b>{minutes}분</b> 동안 유효합니다. 객실은 확보되지 않습니다.",
+      "ready": "견적이 준비되었습니다. 총액 {total}.",
+      "renew": "새 견적 받기",
+      "contact": "호텔에 문의",
+      "change": "선택 변경",
+      "view": "견적 보기",
+      "expired": {
+        "title": "견적이 만료되었습니다",
+        "description": "계속하려면 새 견적을 받아 주세요."
+      },
+      "priceUpdated": {
+        "title": "요금이 업데이트되었습니다",
+        "description": "견적 요금이 검색 시 요금과 다릅니다. 객실 목록을 새로 불러왔습니다."
+      }
+    },
+    "stayCheck": {
+      "choose": "이 객실 선택",
+      "notListed": "이 객실의 요금을 표시할 수 없습니다. 호텔에 문의해 주세요",
+      "nightly": "날짜별 요금(객실 1개)",
+      "showAll": "날짜별 요금 모두 보기",
+      "showFewer": "날짜별 요금 접기",
+      "failed": {
+        "title": "예약 가능 여부를 확인하지 못했습니다",
+        "description": "다시 시도해 주세요."
+      }
+    },
+    "checkout": {
+      "pageTitle": {
+        "booking": "객실 예약",
+        "review": "예약 정보 확인",
+        "result": "예약 결과"
+      },
+      "breadcrumb": "예약",
+      "stepsLabel": "예약 단계",
+      "steps": {
+        "guest": "예약자 정보",
+        "review": "정보 확인",
+        "result": "결과"
+      },
+      "stepDone": "완료",
+      "guest": {
+        "title": "예약자 정보",
+        "description": "호텔에서 연락드릴 수 있도록 정보를 입력해 주세요.",
+        "fullName": "성명",
+        "email": "이메일",
+        "phone": "전화번호",
+        "notes": "특별 요청",
+        "optional": "선택",
+        "counter": "{count, number} / {max, number}",
+        "errors": {
+          "fullName": {
+            "required": "성명을 입력해 주세요.",
+            "tooLong": "성명은 최대 {max, number}자까지 입력할 수 있습니다.",
+            "invalid": "성명에 사용할 수 없는 문자가 있습니다."
+          },
+          "email": {
+            "required": "이메일을 입력해 주세요.",
+            "tooLong": "이메일은 최대 {max, number}자까지 입력할 수 있습니다.",
+            "invalid": "올바른 이메일 주소를 입력해 주세요."
+          },
+          "phone": {
+            "required": "전화번호를 입력해 주세요.",
+            "tooLong": "전화번호가 너무 깁니다.",
+            "invalid": "숫자 9~14자리로 입력해 주세요. 맨 앞에 +를 붙일 수 있습니다."
+          },
+          "notes": {
+            "required": "특별 요청을 입력해 주세요.",
+            "tooLong": "특별 요청은 최대 {max, number}자까지 입력할 수 있습니다.",
+            "invalid": "특별 요청에 사용할 수 없는 문자가 있습니다."
+          }
+        }
+      },
+      "summary": {
+        "title": "예약 요약",
+        "selectedTitle": "선택한 객실",
+        "checkIn": "체크인",
+        "checkOut": "체크아웃",
+        "nights": "숙박 일수",
+        "guests": "인원",
+        "priceDetails": "요금 상세",
+        "total": "합계",
+        "previousTotal": "이전 견적 요금",
+        "cancellation": "취소 규정",
+        "deposit": "예약금",
+        "viewDetails": "상세 보기",
+        "depositAmount": "예약금 금액: {amount}",
+        "expand": "예약 요약 펼치기",
+        "collapse": "예약 요약 접기",
+        "validityTitle": "견적 유효 시간"
+      },
+      "review": {
+        "importantTitle": "중요 안내",
+        "instantNotice": "이 예약은 전송이 완료되는 즉시 확정됩니다.",
+        "notHeld": "예약이 확정되기 전까지 객실은 확보되지 않습니다.",
+        "checkDetails": "예약하기 전에 입력한 정보를 꼼꼼히 확인해 주세요.",
+        "requestNotice": "이것은 예약 요청입니다. 호텔이 확정하기 전까지 객실은 확보되지 않습니다.",
+        "consent": "호텔의 <cancellation>취소 규정</cancellation>, <terms>예약 약관</terms> 및 <privacy>개인정보 처리방침</privacy>을 읽었으며 이에 동의합니다.",
+        "consentWithDeposit": "위의 예약금 조건과 호텔의 <cancellation>취소 규정</cancellation>, <terms>예약 약관</terms> 및 <privacy>개인정보 처리방침</privacy>을 읽었으며 이에 동의합니다.",
+        "consentChanged": "새 요금 및 조건과 호텔의 <cancellation>취소 규정</cancellation>, <terms>예약 약관</terms> 및 <privacy>개인정보 처리방침</privacy>을 읽었으며 이에 동의합니다.",
+        "consentChangedWithDeposit": "새 요금, 예약금 조건 및 변경된 조건과 호텔의 <cancellation>취소 규정</cancellation>, <terms>예약 약관</terms> 및 <privacy>개인정보 처리방침</privacy>을 읽었으며 이에 동의합니다.",
+        "consentRequired": "계속하려면 동의란에 체크해 주세요."
+      },
+      "actions": {
+        "start": "예약 계속하기",
+        "continue": "정보 확인으로 이동",
+        "backToRooms": "객실 선택으로 돌아가기",
+        "backToEdit": "돌아가서 수정",
+        "edit": "수정",
+        "submitInstant": "예약하기",
+        "submitRequest": "예약 요청 보내기",
+        "newQuote": "새 견적 받기",
+        "newTerms": "변경된 요금·조건 보기",
+        "check": "다시 확인",
+        "resend": "다시 보내기",
+        "retry": "다시 시도",
+        "retryAfter": "{seconds}초 후 다시 시도",
+        "bookAnother": "추가 예약하기",
+        "viewResult": "예약 결과 보기",
+        "contact": "호텔에 문의",
+        "manageBooking": "내 예약 관리",
+        "home": "홈으로 돌아가기",
+        "viewRooms": "다른 객실 보기",
+        "selectRooms": "객실 선택",
+        "copy": "{label} 복사",
+        "copied": "복사됨"
+      },
+      "processing": {
+        "sendingTitle": "예약을 전송하는 중…",
+        "sendingRequestTitle": "예약 요청을 전송하는 중…",
+        "checkingTitle": "결과를 확인하는 중…",
+        "description": "예약 정보를 호텔로 보내고 있습니다.",
+        "checkingDescription": "호텔에 예약 결과를 조회하고 있습니다.",
+        "keepOpen": "중복 예약을 막기 위해 이 페이지를 닫거나 뒤로 가지 말고, 다시 전송하지 말아 주세요.",
+        "checkingKeep": "잠시만 기다려 주세요.",
+        "note": "결과가 나오는 즉시 이 화면에 표시됩니다."
+      },
+      "result": {
+        "confirmedTitle": "예약이 확정되었습니다!",
+        "confirmedThanks": "{hotel}에 예약해 주셔서 감사합니다.",
+        "confirmedText": "고객님의 예약이 확정되었습니다.",
+        "confirmedDepositText": "고객님의 예약이 확정되었습니다. 아래 정보로 예약금을 이체해 주세요.",
+        "cancelPendingTitle": "취소 대기 중인 예약",
+        "requestTitle": "예약 요청이 접수되었습니다",
+        "requestBadge": "호텔 확정 대기",
+        "requestThanks": "{hotel}에 예약 요청을 보내 주셔서 감사합니다.",
+        "requestNotice": "요청은 아직 확정되지 않았으며 객실도 확보되지 않았습니다.",
+        "nextTitle": "다음 절차",
+        "nextReview": "호텔에서 요청 내용과 객실 상황을 검토합니다.",
+        "nextConfirm": "호텔이 확정해야만 예약이 성립됩니다.",
+        "nextKeep": "예약 번호를 보관하시고, 도움이 필요하면 호텔에 문의해 주세요.",
+        "hotel": "호텔",
+        "reference": "예약 번호",
+        "status": "상태",
+        "statusConfirmed": "예약 확정",
+        "statusAwaitingDeposit": "예약금 입금 대기",
+        "statusDepositOverdue": "예약금 기한 초과",
+        "statusCancelPending": "취소 대기",
+        "statusPendingApproval": "확정 대기",
+        "keepReference": "예약 번호를 꼭 보관해 주세요.",
+        "help": "도움이 필요하면 호텔에 문의해 주세요.",
+        "deposit": {
+          "title": "예약금 안내",
+          "none": "예약금이 필요 없습니다.",
+          "unknown": "예약금 정보가 없습니다. 호텔에 문의하여 확인해 주세요.",
+          "amount": "예약금 금액",
+          "deadlineLabel": "이체 기한",
+          "deadline": "{deadline}까지(호텔 현지 시간)",
+          "timeZoneLabel": "호텔 시간대",
+          "graceEnds": "유예 기간 종료: {deadline} (호텔 현지 시간)",
+          "overdue": "이체 기한이 지났습니다. 호텔은 {deadline}까지(호텔 현지 시간) 예약금을 받습니다.",
+          "cancelPending": "결제 기한이 지났습니다. 결제 상태를 확인하고 있습니다. 이미 이체하셨다면 추가로 이체하지 말아 주세요.",
+          "autoCancel": "유예 기간이 끝나기 전에 호텔에 예약금이 입금되지 않으면 예약이 자동으로 취소됩니다.",
+          "transferTitle": "계좌 이체 정보",
+          "bank": "은행",
+          "accountNumber": "계좌번호",
+          "accountHolder": "예금주",
+          "branch": "지점",
+          "transferReference": "이체 내용(받는 분 통장 표시)",
+          "exactReference": "받는 분 통장 표시(이체 내용)에 다음과 똑같이 입력해 주세요: {reference}"
+        },
+        "unverified": {
+          "title": "현재 상태를 확인하지 못했습니다",
+          "text": "호텔에서 이 예약의 최신 상태를 가져오지 못했습니다.",
+          "badge": "미확인",
+          "doNotRebook": "다시 예약하지 마세요. 다시 확인하거나 호텔에 문의해 주세요."
+        }
+      },
+      "expired": {
+        "title": "견적이 만료되었습니다",
+        "description": "이 견적은 더 이상 유효하지 않습니다. 계속하려면 새 견적을 받아 주세요.",
+        "note": "요금, 규정, 객실 상황이 변경되었을 수 있습니다.",
+        "needTitle": "새 견적이 필요합니다",
+        "needDescription": "입력하신 정보는 이 페이지에 그대로 남아 있습니다.",
+        "newTitle": "새 견적이 준비되었습니다",
+        "newTotal": "새 총액: {total}",
+        "oldTotal": "이전 견적 요금: {total}",
+        "changed": "요금 또는 조건이 이전 견적과 다릅니다. 다시 확인해 주세요."
+      },
+      "changes": {
+        "titlePrice": "요금이 변경되었습니다",
+        "titleMode": "예약 확정 방식이 변경되었습니다",
+        "titleCancellation": "취소 규정이 변경되었습니다",
+        "titlePolicy": "정책 또는 약관이 변경되었습니다",
+        "titleDeposit": "예약금 조건이 변경되었습니다",
+        "titleMany": "요금과 규정이 변경되었습니다",
+        "description": "요금 또는 예약 조건이 업데이트되었습니다. 예약하기 전에 새 내용을 확인하고 다시 동의해 주세요.",
+        "compareTitle": "변경 내용 비교",
+        "previous": "변경 전",
+        "current": "변경 후",
+        "newTotal": "새 총액",
+        "mode": "확정 방식",
+        "previousMode": "이전 확정 방식",
+        "currentMode": "새 확정 방식",
+        "unchanged": "객실, 숙박 날짜, 인원은 변경되지 않았습니다.",
+        "same": "변동 없음"
+      },
+      "unavailable": {
+        "titleSoldOut": "남은 객실이 부족합니다",
+        "titleNotPublished": "더 이상 예약할 수 없는 객실 유형입니다",
+        "titleCapacity": "인원에 비해 객실이 부족합니다",
+        "titleStayRule": "숙박 조건에 맞지 않습니다",
+        "titleOther": "예약할 수 없습니다",
+        "suggestionTitle": "다음 안내",
+        "suggestion": "객실 선택으로 돌아가 주세요. 도움이 필요하면 호텔에 문의해 주세요."
+      },
+      "refused": {
+        "quoteExpired": "견적이 만료되었습니다.",
+        "quoteInvalid": "견적을 더 이상 사용할 수 없습니다.",
+        "priceChanged": "요금이 변경되었습니다.",
+        "priceChangedTotal": "요금이 변경되었습니다. 새 총액은 {total}입니다.",
+        "modeChanged": "예약 확정 방식이 변경되었습니다.",
+        "policyChanged": "취소 규정, 예약 약관 또는 개인정보 처리방침이 변경되었습니다. 새 내용을 확인해 주세요.",
+        "depositChanged": "예약금 조건이 변경되었습니다. 새 조건을 다시 확인해 주세요.",
+        "soldOut": "선택한 객실 유형 중 남은 객실이 부족한 것이 있습니다.",
+        "soldOutRoom": "{room} 객실이 부족합니다.",
+        "notPublished": "선택한 객실 유형 중 더 이상 온라인으로 예약할 수 없는 것이 있습니다.",
+        "capacity": "선택한 객실에는 인원이 모두 숙박할 수 없습니다.",
+        "other": "이 견적으로는 예약할 수 없습니다.",
+        "nothingBooked": "생성된 예약이 없습니다.",
+        "badge": "예약 안 됨"
+      },
+      "recovery": {
+        "title": "아직 예약 결과를 확인할 수 없습니다",
+        "badgeChecking": "확인 중",
+        "doNotRebookTitle": "새로 예약하지 마세요",
+        "doNotRebook": "중복 예약을 막기 위해 “다시 확인”을 누르거나 호텔에 문의해 주세요.",
+        "doNotRebookLost": "중복 예약을 막기 위해 호텔에 문의해 주세요.",
+        "nextTitle": "이렇게 해 주세요",
+        "nextCheck": "“다시 확인”을 눌러 결과를 업데이트해 주세요.",
+        "nextContact": "계속 결과가 나오지 않으면 호텔에 문의해 주세요.",
+        "nextNew": "이번 예약이 생성되지 않은 것이 확실한 경우에만 새로 예약해 주세요.",
+        "reasons": {
+          "pending": "이전 예약 시도의 결과가 아직 없습니다.",
+          "unknown": "전송 중에 연결이 끊겼을 수 있습니다. 예약이 생성되었는지 아직 알 수 없습니다.",
+          "retryable": "기록된 결과가 없습니다. 방금 보낸 정보를 그대로 다시 보낼 수 있으며, 예약이 추가로 생성되지 않습니다.",
+          "retryableAfterReload": "기록된 결과가 없고, 이 페이지에는 보내신 정보가 더 이상 남아 있지 않습니다. 몇 분 후 다시 확인하거나 호텔에 문의해 주세요.",
+          "exhausted": "더 이상 다시 보낼 수 없습니다. 새로 예약하기 전에 호텔에 문의해 주세요.",
+          "lost": "이 페이지에서는 더 이상 예약 시도를 확인할 수 없습니다. 새로 예약하기 전에 호텔에 문의해 주세요."
+        }
+      },
+      "notices": {
+        "previousBooked": "이 브라우저에서 방금 예약하셨습니다. 예약을 하나 더 원하는 경우에만 계속해 주세요.",
+        "newQuoteExpired": "견적이 만료되었습니다. 계속하려면 새 견적을 받아 주세요.",
+        "newQuoteUsed": "이미 사용된 견적입니다. 다시 예약하려면 새 견적을 받아 주세요.",
+        "notBooked": "이전 시도에서는 예약이 생성되지 않았습니다. 다시 예약하려면 새 견적을 받아 주세요.",
+        "stayPast": "체크인 날짜가 지났습니다. 다른 날짜를 선택해 다시 검색해 주세요.",
+        "superseded": "이 예약 시도는 다른 시도로 대체되었습니다. 보내기 전에 정보를 확인해 주세요.",
+        "challenge": {
+          "failed": {
+            "title": "예약이 전송되지 않았습니다",
+            "description": "보안 확인에 실패했습니다. 입력하신 정보는 남아 있으니, 다시 확인한 후 보내 주세요."
+          },
+          "unavailable": {
+            "title": "예약이 전송되지 않았습니다",
+            "description": "지금은 보안 확인을 할 수 없어 예약이 전송되지 않았습니다. 입력하신 정보는 남아 있으니, 나중에 다시 시도하거나 호텔에 문의해 주세요."
+          }
+        }
+      },
+      "states": {
+        "closed": {
+          "badge": "예약 일시 중단",
+          "title": "온라인 예약이 일시 중단되었습니다",
+          "description": "현재 호텔에서 온라인 예약을 받지 않습니다. 나중에 다시 방문하거나 호텔에 문의해 주세요."
+        },
+        "outage": {
+          "badge": "서비스 중단",
+          "title": "일시적으로 이용할 수 없습니다",
+          "description": "요청을 처리하지 못했습니다. 몇 분 후에 다시 시도해 주세요.",
+          "dataKept": "입력하신 정보는 이 페이지에 그대로 남아 있습니다.",
+          "resultNote": "방금 예약을 보내셨다면 다시 예약하지 마세요. 다시 시도하거나 호텔에 문의해 주세요."
+        },
+        "limited": {
+          "badge": "이용 제한",
+          "title": "시도 횟수가 너무 많습니다",
+          "description": "카운트다운이 끝난 후 다시 시도해 주세요."
+        },
+        "noSelection": {
+          "badge": "객실 미선택",
+          "title": "먼저 객실을 선택해 주세요",
+          "description": "예약을 계속하려면 객실을 선택하고 요금을 확인해 주세요."
+        },
+        "noResult": {
+          "badge": "정보 없음",
+          "title": "표시할 예약 결과가 없습니다",
+          "description": "표시할 예약 내역이 없습니다."
+        },
+        "support": {
+          "title": "도움이 필요하신가요?",
+          "description": "예약 관련 도움이 필요하면 호텔에 문의해 주세요.",
+          "phone": "전화",
+          "email": "이메일",
+          "hours": "상담 시간"
+        }
+      },
+      "concluded": {
+        "usedTitle": "이미 사용된 견적입니다",
+        "notBookedTitle": "생성된 예약이 없습니다",
+        "stayPastTitle": "체크인 날짜가 지났습니다"
+      }
+    }
+  },
+  "home": {
+    "highlights": {
+      "title": "주요 특징"
+    },
+    "rooms": {
+      "eyebrow": "객실 안내",
+      "title": "꼭 맞는 객실을 찾아보세요",
+      "viewAll": "전체 객실 보기",
+      "viewDetails": "상세 보기",
+      "error": "객실 목록을 불러오지 못했습니다. 나중에 다시 시도해 주세요."
+    },
+    "story": {
+      "eyebrow": "숙박 그 이상",
+      "title": "소박한 즐거움, 뜻깊은 순간",
+      "cta": "우리의 이야기 보기",
+      "amenities": "편의시설"
+    },
+    "gallery": {
+      "eyebrow": "갤러리",
+      "title": "한눈에 둘러보기",
+      "viewMore": "사진 더 보기"
+    },
+    "location": {
+      "eyebrow": "위치",
+      "title": "찾아오시는 길",
+      "directions": "길찾기",
+      "newTab": "(새 탭에서 열림)"
+    },
+    "unavailable": {
+      "title": "페이지를 일시적으로 이용할 수 없습니다",
+      "description": "몇 분 후에 다시 시도해 주세요."
+    }
+  },
+  "content": {
+    "legalFallback": "아직 한국어 버전이 없습니다. 아래에 베트남어 원문이 표시됩니다."
+  },
+  "amenities": {
+    "label": "편의시설",
+    "wifi": "Wi-Fi",
+    "airConditioning": "에어컨",
+    "privateBathroom": "전용 욕실",
+    "breakfast": "조식",
+    "balcony": "발코니",
+    "tv": "TV",
+    "minibar": "미니바",
+    "safe": "객실 금고",
+    "hairDryer": "헤어드라이어",
+    "bathtub": "욕조",
+    "workDesk": "업무용 책상"
+  },
+  "rooms": {
+    "contactHotel": "호텔에 문의",
+    "catalog": {
+      "eyebrow": "객실 안내",
+      "title": "원하는 객실 찾기",
+      "description": "{hotel}에서의 숙박에 알맞은 객실을 선택해 보세요.",
+      "count": "{count, plural, other {객실 유형 #개}}",
+      "viewDetails": "상세 보기",
+      "empty": {
+        "title": "아직 공개된 객실이 없습니다",
+        "description": "자세한 내용은 호텔에 문의해 주세요."
+      }
+    },
+    "detail": {
+      "eyebrow": "객실 안내",
+      "metaDescription": "{hotel}의 {room} 상세 정보입니다.",
+      "occupancy": "수용 인원",
+      "noPolicy": "호텔에서 아직 취소 조건을 공개하지 않았습니다.",
+      "tabs": {
+        "label": "객실 상세 정보",
+        "information": "객실 정보",
+        "amenities": "편의시설",
+        "policies": "정책"
+      },
+      "bedType": "침대 유형",
+      "size": "객실 크기",
+      "view": "전망"
+    },
+    "gallery": {
+      "label": "객실 사진",
+      "previous": "이전 사진",
+      "next": "다음 사진",
+      "position": "{number} / {total}",
+      "status": "사진 {total}장 중 {number}번째",
+      "select": "사진 {total}장 중 {number}번째 보기"
+    },
+    "stay": {
+      "title": "숙박 일정 확인",
+      "submit": "예약 계속하기"
+    },
+    "more": {
+      "eyebrow": "이런 객실은 어떠세요",
+      "title": "다른 객실 둘러보기",
+      "viewAll": "전체 객실 보기"
+    },
+    "area": "{area, number}㎡"
+  },
+  "gallery": {
+    "title": "갤러리",
+    "description": "{hotel}의 사진입니다.",
+    "eyebrow": "공간 둘러보기",
+    "heading": "고요한 한때",
+    "lead": "사진 한 장 한 장에서 자연의 아름다움과 평온한 휴식 공간을 만나 보세요.",
+    "all": "전체",
+    "filterLabel": "카테고리별 사진 필터",
+    "count": "{count, plural, other {사진 #장}}",
+    "empty": {
+      "title": "아직 사진이 없습니다",
+      "description": "자세한 내용은 호텔에 문의해 주세요."
+    }
+  },
+  "about": {
+    "title": "{hotel} 소개",
+    "eyebrow": "호텔 소개",
+    "description": "{hotel}에 대해 알아보세요.",
+    "story": {
+      "eyebrow": "우리의 이야기"
+    },
+    "stay": {
+      "eyebrow": "우리의 환대",
+      "cta": "객실 둘러보기"
+    },
+    "empty": {
+      "title": "호텔에서 아직 이 내용을 공개하지 않았습니다",
+      "description": "자세한 내용은 호텔에 문의해 주세요."
+    },
+    "features": {
+      "eyebrow": "특별한 이유",
+      "title": "나만의 방식으로 즐기는 휴식",
+      "description": "{hotel}에서의 기억에 남는 시간을 만드는 소박한 것들입니다."
+    }
+  },
+  "location": {
+    "title": "위치",
+    "eyebrow": "오시는 길",
+    "description": "{hotel}까지 편하게 찾아와 휴가를 시작해 보세요.",
+    "intro": {
+      "eyebrow": "호텔 위치"
+    },
+    "contact": {
+      "label": "연락처 정보",
+      "address": "주소",
+      "phone": "전화",
+      "email": "이메일"
+    },
+    "directions": "길찾기",
+    "newTab": "(새 탭에서 열림)",
+    "map": {
+      "title": "{hotel} 위치 지도",
+      "open": "지도 열기",
+      "loading": "지도를 불러오는 중…",
+      "failed": "지도를 불러오지 못했습니다.",
+      "external": "Google Maps에서 위치를 확인해 주세요."
+    },
+    "routes": {
+      "eyebrow": "교통 안내",
+      "title": "{hotel} 가는 방법",
+      "duration": "약 {minutes}분",
+      "durationRange": "약 {from}~{to}분",
+      "byRoad": "차량 이동"
+    },
+    "distance": "{distance}km",
+    "attractions": {
+      "eyebrow": "주변 명소",
+      "title": "{hotel} 주변 둘러보기",
+      "all": "명소 모두 보기",
+      "less": "접기"
+    },
+    "closing": {
+      "eyebrow": "방문할 준비가 되셨나요?"
+    },
+    "unavailable": {
+      "title": "지금은 위치 정보를 불러올 수 없습니다",
+      "description": "몇 분 후에 다시 시도해 주세요."
+    }
+  },
+  "contact": {
+    "title": "문의",
+    "eyebrow": "연락하기",
+    "description": "{hotel}에서의 즐거운 숙박을 준비하실 수 있도록 도와드립니다.",
+    "intro": {
+      "eyebrow": "문의 안내"
+    },
+    "details": {
+      "address": "주소",
+      "phone": "전화",
+      "email": "이메일",
+      "hours": "프런트 운영 시간"
+    },
+    "form": {
+      "title": "문의 보내기",
+      "description": "아래 양식을 작성해 주시면 최대한 빨리 답변드리겠습니다.",
+      "fullName": "성명",
+      "fullNamePlaceholder": "성명을 입력해 주세요",
+      "email": "이메일",
+      "emailPlaceholder": "이메일 주소를 입력해 주세요",
+      "subject": "문의 유형",
+      "subjectPlaceholder": "문의 유형 선택",
+      "message": "문의 내용",
+      "messagePlaceholder": "어떤 도움이 필요하신가요?",
+      "submit": "문의 보내기",
+      "privacy": "입력하신 정보는 이 문의에 답변하는 데에만 사용됩니다.",
+      "privacyLink": "개인정보 처리방침 보기(새 탭에서 열림)",
+      "noscript": "JavaScript가 꺼져 있어 양식을 보낼 수 없습니다. 호텔에 전화하거나 이메일을 보내 주세요."
+    },
+    "subjects": {
+      "BOOKING": "예약",
+      "ROOMS": "객실 및 편의시설",
+      "EXISTING_BOOKING": "기존 예약",
+      "DIRECTIONS": "오시는 길 및 주변 정보",
+      "OTHER": "기타"
+    },
+    "errors": {
+      "fullName": {
+        "required": "성명을 입력해 주세요.",
+        "length": "성명은 최대 {max}자까지 입력할 수 있습니다.",
+        "format": "성명을 확인해 주세요."
+      },
+      "email": {
+        "required": "이메일 주소를 입력해 주세요.",
+        "length": "이메일 주소가 너무 깁니다.",
+        "format": "name@example.com 형식의 올바른 이메일 주소를 입력해 주세요."
+      },
+      "subject": {
+        "required": "문의 유형을 선택해 주세요.",
+        "length": "문의 유형을 선택해 주세요.",
+        "format": "문의 유형을 선택해 주세요."
+      },
+      "message": {
+        "required": "문의 내용을 입력해 주세요.",
+        "length": "문의 내용은 {min}자 이상 {max}자 이하로 입력해 주세요.",
+        "format": "문의 내용을 확인해 주세요."
+      }
+    },
+    "result": {
+      "accepted": {
+        "title": "문의가 접수되었습니다",
+        "description": "입력하신 이메일 주소로 호텔에서 답변드립니다.",
+        "again": "다른 문의 보내기"
+      },
+      "invalid": {
+        "title": "문의를 보내지 못했습니다",
+        "description": "입력하신 정보를 확인한 후 다시 보내 주세요."
+      },
+      "blocked": {
+        "title": "문의를 보내지 못했습니다",
+        "description": "다시 시도하거나, 호텔에 전화 또는 이메일로 연락해 주세요."
+      },
+      "conflict": {
+        "title": "문의를 보내지 못했습니다",
+        "description": "보내기 버튼을 다시 눌러 주세요."
+      },
+      "limited": {
+        "title": "문의를 보내지 못했습니다",
+        "description": "지금은 문의가 너무 많습니다. 몇 분 후에 다시 시도하거나, 호텔에 전화 또는 이메일로 연락해 주세요."
+      },
+      "unavailable": {
+        "title": "문의를 보내지 못했습니다",
+        "description": "지금은 양식으로 문의를 받을 수 없습니다. 호텔에 전화하거나 이메일을 보내 주세요."
+      },
+      "unknown": {
+        "title": "문의 접수를 확인하지 못했습니다",
+        "description": "문의가 접수되었는지 확인하지 못했습니다. 다시 보내셔도 되며, 문의가 중복 생성되지 않습니다."
+      },
+      "challenge-failed": {
+        "title": "문의가 전송되지 않았습니다",
+        "description": "보안 확인에 실패했습니다. 다시 확인한 후 보내 주세요."
+      },
+      "challenge-unavailable": {
+        "title": "문의가 전송되지 않았습니다",
+        "description": "지금은 보안 확인을 할 수 없어 문의가 전송되지 않았습니다. 나중에 다시 시도하거나 호텔에 문의해 주세요."
+      }
+    },
+    "direct": {
+      "title": "직접 연락하기",
+      "description": "호텔에 전화하거나 이메일을 보내 주세요.",
+      "call": "전화하기",
+      "email": "이메일 보내기"
+    },
+    "support": {
+      "title": "고객 지원"
+    },
+    "unavailable": {
+      "title": "지금은 문의 페이지 내용을 불러올 수 없습니다",
+      "description": "몇 분 후에 다시 시도해 주세요."
+    }
+  },
+  "policies": {
+    "eyebrow": "정책",
+    "privacy": {
+      "title": "개인정보 처리방침",
+      "description": "{hotel}의 개인정보 처리방침입니다."
+    },
+    "terms": {
+      "title": "이용 약관",
+      "description": "{hotel}의 이용 약관입니다."
+    },
+    "cancellation": {
+      "title": "취소 규정",
+      "description": "{hotel}의 예약 취소 규정입니다.",
+      "bookingNote": "이 규정은 새 예약에 적용됩니다. 기존 예약에는 해당 예약에 기록된 조건이 적용되므로, 확인이 필요하면 호텔에 문의해 주세요."
+    },
+    "empty": {
+      "title": "호텔에서 아직 이 내용을 공개하지 않았습니다.",
+      "description": "자세한 내용은 호텔에 문의해 주세요."
+    },
+    "others": "다른 정책",
+    "help": "더 궁금한 점이 있으신가요?"
+  },
+  "search": {
+    "title": "객실 검색",
+    "checkIn": "체크인",
+    "checkOut": "체크아웃",
+    "guests": "인원",
+    "selectDate": "날짜 선택",
+    "submit": "객실 검색",
+    "check": "예약 가능 확인",
+    "searching": "검색 중…",
+    "guestsValue": "성인 {adults}명, 아동 {children}명",
+    "adults": "성인",
+    "children": "아동",
+    "range": "{min}~{max}명",
+    "decrease": "{label} 줄이기",
+    "increase": "{label} 늘리기",
+    "pickerTitle": "날짜 선택",
+    "pickHint": "체크인 날짜를 선택한 다음 체크아웃 날짜를 선택해 주세요",
+    "previousMonth": "이전 달",
+    "nextMonth": "다음 달",
+    "monthCaption": "{year}년 {month}월",
+    "nights": "{count, plural, other {#박}}",
+    "chosen": "선택: {value}",
+    "clear": "지우기",
+    "done": "완료",
+    "errors": {
+      "checkInRequired": "체크인 날짜를 선택해 주세요.",
+      "checkInPast": "지난 체크인 날짜입니다. 다른 날짜를 선택해 주세요.",
+      "checkInInvalid": "체크인 날짜가 올바르지 않습니다.",
+      "checkOutRequired": "체크아웃 날짜를 선택해 주세요.",
+      "checkOutOrder": "체크인 이후의 체크아웃 날짜를 선택해 주세요.",
+      "checkOutTooLong": "한 번에 최대 {count}박까지 예약할 수 있습니다.",
+      "checkOutInvalid": "체크아웃 날짜가 올바르지 않습니다.",
+      "adults": "성인은 1명에서 20명까지 선택할 수 있습니다.",
+      "children": "아동은 0명에서 20명까지 선택할 수 있습니다."
+    }
+  },
+  "manageBooking": {
+    "pageTitle": {
+      "lookup": "예약 관리",
+      "booking": "내 예약"
+    },
+    "hero": {
+      "eyebrow": "내 예약",
+      "title": "예약 관리",
+      "description": "예약 상태와 상세 내용을 확인하세요."
+    },
+    "lookup": {
+      "title": "예약 찾기",
+      "description": "예약 번호와 이메일을 입력하면 예약을 볼 수 있는 보안 링크를 보내 드립니다.",
+      "reference": "예약 번호",
+      "referencePlaceholder": "예: 7K3M9Q2XDA",
+      "email": "예약 이메일",
+      "emailPlaceholder": "예: guest@example.com",
+      "submit": "이메일로 보안 링크 받기",
+      "referenceHint": "예약 번호는 10자리이며 예약 관련 이메일에 있습니다. 번호가 없으면 호텔에 문의해 주세요.",
+      "haveLink": "링크가 담긴 이메일을 이미 받으셨나요? 이메일의 링크를 열어 예약을 확인해 주세요.",
+      "resume": "열려 있는 예약 보기",
+      "support": "도움이 필요하신가요? 호텔에 문의해 주세요.",
+      "noscript": "이 페이지를 이용하려면 JavaScript가 필요합니다. JavaScript를 켜거나 호텔에 문의해 주세요.",
+      "errors": {
+        "reference": {
+          "required": "예약 번호를 입력해 주세요.",
+          "invalid": "예약 번호는 영문자와 숫자 10자리입니다.",
+          "tooLong": "예약 번호가 너무 깁니다."
+        },
+        "email": {
+          "required": "이메일을 입력해 주세요.",
+          "invalid": "이메일 형식을 확인해 주세요.",
+          "tooLong": "이메일이 너무 깁니다."
+        }
+      },
+      "problems": {
+        "limited": "시도 횟수가 너무 많습니다. 카운트다운이 끝난 후 다시 시도해 주세요.",
+        "unavailable": "지금은 처리할 수 없습니다. 나중에 다시 시도해 주세요.",
+        "unknown": "요청이 접수되었는지 확실하지 않습니다. 다시 보내기 전에 이메일을 확인해 주세요."
+      }
+    },
+    "guide": {
+      "eyebrow": "예약 상태",
+      "title": "예약 상태 안내",
+      "description": "자주 보는 예약 상태와 그 의미입니다.",
+      "cards": {
+        "PENDING_APPROVAL": "호텔이 요청을 접수했으며 아직 확정하지 않았습니다.",
+        "CONFIRMED": "{hotel} 예약이 확정되었습니다.",
+        "REJECTED": "예약 요청이 수락되지 않았습니다.",
+        "CANCELLED": "예약이 취소되었습니다.",
+        "EXPIRED": "예약 요청이 기한 내에 확정되지 않아 만료되었습니다."
+      }
+    },
+    "sent": {
+      "title": "이메일을 확인해 주세요",
+      "description": "예약 번호와 이메일이 일치하는 예약이 있으면, 예약을 볼 수 있는 링크를 해당 이메일로 보내 드립니다.",
+      "notesTitle": "유의 사항",
+      "spam": "스팸함이나 프로모션함도 확인해 주세요.",
+      "sender": "{hotel}에서 보낸 이메일의 링크만 열어 주세요.",
+      "once": "링크는 한 번만 사용할 수 있으며 곧 만료됩니다.",
+      "wait": "이메일이 도착하는 데 몇 분 정도 걸릴 수 있습니다.",
+      "emailLanguage": "이메일은 현재 베트남어로 발송됩니다.",
+      "back": "예약 관리로 돌아가기",
+      "missing": "이메일을 받지 못하셨나요? 호텔에 문의해 주세요."
+    },
+    "link": {
+      "title": "접속 확인",
+      "description": "{hotel}의 예약 관리 페이지에 접속 중입니다. 예약 정보를 보려면 확인해 주세요.",
+      "safeTitle": "보안 링크",
+      "safeText": "이 링크는 한 번만 사용할 수 있으며 고객님 전용입니다. 다른 사람과 공유하지 마세요.",
+      "sessionTitle": "임시 접속",
+      "sessionText": "확인 후 최대 20분 동안 예약을 조회하고 관리할 수 있습니다.",
+      "ignoreTitle": "요청하신 적이 없다면",
+      "ignoreText": "이 페이지를 닫으시면 됩니다.",
+      "confirm": "접속 확인",
+      "opening": "여는 중…",
+      "home": "홈으로 돌아가기",
+      "support": "도움이 필요하신가요? 호텔에 문의해 주세요."
+    },
+    "contact": {
+      "phone": "전화",
+      "email": "이메일",
+      "page": "호텔에 문의"
+    },
+    "actions": {
+      "retry": "다시 시도",
+      "retryAfter": "{seconds}초 후 다시 시도",
+      "newLink": "새 링크 요청",
+      "requestLink": "링크 요청",
+      "refresh": "새로고침",
+      "check": "다시 확인",
+      "resend": "취소 요청 다시 보내기",
+      "cancel": "예약 취소",
+      "viewRooms": "객실 보기",
+      "close": "접속 종료",
+      "closeNote": "이 브라우저의 접속을 종료합니다.",
+      "closeFailed": "접속을 종료하지 못했습니다. 다시 시도해 주세요.",
+      "loadOpen": "열려 있는 예약 불러오기"
+    },
+    "states": {
+      "loading": "예약을 불러오는 중…",
+      "invalid": {
+        "badge": "링크",
+        "title": "사용할 수 없는 링크입니다",
+        "description": "새 링크를 요청해 주세요."
+      },
+      "unknown": {
+        "badge": "확인 불가",
+        "title": "예약을 열지 못했습니다",
+        "description": "이메일의 링크를 다시 열거나 새 링크를 요청해 주세요."
+      },
+      "limited": {
+        "badge": "이용 제한",
+        "title": "시도 횟수가 너무 많습니다",
+        "description": "카운트다운이 끝난 후 다시 시도해 주세요."
+      },
+      "unavailable": {
+        "badge": "서비스 중단",
+        "title": "지금은 처리할 수 없습니다",
+        "description": "나중에 다시 시도해 주세요."
+      },
+      "unverified": {
+        "badge": "미인증",
+        "title": "이 브라우저에서 인증되지 않았습니다",
+        "description": "예약을 보려면 링크를 요청해 주세요."
+      },
+      "expired": {
+        "badge": "접속 만료",
+        "title": "접속 시간이 만료되었습니다",
+        "description": "새 링크를 요청해 주세요."
+      },
+      "closed": {
+        "badge": "종료됨",
+        "title": "접속이 종료되었습니다",
+        "description": "이 브라우저의 접속이 종료되었습니다."
+      },
+      "detailUnavailable": {
+        "badge": "서비스 중단",
+        "title": "지금은 예약을 표시할 수 없습니다",
+        "description": "나중에 다시 시도해 주세요."
+      },
+      "superseded": {
+        "badge": "예약 변경됨",
+        "title": "이 브라우저에 다른 예약이 열려 있습니다",
+        "description": "취소된 것은 없습니다."
+      }
+    },
+    "status": {
+      "request-waiting": {
+        "title": "확정 대기 중인 예약 요청",
+        "text": "호텔이 요청을 접수했으며 아직 확정하지 않았습니다. 객실은 확보되지 않았습니다."
+      },
+      "request-overdue": {
+        "title": "응답 기한이 지난 예약 요청",
+        "text": "호텔에 문의해 주세요. 객실은 확보되지 않았습니다."
+      },
+      "confirmed": {
+        "title": "예약 확정",
+        "text": "{hotel}에서 고객님의 예약을 확정했습니다."
+      },
+      "deposit-awaiting": {
+        "title": "예약 확정",
+        "text": "예약금 입금을 기다리고 있습니다."
+      },
+      "deposit-grace": {
+        "title": "예약 확정",
+        "text": "예약금 납부 기한이 지났으며, 현재 유예 기간입니다."
+      },
+      "deposit-cancel-pending": {
+        "title": "취소 대기 중인 예약",
+        "text": "예약금을 받는 기간이 끝났습니다. 호텔에 문의해 주세요."
+      },
+      "deposit-paid": {
+        "title": "예약 확정",
+        "text": "{hotel}에서 고객님의 예약을 확정했습니다."
+      },
+      "rejected": {
+        "title": "수락되지 않은 예약 요청",
+        "text": "예약 요청이 수락되지 않았습니다."
+      },
+      "expired": {
+        "title": "만료된 예약 요청",
+        "text": "예약 요청이 만료되었습니다."
+      },
+      "cancelled": {
+        "title": "예약 취소됨",
+        "text": "이 예약은 취소되었습니다."
+      },
+      "cancelled-deposit-timeout": {
+        "title": "예약 취소됨",
+        "text": "기한 내에 예약금 전액이 확인되지 않아 예약이 취소되었습니다."
+      },
+      "checked-in": {
+        "title": "체크인 완료",
+        "text": "체크인하셨습니다."
+      },
+      "checked-out": {
+        "title": "체크아웃 완료",
+        "text": "숙박이 종료되었습니다."
+      },
+      "no-show": {
+        "title": "노쇼",
+        "text": "이 예약은 노쇼로 기록되었습니다."
+      },
+      "cancel-success": {
+        "title": "예약 취소됨",
+        "text": "예약이 취소되었습니다. 호텔에 문의할 때를 대비해 예약 번호를 보관해 주세요."
+      }
+    },
+    "detail": {
+      "crumb": "예약 상세",
+      "title": "예약 정보",
+      "subtitle": "예약 상세 내용을 확인하고 관리하세요.",
+      "requestTitle": "예약 요청 정보",
+      "requestSubtitle": "고객님의 예약 요청 상세 내용입니다.",
+      "switched": "이 브라우저에 다른 예약이 열려 있습니다.",
+      "reference": "예약 번호",
+      "requestReference": "요청 번호",
+      "totalTitle": "결제 금액",
+      "requestTotalTitle": "비용",
+      "total": "총액",
+      "notesTitle": "유의 사항",
+      "requestNote": "이것은 예약 요청이며, 확정된 예약이 아닙니다.",
+      "requestChange": "요청을 변경하거나 철회하려면 호텔에 문의해 주세요.",
+      "infoTitle": "예약 상세 정보",
+      "requestInfoTitle": "요청 상세 정보",
+      "guestName": "예약자명",
+      "status": "상태",
+      "freeCancellationUntil": "무료 취소 기한",
+      "requestExpires": "요청 처리 기한",
+      "requestDecided": "호텔 처리 시각",
+      "time": "{time} (호텔 현지 시간, {zone})",
+      "rooms": "객실",
+      "roomCount": "{count, plural, other {객실 #개}}",
+      "viewRoom": "객실 상세 보기",
+      "stayTitle": "숙박 정보",
+      "checkIn": "체크인",
+      "checkOut": "체크아웃",
+      "nights": "숙박 일수",
+      "nightCount": "{count, plural, other {#박}}",
+      "guests": "인원",
+      "adults": "{count, plural, other {성인 #명}}",
+      "children": "{count, plural, other {아동 #명}}"
+    },
+    "deposit": {
+      "title": "결제 정보",
+      "awaiting": {
+        "title": "예약금 입금 대기",
+        "text": "예약을 유지하려면 예약금을 이체해 주세요."
+      },
+      "grace": {
+        "title": "결제 유예 기간",
+        "text": "결제 기한이 지났습니다. 현재 유예 기간입니다."
+      },
+      "cancelPending": {
+        "title": "취소 대기",
+        "text": "결제 기한이 지났습니다. 결제 상태를 확인하고 있습니다. 이미 이체하셨다면 추가로 이체하지 말아 주세요."
+      },
+      "paid": {
+        "title": "예약금 입금 완료",
+        "text": "호텔에서 예약금 입금을 확인했습니다."
+      },
+      "cancelled": {
+        "title": "예약금 미납으로 취소됨",
+        "text": "추가로 이체하지 마세요."
+      },
+      "refundPending": "{amount} 환불이 처리 중입니다.",
+      "refundCompleted": "호텔에서 {amount} 환불을 기록했습니다.",
+      "detailsTitle": "예약금 상세",
+      "bookingTotal": "예약 총액",
+      "required": "예약금",
+      "received": "입금 확인액",
+      "outstanding": "미납액",
+      "deadline": "결제 기한",
+      "graceEnds": "유예 기간 종료",
+      "time": "{time} (호텔 현지 시간, {zone})",
+      "noDeadline": "결제 기한은 호텔에 문의해 주세요.",
+      "autoCancel": "기한 내에 호텔이 예약금 전액을 확인하지 못하면 예약이 자동으로 취소될 수 있습니다.",
+      "noTransfer": "이체 방법은 호텔에 문의해 주세요.",
+      "transferTitle": "계좌 이체 정보",
+      "bank": "은행",
+      "accountNumber": "계좌번호",
+      "accountHolder": "예금주",
+      "branch": "지점",
+      "transferReference": "이체 내용(받는 분 통장 표시)"
+    },
+    "policy": {
+      "title": "예약 취소 규정",
+      "available": "취소 가능",
+      "availableText": "동의하신 취소 규정에 따라 이 예약을 취소할 수 있습니다.",
+      "unavailable": "이 예약은 온라인으로 취소할 수 없습니다. 호텔에 문의해 주세요.",
+      "show": "규정 상세 보기",
+      "hide": "규정 숨기기",
+      "none": "이 예약의 취소 조건은 호텔에 문의해 주세요.",
+      "viOnly": "동의하신 규정은 베트남어로만 제공됩니다."
+    },
+    "cancel": {
+      "title": "예약 취소 확인",
+      "question": "이 예약을 취소하시겠습니까?",
+      "reference": "예약 번호",
+      "room": "객실",
+      "stay": "숙박 기간",
+      "stayValue": "{checkIn} – {checkOut} ({nights, plural, other {#박}})",
+      "total": "총액",
+      "warningTitle": "취소 전 확인 사항",
+      "policyApplies": "취소에는 이 예약의 취소 규정이 적용됩니다.",
+      "transferWarning": "예약금을 이체했는데 호텔에서 아직 확인하지 않았다면, 취소하기 전에 호텔에 문의해 주세요.",
+      "irreversible": "취소가 완료되면 되돌릴 수 없습니다.",
+      "policyTitle": "취소 규정",
+      "policyNone": "이 예약의 취소 조건은 호텔에 문의해 주세요.",
+      "back": "돌아가기",
+      "confirm": "취소 확정",
+      "busy": "취소하는 중…"
+    },
+    "outcome": {
+      "success": {
+        "title": "예약이 취소되었습니다",
+        "text": "예약이 취소되었습니다. 호텔에 문의할 때를 대비해 예약 번호를 보관해 주세요.",
+        "sessionEnded": "접속 시간이 만료되었습니다. 예약을 다시 보려면 새 링크를 요청해 주세요."
+      },
+      "pending": {
+        "title": "취소 요청을 처리하고 있습니다",
+        "text": "잠시 후 다시 확인해 주세요."
+      },
+      "unknown": {
+        "title": "취소 결과를 확인할 수 없습니다",
+        "text": "예약이 취소되었는지 아직 알 수 없습니다. 다시 확인해 주세요."
+      },
+      "refused": {
+        "title": "예약이 취소되지 않았습니다",
+        "windowPassed": "무료 취소 기간이 지났습니다. 호텔에 문의해 주세요.",
+        "notAvailable": "이 예약은 온라인으로 취소할 수 없습니다. 호텔에 문의해 주세요."
+      },
+      "limited": {
+        "title": "시도 횟수가 너무 많습니다",
+        "text": "이번 취소 요청은 전송되지 않았습니다. 잠시 기다린 후 다시 시도해 주세요.",
+        "wait": "{seconds}초 후에 다시 시도해 주세요."
+      },
+      "unavailable": {
+        "title": "지금은 처리할 수 없습니다",
+        "text": "나중에 다시 시도해 주세요."
+      }
+    }
+  },
+  "payment": {
+    "vietQr": {
+      "title": "VietQR 코드 스캔",
+      "amountLabel": "미납액",
+      "imageLabel": "계좌 이체용 QR 코드, 금액 {amount}",
+      "verifyHolder": "이체를 승인하기 전에 은행 앱에 표시되는 예금주 이름을 확인해 주세요.",
+      "manualFallback": "이 코드에는 마지막 업데이트 시점의 미납액이 담겨 있습니다. 스캔할 수 없으면 이 페이지의 계좌 이체 정보를 이용해 주세요.",
+      "save": "QR 이미지 저장",
+      "saved": "QR 이미지를 저장했습니다.",
+      "saveFailed": "이미지를 저장하지 못했습니다. QR 코드를 화면 캡처하거나 이 페이지의 계좌 이체 정보를 이용해 주세요."
+    },
+    "depositWatch": {
+      "checking": "결제 상태를 자동으로 확인하고 있습니다.",
+      "elsewhere": "다른 탭에서 결제 상태를 자동으로 확인하고 있습니다.",
+      "manual": "결제 상태를 업데이트하려면 “상태 확인”을 눌러 주세요.",
+      "ended": "결제 상태 자동 확인이 중지되었습니다.",
+      "failed": "지금은 결제 상태를 확인하지 못했습니다. QR 코드는 잠시 숨겨집니다. 결제에 실패했다는 뜻은 아닙니다.",
+      "noDuplicate": "이미 이체하셨다면 다시 이체하지 마세요. 호텔에서 입금을 기록하면 상태가 업데이트됩니다.",
+      "check": "상태 확인",
+      "retryAfter": "{seconds}초 후 다시 시도"
+    }
+  },
+  "antiBot": {
+    "waiting": "전송하려면 보안 확인을 완료해 주세요.",
+    "expired": "보안 확인이 만료되어 다시 확인하고 있습니다.",
+    "retry": "다시 확인하기",
+    "error": {
+      "title": "보안 확인에 실패했습니다",
+      "description": "다시 확인해 주세요. 계속 실패하면 호텔에 문의해 주세요."
+    },
+    "unavailable": {
+      "title": "보안 확인을 이용할 수 없습니다",
+      "description": "보안 확인 서비스가 작동하지 않아 전송할 수 없습니다. 나중에 다시 시도하거나 호텔에 문의해 주세요."
+    }
+  }
+}

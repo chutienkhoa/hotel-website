@@ -54,16 +54,23 @@
       }
     },
     "localization": {
-      "type": "object",
-      "properties": {
-        "locale": {
-          "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/contentLocale"
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "locale": {
+              "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/contentLocale"
+            }
+          },
+          "required": [
+            "locale"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/localizationV2"
         }
-      },
-      "required": [
-        "locale"
-      ],
-      "additionalProperties": false
+      ]
     }
   },
   "required": [

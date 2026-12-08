@@ -3,6 +3,7 @@
 
 import type { AmenityKey, RoomImage } from '@/features/rooms/view-model'
 import type { CriteriaErrors, StayCriteria } from './criteria'
+import type { AppLocale } from '@/i18n/locales'
 
 export type BookingMode = 'INSTANT' | 'REQUEST'
 
@@ -30,9 +31,9 @@ export type OfferedRoom = {
 
 /** Phần mô tả đọc từ chi tiết phòng lúc mở trang; tìm lại tại chỗ không đọc lại. */
 export type RoomExtra = {
-  nameLang?: 'vi'
+  nameLang?: AppLocale
   description?: string
-  descriptionLang?: 'vi'
+  descriptionLang?: AppLocale
   amenities: AmenityKey[]
 }
 
@@ -44,7 +45,7 @@ export type RoomFacts = {
   area?: number
   image?: RoomImage
   description?: string
-  descriptionLang?: 'vi'
+  descriptionLang?: AppLocale
 }
 
 /** Mô tả phòng theo ngôn ngữ trang, theo slug. */
@@ -96,7 +97,7 @@ export type BookingProblem =
 export type SearchResponse = { status: 'ok'; result: SearchResult } | BookingProblem
 export type QuoteResponse = { status: 'ok'; quote: QuoteView } | BookingProblem
 
-export type SearchRequestBody = StayCriteria & { locale: 'vi' | 'en' }
+export type SearchRequestBody = StayCriteria & { locale: AppLocale }
 export type QuoteRequestBody = SearchRequestBody & {
   rooms: { slug: string; quantity: number }[]
 }

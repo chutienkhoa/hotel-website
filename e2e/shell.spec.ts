@@ -122,11 +122,11 @@ test.describe('vỏ website trên bản build production', () => {
     const header = page.locator('header')
     const toggle = header.getByRole('button', { name: new RegExp(vi.shell.language.label) })
     await openWithKeyboard(toggle)
-    await header.getByRole('link', { name: vi.shell.language.en }).click()
+    await header.getByRole('link', { name: 'English' }).click()
     await expect(page).toHaveURL(/\/en\/rooms\?adults=2$/)
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 
-    const back = page.locator('footer').getByRole('link', { name: en.shell.language.vi })
+    const back = page.locator('footer').getByRole('link', { name: 'Tiếng Việt' })
     await expect(back).toHaveAttribute('href', '/rooms?adults=2')
     await back.click()
     await expect(page).toHaveURL(/localhost:\d+\/rooms\?adults=2$/)
@@ -141,7 +141,7 @@ test.describe('vỏ website trên bản build production', () => {
       await page.goto('/')
       const button = page
         .locator('header button[aria-controls]')
-        .filter({ hasText: vi.shell.language.shortVi })
+        .filter({ hasText: 'VI' })
         .filter({ visible: true })
       // Cả nút và mọi phần bên trong (địa cầu, chữ, mũi tên) đều là vùng bấm.
       await expect(button).toHaveCSS('cursor', 'pointer')
@@ -184,7 +184,7 @@ test.describe('vỏ website trên bản build production', () => {
     await expect(menu).toBeVisible()
     await expect(menu.getByRole('navigation').getByRole('link')).toHaveCount(NAV_KEYS.length)
     await expect(menu.getByRole('link', { name: vi.shell.cta.book, exact: true })).toBeVisible()
-    await expect(menu.getByRole('link', { name: vi.shell.language.en })).toBeVisible()
+    await expect(menu.getByRole('link', { name: 'English' })).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(menu).toBeHidden()
     await expect(open).toBeFocused()
