@@ -44,6 +44,7 @@ function quoteView(over: Partial<QuoteView> = {}): QuoteView {
     ],
     total: '4.800.000 ₫',
     cancellation: { revision: 3, text: 'Hủy trước 24 giờ: miễn phí.' },
+    originals: [],
     deposit: {
       policyRevision: 1,
       required: true,
@@ -552,6 +553,25 @@ describe('xem lại (S3)', () => {
     expect(steps.querySelector('[aria-current="step"]')?.textContent).toContain(
       checkout.steps.review,
     )
+  })
+
+  it('còn văn bản chỉ có bản gốc: cảnh báo cạnh ô đồng ý, gắn với ô, ngoài vùng thu gọn (D10)', () => {
+    reviewing(quoteView({ originals: ['terms', 'privacy'] }))
+    review()
+    const warning = document.getElementById(consent().getAttribute('aria-describedby')!)!
+    expect(warning.textContent).toContain(checkout.review.originals.title)
+    expect([...warning.querySelectorAll('li')].map((item) => item.textContent)).toEqual([
+      checkout.review.originals.terms,
+      checkout.review.originals.privacy,
+    ])
+    expect(warning.closest('.max-xl\\:hidden')).toBeNull()
+  })
+
+  it('mọi văn bản đã có bản dịch: không cảnh báo cạnh ô đồng ý', () => {
+    reviewing()
+    review()
+    expect(consent().hasAttribute('aria-describedby')).toBe(false)
+    expect(screen.queryByText(checkout.review.originals.title)).toBeNull()
   })
 
   it('không có yêu cầu đặc biệt thì không dựng mục đó', () => {

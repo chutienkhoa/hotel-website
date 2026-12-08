@@ -213,6 +213,9 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 4000
+        },
+        "textLocale": {
+          "$ref": "#/$defs/textLocale"
         }
       },
       "required": [
@@ -242,7 +245,10 @@
             ]
           },
           "then": {
-            "maxProperties": 8
+            "properties": {
+              "percentage": false,
+              "fixedAmount": false
+            }
           }
         },
         {
@@ -282,7 +288,9 @@
             "required": [
               "percentage"
             ],
-            "maxProperties": 9
+            "properties": {
+              "fixedAmount": false
+            }
           }
         },
         {
@@ -300,7 +308,9 @@
             "required": [
               "fixedAmount"
             ],
-            "maxProperties": 9
+            "properties": {
+              "percentage": false
+            }
           }
         },
         {

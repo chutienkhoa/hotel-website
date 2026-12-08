@@ -11,3 +11,14 @@ export function fallbackLang(localization: Localization, field: string): AppLoca
   const actual = fieldLocales?.[field] ?? (fallbackFields.includes(field) ? 'vi' : base)
   return actual === locale ? undefined : actual
 }
+
+/**
+ * `lang` của một văn bản pháp lý trong giao dịch (báo giá, Manage Booking): khác ngôn ngữ trang thì đang là bản gốc
+ * tiếng Việt và phải kèm cảnh báo. Hợp đồng cũ không nêu `textLocale`: chữ là bản gốc.
+ */
+export function originalLang(
+  textLocale: AppLocale | null | undefined,
+  page: AppLocale,
+): 'vi' | undefined {
+  return page === 'vi' || textLocale === page ? undefined : 'vi'
+}

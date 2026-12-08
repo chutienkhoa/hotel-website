@@ -1,6 +1,6 @@
 # WEB-I18N-01 — M3B: nội dung động đa ngôn ngữ
 
-Ngày: 2026-12-08. Trạng thái: **triển khai local trên `develop`, chưa commit, chờ PO nghiệm thu**. Căn cứ: yêu cầu M3B của PO, [hợp đồng M2](03-m2-implementation-and-api-contract.md), [nền M3A](05-m3a-website-foundation.md).
+Ngày: 2026-12-08. Trạng thái: **PO đã nghiệm thu (2026-12-08)**. Căn cứ: yêu cầu M3B của PO, [hợp đồng M2](03-m2-implementation-and-api-contract.md), [nền M3A](05-m3a-website-foundation.md).
 
 ## 1. Hành vi
 

@@ -261,7 +261,14 @@
         "consentWithDeposit": "Tôi đã đọc và đồng ý với điều kiện đặt cọc ở trên, cùng <cancellation>Chính sách hủy</cancellation>, <terms>Điều khoản đặt phòng</terms> và <privacy>Quyền riêng tư</privacy> của khách sạn.",
         "consentChanged": "Tôi đã đọc và đồng ý với giá và điều kiện mới, cùng <cancellation>Chính sách hủy</cancellation>, <terms>Điều khoản đặt phòng</terms> và <privacy>Quyền riêng tư</privacy> của khách sạn.",
         "consentChangedWithDeposit": "Tôi đã đọc và đồng ý với giá, điều kiện đặt cọc và các điều kiện mới, cùng <cancellation>Chính sách hủy</cancellation>, <terms>Điều khoản đặt phòng</terms> và <privacy>Quyền riêng tư</privacy> của khách sạn.",
-        "consentRequired": "Chọn ô đồng ý để tiếp tục."
+        "consentRequired": "Chọn ô đồng ý để tiếp tục.",
+        "originals": {
+          "title": "Các văn bản sau chưa có bản dịch được duyệt, chỉ có bản gốc tiếng Việt:",
+          "cancellation": "Chính sách hủy",
+          "deposit": "Điều kiện đặt cọc",
+          "terms": "Điều khoản đặt phòng",
+          "privacy": "Quyền riêng tư"
+        }
       },
       "actions": {
         "start": "Tiếp tục đặt phòng",
@@ -888,7 +895,7 @@
       "sender": "Chỉ mở liên kết từ email của {hotel}.",
       "once": "Liên kết chỉ dùng một lần và sớm hết hạn.",
       "wait": "Email có thể mất vài phút.",
-      "emailLanguage": "Email hiện được gửi bằng tiếng Việt.",
+      "emailLanguage": "Email dùng ngôn ngữ đã lưu khi đặt phòng; đặt phòng không có ngôn ngữ đã lưu nhận email tiếng Việt.",
       "back": "Quay lại trang Quản lý đặt phòng",
       "missing": "Không nhận được email? Vui lòng liên hệ khách sạn để được hỗ trợ."
     },
@@ -1120,8 +1127,7 @@
       "unavailable": "Đặt phòng này không hủy trực tuyến được. Vui lòng liên hệ khách sạn.",
       "show": "Xem chi tiết chính sách",
       "hide": "Ẩn chính sách",
-      "none": "Vui lòng liên hệ khách sạn về điều kiện hủy của đặt phòng này.",
-      "viOnly": "Chính sách đã chấp nhận chỉ có bản tiếng Việt."
+      "none": "Vui lòng liên hệ khách sạn về điều kiện hủy của đặt phòng này."
     },
     "cancel": {
       "title": "Xác nhận hủy đặt phòng",

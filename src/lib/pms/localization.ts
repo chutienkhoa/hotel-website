@@ -33,6 +33,23 @@ const rejected = (requestId: string, status: number): PmsResult<never> => ({
 })
 
 /**
+ * Văn bản pháp lý của giao dịch (báo giá, Manage Booking) ở hợp đồng v2: có chữ thì ngôn ngữ chỉ được là ngôn ngữ
+ * trang (bản đã duyệt) hoặc bản gốc `vi`. Sai thì coi như đọc lỗi, không hiện chữ không rõ ngôn ngữ.
+ */
+export function checkLegal<T>(
+  result: PmsResult<T>,
+  page: AppLocale,
+  legal: (data: T) => LegalText[] | undefined,
+): PmsResult<T> {
+  if (!result.ok) return result
+  const texts = legal(result.data)
+  const known = texts?.every(
+    ({ text, textLocale }) => !text?.trim() || textLocale === page || textLocale === 'vi',
+  )
+  return known ? result : rejected(result.meta.requestId, result.meta.status)
+}
+
+/**
  * Chuẩn hóa một lần đọc nội dung.
  *
  * Hợp đồng v2: PMS phải trả đúng ngôn ngữ đã hỏi kèm `fieldLocales`; văn bản pháp lý có chữ phải kèm ngôn ngữ của

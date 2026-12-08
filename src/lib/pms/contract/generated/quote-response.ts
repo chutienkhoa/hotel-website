@@ -20,6 +20,10 @@ export type QuoteDeposit = {
   depositDeadlineHours: number
   graceMinutes: number
   text: string
+  /**
+   * WEB-I18N-01: the language of a legal text (the approved translation of the page language, else the Vietnamese original). Absent or null when there is no text.
+   */
+  textLocale?: 'vi' | 'en' | 'ja' | 'zh-CN' | 'ko' | null
 }
 
 export interface QuoteResponse {
@@ -58,6 +62,24 @@ export interface QuoteResponse {
       }[],
     ]
     expiresAt: string
+    /**
+     * WEB-I18N-01: only on a version 2 quote. The publication and the language of the terms and privacy texts the guest can open.
+     */
+    documents?: {
+      contentVersion: number | null
+      terms: {
+        /**
+         * WEB-I18N-01: the language of a legal text (the approved translation of the page language, else the Vietnamese original). Absent or null when there is no text.
+         */
+        textLocale: 'vi' | 'en' | 'ja' | 'zh-CN' | 'ko' | null
+      }
+      privacy: {
+        /**
+         * WEB-I18N-01: the language of a legal text (the approved translation of the page language, else the Vietnamese original). Absent or null when there is no text.
+         */
+        textLocale: 'vi' | 'en' | 'ja' | 'zh-CN' | 'ko' | null
+      }
+    }
   }
 }
 export interface CancellationPolicy {

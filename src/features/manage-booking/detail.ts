@@ -50,7 +50,7 @@ export async function handleDetail(request: Request): Promise<Response> {
 
   const { session } = read
   const context = pmsContextFrom(request.headers)
-  const result = await getManageBooking(session.token, context)
+  const result = await getManageBooking(session.token, context, accepted.data.locale)
   if (result.ok) {
     const { locale } = accepted.data
     // Lần tự kiểm tra cọc chỉ cần trạng thái: không gọi danh mục loại phòng (PERF-1C); màn giữ phần đó từ lần đọc đầy đủ.

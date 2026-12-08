@@ -53,6 +53,52 @@
         },
         "expiresAt": {
           "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/instant"
+        },
+        "documents": {
+          "type": "object",
+          "description": "WEB-I18N-01: only on a version 2 quote. The publication and the language of the terms and privacy texts the guest can open.",
+          "properties": {
+            "contentVersion": {
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "terms": {
+              "type": "object",
+              "properties": {
+                "textLocale": {
+                  "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/textLocale"
+                }
+              },
+              "required": [
+                "textLocale"
+              ],
+              "additionalProperties": false
+            },
+            "privacy": {
+              "type": "object",
+              "properties": {
+                "textLocale": {
+                  "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/textLocale"
+                }
+              },
+              "required": [
+                "textLocale"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "contentVersion",
+            "terms",
+            "privacy"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [

@@ -192,6 +192,7 @@ export interface QuoteDeposit {
   depositDeadlineHours: number
   graceMinutes: number
   text: string
+  textLocale?: TextLocale
 }
 /**
  * BE-05: the published presentation text. Every field is always present; a text may be null (not written), highlights may be empty. heroTitle is never null or empty: publishing is refused without it (WebsitePublishReadiness).

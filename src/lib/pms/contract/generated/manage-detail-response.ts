@@ -35,6 +35,10 @@ export interface ManageDetailResponse {
       available: boolean
       freeUntil: string | null
       policyText: string | null
+      /**
+       * WEB-I18N-01: the language of a legal text (the approved translation of the page language, else the Vietnamese original). Absent or null when there is no text.
+       */
+      policyTextLocale?: 'vi' | 'en' | 'ja' | 'zh-CN' | 'ko' | null
     }
     request: {
       expiresAt: string

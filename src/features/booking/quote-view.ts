@@ -3,22 +3,33 @@
 import type { QuoteResponse, RoomTypeListLocalized } from '@/lib/pms'
 import { nightRates } from './availability-view'
 import { formatMoney } from './money'
-import type { QuoteLine, QuoteView } from './view-model'
+import type { LegalDocument, QuoteLine, QuoteView } from './view-model'
+import { originalLang } from '@/features/localization/content'
 import type { AppLocale } from '@/i18n/locales'
 
 type Listed = RoomTypeListLocalized['roomTypes'][number]
 
+type Quote = QuoteResponse['quote']
+
 /**
- * Chính sách hủy của bước đặt phòng. Báo giá chưa gửi `locale` cho PMS nên PMS ghi nhận khách xem bản tiếng Việt:
- * trang ngôn ngữ khác hiện đúng bản đó kèm `lang` để cảnh báo (PO-4, PO-5). Bản dịch đã duyệt đi cùng báo giá là việc
- * của M4.
+ * Văn bản khách phải đồng ý mà trang này chỉ có bản gốc tiếng Việt (PO-4): chính sách hủy, điều kiện cọc khi phải cọc,
+ * và điều khoản, quyền riêng tư mở qua liên kết. `documents` vắng (hợp đồng cũ) thì hai văn bản liên kết là bản gốc;
+ * `textLocale: null` là chưa công bố, không liệt kê.
  */
-function cancellationView(
-  policy: QuoteResponse['quote']['cancellationPolicy'],
+function originalsOf(
+  { cancellationPolicy, deposit, documents }: Quote,
+  depositRequired: boolean,
   locale: AppLocale,
-): QuoteView['cancellation'] {
-  const { revision, text } = policy
-  return locale === 'vi' ? { revision, text } : { revision, text, lang: 'vi' }
+): LegalDocument[] {
+  const shown: [LegalDocument, boolean, AppLocale | null | undefined][] = [
+    ['cancellation', cancellationPolicy.text.trim() !== '', cancellationPolicy.textLocale],
+    ['deposit', depositRequired && deposit.text.trim() !== '', deposit.textLocale],
+    ['terms', documents?.terms.textLocale !== null, documents?.terms.textLocale],
+    ['privacy', documents?.privacy.textLocale !== null, documents?.privacy.textLocale],
+  ]
+  return shown
+    .filter(([, exists, textLocale]) => exists && originalLang(textLocale, locale) !== undefined)
+    .map(([name]) => name)
 }
 
 export function toQuoteView({
@@ -46,27 +57,30 @@ export function toQuoteView({
       nights: nightRates(line.nightlyBreakdown, quote.currency, locale),
     })
   }
-  const { deposit } = quote
+  const { deposit, cancellationPolicy } = quote
+  // Chế độ yêu cầu không trình bày cọc như khoản phải trả (BR6-11).
+  const required = quote.bookingMode === 'INSTANT' && deposit.required
+  const depositText = deposit.text.trim()
   return {
     quoteId: quote.quoteId,
     secondsLeft: Math.max(0, Math.floor((Date.parse(quote.expiresAt) - now) / 1000)),
     bookingMode: quote.bookingMode,
     lines,
     total: formatMoney(quote.total, quote.currency, locale),
-    cancellation: cancellationView(quote.cancellationPolicy, locale),
+    cancellation: {
+      revision: cancellationPolicy.revision,
+      text: cancellationPolicy.text,
+      ...(originalLang(cancellationPolicy.textLocale, locale) ? { lang: 'vi' as const } : {}),
+    },
+    originals: originalsOf(quote, required, locale),
     deposit: {
       policyRevision: deposit.policyRevision,
-      // Chế độ yêu cầu không trình bày cọc như khoản phải trả (BR6-11).
-      required: quote.bookingMode === 'INSTANT' && deposit.required,
+      required,
       none: deposit.type === 'NONE',
-      amount:
-        quote.bookingMode === 'INSTANT' && deposit.required
-          ? formatMoney(deposit.requiredAmount, deposit.currency, locale)
-          : undefined,
+      amount: required ? formatMoney(deposit.requiredAmount, deposit.currency, locale) : undefined,
       deadlineHours: deposit.depositDeadlineHours,
-      text: deposit.text.trim(),
-      // PMS trả điều kiện cọc bằng tiếng Việt: mọi ngôn ngữ khác đều phải kèm cảnh báo.
-      lang: locale !== 'vi' && deposit.text.trim() !== '' ? 'vi' : undefined,
+      text: depositText,
+      lang: depositText ? originalLang(deposit.textLocale, locale) : undefined,
     },
   }
 }

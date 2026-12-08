@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fixture } from '../../../e2e/support/pms-contract'
+import { fixture, fixtureText } from '../../../e2e/support/pms-contract'
 import {
   captureLogs,
   pointWebsiteAt,
@@ -10,7 +10,9 @@ import type { MockPms } from '../../../e2e/support/mock-pms/server.mjs'
 import { fallbackLang } from '../../features/localization/content'
 import { resetServerConfigForTests } from '../config/server'
 import {
+  createQuote,
   getLegalContent,
+  getManageBooking,
   getLocalizationReadiness,
   getRoomType,
   getSiteConfig,
@@ -205,5 +207,75 @@ describe('hợp đồng cũ', () => {
     const config = body(await getSiteConfig('vi'))
     expect(queries()).toEqual([{ locale: 'vi' }])
     expect(fallbackLang(config.localization, 'cancellationPolicy.text')).toBeUndefined()
+  })
+})
+
+describe('giao dịch theo ngôn ngữ của khách (M4)', () => {
+  const SESSION = 'session-token-0000000000000000'
+  const reply = (status: number, value: unknown) => ({
+    kind: 'raw' as const,
+    status,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(value),
+  })
+
+  function localizedQuote(textLocale: string, document: string | null = textLocale) {
+    const value = JSON.parse(fixtureText('quote.ok.deposit-required'))
+    value.quote.cancellationPolicy.textLocale = textLocale
+    value.quote.deposit.textLocale = textLocale
+    value.quote.documents = {
+      contentVersion: 1,
+      terms: { textLocale: document },
+      privacy: { textLocale: document },
+    }
+    return value
+  }
+
+  it('báo giá gửi đúng locale của trang; PMS lưu ngôn ngữ đặt phòng từ đây', async () => {
+    mock.enqueue('createQuote', reply(201, localizedQuote('ko')))
+    expect((await createQuote(fixture('quote.request'), {}, 'ko')).ok).toBe(true)
+    expect(JSON.parse(mock.requests[0]?.body ?? '')).toEqual({
+      ...fixture('quote.request'),
+      locale: 'ko',
+      localizationVersion: 2,
+    })
+  })
+
+  it('chấp nhận bản gốc vi và văn bản chưa công bố; từ chối ngôn ngữ thứ ba hoặc thiếu documents', async () => {
+    mock.enqueue('createQuote', reply(201, localizedQuote('vi', null)))
+    expect((await createQuote(fixture('quote.request'), {}, 'ko')).ok).toBe(true)
+    for (const wrong of [localizedQuote('ja'), fixture('quote.ok')]) {
+      mock.enqueue('createQuote', reply(201, wrong))
+      expect(await createQuote(fixture('quote.request'), {}, 'ko')).toMatchObject({
+        ok: false,
+        failure: { kind: 'invalid-response' },
+      })
+    }
+  })
+
+  it('Manage Booking hỏi theo locale của trang và chỉ nhận locale đó hoặc vi', async () => {
+    const detail = (textLocale: string | undefined) => {
+      const value = JSON.parse(fixtureText('manage-detail.cancellable'))
+      if (textLocale) value.booking.cancellation.policyTextLocale = textLocale
+      return reply(200, value)
+    }
+    for (const [textLocale, ok] of [
+      ['ko', true],
+      ['vi', true],
+      ['ja', false],
+      [undefined, false],
+    ] as const) {
+      mock.enqueue('getManageBooking', detail(textLocale))
+      expect((await getManageBooking(SESSION, {}, 'ko')).ok, String(textLocale)).toBe(ok)
+    }
+    expect(queries()[0]).toEqual({ locale: 'ko', localizationVersion: '2' })
+  })
+
+  it('hợp đồng cũ: báo giá và Manage Booking không gửi gì thêm', async () => {
+    version('1')
+    await createQuote(fixture('quote.request'), {}, 'ko')
+    await getManageBooking(SESSION, {}, 'ko')
+    expect(JSON.parse(mock.requests[0]?.body ?? '')).toEqual(fixture('quote.request'))
+    expect(queries()[1]).toEqual({})
   })
 })

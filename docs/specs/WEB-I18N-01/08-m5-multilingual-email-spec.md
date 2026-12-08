@@ -1,6 +1,6 @@
 # WEB-I18N-01 — M5: email đa ngôn ngữ (đặc tả bổ sung)
 
-Ngày: 2026-12-08. Trạng thái: **PO đã đồng ý hướng thiết kế nghiệp vụ (2026-12-08); chưa được phép triển khai**, chỉ bắt đầu theo thứ tự ở mục 2.1. Căn cứ: yêu cầu PO "Multilingual Email Requirements" ngày 2026-12-08 (yêu cầu bổ sung chính thức cho M5), [đặc tả M1](01-m1-architecture-and-spec.md) mục 7, [kế hoạch milestone](02-milestone-plan-and-po-decisions.md), [hợp đồng M2](03-m2-implementation-and-api-contract.md). Không phải lệnh cho phép commit, push hay deploy.
+Ngày: 2026-12-08. Trạng thái: **PO đã cho triển khai (2026-12-08, gộp một task với M4); đã triển khai local, [chờ nghiệm thu](09-local-acceptance.md)**. Mục 2 là kế hoạch phối hợp cũ, không còn áp dụng. Căn cứ: yêu cầu PO "Multilingual Email Requirements" ngày 2026-12-08 (yêu cầu bổ sung chính thức cho M5), [đặc tả M1](01-m1-architecture-and-spec.md) mục 7, [kế hoạch milestone](02-milestone-plan-and-po-decisions.md), [hợp đồng M2](03-m2-implementation-and-api-contract.md). Không phải lệnh cho phép commit, push hay deploy.
 
 ## Yêu cầu nghiệp vụ đã thống nhất (PO, 2026-12-08)
 

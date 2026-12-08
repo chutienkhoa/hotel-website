@@ -12,6 +12,8 @@ export interface QuoteRequest {
    * @minItems 1
    */
   rooms: [BasketLine, ...BasketLine[]]
+  locale?: 'vi' | 'en' | 'ja' | 'zh-CN' | 'ko'
+  localizationVersion?: 2
 }
 export interface BasketLine {
   /**

@@ -19,7 +19,7 @@ export function CheckEmail({ hotelName, contact }: { hotelName: string; contact:
     t('sender', { hotel: hotelName }),
     t('once'),
     t('wait'),
-    // Email của PMS hiện chỉ có tiếng Việt (P2).
+    // Email của PMS dùng ngôn ngữ đã lưu của đặt phòng, không theo trang đang mở (WEB-I18N-01 M5).
     ...(locale !== 'vi' ? [t('emailLanguage')] : []),
   ]
   return (

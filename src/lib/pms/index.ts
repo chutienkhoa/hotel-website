@@ -42,6 +42,7 @@ export {
   type SiteConfigContent as SiteConfigLocalized,
 } from './operations/site-config'
 export { getLocalizationReadiness } from './operations/localization-readiness'
+export { requestLocale } from './localization'
 export {
   getAboutContent,
   getContactContent,

@@ -1,6 +1,7 @@
 import 'server-only'
 import { formatDate, formatHotelTime, nightsBetween } from '@/features/booking/dates'
 import { formatMoney } from '@/features/booking/money'
+import { originalLang } from '@/features/localization/content'
 import { roomImageUrl } from '@/features/rooms/image-url'
 import type { ManageDetailResponse, RoomTypeListLocalized } from '@/lib/pms'
 import type {
@@ -192,6 +193,7 @@ export function manageBookingView(
 ): ManageBookingView {
   const guestName = booking.guestName?.trim()
   const policy = booking.cancellation.policyText?.trim()
+  const policyLang = originalLang(booking.cancellation.policyTextLocale, locale)
   const deadlines = deadlinesView(booking, locale)
   return {
     reference: booking.reference,
@@ -211,7 +213,7 @@ export function manageBookingView(
     total: formatMoney(booking.totalAmount, booking.currency, locale),
     cancellation: {
       available: booking.cancellation.available,
-      ...(policy ? { policy: { text: policy, lang: 'vi' as const } } : {}),
+      ...(policy ? { policy: { text: policy, ...(policyLang ? { lang: policyLang } : {}) } } : {}),
     },
     fromRequest: booking.request !== null,
     ...(deadlines ? { deadlines } : {}),

@@ -11,8 +11,9 @@ import {
   LogOut,
   ShieldCheck,
 } from 'lucide-react'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { useId, useState } from 'react'
+import { LegalFallbackNotice } from '@/features/localization/LegalFallbackNotice'
 import { Button, buttonClass } from '@/components/ui/Button'
 import type { ManageBookingView } from '@/features/manage-booking/model'
 import { Link } from '@/i18n/navigation'
@@ -68,7 +69,6 @@ export function PolicyCard({
   eligibility?: 'available' | 'unavailable'
 }) {
   const t = useTranslations('manageBooking.policy')
-  const locale = useLocale()
   const [open, setOpen] = useState(false)
   const heading = useId()
   const content = useId()
@@ -102,7 +102,7 @@ export function PolicyCard({
             {t(open ? 'hide' : 'show')}
           </button>
           <div id={content} hidden={!open} className="mt-3 text-[15px]">
-            {locale !== 'vi' ? <p className="mb-1 font-semibold">{t('viOnly')}</p> : null}
+            <LegalFallbackNotice lang={policy.lang} />
             <p lang={policy.lang} className="[overflow-wrap:anywhere] whitespace-pre-line">
               {policy.text}
             </p>

@@ -1,7 +1,7 @@
 import 'server-only'
 import { CHALLENGE_ACTION } from '@/features/anti-bot/actions'
 import { verifyChallenge } from '@/features/anti-bot/verify'
-import { sendContactInquiry, type PmsFailure } from '@/lib/pms'
+import { requestLocale, sendContactInquiry, type PmsFailure } from '@/lib/pms'
 import { isJson, readBody, sameSite } from '@/lib/request/guard'
 import { pmsContextFrom } from '@/lib/request/pms-context'
 import {
@@ -14,7 +14,6 @@ import {
   type InquiryPayload,
 } from './inquiry'
 import { takeContactSlot, takeContactVerifySlot } from './rate-limit'
-import { contentLocale } from '@/i18n/locales'
 import { isAppLocale } from '@/i18n/messages'
 
 // `POST /api/contact` (ADR 030): kiểm tại biên, chống spam, rồi chuyển cho PMS. Không ghi thân, tên, email hay
@@ -154,8 +153,8 @@ export async function handleContactInquiry(request: Request): Promise<Response> 
   const result = await sendContactInquiry(
     {
       submissionId: payload.submissionId,
-      // PMS mới chỉ nhận `vi`, `en`; ngôn ngữ trang thật của ba locale mới được ghi nhận ở M4/M5.
-      locale: contentLocale(payload.locale),
+      // Hợp đồng v2: PMS nhận đủ năm ngôn ngữ trang; PMS cũ chỉ nhận `vi`, `en`.
+      locale: requestLocale(payload.locale),
       fullName: values.fullName,
       email: values.email,
       subject,

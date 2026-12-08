@@ -236,6 +236,49 @@ describe('báo giá (TP6-07)', () => {
     },
   )
 
+  const translated = (locale: AppLocale, over: Partial<QuoteResponse['quote']> = {}) => {
+    const base = quote().quote
+    return quote({
+      cancellationPolicy: { ...base.cancellationPolicy, text: '취소', textLocale: locale },
+      deposit: { ...base.deposit, text: '예약금', textLocale: locale },
+      documents: {
+        contentVersion: 1,
+        terms: { textLocale: locale },
+        privacy: { textLocale: locale },
+      },
+      ...over,
+    })
+  }
+
+  it.each(['en', 'ja', 'zh-CN', 'ko'] as const)(
+    '%s: có bản dịch đã duyệt thì hiện bản dịch, không cảnh báo (M4-L2, L6)',
+    (locale) => {
+      const result = view(translated(locale), locale)
+      expect(result.cancellation).toEqual({ revision: 3, text: '취소' })
+      expect(result.deposit.text).toBe('예약금')
+      expect(result.deposit.lang).toBeUndefined()
+      expect(result.originals).toEqual([])
+    },
+  )
+
+  it('lời đồng ý liệt kê đúng văn bản còn là bản gốc; văn bản chưa công bố không liệt kê', () => {
+    const response = translated('ko', {
+      documents: { contentVersion: 1, terms: { textLocale: 'vi' }, privacy: { textLocale: null } },
+    })
+    expect(view(response, 'ko').originals).toEqual(['terms'])
+    // Hợp đồng cũ: mọi văn bản đều là bản gốc.
+    expect(view(quote(), 'ko').originals).toEqual(['cancellation', 'deposit', 'terms', 'privacy'])
+    expect(view(quote(), 'vi').originals).toEqual([])
+  })
+
+  it('Booking Request: lời đồng ý không gồm điều kiện cọc', () => {
+    const response = translated('ko', { bookingMode: 'REQUEST' })
+    const result = view(response, 'ko')
+    expect(result.deposit).toMatchObject({ required: false, text: '예약금' })
+    expect(result.deposit.lang).toBeUndefined()
+    expect(view(quote({ bookingMode: 'REQUEST' }), 'ko').originals).not.toContain('deposit')
+  })
+
   it('dòng không ghép được tên phòng thì không dựng báo giá', () => {
     expect(
       toQuoteView({

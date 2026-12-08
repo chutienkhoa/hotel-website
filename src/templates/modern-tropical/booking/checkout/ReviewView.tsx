@@ -135,6 +135,7 @@ export function ReviewView(props: ReviewViewProps) {
       accepted={flow.consent}
       deposit={quote.deposit.required}
       changed={checkout.changed}
+      originals={quote.originals}
       onChange={(next) => flowStore.dispatch({ type: 'consent/changed', accepted: next })}
     />
   )

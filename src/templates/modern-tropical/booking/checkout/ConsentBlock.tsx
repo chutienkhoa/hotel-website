@@ -2,8 +2,10 @@
 // "giá và điều kiện mới" khi báo giá vừa đổi. Liên kết mở ba trang chính sách, giữ nguyên bộ nhớ trang.
 
 import { useTranslations } from 'next-intl'
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { CheckboxField } from '@/components/ui/CheckboxField'
+import { Notice } from '@/components/ui/Notice'
+import type { LegalDocument } from '@/features/booking/view-model'
 import { Link } from '@/i18n/navigation'
 
 /**
@@ -25,6 +27,7 @@ export function ConsentBlock({
   accepted,
   deposit,
   changed,
+  originals,
   onChange,
 }: {
   accepted: boolean
@@ -32,6 +35,8 @@ export function ConsentBlock({
   deposit: boolean
   /** Giá hoặc điều kiện khác báo giá khách đã xem trước đó. */
   changed: boolean
+  /** Văn bản chỉ có bản gốc tiếng Việt: cảnh báo luôn thấy cạnh ô đồng ý, không đóng được (D10). */
+  originals: LegalDocument[]
   onChange: (accepted: boolean) => void
 }) {
   const t = useTranslations('booking.checkout.review')
@@ -42,9 +47,22 @@ export function ConsentBlock({
     : deposit
       ? 'consentWithDeposit'
       : 'consent'
+  const warning = useId()
   return (
     <div className="mt-3 text-base leading-6">
+      {originals.length > 0 ? (
+        <div id={warning} className="text-sm">
+          <Notice tone="info" title={t('originals.title')}>
+            <ul className="list-disc pl-5">
+              {originals.map((name) => (
+                <li key={name}>{t(`originals.${name}`)}</li>
+              ))}
+            </ul>
+          </Notice>
+        </div>
+      ) : null}
       <CheckboxField
+        aria-describedby={originals.length > 0 ? warning : undefined}
         align="start"
         checked={accepted}
         onChange={(event) => onChange(event.target.checked)}

@@ -33,6 +33,7 @@ export async function handleQuote(request: Request): Promise<Response> {
   const quote = await createQuote(
     { checkInDate: checkIn, checkOutDate: checkOut, adults, children, rooms: [first, ...rest] },
     context,
+    locale,
   )
   if (!quote.ok) {
     const codes = new Map(list.data.roomTypes.map((room) => [room.roomTypeCode, room.slug]))

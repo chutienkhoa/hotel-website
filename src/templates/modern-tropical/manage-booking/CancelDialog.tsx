@@ -7,6 +7,7 @@
 import { BedDouble, CalendarDays, Coins, Info, Ticket, Trash2, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { LegalFallbackNotice } from '@/features/localization/LegalFallbackNotice'
 import { Button } from '@/components/ui/Button'
 import type { ManageBookingView } from '@/features/manage-booking/model'
 
@@ -155,6 +156,7 @@ export function CancelDialog({
               <h3 id={policyTitle} className="font-body text-base leading-normal font-semibold">
                 {t('policyTitle')}
               </h3>
+              <LegalFallbackNotice lang={policy?.lang} />
               {policy ? (
                 // Điều khoản dài cuộn trong khung riêng; khung nhận focus để cuộn được bằng bàn phím.
                 <div

@@ -261,7 +261,14 @@
         "consentWithDeposit": "위의 예약금 조건과 호텔의 <cancellation>취소 규정</cancellation>, <terms>예약 약관</terms> 및 <privacy>개인정보 처리방침</privacy>을 읽었으며 이에 동의합니다.",
         "consentChanged": "새 요금 및 조건과 호텔의 <cancellation>취소 규정</cancellation>, <terms>예약 약관</terms> 및 <privacy>개인정보 처리방침</privacy>을 읽었으며 이에 동의합니다.",
         "consentChangedWithDeposit": "새 요금, 예약금 조건 및 변경된 조건과 호텔의 <cancellation>취소 규정</cancellation>, <terms>예약 약관</terms> 및 <privacy>개인정보 처리방침</privacy>을 읽었으며 이에 동의합니다.",
-        "consentRequired": "계속하려면 동의란에 체크해 주세요."
+        "consentRequired": "계속하려면 동의란에 체크해 주세요.",
+        "originals": {
+          "title": "다음 문서는 승인된 한국어 번역본이 없어 베트남어 원문으로만 제공됩니다.",
+          "cancellation": "취소 규정",
+          "deposit": "예약금 조건",
+          "terms": "예약 약관",
+          "privacy": "개인정보 처리방침"
+        }
       },
       "actions": {
         "start": "예약 계속하기",
@@ -888,7 +895,7 @@
       "sender": "{hotel}에서 보낸 이메일의 링크만 열어 주세요.",
       "once": "링크는 한 번만 사용할 수 있으며 곧 만료됩니다.",
       "wait": "이메일이 도착하는 데 몇 분 정도 걸릴 수 있습니다.",
-      "emailLanguage": "이메일은 현재 베트남어로 발송됩니다.",
+      "emailLanguage": "이메일은 예약할 때 저장된 언어로 발송됩니다. 저장된 언어가 없는 예약에는 베트남어로 발송됩니다.",
       "back": "예약 관리로 돌아가기",
       "missing": "이메일을 받지 못하셨나요? 호텔에 문의해 주세요."
     },
@@ -1120,8 +1127,7 @@
       "unavailable": "이 예약은 온라인으로 취소할 수 없습니다. 호텔에 문의해 주세요.",
       "show": "규정 상세 보기",
       "hide": "규정 숨기기",
-      "none": "이 예약의 취소 조건은 호텔에 문의해 주세요.",
-      "viOnly": "동의하신 규정은 베트남어로만 제공됩니다."
+      "none": "이 예약의 취소 조건은 호텔에 문의해 주세요."
     },
     "cancel": {
       "title": "예약 취소 확인",

@@ -21,6 +21,12 @@
       "items": {
         "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/basketLine"
       }
+    },
+    "locale": {
+      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/appLocale"
+    },
+    "localizationVersion": {
+      "const": 2
     }
   },
   "required": [
@@ -33,5 +39,13 @@
   "additionalProperties": false,
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.hotel.invalid/pms/public/v1/quote-request.schema.json",
-  "title": "quote-request"
+  "title": "quote-request",
+  "dependentRequired": {
+    "locale": [
+      "localizationVersion"
+    ],
+    "localizationVersion": [
+      "locale"
+    ]
+  }
 }

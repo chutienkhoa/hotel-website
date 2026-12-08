@@ -261,7 +261,14 @@
         "consentWithDeposit": "I have read and agree to the deposit terms above and the hotel's <cancellation>Cancellation Policy</cancellation>, <terms>Booking Terms</terms> and <privacy>Privacy Policy</privacy>.",
         "consentChanged": "I have read and agree to the new price and terms and the hotel's <cancellation>Cancellation Policy</cancellation>, <terms>Booking Terms</terms> and <privacy>Privacy Policy</privacy>.",
         "consentChangedWithDeposit": "I have read and agree to the new price, deposit terms and conditions and the hotel's <cancellation>Cancellation Policy</cancellation>, <terms>Booking Terms</terms> and <privacy>Privacy Policy</privacy>.",
-        "consentRequired": "Tick the agreement box to continue."
+        "consentRequired": "Tick the agreement box to continue.",
+        "originals": {
+          "title": "There is no approved English translation of the documents below. They are available in the Vietnamese original only:",
+          "cancellation": "Cancellation Policy",
+          "deposit": "Deposit terms",
+          "terms": "Booking Terms",
+          "privacy": "Privacy Policy"
+        }
       },
       "actions": {
         "start": "Continue booking",
@@ -888,7 +895,7 @@
       "sender": "Only open a link from an email sent by {hotel}.",
       "once": "The link works once and expires soon.",
       "wait": "The email can take a few minutes.",
-      "emailLanguage": "The email is currently sent in Vietnamese.",
+      "emailLanguage": "The email uses the language saved when you booked; a booking without a saved language receives it in Vietnamese.",
       "back": "Back to Manage My Booking",
       "missing": "No email? Please contact the hotel for help."
     },
@@ -1120,8 +1127,7 @@
       "unavailable": "This booking can’t be cancelled online. Please contact the hotel.",
       "show": "View policy details",
       "hide": "Hide policy",
-      "none": "Please contact the hotel about this booking’s cancellation terms.",
-      "viOnly": "The policy you accepted is available in Vietnamese only."
+      "none": "Please contact the hotel about this booking’s cancellation terms."
     },
     "cancel": {
       "title": "Confirm cancellation",

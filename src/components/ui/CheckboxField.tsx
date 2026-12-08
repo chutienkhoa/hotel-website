@@ -30,7 +30,7 @@ export function CheckboxField({ id, label, error, align = 'center', ...rest }: P
           id={inputId}
           type="checkbox"
           aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy}
+          aria-describedby={classNames(describedBy, rest['aria-describedby']) || undefined}
           // Ô cao 20 trong dòng 24: hạ 2 để nằm giữa dòng đầu.
           className={classNames('size-5 shrink-0 accent-primary', top && 'mt-0.5')}
         />

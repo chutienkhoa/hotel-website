@@ -103,6 +103,9 @@
                   "type": "null"
                 }
               ]
+            },
+            "policyTextLocale": {
+              "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/textLocale"
             }
           },
           "required": [

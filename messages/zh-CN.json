@@ -261,7 +261,14 @@
         "consentWithDeposit": "我已阅读并同意上述预付款条件，以及酒店的<cancellation>《取消政策》</cancellation>、<terms>《预订条款》</terms>和<privacy>《隐私政策》</privacy>。",
         "consentChanged": "我已阅读并同意新的价格和条件，以及酒店的<cancellation>《取消政策》</cancellation>、<terms>《预订条款》</terms>和<privacy>《隐私政策》</privacy>。",
         "consentChangedWithDeposit": "我已阅读并同意新的价格、预付款条件及各项新条件，以及酒店的<cancellation>《取消政策》</cancellation>、<terms>《预订条款》</terms>和<privacy>《隐私政策》</privacy>。",
-        "consentRequired": "请勾选同意框以继续。"
+        "consentRequired": "请勾选同意框以继续。",
+        "originals": {
+          "title": "以下文件暂无经审核的中文译本，仅提供越南语原文：",
+          "cancellation": "《取消政策》",
+          "deposit": "预付款条件",
+          "terms": "《预订条款》",
+          "privacy": "《隐私政策》"
+        }
       },
       "actions": {
         "start": "继续预订",
@@ -888,7 +895,7 @@
       "sender": "请仅打开{hotel}发送的邮件中的链接。",
       "once": "链接仅可使用一次，且很快失效。",
       "wait": "邮件可能需要几分钟才能送达。",
-      "emailLanguage": "该邮件目前以越南语发送。",
+      "emailLanguage": "邮件使用预订时保存的语言；未保存语言的预订将收到越南语邮件。",
       "back": "返回管理预订",
       "missing": "没有收到邮件？请联系酒店寻求帮助。"
     },
@@ -1120,8 +1127,7 @@
       "unavailable": "此预订无法在线取消。请联系酒店。",
       "show": "查看政策详情",
       "hide": "收起政策",
-      "none": "请联系酒店了解此预订的取消条件。",
-      "viOnly": "您同意的政策仅提供越南语版本。"
+      "none": "请联系酒店了解此预订的取消条件。"
     },
     "cancel": {
       "title": "确认取消预订",

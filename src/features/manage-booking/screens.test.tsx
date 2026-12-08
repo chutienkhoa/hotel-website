@@ -157,7 +157,7 @@ describe('tra cứu và "kiểm tra email" (S01, S02)', () => {
     ).toBe('')
   })
 
-  it('bản tiếng Anh báo email đang là tiếng Việt', async () => {
+  it('trang ngôn ngữ khác báo email theo ngôn ngữ đã lưu của đặt phòng', async () => {
     await showLookup('en')
     const en = MESSAGES.en.manageBooking
     answers.lookup = [{ status: 'sent' }]
@@ -428,7 +428,7 @@ describe('chi tiết (S04–S07)', () => {
     const policy = document.getElementById(toggle.getAttribute('aria-controls')!)!
     expect(policy.hidden).toBe(false)
     expect(policy.querySelector('[lang="vi"]')).not.toBeNull()
-    expect(policy.textContent).toContain(en.policy.viOnly)
+    expect(policy.parentElement!.textContent).toContain(MESSAGES.en.content.legalFallback)
   })
 
   it('không tự hủy được: không nút hủy, mời liên hệ', async () => {
@@ -849,6 +849,28 @@ describe('hủy (S08, S09, S10)', () => {
     expect(dialog().open).toBe(false)
     expect(callsTo('cancel')).toHaveLength(0)
   })
+
+  it.each([
+    ['vi', true],
+    ['en', false],
+  ] as const)(
+    'hộp xác nhận trang tiếng Anh, chính sách là "%s": cảnh báo chỉ khi còn là bản gốc',
+    async (textLocale, expected) => {
+      await showBooking(
+        booking(
+          'manage-detail.cancellable',
+          (draft) => {
+            draft.cancellation.policyTextLocale = textLocale
+          },
+          'en',
+        ),
+        {},
+        'en',
+      )
+      await press(MESSAGES.en.manageBooking.actions.cancel)
+      expect(dialog().textContent?.includes(MESSAGES.en.content.legalFallback)).toBe(expected)
+    },
+  )
 
   it('xác nhận: bấm hai lần chỉ một lời gọi; chỉ báo thành công sau câu trả lời của PMS', async () => {
     await showBooking(cancellable())

@@ -55,6 +55,9 @@ export type SearchResult = { stay: StayCriteria; rooms: OfferedRoom[] }
 
 export type QuoteLine = { slug: string; name: string; quantity: number; nights: NightRate[] }
 
+/** Văn bản pháp lý của lời đồng ý ở bước Xem lại. */
+export type LegalDocument = 'cancellation' | 'deposit' | 'terms' | 'privacy'
+
 export type QuoteView = {
   quoteId: string
   /**
@@ -68,6 +71,8 @@ export type QuoteView = {
   lines: QuoteLine[]
   total: string
   cancellation: { revision: number; text: string; lang?: 'vi' }
+  /** Văn bản phải đồng ý đang chỉ có bản gốc tiếng Việt; cảnh báo cạnh ô đồng ý (D10). */
+  originals: LegalDocument[]
   deposit: {
     policyRevision: number
     required: boolean

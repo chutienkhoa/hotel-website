@@ -1,4 +1,7 @@
 import 'server-only'
+import type { AppLocale } from '@/i18n/locales'
+import { getLocalizationVersion } from '../config'
+import { checkLegal } from '../localization'
 import type { ManageDetailResponse } from '../contract/generated/manage-detail-response'
 import type { ManageExchangeResponse } from '../contract/generated/manage-exchange-response'
 import type { ManageLookupRequest } from '../contract/generated/manage-lookup-request'
@@ -53,19 +56,34 @@ export async function exchangeManageToken(
 
 /**
  * `GET /manage-booking/detail` bằng `X-Manage-Session`. Dữ liệu trả nguyên văn; `deposit: null` không
- * được hiểu là "không cần cọc".
+ * được hiểu là "không cần cọc". `page` (hợp đồng v2): chính sách hủy theo bản đã duyệt của ngôn ngữ đó, đúng
+ * revision của đặt phòng; bằng chứng chấp thuận ở PMS không đổi.
  */
 export async function getManageBooking(
   session: string,
   context: PmsRequestContext = {},
+  page?: AppLocale,
 ): Promise<PmsResult<ManageDetailResponse>> {
-  return toResult(
+  const localized = page !== undefined && getLocalizationVersion() === 2
+  const result = toResult(
     await callJson(
-      { operation: 'getManageBooking', headers: { manageSession: session } },
+      {
+        operation: 'getManageBooking',
+        headers: { manageSession: session },
+        ...(localized ? { query: { locale: page, localizationVersion: '2' } } : {}),
+      },
       context,
       'manage-detail-response',
     ),
   )
+  if (!localized) return result
+  return checkLegal(result, page, ({ booking: { cancellation } }) => [
+    {
+      field: 'cancellation.policyText',
+      text: cancellation.policyText,
+      textLocale: cancellation.policyTextLocale,
+    },
+  ])
 }
 
 export type CancellationOutcome =

@@ -5,7 +5,7 @@
       "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/uuid"
     },
     "locale": {
-      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/contentLocale"
+      "$ref": "https://schemas.hotel.invalid/pms/public/v1/common.schema.json#/$defs/appLocale"
     },
     "fullName": {
       "type": "string",

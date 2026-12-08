@@ -5,7 +5,7 @@ import 'server-only'
 
 export interface ContactInquiryRequest {
   submissionId: string
-  locale: 'vi' | 'en'
+  locale: 'vi' | 'en' | 'ja' | 'zh-CN' | 'ko'
   fullName: string
   email: string
   /**

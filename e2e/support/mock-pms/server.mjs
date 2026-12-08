@@ -162,6 +162,34 @@ function versionTwo(operation, content, original, locale) {
   return JSON.stringify(body)
 }
 
+/**
+ * Văn bản pháp lý của giao dịch ở hợp đồng v2: mock coi `ko` đã có bản dịch được duyệt (chữ mang tiền tố `[ko]`),
+ * mọi locale khác nhận bản `vi`.
+ */
+function servedLegal(text, locale) {
+  if (!text?.trim()) return { text, textLocale: null }
+  return locale === 'ko' ? { text: `[ko] ${text}`, textLocale: 'ko' } : { text, textLocale: 'vi' }
+}
+
+function quoteVersionTwo(content, locale) {
+  const { quote } = JSON.parse(content)
+  Object.assign(quote.cancellationPolicy, servedLegal(quote.cancellationPolicy.text, locale))
+  Object.assign(quote.deposit, servedLegal(quote.deposit.text, locale))
+  if (quote.deposit.textLocale === null) delete quote.deposit.textLocale
+  const document = { textLocale: locale === 'ko' ? 'ko' : 'vi' }
+  quote.documents = { contentVersion: 1, terms: document, privacy: document }
+  return JSON.stringify({ quote })
+}
+
+function detailVersionTwo(content, locale) {
+  const parsed = JSON.parse(content)
+  const { cancellation } = parsed.booking
+  const served = servedLegal(cancellation.policyText, locale)
+  cancellation.policyText = served.text
+  cancellation.policyTextLocale = served.textLocale
+  return JSON.stringify(parsed)
+}
+
 /** Từ chối xác định mà PMS lưu cùng khóa (10 mã của submit, 3 mã của cancel). */
 const STORED_REFUSALS = [
   'QUOTE_INVALID',
@@ -533,11 +561,19 @@ export async function startMockPms({ serviceKey, port = 0, demo = false } = {}) 
     if (demoMode && operation === 'searchAvailability') {
       return send(response, 200, JSON.stringify(demoAvailability(JSON.parse(body))))
     }
-    if (demoMode && operation === 'createQuote') {
-      const quote = demoQuote(JSON.parse(body))
-      return quote
-        ? send(response, 201, JSON.stringify(quote))
-        : sendFixture(response, 'error.capacity-exceeded')
+    if (operation === 'createQuote') {
+      const asked = JSON.parse(body)
+      const demo = demoMode ? demoQuote(asked) : undefined
+      if (demoMode && !demo) return sendFixture(response, 'error.capacity-exceeded')
+      if (asked.localizationVersion === 2) {
+        const content = demo ? JSON.stringify(demo) : fixture(DEFAULT_FIXTURES.createQuote).body
+        return send(response, 201, quoteVersionTwo(content, asked.locale))
+      }
+      if (demo) return send(response, 201, JSON.stringify(demo))
+    }
+    if (operation === 'getManageBooking' && url.searchParams.get('localizationVersion') === '2') {
+      const { status, body: legacy } = fixture(DEFAULT_FIXTURES.getManageBooking)
+      return send(response, status, detailVersionTwo(legacy, url.searchParams.get('locale')))
     }
 
     // Như PMS: không có `locale` thì trả hình dạng cũ; giá trị khác `vi`/`en` hoặc lặp lại là đầu vào sai. Có

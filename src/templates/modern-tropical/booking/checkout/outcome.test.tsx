@@ -42,6 +42,7 @@ const quote: QuoteView = {
   ],
   total: '1.200.000 ₫',
   cancellation: { revision: 3, text: 'Hủy trước 24 giờ: miễn phí.' },
+  originals: [],
   deposit: {
     policyRevision: 1,
     required: false,

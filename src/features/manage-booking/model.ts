@@ -108,7 +108,8 @@ export type ManageBookingView = {
     /** Đúng cờ của PMS; website không tự xét điều kiện hủy. */
     available: boolean
     /** Điều khoản khách đã chấp nhận; PMS chỉ có bản tiếng Việt. */
-    policy?: { text: string; lang: 'vi' }
+    /** `lang`: chữ đang là bản gốc tiếng Việt trên trang ngôn ngữ khác. */
+    policy?: { text: string; lang?: 'vi' }
   }
   /** Đi theo luồng Booking Request (kể cả sau khi đã được duyệt). */
   fromRequest: boolean

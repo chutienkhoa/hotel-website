@@ -1,6 +1,6 @@
 # WEB-I18N-01 — Kế hoạch milestone và quyết định PO
 
-Ngày: 2026-12-07. Trạng thái: **M1 đã chốt; M2 triển khai local, chờ PO review; chưa bắt đầu M3**. Căn cứ: [issue #189](https://github.com/chutienkhoa/hotel-system/issues/189), [đặc tả M1](01-m1-architecture-and-spec.md), [tài liệu M2](03-m2-implementation-and-api-contract.md). Không phải lệnh cho phép commit, push hay deploy.
+Ngày: 2026-12-07. Trạng thái: **PO đã nghiệm thu M3B; M4, M5 và phần kiểm thử LOCAL của M6 đã triển khai trong một task (PO, 2026-12-08), [chờ nghiệm thu LOCAL](09-local-acceptance.md)**. Căn cứ: [issue #189](https://github.com/chutienkhoa/hotel-system/issues/189), [đặc tả M1](01-m1-architecture-and-spec.md), [tài liệu M2](03-m2-implementation-and-api-contract.md). Không phải lệnh cho phép commit, push hay deploy.
 
 ## 1. Quyết định PO
 
@@ -51,7 +51,38 @@ Tổng cập nhật: **8,75–12 ngày công kỹ thuật**, gồm M1; chưa g�
 
 Thứ tự: M1 xem lại → M2 → M3 → M4 → M5 → M6. Có thể chia công việc M3 UI message và M5 nội dung khi đã chốt glossary/contract, nhưng không tự chạy agent/phiên triển khai song song. M8 được giữ riêng; không sửa file của nhau. Không mở locale mới từng phần làm guest thấy trang booking hoặc email chưa hỗ trợ.
 
-**Thuộc phạm vi M4 (PO, 2026-12-08; không lập bug riêng).** Trên STAGING, các bước đặt phòng (chính sách hủy, điều kiện cọc) và Manage Booking hiện chính sách bằng tiếng Việt kèm cảnh báo ở mọi ngôn ngữ, kể cả khi bản dịch đã được duyệt: `features/booking/quote-view.ts` và `features/manage-booking/view.ts` đang đặt cố định `lang: 'vi'` vì báo giá chưa gửi `locale`. Nghiệm thu M4 phải gồm: sau khi duyệt, các màn này hiện bản dịch đúng ngôn ngữ; chưa duyệt thì giữ tiếng Việt kèm cảnh báo; Manage Booking của booking đã tạo vẫn theo văn bản khách đã chấp thuận.
+**Thuộc phạm vi M4 (PO, 2026-12-08; không lập bug riêng).** Trên STAGING, các bước đặt phòng (chính sách hủy, điều kiện cọc) và Manage Booking hiện chính sách bằng tiếng Việt kèm cảnh báo ở mọi ngôn ngữ, kể cả khi bản dịch đã được duyệt: `features/booking/quote-view.ts` và `features/manage-booking/view.ts` đang đặt cố định `lang: 'vi'` vì báo giá chưa gửi `locale`. Nghiệm thu M4 phải gồm: sau khi duyệt, các màn này hiện bản dịch đúng ngôn ngữ; chưa duyệt thì giữ tiếng Việt kèm cảnh báo; Manage Booking theo quyết định ở mục 2.1.
+
+### 2.1 Tiêu chí nghiệm thu M4: chính sách theo ngôn ngữ khách (PO, 2026-12-08)
+
+Phát hiện bổ sung của PO: ở bước chọn phòng, chính sách hủy trong tóm tắt đặt phòng bên trái vẫn là tiếng Việt khi dùng tiếng Hàn. Xử lý trong M4; không lập issue riêng, không hotfix ngoài M4.
+
+| ID | Tiêu chí |
+| --- | --- |
+| M4-L1 | Rà toàn bộ luồng Booking, Payment và Manage Booking |
+| M4-L2 | Chính sách hủy và chính sách đặt cọc hiển thị theo ngôn ngữ khách đang sử dụng |
+| M4-L3 | Dùng bản dịch pháp lý đã được duyệt từ PMS |
+| M4-L4 | Bản dịch tương ứng đúng policy revision hoặc snapshot áp dụng cho booking |
+| M4-L5 | Website không hardcode nội dung chính sách tiếng Việt hay bản dịch |
+| M4-L6 | Chỉ dùng tiếng Việt kèm cảnh báo khi thực sự không có bản dịch hợp lệ đã được duyệt |
+| M4-L7 | Giữ nguyên số tiền, tỷ lệ phí, deadline và toàn bộ logic nghiệp vụ |
+| M4-L8 | Kiểm đủ `vi`, `en`, `ja`, `zh-CN`, `ko` |
+
+Kịch bản bắt buộc: khi bản dịch đã duyệt, chọn phòng bằng `ko` thì tóm tắt đặt phòng hiện chính sách hủy và điều kiện cọc tiếng Hàn, không có cảnh báo; làm tương tự ở bước thông tin khách, xác nhận và Manage Booking, cho cả năm locale. Chưa duyệt thì tiếng Việt kèm cảnh báo bằng ngôn ngữ trang.
+
+**Rà soát mã 2026-12-08 (chỉ đọc, chưa sửa):**
+
+| Nơi hiển thị | Hiện trạng | Việc M4 |
+| --- | --- | --- |
+| Tóm tắt ở bước chọn phòng (`QuoteSummary`), tóm tắt ở các bước checkout (`BookingSummary`) | Báo giá không gửi `locale` (`features/booking/quote.ts`); `quote-view.ts` đặt cố định `lang: 'vi'` | Gửi `locale` + `localizationVersion: 2`, dùng `textLocale` của PMS; đổi ngôn ngữ thì lấy báo giá mới |
+| Manage Booking và hộp thoại hủy | `features/manage-booking/view.ts` đặt cố định `lang: 'vi'` | Gọi hợp đồng v2, dùng `policyTextLocale` |
+| Bản sao hợp đồng của Website | Thiếu `locale`, `localizationVersion` (quote request); `documents`, `deposit.textLocale` (quote response); `policyTextLocale` (Manage detail) | Chỉ thêm các trường này từ hợp đồng `web-i18n-01` của PMS; không chép đè, vì bản PMS đó cũ hơn ở `bankCode` và mã chuyển khoản |
+| Trang chính sách hủy, tab Chính sách của chi tiết phòng | Đã theo ngôn ngữ (M3B) | Chỉ kiểm hồi quy |
+| Kết quả đặt phòng, Payment/VietQR | Không thấy chỗ hiện văn bản chính sách | Chỉ kiểm hồi quy |
+
+PMS local ngày 2026-12-08: chính sách hủy đã có bản duyệt `ja`, `zh-CN`, `ko`; `en` chưa duyệt nên `en` hiện tiếng Việt là đúng cho tới khi PO duyệt ([rà soát EN](04-en-legal-review.md)). Bản dịch điều kiện cọc chưa kiểm (cần tạo báo giá).
+
+**PO đã chốt (2026-12-08), thay mọi đề xuất trước:** Manage Booking hiện bản dịch đã duyệt theo locale đang dùng, đúng revision/snapshot của booking, bằng chứng chấp thuận không đổi; Booking Request không cần đổi (C2 đã loại bỏ vì Website chỉ hiện câu cố định đủ năm ngôn ngữ); Manage Booking không thêm văn bản điều kiện cọc. Chi tiết, hợp đồng và quyền sửa file ở [đặc tả M4](07-m4-booking-localization.md).
 
 ## 3. Ma trận acceptance/test có trọng tâm
 
@@ -85,6 +116,7 @@ Các mục dưới đây là **kế hoạch**, chưa chạy trong M1. Lệnh c�
 
 | Kiểm tra | Tiêu chí đạt | Milestone |
 | --- | --- | --- |
+| Chính sách theo ngôn ngữ khách | M4-L1…L8 và kịch bản ở mục 2.1 | M4 |
 | Quote legal | Đúng cancellation/deposit revision và publication version; chỉ dùng bản dịch có dòng duyệt; EN chưa duyệt không bao giờ hiện; thiếu thì VI + cảnh báo | M2/M4 |
 | Consent/presentation | Đổi locale trước gửi giữ guest/basket, hủy đồng ý, lấy quote mới; acceptance khớp presentation của quote đã đặt; Request không ghi deposit | M4 |
 | Cảnh báo pháp lý | Mỗi locale khác VI, mỗi văn bản: cảnh báo đúng ngôn ngữ; thu gọn tóm tắt dưới `xl` vẫn thấy cảnh báo cạnh ô đồng ý; thiếu khóa bắt buộc làm hỏng build; thiếu `textLocale` không hiển thị điều khoản | M3/M4 |

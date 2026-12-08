@@ -381,3 +381,22 @@ describe('chống bot ở cửa liên hệ (FE-09 M4)', () => {
     expect(logs.map((line) => line.text).join('\n')).not.toContain(bad)
   })
 })
+
+describe('ngôn ngữ trang gửi tới PMS (M4)', () => {
+  it.each(['vi', 'en', 'ja', 'zh-CN', 'ko'] as const)(
+    '%s: hợp đồng v2 gửi đúng locale',
+    async (locale) => {
+      vi.stubEnv('PMS_LOCALIZATION_VERSION', '2')
+      resetServerConfigForTests()
+      expect((await post(payload({ locale }))).status).toBe(202)
+      expect(JSON.parse(sent()[0]!.body)).toMatchObject({ locale })
+    },
+  )
+
+  it('PMS cũ (hợp đồng 1) chỉ nhận vi, en', async () => {
+    vi.stubEnv('PMS_LOCALIZATION_VERSION', '1')
+    resetServerConfigForTests()
+    expect((await post(payload({ locale: 'ko' }))).status).toBe(202)
+    expect(JSON.parse(sent()[0]!.body)).toMatchObject({ locale: 'en' })
+  })
+})
